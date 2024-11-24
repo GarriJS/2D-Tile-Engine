@@ -1,5 +1,8 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 
 namespace BaseContent
 {
@@ -14,12 +17,26 @@ namespace BaseContent
 		public string ContentManagerName { get; } = "BaseContent";
 
 		/// <summary>
+		/// Gets the control names.
+		/// </summary>
+		/// <returns>The control names.</returns>
+		public List<string> GetControlNames()
+		{
+			var controlPath = $@"{Directory.GetCurrentDirectory()}\{this.ContentManagerName}\Controls";
+			string[] controlPaths = Directory.GetFiles(controlPath);
+			var controlName = controlPaths?.Select(e => Path.GetFileNameWithoutExtension(e))?
+									  .ToList();
+
+			return controlName ?? [];
+		}
+
+		/// <summary>
 		/// Get the font names.
 		/// </summary>
 		/// <returns>The list of font names.</returns>
 		public List<string> GetFontNames()
 		{
-			var fontPath = $@"{Directory.GetCurrentDirectory()}\Fonts";
+			var fontPath = $@"{Directory.GetCurrentDirectory()}\{this.ContentManagerName}\Fonts";
 			string[] fontPaths = Directory.GetFiles(fontPath);
 			var fontNames = fontPaths?.Select(e => Path.GetFileNameWithoutExtension(e))?
 									  .ToList();
@@ -33,7 +50,7 @@ namespace BaseContent
 		/// <returns>A list of tile set names.</returns>
 		public List<string> GetImageNames()
 		{
-			var imagePath = $@"{Directory.GetCurrentDirectory()}\Images";
+			var imagePath = $@"{Directory.GetCurrentDirectory()}\{this.ContentManagerName}\Images";
 			string[] imagePaths = Directory.GetFiles(imagePath);
 			var imageNames = imagePaths?.Select(e => Path.GetFileNameWithoutExtension(e))?
 									    .ToList();
@@ -47,7 +64,7 @@ namespace BaseContent
 		/// <returns>A list of tile set names.</returns>
 		public List<string> GetTilesetNames()
 		{
-			var tileSetPath = $@"{Directory.GetCurrentDirectory()}\TileSets";
+			var tileSetPath = $@"{Directory.GetCurrentDirectory()}\{this.ContentManagerName}\TileSets";
 			string[] tileSetPaths = Directory.GetFiles(tileSetPath);
 			var tileSetNames = tileSetPaths?.Select(e => Path.GetFileNameWithoutExtension(e))?
 										    .ToList();
