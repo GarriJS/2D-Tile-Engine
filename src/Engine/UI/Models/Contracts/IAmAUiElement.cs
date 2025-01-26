@@ -18,7 +18,7 @@ namespace Engine.UI.Models.Contracts
 		/// <summary>
 		/// Gets or sets the visibility group.
 		/// </summary>
-		public int? VisibilityGroup { get; set; }
+		public int VisibilityGroup { get; set; }
 
 		/// <summary>
 		/// Gets or sets the left padding.
