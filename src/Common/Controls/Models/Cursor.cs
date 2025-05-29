@@ -51,6 +51,11 @@ namespace Common.Controls.Models
 		public Image Image { get => this; }
 
 		/// <summary>
+		/// Gets or sets the hover cursor.
+		/// </summary>
+		public HoverCursor HoverCursor { get; set; }
+
+		/// <summary>
 		/// Gets or sets the cursor updater.
 		/// </summary>
 		public Action<Cursor, GameTime> CursorUpdater { get; set; }
