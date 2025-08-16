@@ -77,7 +77,7 @@ namespace EngineTests.RunTime
         }
 
         [Fact]
-        public void AddDrawable_ShouldDeferToPendingListAdds_WhenAddingNewLayerDuringActiveIterat()
+        public void AddDrawable_ShouldDeferToPendingListAdds_WhenAddingNewLayerDuringActiveIterate()
         {
             var manager = CreateManager();
             var drawable = new FakeDrawable { DrawLayer = 2 };
