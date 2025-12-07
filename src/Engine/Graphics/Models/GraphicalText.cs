@@ -37,9 +37,11 @@ namespace Engine.Graphics.Models
 		/// Gets the text dimensions.
 		/// </summary>
 		/// <returns>The text dimensions.</returns>
-		public Vector2 GetTextDimensions()
+		virtual public Vector2 GetTextDimensions()
 		{
-			return this.Font.MeasureString(this.Text);
+			var result = this.Font.MeasureString(this.Text);
+
+			return result;
 		}
 
 		/// <summary>
@@ -49,7 +51,7 @@ namespace Engine.Graphics.Models
 		/// <param name="gameServices">The game services.</param>
 		/// <param name="position">The position.</param>
 		/// <param name="offset">The offset.</param>
-		public void Draw(GameTime gameTime, GameServiceContainer gameServices, Position position, Vector2 offset = default)
+		virtual public void Draw(GameTime gameTime, GameServiceContainer gameServices, Position position, Vector2 offset = default)
 		{
 			if (true == string.IsNullOrEmpty(this.Text))
 			{
@@ -66,14 +68,16 @@ namespace Engine.Graphics.Models
 		/// Converts the object to a serialization model.
 		/// </summary>
 		/// <returns>The serialization model.</returns>
-		public GraphicalTextModel ToModel()
+		virtual public GraphicalTextModel ToModel()
 		{
-			return new GraphicalTextModel
+			var result = new GraphicalTextModel
 			{
 				Text = this.Text,
 				TextColor = this.TextColor,
 				FontName = this.FontName,
 			};
+
+			return result;
 		}
 	}
 }
