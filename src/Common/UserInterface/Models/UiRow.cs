@@ -9,7 +9,6 @@ using Engine.Graphics.Models.Contracts;
 using Engine.Physics.Models;
 using Engine.Physics.Models.Contracts;
 using Engine.Physics.Models.SubAreas;
-using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -20,12 +19,12 @@ namespace Common.UserInterface.Models
 	/// <summary>
 	/// Represents a user interface row.
 	/// </summary>
-	public class UiRow : IAmSubDrawable, IHaveASubArea, IHaveAHoverCursor, ICanBeHovered<UiRow>, IDisposable
+	public class UiRow : IAmAUiZoneChild, IHaveASubArea, IHaveAHoverCursor, ICanBeHovered<UiRow>, IDisposable
 	{
 		/// <summary>
-		/// Gets or sets the cached row offset.
+		/// Gets or sets the cached offset.
 		/// </summary>
-		public Vector2? CachedRowOffset { get; set; }
+		public Vector2? CachedOffset { get; set; }
 
 		/// <summary>
 		/// Gets or sets the user interface row name.
@@ -63,14 +62,14 @@ namespace Common.UserInterface.Models
 		public UiMargin Margin { get; set; }
 
 		/// <summary>
-		/// Gets or sets the user interface row horizontal justification type. 
+		/// Gets or sets the user interface horizontal justification type. 
 		/// </summary>
-		public UiRowHorizontalJustificationType HorizontalJustificationType { get; set; }
+		public UiHorizontalJustificationType HorizontalJustificationType { get; set; }
 
 		/// <summary>
-		/// Gets or sets the user interface row vertical justification type.
+		/// Gets or sets the user interface vertical justification type.
 		/// </summary>
-		public UiRowVerticalJustificationType VerticalJustificationType { get; set; }
+		public UiVerticalJustificationType VerticalJustificationType { get; set; }
 
 		/// <summary>
 		/// Gets or sets the area.
@@ -120,7 +119,7 @@ namespace Common.UserInterface.Models
 		/// <param name="offset">The offset.</param>
 		public void Draw(GameTime gameTime, GameServiceContainer gameServices, Position position, Vector2 offset = default)
 		{
-			var graphicOffset = offset + (this.CachedRowOffset ?? default);
+			var graphicOffset = offset + (this.CachedOffset ?? default);
 			this.Graphic?.Draw(gameTime, gameServices, position, graphicOffset);
 
 			foreach (var element in this.Elements ?? [])
@@ -130,27 +129,27 @@ namespace Common.UserInterface.Models
 		}
 
 		/// <summary>
-		/// Updates the rows offsets.
+		/// Updates the offsets.
 		/// </summary>
-		public void UpdateRowOffsets()
+		public void UpdateOffsets()
 		{
-			foreach (var layout in this.EnumerateElementLayout() ?? [])
+			foreach (var layout in this.EnumerateLayout() ?? [])
 			{
 				layout.Element.CachedElementOffset = layout.Offset;
 			}
 		}
 
 		/// <summary>
-		/// Enumerates the row layout.
+		/// Enumerates the layout.
 		/// </summary>
-		/// <returns>The enumerated row layout.</returns>
-		public IEnumerable<ElementLayoutInfo> EnumerateElementLayout()
+		/// <returns>The enumerated layout.</returns>
+		public IEnumerable<ElementLayoutInfo> EnumerateLayout()
 		{
 			var contentWidth = this.Elements.Sum(e => e.TotalWidth);
 			var horizontalOffset = this.HorizontalJustificationType switch
 			{
-				UiRowHorizontalJustificationType.Center => (this.TotalWidth - contentWidth) / 2,
-				UiRowHorizontalJustificationType.Right => this.TotalWidth - contentWidth,
+				UiHorizontalJustificationType.Center => (this.TotalWidth - contentWidth) / 2,
+				UiHorizontalJustificationType.Right => this.TotalWidth - contentWidth,
 				_ => 0
 			};
 
@@ -164,8 +163,8 @@ namespace Common.UserInterface.Models
 
 				var verticalOffset = this.VerticalJustificationType switch
 				{
-					UiRowVerticalJustificationType.Center => (element.TotalHeight - this.InsideHeight) / 2,
-					UiRowVerticalJustificationType.Bottom => element.TotalHeight - this.InsideHeight,
+					UiVerticalJustificationType.Center => (element.TotalHeight - this.InsideHeight) / 2,
+					UiVerticalJustificationType.Bottom => element.TotalHeight - this.InsideHeight,
 					_ => 0
 				};
 
