@@ -3,15 +3,20 @@
 namespace Engine.Debugging.Models.Contracts
 {
 	/// <summary>
-	/// Represents something that is debug updateable.
+	/// Represents something updateable.
 	/// </summary>
 	public interface IAmDebugUpdateable
 	{
 		/// <summary>
-		/// Updates the debug updateable.
+		/// Gets or sets the update order.
+		/// </summary>
+		public int UpdateOrder { get; set; }
+
+		/// <summary>
+		/// Updates the updateable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
 		/// <param name="gameServices">The game services.</param>
-		public void DebugUpdate(GameTime gameTime, GameServiceContainer gameServices);
+		public void UpdateDebug(GameTime gameTime, GameServiceContainer gameServices);
 	}
 }

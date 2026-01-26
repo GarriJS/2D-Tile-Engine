@@ -18,31 +18,19 @@ namespace Engine.RunTime.Managers
 		/// <summary>
 		/// Gets the run time collection.
 		/// </summary>
-		public RunTimeCollection<IAmUpdateable> RunTimeCollection { get; private set; } 
+		public RunTimeCollection<IAmUpdateable> RunTimeCollection { get; private set; }
 
 		/// <summary>
 		/// Initializes the runtime update manager.
 		/// </summary>
-		public override void Initialize()
+		override public void Initialize()
 		{
 			this.UpdateOrder = ManagerOrderConstants.UpdateManagerUpdateOrder;
 			this.RunTimeCollection = new RunTimeCollection<IAmUpdateable>
 			{
-				KeyFunction = this.GetKey
+				KeyFunction = updateable => updateable.UpdateOrder
 			};
 			base.Initialize();
-		}
-
-		/// <summary>
-		/// Gets the key.
-		/// </summary>
-		/// <param name="updateable">The updateable.</param>
-		/// <returns>The key.</returns>
-		private int GetKey(IAmUpdateable updateable)
-		{
-			var key = updateable.UpdateOrder;
-
-			return key;
 		}
 
 		/// <summary>
@@ -50,7 +38,7 @@ namespace Engine.RunTime.Managers
 		/// </summary>
 		/// <param name="updateable">The updateable.</param>
 		public void AddUpdateable(IAmUpdateable updateable)
-		{ 
+		{
 			this.RunTimeCollection.AddModel(updateable);
 		}
 
@@ -59,7 +47,7 @@ namespace Engine.RunTime.Managers
 		/// </summary>
 		/// <param name="updateable">The updateable.</param>
 		public void RemoveUpdateable(IAmUpdateable updateable)
-		{ 
+		{
 			this.RunTimeCollection.RemoveModel(updateable);
 		}
 
@@ -79,14 +67,14 @@ namespace Engine.RunTime.Managers
 		/// Updates the active updateables.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		public override void Update(GameTime gameTime)
+		override public void Update(GameTime gameTime)
 		{
 			foreach (var kvp in this.RunTimeCollection.ActiveModels)
-			{ 
+			{
 				this.RunTimeCollection.CurrentKey = kvp.Key;
 
 				foreach (var updateable in kvp.Value)
-				{ 
+				{
 					if (true == this.RunTimeCollection.PendingRemovals.Contains(updateable))
 						continue;
 
