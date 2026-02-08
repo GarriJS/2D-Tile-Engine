@@ -24,8 +24,9 @@ namespace LevelEditor
 		/// <summary>
 		/// Gets or sets the content exporters
 		/// </summary>
-		readonly static private List<IAmAContentExporter> ContentExporters = [
-			new ContentExporter(LevelEditor.LevelEditorContent.ContentManagerParams.ContentManagerName),
+		readonly static private List<IAmAContentExporter> ContentExporters = 
+		[
+			new ContentExporter(LevelEditorContent.ContentManagerParams.ContentManagerName),
 			new ContentExporter(BaseContent.BaseContent.ContentManagerParams.ContentManagerName)
 		];
 
