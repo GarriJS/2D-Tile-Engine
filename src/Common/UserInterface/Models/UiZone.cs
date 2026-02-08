@@ -21,7 +21,7 @@ namespace Common.UserInterface.Models
 	/// <summary>
 	/// Represents a user interface zone.
 	/// </summary>
-	sealed public class UiZone : IAmDrawable, IAmPreRenderable, IAmDebugDrawable, IAmScrollable, IHaveArea, IHaveAHoverCursor, ICanBeHovered<UiZone>, IDisposable
+	sealed public class UiZone : IAmDrawable, IAmPreRenderable, IAmDebugDrawable, IAmScrollable, IAmAUiParent, IHaveAHoverCursor, ICanBeHovered<UiZone>, IDisposable
 	{
 		/// <summary>
 		/// Gets or sets a value indicating if the user interface zone will recalculate the cached offsets on the next draw.
@@ -86,7 +86,12 @@ namespace Common.UserInterface.Models
 		/// <summary>
 		/// The user interface blocks.
 		/// </summary>
-		readonly public List<UiBlock> _blocks = [];
+		readonly private List<UiBlock> _blocks = [];
+
+		/// <summary>
+		/// The user interface blocks.
+		/// </summary>
+		public List<UiBlock> Blocks { get => this._blocks; }
 
 		/// <summary>
 		/// Raises the hover event.
@@ -131,7 +136,7 @@ namespace Common.UserInterface.Models
 			if (true == this.ResetCalculateCachedOffsets)
 				this.UpdateZoneOffsets();
 
-			foreach (var block in this._blocks ?? [])
+			foreach (var block in this._blocks)
 				block.Draw(gameTime, gameServices, coordinates, color, offset);
 		}
 
@@ -233,7 +238,7 @@ namespace Common.UserInterface.Models
 				(this.ScrollState is not null))
 				verticalOffset -= this.ScrollState.VerticalScrollOffset;
 
-			foreach (var block in this._blocks ?? [])
+			foreach (var block in this._blocks)
 			{
 				var horizontalOffset = block.HorizontalJustificationType switch
 				{
@@ -272,7 +277,7 @@ namespace Common.UserInterface.Models
 				Y = -this.ScrollState?.VerticalScrollOffset ?? default
 			};
 
-			foreach (var block in this._blocks ?? [])
+			foreach (var block in this._blocks)
 				block.DrawDebug(gameTime, gameServices, this.Position.Coordinates, Color.MonoGameOrange, offset);
 
 			this.Area.Draw(gameTime, gameServices, Color.MonoGameOrange);
@@ -286,8 +291,8 @@ namespace Common.UserInterface.Models
 			this.ScrollState?.Dispose();
 			this.CursorConfiguration?.Dispose();
 
-			foreach (var elementRow in this._blocks ?? [])
-				elementRow?.Dispose();
+			foreach (var block in this._blocks)
+				block?.Dispose();
 		}
 	}
 }
