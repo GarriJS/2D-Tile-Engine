@@ -40,6 +40,6 @@ namespace Common.DiskModels.UserInterface.Elements
 		public GraphicBaseModel Graphic { get; set; }
 
 		[JsonPropertyName("text")]
-		public GraphicalTextModel Text { get; set; }
+		public SimpleTextModel Text { get; set; }
 	}
 }
