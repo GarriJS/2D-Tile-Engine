@@ -5,13 +5,14 @@ using Common.Core.Constants;
 using Common.DiskModels.UserInterface;
 using Common.UserInterface.Enums;
 using Common.UserInterface.Models;
-using Common.UserInterface.Models.Contracts;
 using Common.UserInterface.Services.Contracts;
 using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
+using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Common.UserInterface.Services
 {
@@ -26,12 +27,57 @@ namespace Common.UserInterface.Services
 	{
 		readonly private GameServiceContainer _gameServices = gameServices;
 
-		/// <summary>
-		/// Gets the user interface zone from the model.
-		/// </summary>
-		/// <param name="uiZoneModel">The user interface model.</param>
-		/// <returns>The user interface zone.</returns>
-		public UiZone GetUiZoneFromModel(UiZoneModel uiZoneModel)
+        /// <summary>
+        /// Tries to unload the user interface zones by name.
+        /// </summary>
+        /// <param name="uiZoneName">The name of the user interface zone.</param>
+        /// <param name="inActiveGroupOnly">Indicates whether to unload only from the active user interface group.</param>
+        /// <returns>A value indicating whether the user interface zones were successfully unloaded.</returns>
+        public bool TryUnloadUserInterfaceZonesByName(string uiZoneName, bool inActiveGroupOnly)
+		{
+			var uiGroupService = this._gameServices.GetService<IUiGroupService>();
+			UiZone[] uiZones;
+
+			if (true == inActiveGroupOnly)
+			{
+				var uiGroup = uiGroupService.GetActiveUserInterfaceGroup();
+
+				if (uiGroup is null)
+					return false;
+
+				uiZones = [.. uiGroup._zones.Where(e => e.Name == uiZoneName)];
+				uiGroup._zones.RemoveAll(uiZones.Contains);
+			}
+			else 
+			{
+				uiZones = [.. uiGroupService.UserInterfaceGroups.SelectMany(e => e._zones).Where(e => e.Name == uiZoneName)];
+
+				foreach (var uiGroup in uiGroupService.UserInterfaceGroups)
+				{
+					uiGroup._zones.RemoveAll(uiZones.Contains);
+				}
+			}
+
+			if (0 == uiZones.Length)
+				return false;
+
+			var runtimeOverlaidDrawService = this._gameServices.GetService<IRuntimeOverlaidDrawService>();
+
+            foreach (var uiZone in uiZones)
+			{
+                runtimeOverlaidDrawService.RemoveDrawable(uiZone);
+				uiZone.Dispose();
+            }
+
+			return true;
+        }
+
+        /// <summary>
+        /// Gets the user interface zone from the model.
+        /// </summary>
+        /// <param name="uiZoneModel">The user interface model.</param>
+        /// <returns>The user interface zone.</returns>
+        public UiZone GetUiZoneFromModel(UiZoneModel uiZoneModel)
 		{
 			var uiZoneService = this._gameServices.GetService<IUiScreenService>();
 			var imageService = this._gameServices.GetService<IImageService>();

@@ -15,9 +15,15 @@ namespace Common.UserInterface.Services.Contracts
 		public int? ActiveVisibilityGroupId { get; }
 
 		/// <summary>
-		/// Gets the user interface groups.
+		/// Gets the active user interface group.
 		/// </summary>
-		public List<UiGroup> UserInterfaceGroups { get; } 
+		/// <returns>The active user interface group if there is one.</returns>
+		public UiGroup GetActiveUserInterfaceGroup();
+
+        /// <summary>
+        /// Gets the user interface groups.
+        /// </summary>
+        public List<UiGroup> UserInterfaceGroups { get; } 
 
 		/// <summary>
 		/// Adds the user interface zone to the user interface group.

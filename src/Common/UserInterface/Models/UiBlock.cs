@@ -80,6 +80,7 @@ namespace Common.UserInterface.Models
         /// </summary>
         public SubArea SubArea { get => this.UiLayoutCache?.TotalArea; }
 
+		// TODO remove? block takes up the whole horizontal area.
 		/// <summary>
 		/// Gets or sets the user interface horizontal justification type. 
 		/// </summary>

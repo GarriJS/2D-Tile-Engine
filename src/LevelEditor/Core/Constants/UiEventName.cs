@@ -6,6 +6,11 @@
     static public class UiEventName
     {
         /// <summary>
+        /// Unloads the user interface zone button click event name.
+        /// </summary>
+        static public string UnloadUiZoneButtonClick { get; } = "UNLOAD_UI_ZONE_BUTTON_CLICK";
+
+        /// <summary>
         /// Gets the spritesheet button click event name.
         /// </summary>
         static public string SpritesheetButtonClick { get; } = "SPRITESHEET_BUTTON_CLICK";
