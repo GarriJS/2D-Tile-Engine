@@ -30,6 +30,13 @@ namespace LevelEditor.Scenes.Services
     {
         readonly private GameServiceContainer _gameServices = gameServices;
 
+        public void ProcessUnloadUiZoneButtonClickEvent(CursorInteraction cursorInteraction)
+        {
+            var uiZoneService = this._gameServices.GetService<IUiZoneService>();
+
+            uiZoneService.TryUnloadUserInterfaceZonesByName("Create Level Zone", inActiveGroupOnly: false);
+        }
+
         /// <summary>
         /// Process the create scene button click event.
         /// </summary>
@@ -97,7 +104,7 @@ namespace LevelEditor.Scenes.Services
         }
 
         /// <summary>
-        /// Saves the scene.
+        /// Opens the save scene modal.
         /// </summary>
         /// <param name="cursorInteraction">The cursor interaction.</param>
         public void ProcessOpenSaveSceneModalClickEvent(CursorInteraction cursorInteraction)

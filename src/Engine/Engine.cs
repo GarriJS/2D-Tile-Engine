@@ -58,7 +58,7 @@ namespace Engine
 		internal List<ILoadContent> Loadables { get; } = [];
 
 		/// <summary>
-		/// Gets the post load initializers.
+		/// Gets the post load initializer.
 		/// </summary>
 		internal List<IPostLoadInitialize> PostLoadInitializers { get; } = [];
 

@@ -46,12 +46,31 @@ namespace Common.UserInterface.Services
 			UiElementSizeType.FlexMax
 		];
 
-		/// <summary>
-		/// Adds the user interface zone to the user interface group.
-		/// </summary>
-		/// <param name="visibilityGroupId">The visibility group id.</param>
-		/// <param name="uiZone">The user interface zone.</param>
-		public void AddUserInterfaceZoneToUserInterfaceGroup(int visibilityGroupId, UiZone uiZone)
+        /// <summary>
+        /// Gets the active user interface group.
+        /// </summary>
+        /// <returns>The active user interface group if there is one.</returns>
+        public UiGroup GetActiveUserInterfaceGroup()
+		{
+			if (false == this.ActiveVisibilityGroupId.HasValue)
+				return null;
+
+			var result = this._userInterfaceGroups.FirstOrDefault(e => e.VisibilityGroupId == this.ActiveVisibilityGroupId);
+
+			if (result is null)
+			{
+                // LOGGING
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Adds the user interface zone to the user interface group.
+        /// </summary>
+        /// <param name="visibilityGroupId">The visibility group id.</param>
+        /// <param name="uiZone">The user interface zone.</param>
+        public void AddUserInterfaceZoneToUserInterfaceGroup(int visibilityGroupId, UiZone uiZone)
 		{
 			var uiGroup = this._userInterfaceGroups.FirstOrDefault(e => e.VisibilityGroupId == visibilityGroupId);
 

@@ -184,7 +184,7 @@ namespace LevelEditor.Scenes.Services
                         TopMargin = 0,
                         BottomMargin = 0,
                     },
-                    HorizontalJustificationType = UiHorizontalJustificationType.Center,
+                    HorizontalJustificationType = UiHorizontalJustificationType.Left,
                     VerticalJustificationType = UiVerticalJustificationType.Center,
                     BackgroundTexture = new SimpleImageModel
                     {
