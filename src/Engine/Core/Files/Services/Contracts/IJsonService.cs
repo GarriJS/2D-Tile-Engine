@@ -33,5 +33,12 @@ namespace Engine.Core.Files.Services.Contracts
 		/// <param name="folderName">The folder name.</param>
 		/// <returns>The JSON file names.</returns>
 		public string[] GetJsonFileNames(string contentManagerName, string folderName);
+
+		/// <summary>
+		/// Determines whether the name can be used as a file name inside a content folder.
+		/// </summary>
+		/// <param name="fileName">The file name, without extension.</param>
+		/// <returns>A value indicating whether the name is usable.</returns>
+		public bool IsValidFileName(string fileName);
 	}
 }

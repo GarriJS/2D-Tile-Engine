@@ -6,9 +6,9 @@
     static public class UiEventName
     {
         /// <summary>
-        /// Unloads the user interface zone button click event name.
+        /// Gets the unload scene click event name.
         /// </summary>
-        static public string UnloadUiZoneButtonClick { get; } = "UNLOAD_UI_ZONE_BUTTON_CLICK";
+        static public string UnloadSceneClick { get; } = "UNLOAD_SCENE_CLICK";
 
         /// <summary>
         /// Gets the spritesheet button click event name.
@@ -39,5 +39,10 @@
         /// Gets the save scene click event name.
         /// </summary>
         static public string SaveSceneClick { get; } = "SAVE_SCENE_CLICK";
+
+        /// <summary>
+        /// Gets the close save scene modal click event name.
+        /// </summary>
+        static public string CloseSaveSceneModalClick { get; } = "CLOSE_SAVE_SCENE_MODAL_CLICK";
     }
 }

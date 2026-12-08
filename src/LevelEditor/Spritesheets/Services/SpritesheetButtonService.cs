@@ -46,6 +46,11 @@ namespace LevelEditor.Spritesheets.Services
 		readonly private ITextureService _textureService = textureService;
 
 		/// <summary>
+		/// The spritesheet buttons zone name.
+		/// </summary>
+		public const string SpritesheetZoneName = "Spritesheet Buttons Zone";
+
+		/// <summary>
 		/// The spritesheet button click event processor.
 		/// </summary>
 		/// <param name="cursorInteraction">The cursor interaction.</param>
@@ -136,7 +141,7 @@ namespace LevelEditor.Spritesheets.Services
 			var flattenedButtons = spritesheetButtons?.SelectMany(row => row).ToArray();
 			var uiZoneModel = new UiZoneModel
 			{
-				Name = "Spritesheet Buttons Zone",
+				Name = SpritesheetZoneName,
 				UiZonePositionType = uiZonePositionType,
 				VerticalJustificationType = UiVerticalJustificationType.Bottom,
 				Blocks =

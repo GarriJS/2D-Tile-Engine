@@ -7,7 +7,7 @@ using Moq;
 
 namespace EngineTests.RunTime
 {
-    public class RuntimeDrawManagerTests
+    public class RuntimeDrawManagerTests : GameTestBase
     {
         private class FakeDrawable : IAmDrawable
         {
@@ -38,7 +38,7 @@ namespace EngineTests.RunTime
 
         private RuntimeDrawManager CreateManager(Game game = null)
         {
-            game ??= new Game();
+            game ??= CreateGame();
             var manager = new RuntimeDrawManager(game);
             manager.Initialize();
 
@@ -208,7 +208,7 @@ namespace EngineTests.RunTime
         [Fact]
         public void Draw_ShouldCallDrawingServiceAndEachDrawable()
         {
-            var game = new Game();
+            var game = CreateGame();
             var drawingServiceMock = new Mock<IDrawingService>();
             game.Services.AddService(typeof(DrawContext), new DrawContext(drawingServiceMock.Object, null!, null!));
             var manager = CreateManager(game);
@@ -228,7 +228,7 @@ namespace EngineTests.RunTime
         [Fact]
         public void Draw_ShouldInvokeEachDrawableExactlyOncePerFrame()
         {
-            var game = new Game();
+            var game = CreateGame();
             var drawingServiceMock = new Mock<IDrawingService>();
             game.Services.AddService(typeof(DrawContext), new DrawContext(drawingServiceMock.Object, null!, null!));
 
@@ -259,7 +259,7 @@ namespace EngineTests.RunTime
         [Fact]
         public void Draw_ShouldDeferNewLayerUntilNextFrame_WhenAddedMidFrame()
         {
-            var game = new Game();
+            var game = CreateGame();
             var drawingServiceMock = new Mock<IDrawingService>();
             game.Services.AddService(typeof(DrawContext), new DrawContext(drawingServiceMock.Object, null!, null!));
 
@@ -282,7 +282,7 @@ namespace EngineTests.RunTime
         [Fact]
         public void Draw_ShouldRespectLayerOrdering_WhenDrawing()
         {
-            var game = new Game();
+            var game = CreateGame();
             var drawingServiceMock = new Mock<IDrawingService>();
             game.Services.AddService(typeof(DrawContext), new DrawContext(drawingServiceMock.Object, null!, null!));
             var manager = CreateManager(game);
@@ -310,7 +310,7 @@ namespace EngineTests.RunTime
         [Fact]
         public void Draw_ShouldBeginAndEndEvenWhenNoDrawablesPresent()
         {
-            var game = new Game();
+            var game = CreateGame();
             var drawingServiceMock = new Mock<IDrawingService>();
             game.Services.AddService(typeof(DrawContext), new DrawContext(drawingServiceMock.Object, null!, null!));
             var manager = CreateManager(game);

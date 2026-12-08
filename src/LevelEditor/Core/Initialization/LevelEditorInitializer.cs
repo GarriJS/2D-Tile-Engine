@@ -111,7 +111,8 @@ namespace LevelEditor.Core.Initialization
 
 			var dict = new Dictionary<string, Action<CursorInteraction>>
 			{
-				[UiEventName.UnloadUiZoneButtonClick] = sceneCursorInteractionService.ProcessUnloadUiZoneButtonClickEvent,
+				[UiEventName.UnloadSceneClick] = sceneCursorInteractionService.ProcessUnloadSceneButtonClickEvent,
+				[UiEventName.CloseSaveSceneModalClick] = sceneCursorInteractionService.ProcessCloseSaveSceneModalClickEvent,
                 [UiEventName.SpritesheetButtonClick] = spritesheetButtonService.SpritesheetButtonClickEventProcessor,
 				[UiEventName.CreateSceneClick] = sceneCursorInteractionService.PrcoessCreateSceneButtonClickEvent,
 				[UiEventName.OpenSaveSceneModalClick] = sceneCursorInteractionService.ProcessOpenSaveSceneModalClickEvent,
@@ -497,7 +498,7 @@ namespace LevelEditor.Core.Initialization
                                                         X = 1,
                                                         Y = 1
                                                     },
-                                                    ClickEventName = UiEventName.UnloadUiZoneButtonClick
+                                                    ClickEventName = UiEventName.UnloadSceneClick
                                                 }
                                             ]
                                         }

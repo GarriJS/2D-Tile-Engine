@@ -60,6 +60,16 @@ namespace LevelEditor.Scenes.Services.Contracts
 		/// <returns>A value indicating whether the scene was saved or not.</returns>
 		public bool SaveScene(Scene scene);
 
+		/// <summary>
+		/// Restores the scene editing controls.
+		/// </summary>
+		public void RestoreSceneEditControls();
+
+		/// <summary>
+		/// Unloads the current scene along with its editing user interface.
+		/// </summary>
+		public void UnloadCurrentScene();
+
         /// <summary>
         /// Sets the current scene.
         /// </summary>
