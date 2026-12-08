@@ -43,6 +43,7 @@ namespace Engine.Graphics.Services
 					FrameMinDuration = triggeredAnimationModel.FrameMinDuration,
 					FrameMaxDuration = triggeredAnimationModel.FrameMaxDuration,
 					ElaspedFrameDuration = 0,
+					RandomService = this._randomService,
 					Frames = frames,
 					RestingFrameIndex = triggeredAnimationModel.RestingFrameIndex,
 				},
@@ -53,6 +54,7 @@ namespace Engine.Graphics.Services
 					FrameMinDuration = animationModel.FrameMinDuration,
 					FrameMaxDuration = animationModel.FrameMaxDuration,
 					ElaspedFrameDuration = 0,
+					RandomService = this._randomService,
 					Frames = frames
 				}
 			};

@@ -11,7 +11,7 @@ namespace EngineTests.RunTime
 		{
             public int UpdateOrder { get; set; }
 
-            public void Update(GameTime gameTime, GameServiceContainer gameServices) { }
+            public void Update(GameTime gameTime) { }
         }
 
         private class SelfAddingUpdateable : IAmUpdateable
@@ -28,7 +28,7 @@ namespace EngineTests.RunTime
                 ToAdd = toAdd;
             }
 
-            public void Update(GameTime gt, GameServiceContainer services)
+            public void Update(GameTime gt)
             {
                 Manager.AddUpdateable(ToAdd);
             }
@@ -215,7 +215,7 @@ namespace EngineTests.RunTime
             manager.AddUpdateable(updateableMock.Object);
             manager.Update(new GameTime());
 
-            updateableMock.Verify(d => d.Update(It.IsAny<GameTime>(), game.Services), Times.Once);
+            updateableMock.Verify(d => d.Update(It.IsAny<GameTime>()), Times.Once);
         }
 
         [Fact]
@@ -240,7 +240,7 @@ namespace EngineTests.RunTime
 
             foreach (var mock in updateableMocks)
             {
-                mock.Verify(d => d.Update(It.IsAny<GameTime>(), game.Services), Times.Once);
+                mock.Verify(d => d.Update(It.IsAny<GameTime>()), Times.Once);
             }
         }
 
@@ -259,10 +259,10 @@ namespace EngineTests.RunTime
             manager.AddUpdateable(addingUpdateable);
 
             manager.Update(new GameTime());
-            newUpdateableMock.Verify(d => d.Update(It.IsAny<GameTime>(), game.Services), Times.Never);
+            newUpdateableMock.Verify(d => d.Update(It.IsAny<GameTime>()), Times.Never);
 
             manager.Update(new GameTime());
-            newUpdateableMock.Verify(d => d.Update(It.IsAny<GameTime>(), game.Services), Times.Once);
+            newUpdateableMock.Verify(d => d.Update(It.IsAny<GameTime>()), Times.Once);
         }
 
         [Fact]
@@ -275,12 +275,12 @@ namespace EngineTests.RunTime
 
             var drawable1 = new Mock<IAmUpdateable>();
             drawable1.SetupGet(d => d.UpdateOrder).Returns(1);
-            drawable1.Setup(d => d.Update(It.IsAny<GameTime>(), game.Services))
+            drawable1.Setup(d => d.Update(It.IsAny<GameTime>()))
                      .Callback(() => callOrder.Add(1));
 
             var drawable2 = new Mock<IAmUpdateable>();
             drawable2.SetupGet(d => d.UpdateOrder).Returns(2);
-            drawable2.Setup(d => d.Update(It.IsAny<GameTime>(), game.Services))
+            drawable2.Setup(d => d.Update(It.IsAny<GameTime>()))
                      .Callback(() => callOrder.Add(2));
 
             manager.AddUpdateable(drawable2.Object);

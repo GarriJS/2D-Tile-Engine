@@ -4,6 +4,7 @@ using Engine.DiskModels.Drawing.Abstract;
 using Engine.DiskModels.Drawing.Comparers;
 using Engine.Physics.Models;
 using Engine.Physics.Models.Contracts;
+using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
@@ -67,11 +68,11 @@ namespace Common.Tiling.Models
 		/// Draws the drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
-		public void Draw(GameTime gameTime, GameServiceContainer gameServices)
+		/// <param name="drawContext">The draw context.</param>
+		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
 			foreach (var tileMapLayer in this._tileMapLayers.Values)
-				tileMapLayer.Draw(gameTime, gameServices, this.Position.Coordinates, Color.White);
+				tileMapLayer.Draw(gameTime, drawContext, this.Position.Coordinates, Color.White);
 		}
 
 		/// <summary>

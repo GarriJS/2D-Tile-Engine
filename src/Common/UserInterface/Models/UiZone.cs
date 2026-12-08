@@ -8,8 +8,8 @@ using Engine.Graphics.Models.Contracts;
 using Engine.Physics.Models;
 using Engine.Physics.Models.Contracts;
 using Engine.Physics.Models.SubAreas;
+using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
-using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -111,41 +111,39 @@ namespace Common.UserInterface.Models
 		/// Draws the drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
-		public void Draw(GameTime gameTime, GameServiceContainer gameServices)
+		/// <param name="drawContext">The draw context.</param>
+		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
-			var drawingService = gameServices.GetService<IDrawingService>();
-
 			if (this.ScrollState?.ScrollRenderTarget is not null)
 			{
 				var sourceRectangle = this.ScrollState.GetSourceRectanlge();
-				drawingService.Draw(this.ScrollState.ScrollRenderTarget, this.Position.Coordinates, sourceRectangle, Color.White); 
-				this.ScrollState.Draw(gameTime, gameServices, this.Position.Coordinates, Color.White);
+				drawContext.DrawingService.Draw(this.ScrollState.ScrollRenderTarget, this.Position.Coordinates, sourceRectangle, Color.White); 
+				this.ScrollState.Draw(gameTime, drawContext, this.Position.Coordinates, Color.White);
 			}
 			else
-				this.DrawContents(gameTime, gameServices, this.Position.Coordinates, Color.White);
+				this.DrawContents(gameTime, drawContext, this.Position.Coordinates, Color.White);
 		}
 
 		/// <summary>
 		/// Draws the contents.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		private void DrawContents(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Color color, Vector2 offset = default)
+		private void DrawContents(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
-			this.Graphic?.Draw(gameTime, gameServices, coordinates, color, offset);
+			this.Graphic?.Draw(gameTime, drawContext, coordinates, color, offset);
 
 			if (true == this.ResetCalculateCachedOffsets)
 			{
-				this.RefreshLayoutCache(gameTime, gameServices);
+				this.RefreshLayoutCache(gameTime);
                 this.UpdateZoneOffsets();
 			}
 
 			foreach (var block in this._blocks)
-				block.Draw(gameTime, gameServices, coordinates, color, offset);
+				block.Draw(gameTime, drawContext, coordinates, color, offset);
 		}
 
 		/// <summary>
@@ -172,22 +170,20 @@ namespace Common.UserInterface.Models
 		/// Does the prerender.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game service.</param>
-		public void PreRender(GameTime gameTime, GameServiceContainer gameServices)
+		/// <param name="drawContext">The draw context.</param>
+		public void PreRender(GameTime gameTime, DrawContext drawContext)
 		{
 			var subPrerenders = this._blocks.Where(e => true == e.ShouldPreRender())
 										    .ToArray();
 
 			foreach (var subPrerender in subPrerenders)
-				subPrerender.PreRender(gameTime, gameServices, default, Color.White);
+				subPrerender.PreRender(gameTime, drawContext, default, Color.White);
 
 			if ((this.ScrollState is null) ||
 				(true == this.ScrollState.DisableScrolling))
 				return;
 
-			var graphicDeviceService = gameServices.GetService<IGraphicsDeviceService>();
-			var device = graphicDeviceService.GraphicsDevice;
-			var drawingService = gameServices.GetService<IDrawingService>();
+			var device = drawContext.GraphicsDeviceService.GraphicsDevice;
 			var contentHeight = this._blocks.Sum(e => e.TotalHeight);
 
 			if ((this.ScrollState.ScrollRenderTarget is null) ||
@@ -201,11 +197,11 @@ namespace Common.UserInterface.Models
 			var previousTargets = device.GetRenderTargets();
 			device.SetRenderTarget(this.ScrollState.ScrollRenderTarget);
 			device.Clear(Color.Transparent);
-			drawingService.BeginDraw();
+			drawContext.DrawingService.BeginDraw();
 
-			this.DrawContents(gameTime, gameServices, default, Color.White);
+			this.DrawContents(gameTime, drawContext, default, Color.White);
 
-			drawingService.EndDraw();
+			drawContext.DrawingService.EndDraw();
 			device.SetRenderTargets(previousTargets);
 		}
 
@@ -230,13 +226,12 @@ namespace Common.UserInterface.Models
         /// Refreshes the layout caches.
         /// </summary>
 		/// <param name="gameTime">The game time.</param>
-        /// <param name="gameServices">The game services.</param>
-        public void RefreshLayoutCache(GameTime gameTime, GameServiceContainer gameServices)
+        public void RefreshLayoutCache(GameTime gameTime)
 		{
             this._blocks.RemoveAll(e => 0 == e._rows.Count);
 
             foreach (var block in this._blocks)
-				block.RefreshLayoutCache(gameTime, gameServices, this.Area.Width, this.Area.Height);
+				block.RefreshLayoutCache(gameTime, this.Area.Width, this.Area.Height);
 		}
 
 		/// <summary>
@@ -318,8 +313,8 @@ namespace Common.UserInterface.Models
 		/// Draws the debug drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
-		public void DrawDebug(GameTime gameTime, GameServiceContainer gameServices)
+		/// <param name="drawContext">The draw context.</param>
+		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
 		{
 			var offset = new Vector2
 			{
@@ -328,9 +323,9 @@ namespace Common.UserInterface.Models
 			};
 
 			foreach (var block in this._blocks)
-				block.DrawDebug(gameTime, gameServices, this.Position.Coordinates, Color.MonoGameOrange, offset);
+				block.DrawDebug(gameTime, drawContext, this.Position.Coordinates, Color.MonoGameOrange, offset);
 
-			this.Area.Draw(gameTime, gameServices, Color.MonoGameOrange);
+			this.Area.Draw(gameTime, drawContext, Color.MonoGameOrange);
 		}
 
 		/// <summary>

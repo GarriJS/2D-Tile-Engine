@@ -12,6 +12,7 @@ using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Physics.Models;
 using Engine.Physics.Models.SubAreas;
+using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;
 using System;
@@ -25,6 +26,16 @@ namespace Common.UserInterface.Models
     /// </summary>
     sealed public class UiRow : IAmSubDrawable, IAmDebugSubDrawable, IHaveAHoverCursor, ICanBeHovered, IDisposable
     {
+		/// <summary>
+		/// Gets the ui element service.
+		/// </summary>
+		required public IUiElementService UiElementService { private get; init; }
+
+		/// <summary>
+		/// Gets the ui screen service.
+		/// </summary>
+		required public IUiScreenService UiScreenService { private get; init; }
+
         /// <summary>
         /// Gets or sets user interface layout cache.
         /// </summary>
@@ -133,11 +144,11 @@ namespace Common.UserInterface.Models
         /// Draws the sub drawable.
         /// </summary>
         /// <param name="gameTime">The game time.</param>
-        /// <param name="gameServices">The game services.</param>
+        /// <param name="drawContext">The draw context.</param>
         /// <param name="coordinates">The coordinates.</param>
         /// <param name="color">The color.</param>
         /// <param name="offset">The offset.</param>
-        public void Draw(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Color color, Vector2 offset = default)
+        public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
         {
             var marginGraphicOffset = this.ExtendBackgroundToMargin ?
                 new Vector2
@@ -148,20 +159,19 @@ namespace Common.UserInterface.Models
                 default;
             var graphicOffset = offset + (this.UiLayoutCache?.Offset ?? default);
             var backgroundOffset = graphicOffset + marginGraphicOffset;
-            this.Graphic?.Draw(gameTime, gameServices, coordinates, color, backgroundOffset);
+            this.Graphic?.Draw(gameTime, drawContext, coordinates, color, backgroundOffset);
 
             foreach (var element in this._elements ?? [])
-                element.Draw(gameTime, gameServices, coordinates, color, graphicOffset);
+                element.Draw(gameTime, drawContext, coordinates, color, graphicOffset);
         }
 
         /// <summary>
         /// Refreshes the layout cache.
         /// </summary>
         /// <param name="gameTime">The game time.</param>
-        /// <param name="gameServices">The game services.</param>
         /// <param name="availableWidth">The available width.</param>
         /// <param name="availabelHeight">The available height.</param>
-        public void RefreshLayoutCache(GameTime gameTime, GameServiceContainer gameServices, float availableWidth, float availabelHeight)
+        public void RefreshLayoutCache(GameTime gameTime, float availableWidth, float availabelHeight)
         {
             var fixedSizedWidth = this._elements.Where(e => e.IsFlexWidth).Sum(e => e.TotalWidth);
             var fixedSizedHeight = this._elements.Where(e => e.IsFlexHeight).Sum(e => e.TotalHeight);
@@ -180,17 +190,16 @@ namespace Common.UserInterface.Models
                     Height = 0 + this.Margin.TopMargin + this.Margin.BottomMargin
                 }
             };
-            this.UpdateElementSize(gameTime, gameServices, availableWidth, availabelHeight);
+            this.UpdateElementSize(gameTime, availableWidth, availabelHeight);
         }
 
         /// <summary>
         /// Updates the element size.
         /// </summary>
         /// <param name="gameTime">The game time.</param>
-        /// <param name="gameServices">The game services.</param>
         /// <param name="availableWidth">The available width.</param>
         /// <param name="availabelHeight">The available height.</param>
-        private void UpdateElementSize(GameTime gameTime, GameServiceContainer gameServices, float availableWidth, float availabelHeight)
+        private void UpdateElementSize(GameTime gameTime, float availableWidth, float availabelHeight)
         {
             if ((null == this.UiLayoutCache) ||
                 (0 == this._elements.Count))
@@ -198,15 +207,13 @@ namespace Common.UserInterface.Models
 
             availableWidth -= this.Margin.LeftMargin + this.Margin.RightMargin;
             availabelHeight -= this.Margin.TopMargin + this.Margin.BottomMargin;
-            var uiElementService = gameServices.GetService<IUiElementService>();
-            var uiScreenService = gameServices.GetService<IUiScreenService>();
             var flexWidthElements = this._elements.Where(e => true == UiGroupService._dynamicSizedTypes.Contains(e.HorizontalSizeType)).ToList();
             var flexHeightElements = this._elements.Where(e => true == UiGroupService._dynamicSizedTypes.Contains(e.VerticalSizeType)).ToList();
 
             if (0 != flexWidthElements.Count)
             {
                 var flexWidth = availableWidth - this.UiLayoutCache.FixedSizedWidth / flexWidthElements.Count;
-                var minWidth = uiScreenService.ScreenZoneSize.Width * ElementSizesScalars.ExtraSmall.X;
+                var minWidth = this.UiScreenService.ScreenZoneSize.Width * ElementSizesScalars.ExtraSmall.X;
 
                 if (flexWidth < minWidth)
                 {
@@ -215,13 +222,13 @@ namespace Common.UserInterface.Models
                 }
 
                 foreach (var element in flexWidthElements)
-                    uiElementService.UpdateElementWidth(element, flexWidth);
+                    this.UiElementService.UpdateElementWidth(element, flexWidth);
             }
 
             if (0 != flexHeightElements.Count)
             {
                 var flexHeight = availabelHeight - this.UiLayoutCache.FixedSizedHeight / flexHeightElements.Count;
-                var minHeight = uiScreenService.ScreenZoneSize.Height * ElementSizesScalars.ExtraSmall.Y;
+                var minHeight = this.UiScreenService.ScreenZoneSize.Height * ElementSizesScalars.ExtraSmall.Y;
 
                 if (flexHeight < minHeight)
                 {
@@ -230,7 +237,7 @@ namespace Common.UserInterface.Models
                 }
 
                 foreach (var element in flexHeightElements)
-                    uiElementService.UpdateElementHeight(element, flexHeight);
+                    this.UiElementService.UpdateElementHeight(element, flexHeight);
             }
 
             var insideWidth = 0f;
@@ -246,16 +253,15 @@ namespace Common.UserInterface.Models
             else
                 insideHeight = this._elements.Max(e => e.TotalHeight);
 
-            this.UpdateRowArea(gameServices, insideWidth, insideHeight);
+            this.UpdateRowArea(insideWidth, insideHeight);
         }
 
         /// <summary>
         /// Updates the row area.
         /// </summary>
-        /// <param name="gameServices">The game service.</param>
         /// <param name="insideWidth">The inside width.</param>
         /// <param name="insideHeight">The inside height.</param>
-        private void UpdateRowArea(GameServiceContainer gameServices, float insideWidth, float insideHeight)
+        private void UpdateRowArea(float insideWidth, float insideHeight)
         {
             this.UiLayoutCache.InsideArea = new SubArea
             {
@@ -352,18 +358,18 @@ namespace Common.UserInterface.Models
         /// Draws the debug drawable.
         /// </summary>
         /// <param name="gameTime">The game time.</param>
-        /// <param name="gameServices">The game services.</param>
+        /// <param name="drawContext">The draw context.</param>
         /// <param name="coordinates">The coordinates.</param>
         /// <param name="color">The color.</param>
         /// <param name="offset">The offset.</param>
-        public void DrawDebug(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Color color, Vector2 offset = default)
+        public void DrawDebug(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
         {
             var graphicOffset = offset + (this.UiLayoutCache?.Offset ?? default);
 
             foreach (var element in this._elements)
-                element.DrawDebug(gameTime, gameServices, coordinates, color, graphicOffset);
+                element.DrawDebug(gameTime, drawContext, coordinates, color, graphicOffset);
 
-            this.UiLayoutCache?.TotalArea.Draw(gameTime, gameServices, coordinates, color, graphicOffset);
+            this.UiLayoutCache?.TotalArea.Draw(gameTime, drawContext, coordinates, color, graphicOffset);
         }
 
         /// <summary>

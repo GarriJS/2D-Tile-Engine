@@ -58,8 +58,8 @@ namespace Engine.Debugging.Models
 		/// Draws the drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
-		public void Draw(GameTime gameTime, GameServiceContainer gameServices)
+		/// <param name="drawContext">The draw context.</param>
+		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
 			foreach (var kvp in this.RunTimeCollection._activeModels)
 			{
@@ -70,7 +70,7 @@ namespace Engine.Debugging.Models
 					if (true == this.RunTimeCollection._pendingRemovals.Contains(drawable))
 						continue;
 
-					drawable.DrawDebug(gameTime, gameServices);
+					drawable.DrawDebug(gameTime, drawContext);
 				}
 
 				this.RunTimeCollection.ResolvePendingModels();

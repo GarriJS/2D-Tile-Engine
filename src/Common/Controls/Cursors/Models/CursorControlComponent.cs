@@ -155,17 +155,17 @@ namespace Common.Controls.Cursors.Models
 		{
 			if (false == this.HoverCursorActive)
 			{
-				this.PrimaryCursor.Update(gameTime, this._gameServices);
+				this.PrimaryCursor.Update(gameTime);
 
 				foreach (var cursor in this._secondaryCursors)
-					cursor.Update(gameTime, this._gameServices);
+					cursor.Update(gameTime);
 			}
 			else
 			{
-				this.PrimaryHoverCursor.Update(gameTime, this._gameServices);
+				this.PrimaryHoverCursor.Update(gameTime);
 
 				foreach (var hoverCursor in this._secondaryHoverCursors)
-					hoverCursor.Update(gameTime, this._gameServices);
+					hoverCursor.Update(gameTime);
 			}
 		}
 

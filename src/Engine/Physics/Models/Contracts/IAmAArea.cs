@@ -1,4 +1,5 @@
 ﻿using Engine.Physics.Models.SubAreas;
+using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 
 namespace Engine.Physics.Models.Contracts
@@ -44,9 +45,9 @@ namespace Engine.Physics.Models.Contracts
 		/// Draws the sub drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		public void Draw(GameTime gameTime, GameServiceContainer gameServices, Color color, Vector2 offset = default);
+		public void Draw(GameTime gameTime, DrawContext drawContext, Color color, Vector2 offset = default);
 	}
 }

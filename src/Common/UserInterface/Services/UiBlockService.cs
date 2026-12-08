@@ -63,6 +63,7 @@ namespace Common.UserInterface.Services
 			var scrollState = this._scrollStateService.GetScrollStateFromModel(uiBlockModel.ScrollStateModel);
 			var result = new UiBlock
 			{
+				UiRowService = this._uiRowService,
 				Name = uiBlockModel.Name,
 				ResizeTexture = uiBlockModel.ResizeTexture,
 				FlexRows = uiBlockModel.FlexRows,

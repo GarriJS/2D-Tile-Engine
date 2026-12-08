@@ -1,6 +1,7 @@
 ﻿using Common.UserInterface.Models.Elements.Abstract;
 using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
+using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 
 namespace Common.UserInterface.Models.Elements
@@ -24,14 +25,14 @@ namespace Common.UserInterface.Models.Elements
 		/// Draws the sub drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		override public void Draw(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Color color, Vector2 offset = default)
+		override public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			var graphicOffset = offset + (this.CachedOffset ?? default);
-			this.Graphic?.Draw(gameTime, gameServices, coordinates, color, graphicOffset);
+			this.Graphic?.Draw(gameTime, drawContext, coordinates, color, graphicOffset);
 			
 			if (this.GraphicText is not null)
 			{
@@ -42,7 +43,7 @@ namespace Common.UserInterface.Models.Elements
 					Y = (this.SubArea.Height - textDimensions.Y) / 2f
 				};
 				var graphicTextOffset = graphicOffset + centeredOffset;
-				this.GraphicText.Write(gameTime, gameServices, coordinates, graphicTextOffset);
+				this.GraphicText.Write(gameTime, drawContext, coordinates, graphicTextOffset);
 			}
 		}
 

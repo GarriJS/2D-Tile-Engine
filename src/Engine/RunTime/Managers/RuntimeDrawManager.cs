@@ -82,8 +82,8 @@ namespace Engine.RunTime.Managers
 		/// <param name="gameTime">The game time.</param>
 		override public void Draw(GameTime gameTime)
 		{
-			var drawingService = this.Game.Services.GetService<IDrawingService>();
-			drawingService.BeginDraw();
+			var drawContext = this.Game.Services.GetService<DrawContext>();
+			drawContext.DrawingService.BeginDraw();
 
 			foreach (var kvp in this._runTimeCollection._activeModels)
 			{
@@ -94,7 +94,7 @@ namespace Engine.RunTime.Managers
 					if (true == this._runTimeCollection._pendingRemovals.Contains(drawable))
 						continue;
 
-					drawable.Draw(gameTime, this.Game.Services);
+					drawable.Draw(gameTime, drawContext);
 				}
 
 				this._runTimeCollection.ResolvePendingModels();
@@ -102,7 +102,7 @@ namespace Engine.RunTime.Managers
 			}
 
 			base.Draw(gameTime);
-			drawingService.EndDraw(); 
+			drawContext.DrawingService.EndDraw(); 
 			this._runTimeCollection.ResolvePendingLists();
 		}
 	}

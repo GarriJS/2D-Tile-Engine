@@ -6,6 +6,7 @@ using Common.UserInterface.Models.Contracts;
 using Common.UserInterface.Services;
 using Engine.Graphics.Models.Contracts;
 using Engine.Physics.Models.SubAreas;
+using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 
 namespace Common.UserInterface.Models.Elements.Abstract
@@ -117,24 +118,24 @@ namespace Common.UserInterface.Models.Elements.Abstract
 		/// Draws the sub drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		abstract public void Draw(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Color color, Vector2 offset = default);
+		abstract public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default);
 
 		/// <summary>
 		/// Draws the debug drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		virtual public void DrawDebug(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Color color, Vector2 offset = default)
+		virtual public void DrawDebug(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			var graphicOffset = offset + (this.CachedOffset ?? default);
-			this.SubArea.Draw(gameTime, gameServices, coordinates, color, graphicOffset);
+			this.SubArea.Draw(gameTime, drawContext, coordinates, color, graphicOffset);
 		}
 
 		/// <summary>

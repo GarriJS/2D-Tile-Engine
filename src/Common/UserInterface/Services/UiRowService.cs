@@ -23,12 +23,14 @@ namespace Common.UserInterface.Services
     /// <param name="imageService">The image service.</param>
     /// <param name="cursorService">The cursor service.</param>
     /// <param name="uiMarginService">The ui margin service.</param>
-    sealed public class UiRowService(IUiElementService uiElementService, IImageService imageService, ICursorService cursorService, IUiMarginService uiMarginService) : IUiRowService
+    /// <param name="uiScreenService">The ui screen service.</param>
+    sealed public class UiRowService(IUiElementService uiElementService, IImageService imageService, ICursorService cursorService, IUiMarginService uiMarginService, IUiScreenService uiScreenService) : IUiRowService
     {
 		readonly private IUiElementService _uiElementService = uiElementService;
 		readonly private IImageService _imageService = imageService;
 		readonly private ICursorService _cursorService = cursorService;
 		readonly private IUiMarginService _uiMarginService = uiMarginService;
+		readonly private IUiScreenService _uiScreenService = uiScreenService;
 
         /// <summary>
         /// Gets the user interface row.
@@ -61,6 +63,8 @@ namespace Common.UserInterface.Services
 
             var result = new UiRow
             {
+                UiElementService = this._uiElementService,
+                UiScreenService = this._uiScreenService,
                 Name = uiRowModel.Name,
                 ResizeTexture = uiRowModel.ResizeTexture,
                 ExtendBackgroundToMargin = uiRowModel.ExtendBackgroundToMargin,
@@ -101,6 +105,8 @@ namespace Common.UserInterface.Services
                 { 
                     var newRow = new UiRow
                     {
+                        UiElementService = this._uiElementService,
+                        UiScreenService = this._uiScreenService,
                         Name = $"{uiRow.Name}_{rows.Count + 1}",
                         ResizeTexture = uiRow.ResizeTexture,
                         ExtendBackgroundToMargin = uiRow.ExtendBackgroundToMargin,
@@ -123,6 +129,8 @@ namespace Common.UserInterface.Services
             {
                 var lastRow = new UiRow
                 {
+                    UiElementService = this._uiElementService,
+                    UiScreenService = this._uiScreenService,
                     Name = $"{uiRow.Name}_{rows.Count + 1}",
                     ResizeTexture = uiRow.ResizeTexture,
                     ExtendBackgroundToMargin = uiRow.ExtendBackgroundToMargin,

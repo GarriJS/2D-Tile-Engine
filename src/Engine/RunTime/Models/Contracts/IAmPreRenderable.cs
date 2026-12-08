@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using Engine.RunTime.Models;
+using Microsoft.Xna.Framework;
 
 namespace Engine.RunTime.Models.Contracts
 {
@@ -17,7 +18,7 @@ namespace Engine.RunTime.Models.Contracts
 		/// Does the prerender.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game service.</param>
-		public void PreRender(GameTime gameTime, GameServiceContainer gameServices);
+		/// <param name="drawContext">The draw context.</param>
+		public void PreRender(GameTime gameTime, DrawContext drawContext);
 	}
 }

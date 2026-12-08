@@ -2,6 +2,7 @@
 using Engine.Core.Constants;
 using Engine.Graphics.Models.Contracts;
 using Engine.Physics.Models.SubAreas;
+using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;
 
@@ -36,18 +37,18 @@ namespace Common.Tiling.Models
 		/// Draws the sub drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		public void Draw(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Color color, Vector2 offset = default)
+		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			var tileOffset = offset + new Vector2
 			{
 				X = this.Column * TileConstants.TILE_SIZE,
 				Y = this.Row * TileConstants.TILE_SIZE
 			};
-			this.Graphic?.Draw(gameTime, gameServices, coordinates, color, tileOffset);
+			this.Graphic?.Draw(gameTime, drawContext, coordinates, color, tileOffset);
 		}
 
 		/// <summary>

@@ -1,5 +1,6 @@
 ﻿using Engine.Graphics.Models.Contracts;
 using Engine.Physics.Models;
+using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;
 using System;
@@ -50,18 +51,17 @@ namespace Common.Controls.Cursors.Models
 		/// Draws the sub drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>\
-		public void Draw(GameTime gameTime, GameServiceContainer gameServices)
+		/// <param name="drawContext">The draw context.</param>\
+		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
-			this.Graphic.Draw(gameTime, gameServices, this.Position.Coordinates, Color.White, this.Offset);
+			this.Graphic.Draw(gameTime, drawContext, this.Position.Coordinates, Color.White, this.Offset);
 		}
 
         /// <summary>
         /// Updates the updateable.
         /// </summary>
         /// <param name="gameTime">The game time.</param>
-        /// <param name="gameServices">The game services.</param>
-        public void Update(GameTime gameTime, GameServiceContainer gameServices)
+        public void Update(GameTime gameTime)
         {
 			this.CursorUpdater?.Invoke(this, gameTime);
         }
