@@ -32,6 +32,14 @@ namespace Common.UserInterface.Services.Contracts
 		/// <param name="uiZone">The user interface zone.</param>
 		public void AddUserInterfaceZoneToUserInterfaceGroup(int visibilityGroupId, UiZone uiZone);
 
+        /// <summary>
+        /// Tries to unload the user interface zones by name.
+        /// </summary>
+        /// <param name="uiZoneName">The name of the user interface zone.</param>
+        /// <param name="inActiveGroupOnly">Indicates whether to unload only from the active user interface group.</param>
+        /// <returns>A value indicating whether the user interface zones were successfully unloaded.</returns>
+        public bool TryUnloadUserInterfaceZonesByName(string uiZoneName, bool inActiveGroupOnly);
+
 		/// <summary>
 		/// Toggles the user interface group visibility.
 		/// </summary>

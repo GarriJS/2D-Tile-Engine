@@ -1,5 +1,4 @@
 ﻿using Engine.Core.State.Contracts;
-using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 
@@ -8,14 +7,8 @@ namespace Engine.Core.State
 	/// <summary>
 	/// Represents a game state service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a new instance of the game state service.
-	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class GameStateService(GameServiceContainer gameServices) : IGameStateService
+	sealed public class GameStateService : IGameStateService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
-
 		/// <summary>
 		/// Gets or sets a value describing whether the engine should launch in debug mode.
 		/// </summary>

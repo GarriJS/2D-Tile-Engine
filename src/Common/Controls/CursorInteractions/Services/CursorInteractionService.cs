@@ -8,14 +8,8 @@ namespace Common.Controls.CursorInteractions.Services
 	/// <summary>
 	/// Represents a cursor interaction service.
 	/// </summary>   
-	/// <remarks>
-	/// Initializes the cursor interaction service.
-	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class CursorInteractionService(GameServiceContainer gameServices) : ICursorInteractionService
+	sealed public class CursorInteractionService : ICursorInteractionService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
-
 		/// <summary>
 		/// Gets the hover configuration.
 		/// </summary>

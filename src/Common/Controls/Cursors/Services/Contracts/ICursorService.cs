@@ -1,5 +1,4 @@
-﻿using Common.Controls.CursorInteractions.Models;
-using Common.Controls.Cursors.Models;
+﻿using Common.Controls.Cursors.Models;
 using Common.DiskModels.Controls;
 using Engine.Core.Contracts;
 using System.Collections.Generic;
@@ -29,11 +28,5 @@ namespace Common.Controls.Cursors.Services.Contracts
 		/// <param name="drawLayerOffset">The draw layer offset.</param>
 		/// <returns>The cursor.</returns>
 		public Cursor GetCursorFromModel(CursorModel cursorModel, bool addCursor = false, byte drawLayerOffset = 0);
-
-		/// <summary>
-		/// Gets the cursor hover state.
-		/// </summary>
-		/// <returns>The hover state.</returns>
-		public HoverState GetCursorHoverState();
 	}
 }

@@ -32,9 +32,9 @@ namespace LevelEditor.Scenes.Services
 
         public void ProcessUnloadUiZoneButtonClickEvent(CursorInteraction cursorInteraction)
         {
-            var uiZoneService = this._gameServices.GetService<IUiZoneService>();
+            var uiGroupService = this._gameServices.GetService<IUiGroupService>();
 
-            uiZoneService.TryUnloadUserInterfaceZonesByName("Create Level Zone", inActiveGroupOnly: false);
+            uiGroupService.TryUnloadUserInterfaceZonesByName("Create Level Zone", inActiveGroupOnly: false);
         }
 
         /// <summary>

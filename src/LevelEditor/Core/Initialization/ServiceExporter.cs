@@ -1,4 +1,5 @@
-﻿using LevelEditor.Scenes.Services;
+﻿using LevelEditor.Scenes.Models;
+using LevelEditor.Scenes.Services;
 using LevelEditor.Scenes.Services.Contracts;
 using LevelEditor.Spritesheets.Services;
 using LevelEditor.Spritesheets.Services.Contracts;
@@ -21,6 +22,7 @@ namespace LevelEditor.Core.Initialization
 		{
 			return
 			[
+				(typeof(EditorState), new EditorState()),
 				(typeof(ISpritesheetButtonService), new SpritesheetButtonService(game.Services)),
 				(typeof(ISceneEditService), new SceneEditService(game.Services)),
                 (typeof(ISceneCursorInteractionService), new SceneCursorInteractionService(game.Services))
