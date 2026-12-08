@@ -31,10 +31,22 @@ namespace LevelEditor.Scenes.Services.Contracts
 		public UiZone GetTileGridUserInterfaceZone();
 
 		/// <summary>
-		/// Gets the saved tile map user interface rows.
+		/// Gets the saved levels zone, listing the tile maps currently on disk.
 		/// </summary>
-		/// <returns>The saved tile map user interface rows.</returns>
-		public UiRowModel[] GetSavedTileMapUserInterfaceRows();
+		/// <returns>The user interface zone model.</returns>
+		public UiZoneModel GetSavedLevelsZoneModel();
+
+		/// <summary>
+		/// Rebuilds the saved levels zone.
+		/// </summary>
+		public void RefreshSavedLevelsZone();
+
+		/// <summary>
+		/// Determines whether a tile map has been saved under the name.
+		/// </summary>
+		/// <param name="tileMapName">The tile map name.</param>
+		/// <returns>A value indicating whether the tile map exists.</returns>
+		public bool SavedTileMapExists(string tileMapName);
 
 		/// <summary>
 		/// Creates a new scene.

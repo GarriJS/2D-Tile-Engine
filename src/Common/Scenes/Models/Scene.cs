@@ -16,5 +16,10 @@ namespace Common.Scenes.Models
 		/// Gets or sets the tile map.
 		/// </summary>
 		required public TileMap TileMap { get; set; }
+
+		/// <summary>
+		/// Gets or sets the name the tile map was loaded from or last saved as, if it has been.
+		/// </summary>
+		public string SavedTileMapName { get; set; }
 	}
 }

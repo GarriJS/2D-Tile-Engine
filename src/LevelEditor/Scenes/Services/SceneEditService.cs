@@ -31,6 +31,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Text.Json;
 
 namespace LevelEditor.Scenes.Services
@@ -127,10 +128,64 @@ namespace LevelEditor.Scenes.Services
         }
 
         /// <summary>
+        /// Gets the saved levels zone, listing the tile maps currently on disk.
+        /// </summary>
+        /// <returns>The user interface zone model.</returns>
+        public UiZoneModel GetSavedLevelsZoneModel()
+        {
+            var header = LevelEditorUiFactory.PanelRow(
+                "Levels Header",
+                UiHorizontalJustificationType.Center,
+                LevelEditorUiFactory.Label("Saved Levels Element", "Saved Levels"));
+            header.ExtendBackgroundToMargin = true;
+            header.Margin = new UiMarginModel { TopMargin = 10, BottomMargin = 10 };
+            header.HoverCursorName = CommonCursorNames.BasicCursorName;
+
+            return new UiZoneModel
+            {
+                Name = "Saved Levels Zone",
+                UiZonePositionType = UiZonePositionType.Row3Col1,
+                BackgroundTexture = null,
+                VerticalJustificationType = UiVerticalJustificationType.Bottom,
+                HoverCursorName = CommonCursorNames.BasicCursorName,
+                Blocks =
+                [
+                    new UiBlockModel
+                    {
+                        FlexRows = true,
+                        HorizontalJustificationType = UiHorizontalJustificationType.Left,
+                        Rows = [header, .. this.GetSavedTileMapUserInterfaceRows()]
+                    }
+                ]
+            };
+        }
+
+        /// <summary>
+        /// Rebuilds the saved levels zone.
+        /// </summary>
+        public void RefreshSavedLevelsZone()
+        {
+            var uiZone = this._uiZoneService.GetUiZoneFromModel(this.GetSavedLevelsZoneModel());
+            this._uiGroupService.AddUserInterfaceZoneToUserInterfaceGroup(visibilityGroupId: 1, uiZone);
+        }
+
+        /// <summary>
+        /// Determines whether a tile map has been saved under the name.
+        /// </summary>
+        /// <param name="tileMapName">The tile map name.</param>
+        /// <returns>A value indicating whether the tile map exists.</returns>
+        public bool SavedTileMapExists(string tileMapName)
+        {
+            var filePath = this._jsonService.GetJsonFilePath(ContentManagerParams.ContentManagerName, "TileMaps", tileMapName);
+
+            return File.Exists(filePath);
+        }
+
+        /// <summary>
         /// Gets the saved tile map user interface rows.
         /// </summary>
         /// <returns>The saved tile map user interface rows.</returns>
-        public UiRowModel[] GetSavedTileMapUserInterfaceRows()
+        private UiRowModel[] GetSavedTileMapUserInterfaceRows()
         {
             var savedTileMapNames = this.GetSavedTileMapNames();
             var uiRowModels = new UiRowModel[savedTileMapNames.Length];

@@ -128,19 +128,10 @@ namespace LevelEditor.Core.Initialization
 		static public IList<object> GetInitialUiModels(GameServiceContainer gameServices)
 		{
 			var sceneEditService = gameServices.GetService<ISceneEditService>();
-			var savedTileMapsRowModel = sceneEditService.GetSavedTileMapUserInterfaceRows();
 
 			var titleLabel = LevelEditorUiFactory.Label("Level Editor Label Element", "Level Editor", new UiMarginModel { LeftMargin = 10, RightMargin = 10 });
 			titleLabel.HoverCursorName = CommonCursorNames.BasicCursorName;
 			titleLabel.Graphic = LevelEditorUiFactory.PalletImage(PalletColors.Hex_C7CFDD);
-
-			var savedLevelsHeader = LevelEditorUiFactory.PanelRow(
-				"Levels Header",
-				UiHorizontalJustificationType.Center,
-				LevelEditorUiFactory.Label("Saved Levels Element", "Saved Levels"));
-			savedLevelsHeader.ExtendBackgroundToMargin = true;
-			savedLevelsHeader.Margin = new UiMarginModel { TopMargin = 10, BottomMargin = 10 };
-			savedLevelsHeader.HoverCursorName = CommonCursorNames.BasicCursorName;
 
 			return
 			[
@@ -175,23 +166,7 @@ namespace LevelEditor.Core.Initialization
 								}
 							]
 						},
-						new UiZoneModel
-						{
-							Name = "Saved Levels Zone",
-							UiZonePositionType = UiZonePositionType.Row3Col1,
-							BackgroundTexture = null,
-							VerticalJustificationType = UiVerticalJustificationType.Bottom,
-							HoverCursorName = CommonCursorNames.BasicCursorName,
-							Blocks =
-							[
-								new UiBlockModel
-								{
-									FlexRows = true,
-									HorizontalJustificationType = UiHorizontalJustificationType.Left,
-									Rows = [savedLevelsHeader, .. savedTileMapsRowModel]
-								}
-							]
-						},
+						sceneEditService.GetSavedLevelsZoneModel(),
 						new UiZoneModel
 						{
 							Name = "Create Level Zone",
