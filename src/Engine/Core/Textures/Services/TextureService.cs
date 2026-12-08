@@ -13,10 +13,10 @@ namespace Engine.Core.Textures.Services
 	/// <remarks>
 	/// Initializes a new instance of the texture service.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class TextureService(GameServiceContainer gameServices) : ITextureService
+	/// <param name="graphicsDeviceService">The graphics device service.</param>
+	sealed public class TextureService(IGraphicsDeviceService graphicsDeviceService) : ITextureService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
 
 		/// <summary>
 		/// Gets the debug texture.
@@ -88,7 +88,6 @@ namespace Engine.Core.Textures.Services
 		/// <returns>The extended texture.</returns>
 		public Texture2D ExtendTexture(Color[] textureData, int sourceTextureWidth, int sourceTextureHeight, int extendAmount)
 		{
-			var graphicsDeviceService = this._gameServices.GetService<IGraphicsDeviceService>();
 			var extendedWidth = sourceTextureWidth + (extendAmount * 2);
 			var extendedHeight = sourceTextureHeight + (extendAmount * 2);
 			var extendedTextureData = new Color[extendedWidth * extendedHeight];
@@ -153,7 +152,7 @@ namespace Engine.Core.Textures.Services
 				}
 			}
 
-			var extendedTexture = new Texture2D(graphicsDeviceService.GraphicsDevice, extendedWidth, extendedHeight);
+			var extendedTexture = new Texture2D(this._graphicsDeviceService.GraphicsDevice, extendedWidth, extendedHeight);
 			extendedTexture.SetData(extendedTextureData);
 
 			return extendedTexture;
@@ -240,8 +239,7 @@ namespace Engine.Core.Textures.Services
 		/// <returns>The debug texture.</returns>
 		private Texture2D GetDebugTexture()
 		{
-			var graphicsDeviceService = this._gameServices.GetService<IGraphicsDeviceService>();
-			var texture = new Texture2D(graphicsDeviceService.GraphicsDevice, 1, 1);
+			var texture = new Texture2D(this._graphicsDeviceService.GraphicsDevice, 1, 1);
 			Color[] colorData = [ Color.MonoGameOrange ];
 			texture.SetData(colorData);
 

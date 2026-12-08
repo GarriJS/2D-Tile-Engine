@@ -33,10 +33,30 @@ namespace Common.UserInterface.Services
 	/// <remarks>
 	/// Initializes the user interface element service.
 	/// </remarks>
-	/// <param name="gameServices">The game service.</param>
-	sealed public class UiElementService(GameServiceContainer gameServices) : IUiElementService
+	/// <param name="gameServices">The game services.</param>
+	/// <param name="functionService">The function service.</param>
+	/// <param name="graphicService">The graphic service.</param>
+	/// <param name="cursorService">The cursor service.</param>
+	/// <param name="uiMarginService">The ui margin service.</param>
+	/// <param name="graphicTextService">The graphic text service.</param>
+	/// <param name="cursorInteractionService">The cursor interaction service.</param>
+	/// <param name="animationService">The animation service.</param>
+	/// <param name="uiScreenService">The ui screen service.</param>
+	/// <param name="fontService">The font service.</param>
+	/// <param name="controlService">The control service.</param>
+	sealed public class UiElementService(GameServiceContainer gameServices, IFunctionService functionService, IGraphicService graphicService, ICursorService cursorService, IUiMarginService uiMarginService, IGraphicTextService graphicTextService, ICursorInteractionService cursorInteractionService, IAnimationService animationService, IUiScreenService uiScreenService, IFontService fontService, IControlService controlService) : IUiElementService
 	{
 		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IFunctionService _functionService = functionService;
+		readonly private IGraphicService _graphicService = graphicService;
+		readonly private ICursorService _cursorService = cursorService;
+		readonly private IUiMarginService _uiMarginService = uiMarginService;
+		readonly private IGraphicTextService _graphicTextService = graphicTextService;
+		readonly private ICursorInteractionService _cursorInteractionService = cursorInteractionService;
+		readonly private IAnimationService _animationService = animationService;
+		readonly private IUiScreenService _uiScreenService = uiScreenService;
+		readonly private IFontService _fontService = fontService;
+		readonly private IControlService _controlService = controlService;
 
 		/// <summary>
 		/// Gets the user interface element.
@@ -45,10 +65,6 @@ namespace Common.UserInterface.Services
 		/// <returns>The user interface element.</returns>
 		public IAmAUiElement GetUiElement(IAmAUiElementModel uiElementModel)
 		{
-			var graphicService = this._gameServices.GetService<IGraphicService>();
-			var functionService = this._gameServices.GetService<IFunctionService>();
-			var cursorInteractionService = this._gameServices.GetService<ICursorInteractionService>();
-			var cursorService = this._gameServices.GetService<ICursorService>();
 			var baseMembers = this.GetBaseElementMembers(uiElementModel);
 			IAmAUiElement uiElement = uiElementModel switch
 			{
@@ -68,10 +84,10 @@ namespace Common.UserInterface.Services
 			if (uiElement is ICanBeClicked clickableElement)
 				uiElement.BaseCursorConfiguration.AddPressSubscription(this.CheckForUiElementClick);
 
-			if (true == functionService.TryGetFunction<Action<CursorInteraction>>(uiElementModel.HoverEventName, out var hoverAction))
+			if (true == this._functionService.TryGetFunction<Action<CursorInteraction>>(uiElementModel.HoverEventName, out var hoverAction))
 				uiElement.BaseCursorConfiguration.AddHoverSubscription(hoverAction);
 
-			if (true == functionService.TryGetFunction<Action<CursorInteraction>>(uiElementModel.PressEventName, out var pressAction))
+			if (true == this._functionService.TryGetFunction<Action<CursorInteraction>>(uiElementModel.PressEventName, out var pressAction))
 				uiElement.BaseCursorConfiguration.AddPressSubscription(pressAction);
 
 			return uiElement;
@@ -87,18 +103,15 @@ namespace Common.UserInterface.Services
 			if (uiElementModel is null)
 				return null;
 
-			var graphicService = this._gameServices.GetService<IGraphicService>();
-			var cursorService = this._gameServices.GetService<ICursorService>();
-			var uiMarginService = this._gameServices.GetService<IUiMarginService>();
 			var result = new Dictionary<string, object>();
 			var area = this.GetElementArea(uiElementModel);
 			result["area"] = area;
-			var margin = uiMarginService.GetUiMarginFromModel(uiElementModel.Margin);
+			var margin = this._uiMarginService.GetUiMarginFromModel(uiElementModel.Margin);
 			result["margin"] = margin;
 
 			if (uiElementModel.Graphic is not null)
 			{
-				var graphic = graphicService.GetGraphicFromModel(uiElementModel.Graphic);
+				var graphic = this._graphicService.GetGraphicFromModel(uiElementModel.Graphic);
 
 				if ((true == uiElementModel.ResizeTexture) ||
 					(graphic is CompositeImage compositeImage))
@@ -115,7 +128,7 @@ namespace Common.UserInterface.Services
 			}
 
 			if ((false == string.IsNullOrEmpty(uiElementModel.HoverCursorName)) &&
-				(true == cursorService.Cursors.TryGetValue(uiElementModel.HoverCursorName, out var hoverCursor)))
+				(true == this._cursorService.Cursors.TryGetValue(uiElementModel.HoverCursorName, out var hoverCursor)))
 				result["hoverCursor"] = hoverCursor;
 
 			return result;
@@ -129,11 +142,9 @@ namespace Common.UserInterface.Services
 		/// <returns>The user interface text.</returns>
 		private UiText GetUiText(UiTextModel uiTextModel, Dictionary<string, object> baseElements)
 		{
-			var graphicTextService = this._gameServices.GetService<IGraphicTextService>();
-			var cursorInteractionService = this._gameServices.GetService<ICursorInteractionService>();
 			var area = baseElements.GetValueOrDefault("area") as SubArea;
-			var cursorConfiguration = cursorInteractionService.GetCursorConfiguration(area, null);
-			var simpleText = graphicTextService.GetSimpleTextFromModel(uiTextModel.Text);
+			var cursorConfiguration = this._cursorInteractionService.GetCursorConfiguration(area, null);
+			var simpleText = this._graphicTextService.GetSimpleTextFromModel(uiTextModel.Text);
 			var uiText = new UiText
 			{
 				Name = uiTextModel.Name,
@@ -158,9 +169,6 @@ namespace Common.UserInterface.Services
 		/// <returns>The user interface writable text.</returns>
 		private UiWritableText GetUiWritableText(UiWritableTextModel uiWritableTextModel, Dictionary<string, object> baseElements)
 		{
-			var graphicTextService = this._gameServices.GetService<IGraphicTextService>();
-			var cursorInteractionService = this._gameServices.GetService<ICursorInteractionService>();
-			var graphicService = this._gameServices.GetService<IGraphicService>();
 			var area = baseElements.GetValueOrDefault("area") as SubArea;
 			var clickableArea = new SubArea
 			{
@@ -172,10 +180,10 @@ namespace Common.UserInterface.Services
 				X = (area.Width - clickableArea.Width) / 2,
 				Y = (area.Height - clickableArea.Height) / 2
 			};
-			var cursorConfiguration = cursorInteractionService.GetCursorConfiguration(area, clickableArea, clickOffset: clickableOffset);
-			var writableText = graphicTextService.GetWritableTextFromModel(uiWritableTextModel.Text, (int)area.Width);
+			var cursorConfiguration = this._cursorInteractionService.GetCursorConfiguration(area, clickableArea, clickOffset: clickableOffset);
+			var writableText = this._graphicTextService.GetWritableTextFromModel(uiWritableTextModel.Text, (int)area.Width);
 			var graphic = baseElements.GetValueOrDefault("graphic") as IAmAGraphic;
-			var activeGraphic = graphicService.GetGraphicFromModel(uiWritableTextModel.ActiveGraphic);
+			var activeGraphic = this._graphicService.GetGraphicFromModel(uiWritableTextModel.ActiveGraphic);
 			activeGraphic.SetDrawDimensions(graphic.Dimensions);
 			var uiWritableText = new UiWritableText
 			{
@@ -205,12 +213,8 @@ namespace Common.UserInterface.Services
 		/// <returns>The user interface uiWritableText.</returns>
 		private UiButton GetUiButton(UiButtonModel uiButtonModel, Dictionary<string, object> baseElements)
 		{
-			var graphicTextService = this._gameServices.GetService<IGraphicTextService>();
-			var animationService = this._gameServices.GetService<IAnimationService>();
-			var functionService = this._gameServices.GetService<IFunctionService>();
-			var cursorInteractionService = this._gameServices.GetService<ICursorInteractionService>();
 			var area = baseElements.GetValueOrDefault("area") as SubArea;
-			var simpleText = graphicTextService.GetSimpleTextFromModel(uiButtonModel.Text);
+			var simpleText = this._graphicTextService.GetSimpleTextFromModel(uiButtonModel.Text);
 			var clickableArea = new SubArea
 			{
 				Width = area.Width * uiButtonModel.ClickableAreaScaler.X,
@@ -221,12 +225,12 @@ namespace Common.UserInterface.Services
 				X = (area.Width - clickableArea.Width) / 2,
 				Y = (area.Height - clickableArea.Height) / 2
 			};
-			var cursorConfiguration = cursorInteractionService.GetCursorConfiguration(area, clickableArea, clickOffset: clickableOffset);
+			var cursorConfiguration = this._cursorInteractionService.GetCursorConfiguration(area, clickableArea, clickOffset: clickableOffset);
 			TriggeredAnimation clickAnimation = null;
 
 			if (uiButtonModel.ClickableAreaAnimation is not null)
 			{
-				var animation = animationService.GetFixedAnimationFromModel(uiButtonModel.ClickableAreaAnimation, (int)clickableArea.Width, (int)clickableArea.Height);
+				var animation = this._animationService.GetFixedAnimationFromModel(uiButtonModel.ClickableAreaAnimation, (int)clickableArea.Width, (int)clickableArea.Height);
 
 				if (animation is TriggeredAnimation triggeredAnimation)
 					clickAnimation = triggeredAnimation;
@@ -248,7 +252,7 @@ namespace Common.UserInterface.Services
 			};
 			uiButton.BaseCursorConfiguration?.AddClickSubscription(this.TriggerUiButtonClickAnimation);
 
-			if (true == functionService.TryGetFunction<Action<CursorInteraction>>(uiButtonModel.ClickEventName, out var clickAction))
+			if (true == this._functionService.TryGetFunction<Action<CursorInteraction>>(uiButtonModel.ClickEventName, out var clickAction))
 				uiButton.BaseCursorConfiguration?.AddClickSubscription(clickAction);
 
 			return uiButton;
@@ -363,8 +367,6 @@ namespace Common.UserInterface.Services
 		/// <returns>The element area.</returns>
 		private SubArea GetElementArea(IAmAUiElementModel elementModel)
 		{
-			var uiScreenService = this._gameServices.GetService<IUiScreenService>();
-
 			if (true == elementModel.FixedSized.HasValue)
 			{
 				var fixedSize = elementModel.FixedSized.Value;
@@ -384,7 +386,7 @@ namespace Common.UserInterface.Services
 				return fixedResult;
 			}
 
-			if (uiScreenService?.ScreenZoneSize is null)
+			if (this._uiScreenService?.ScreenZoneSize is null)
 				return default;
 
 			SubArea elementFitDimensions = null;
@@ -395,21 +397,21 @@ namespace Common.UserInterface.Services
 
 			var uiElementHorizontalSize = elementModel.HorizontalSizeType switch
 			{
-				UiElementSizeType.ExtraSmall => uiScreenService.ScreenZoneSize.Width * ElementSizesScalars.ExtraSmall.X,
-				UiElementSizeType.Small => uiScreenService.ScreenZoneSize.Width * ElementSizesScalars.Small.X,
-				UiElementSizeType.Medium => uiScreenService.ScreenZoneSize.Width * ElementSizesScalars.Medium.X,
-				UiElementSizeType.Large => uiScreenService.ScreenZoneSize.Width * ElementSizesScalars.Large.X,
-				UiElementSizeType.ExtraLarge => uiScreenService.ScreenZoneSize.Width * ElementSizesScalars.ExtraLarge.X,
+				UiElementSizeType.ExtraSmall => this._uiScreenService.ScreenZoneSize.Width * ElementSizesScalars.ExtraSmall.X,
+				UiElementSizeType.Small => this._uiScreenService.ScreenZoneSize.Width * ElementSizesScalars.Small.X,
+				UiElementSizeType.Medium => this._uiScreenService.ScreenZoneSize.Width * ElementSizesScalars.Medium.X,
+				UiElementSizeType.Large => this._uiScreenService.ScreenZoneSize.Width * ElementSizesScalars.Large.X,
+				UiElementSizeType.ExtraLarge => this._uiScreenService.ScreenZoneSize.Width * ElementSizesScalars.ExtraLarge.X,
 				UiElementSizeType.FitContent => elementFitDimensions.Width,
 				_ => 0
 			};
 			var uiElementVerticalSize = elementModel.VerticalSizeType switch
 			{
-				UiElementSizeType.ExtraSmall => uiScreenService.ScreenZoneSize.Height * ElementSizesScalars.ExtraSmall.Y,
-				UiElementSizeType.Small => uiScreenService.ScreenZoneSize.Height * ElementSizesScalars.Small.Y,
-				UiElementSizeType.Medium => uiScreenService.ScreenZoneSize.Height * ElementSizesScalars.Medium.Y,
-				UiElementSizeType.Large => uiScreenService.ScreenZoneSize.Height * ElementSizesScalars.Large.Y,
-				UiElementSizeType.ExtraLarge => uiScreenService.ScreenZoneSize.Height * ElementSizesScalars.ExtraLarge.Y,
+				UiElementSizeType.ExtraSmall => this._uiScreenService.ScreenZoneSize.Height * ElementSizesScalars.ExtraSmall.Y,
+				UiElementSizeType.Small => this._uiScreenService.ScreenZoneSize.Height * ElementSizesScalars.Small.Y,
+				UiElementSizeType.Medium => this._uiScreenService.ScreenZoneSize.Height * ElementSizesScalars.Medium.Y,
+				UiElementSizeType.Large => this._uiScreenService.ScreenZoneSize.Height * ElementSizesScalars.Large.Y,
+				UiElementSizeType.ExtraLarge => this._uiScreenService.ScreenZoneSize.Height * ElementSizesScalars.ExtraLarge.Y,
 				UiElementSizeType.FitContent => elementFitDimensions.Height,
 				_ => 0
 			};
@@ -429,8 +431,6 @@ namespace Common.UserInterface.Services
 		/// <returns>The element fit dimensions.</returns>
 		private SubArea GetElementFitDimensions(IAmAUiElementModel elementModel)
 		{
-			var fontService = this._gameServices.GetService<IFontService>();
-			var graphicTextService = this._gameServices.GetService<IGraphicTextService>();
             var width = 0;
 			var height = 0;
 			var result = new SubArea
@@ -451,8 +451,8 @@ namespace Common.UserInterface.Services
 
 					if (false == string.IsNullOrEmpty(uiTextModel.Text.FontName))
 					{
-						var font = fontService.GetSpriteFont(uiTextModel.Text.FontName);
-                        var textDimensions = graphicTextService.MeasureTextLines(font, [.. uiTextModel.Text.TextLines.Select(e => e.Text)]);
+						var font = this._fontService.GetSpriteFont(uiTextModel.Text.FontName);
+                        var textDimensions = this._graphicTextService.MeasureTextLines(font, [.. uiTextModel.Text.TextLines.Select(e => e.Text)]);
 
                         if (textDimensions.Y <= 0)
                             textDimensions.Y = font.LineSpacing;
@@ -485,8 +485,8 @@ namespace Common.UserInterface.Services
 
 					if (false == string.IsNullOrEmpty(uiWritableTextModel.Text.FontName))
 					{
-						var font = fontService.GetSpriteFont(uiWritableTextModel.Text.FontName);
-                        var textDimensions = graphicTextService.MeasureTextLines(font, [.. uiWritableTextModel.Text.TextLines.Select(e => e.Text)]);
+						var font = this._fontService.GetSpriteFont(uiWritableTextModel.Text.FontName);
+                        var textDimensions = this._graphicTextService.MeasureTextLines(font, [.. uiWritableTextModel.Text.TextLines.Select(e => e.Text)]);
 
                         if (textDimensions.Y <= 0)
                             textDimensions.Y = font.LineSpacing;
@@ -575,10 +575,9 @@ namespace Common.UserInterface.Services
 			if (cursorInteraction.Subject is not UiWritableText writableText)
 				return;
 
-			var controlService = this._gameServices.GetService<IControlService>();
 			var uiWritableTextControlContext = new UiWritableTextControlContext(this._gameServices);
 			uiWritableTextControlContext.SetWritableText(writableText);
-			controlService.SetControlContext(uiWritableTextControlContext);
+			this._controlService.SetControlContext(uiWritableTextControlContext);
 			writableText.Active = true;
 		}
 	}

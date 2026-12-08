@@ -15,10 +15,20 @@ namespace Engine.Debugging.Services
 	/// <remarks>
 	/// Initializes a new instance of the debug service.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class DebugService(GameServiceContainer gameServices) : IDebugService
+	/// <param name="runtimeDrawService">The runtime draw service.</param>
+	/// <param name="runtimeOverlaidDrawService">The runtime overlaid draw service.</param>
+	/// <param name="runtimeUpdateService">The runtime update service.</param>
+	/// <param name="gameStateService">The game state service.</param>
+	/// <param name="fontService">The font service.</param>
+	/// <param name="positionService">The position service.</param>
+	sealed public class DebugService(IRuntimeDrawService runtimeDrawService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService, IRuntimeUpdateService runtimeUpdateService, IGameStateService gameStateService, IFontService fontService, IPositionService positionService) : IDebugService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IRuntimeDrawService _runtimeDrawService = runtimeDrawService;
+		readonly private IRuntimeOverlaidDrawService _runtimeOverlaidDrawService = runtimeOverlaidDrawService;
+		readonly private IRuntimeUpdateService _runtimeUpdateService = runtimeUpdateService;
+		readonly private IGameStateService _gameStateService = gameStateService;
+		readonly private IFontService _fontService = fontService;
+		readonly private IPositionService _positionService = positionService;
 
 		/// <summary>
 		/// The debug flag name. TODO find a proper place.
@@ -60,9 +70,6 @@ namespace Engine.Debugging.Services
 		/// </summary>
 		public void ConfigureService()
 		{
-			var runTimeDrawService = this._gameServices.GetService<IRuntimeDrawService>();
-			var runTimeOverlaidDrawService = this._gameServices.GetService<IRuntimeOverlaidDrawService>();
-			var runtimeUpdateSerive = this._gameServices.GetService<IRuntimeUpdateService>();
 			this.DebugDrawRuntime = new DebugDrawRuntime 
 			{
 				DrawLayer = IDebugService.DebugDrawLayer
@@ -75,11 +82,10 @@ namespace Engine.Debugging.Services
 			{
 				UpdateOrder = IDebugService.DebugUpdateOrder
 			};
-			runTimeDrawService.AddDrawable(this.DebugDrawRuntime);
-			runTimeOverlaidDrawService.AddDrawable(this.DebugOverlaidDrawRuntime);
-			runtimeUpdateSerive.AddUpdateable(this.DebugUpdateRuntime);
-			var gameStateService = this._gameServices.GetService<IGameStateService>();
-			gameStateService.SubscribeToFlag(DebugFlagName, this.DebugFlagSubscription);
+			this._runtimeDrawService.AddDrawable(this.DebugDrawRuntime);
+			this._runtimeOverlaidDrawService.AddDrawable(this.DebugOverlaidDrawRuntime);
+			this._runtimeUpdateService.AddUpdateable(this.DebugUpdateRuntime);
+			this._gameStateService.SubscribeToFlag(DebugFlagName, this.DebugFlagSubscription);
 		}
 
 		/// <summary>
@@ -87,9 +93,7 @@ namespace Engine.Debugging.Services
 		/// </summary>
 		public void PostLoadInitialize()
 		{
-			var fontService = this._gameServices.GetService<IFontService>();
-			var positionService = this._gameServices.GetService<IPositionService>();
-			var spriteFont = fontService.DebugSpriteFont;
+			var spriteFont = this._fontService.DebugSpriteFont;
 
 			if (spriteFont is null)
 				return;
@@ -99,7 +103,7 @@ namespace Engine.Debugging.Services
 				X = 5,
 				Y = 0,
 			};
-			var fpsPosition = positionService.GetPositionFromModel(fpsPositionModel);
+			var fpsPosition = this._positionService.GetPositionFromModel(fpsPositionModel);
 			this.FpsCounter = new FpsCounter
 			{
 				DrawLayer = IDebugService.DebugDrawLayer,
@@ -112,7 +116,7 @@ namespace Engine.Debugging.Services
 				X = 5,
 				Y = 0,
 			};
-			var tpsPosition = positionService.GetPositionFromModel(tpsPositionModel);
+			var tpsPosition = this._positionService.GetPositionFromModel(tpsPositionModel);
 			this.TpsCounter = new TpsCounter
 			{
 				DrawLayer = IDebugService.DebugDrawLayer,
@@ -121,9 +125,8 @@ namespace Engine.Debugging.Services
 				LastTickTime = null,
 				Position = tpsPosition
 			};
-			var gameStateService = this._gameServices.GetService<IGameStateService>();
 
-			if (true == gameStateService.CheckGameStateFlagValue(DebugService.DebugFlagName, out var debugModeActive))
+			if (true == this._gameStateService.CheckGameStateFlagValue(DebugService.DebugFlagName, out var debugModeActive))
 				this.SetPerformanceRateCounterEnabled(debugModeActive);
 		}
 

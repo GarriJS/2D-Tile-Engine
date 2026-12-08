@@ -13,10 +13,14 @@ namespace Engine.Graphics.Services
 	/// <remarks>
 	/// Initializes the independent graphic service.
 	/// </remarks>
-	/// <param name="gameService">The game services.</param>
-	sealed public class IndependentGraphicService(GameServiceContainer gameService) : IIndependentGraphicService
+	/// <param name="positionService">The position service.</param>
+	/// <param name="animationService">The animation service.</param>
+	/// <param name="imageService">The image service.</param>
+	sealed public class IndependentGraphicService(IPositionService positionService, IAnimationService animationService, IImageService imageService) : IIndependentGraphicService
 	{
-		readonly private GameServiceContainer _gameServices = gameService;
+		readonly private IPositionService _positionService = positionService;
+		readonly private IAnimationService _animationService = animationService;
+		readonly private IImageService _imageService = imageService;
 
 		/// <summary>
 		/// Gets the independent graphic from the image.
@@ -26,21 +30,18 @@ namespace Engine.Graphics.Services
 		/// <returns>The independent graphic.</returns>
 		public IndependentGraphic GetIndependentGraphicFromModel(IndependentGraphicModel independentGraphicModel, int drawLayer = 0)
 		{
-			var positionService = this._gameServices.GetService<IPositionService>();
 			IAmAGraphic graphic = null;
 
 			if (independentGraphicModel.Graphic is AnimationModel animationModel)
 			{
-				var animationService = this._gameServices.GetService<IAnimationService>();
-				graphic = animationService.GetAnimationFromModel(animationModel);
+				graphic = this._animationService.GetAnimationFromModel(animationModel);
 			}
 			else if (independentGraphicModel.Graphic is SimpleImageModel imageModel)
 			{ 
-				var imageService = this._gameServices.GetService<IImageService>();
-				graphic = imageService.GetImageFromModel(imageModel);	
+				graphic = this._imageService.GetImageFromModel(imageModel);	
 			}
 
-			var position = positionService.GetPositionFromModel(independentGraphicModel.Position);
+			var position = this._positionService.GetPositionFromModel(independentGraphicModel.Position);
 			var result = new IndependentGraphic
 			{
 				DrawLayer = drawLayer,

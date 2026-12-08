@@ -25,16 +25,20 @@ namespace LevelEditor.Scenes.Services
     /// <remarks>
     /// Initializes a new instance of the cursor interaction scene service.
     /// </remarks>
-    /// <param name="gameServices"></param>
-    public class SceneCursorInteractionService(GameServiceContainer gameServices) : ISceneCursorInteractionService
+    /// <param name="uiGroupService">The ui group service.</param>
+    /// <param name="sceneEditService">The scene edit service.</param>
+    /// <param name="tileService">The tile service.</param>
+    /// <param name="uiModalService">The ui modal service.</param>
+    public class SceneCursorInteractionService(IUiGroupService uiGroupService, ISceneEditService sceneEditService, ITileService tileService, IUiModalService uiModalService) : ISceneCursorInteractionService
     {
-        readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IUiGroupService _uiGroupService = uiGroupService;
+		readonly private ISceneEditService _sceneEditService = sceneEditService;
+		readonly private ITileService _tileService = tileService;
+		readonly private IUiModalService _uiModalService = uiModalService;
 
         public void ProcessUnloadUiZoneButtonClickEvent(CursorInteraction cursorInteraction)
         {
-            var uiGroupService = this._gameServices.GetService<IUiGroupService>();
-
-            uiGroupService.TryUnloadUserInterfaceZonesByName("Create Level Zone", inActiveGroupOnly: false);
+            this._uiGroupService.TryUnloadUserInterfaceZonesByName("Create Level Zone", inActiveGroupOnly: false);
         }
 
         /// <summary>
@@ -49,8 +53,7 @@ namespace LevelEditor.Scenes.Services
                 return;
             }
 
-            var sceneEditService = this._gameServices.GetService<ISceneEditService>();
-            _ = sceneEditService.CreateNewScene(setCurrent: true, element.Name);
+            _ = this._sceneEditService.CreateNewScene(setCurrent: true, element.Name);
         }
 
         /// <summary>
@@ -65,14 +68,12 @@ namespace LevelEditor.Scenes.Services
                 return;
             }
 
-            var sceneEditService = this._gameServices.GetService<ISceneEditService>();
-            var tileMapModel = sceneEditService.LoadTileMapModel(element.Name);
+            var tileMapModel = this._sceneEditService.LoadTileMapModel(element.Name);
             if (tileMapModel is null)
                 return;
 
-            var tileService = this._gameServices.GetService<ITileService>();
-            var tileMap = tileService.GetTileMapFromModel(tileMapModel);
-            sceneEditService.CreateNewScene(true, tileMap, element.Name);
+            var tileMap = this._tileService.GetTileMapFromModel(tileMapModel);
+            this._sceneEditService.CreateNewScene(true, tileMap, element.Name);
         }
 
         /// <summary>
@@ -81,8 +82,7 @@ namespace LevelEditor.Scenes.Services
         /// <param name="cursorInteraction">The cursor interaction.</param>
         public void ProcessToggleTileGridClickEvent(CursorInteraction cursorInteraction)
         {
-            var sceneEditService = this._gameServices.GetService<ISceneEditService>();
-            sceneEditService.AddTileComponent.ToggleBackgroundGraphic();
+            this._sceneEditService.AddTileComponent.ToggleBackgroundGraphic();
         }
 
         /// <summary>
@@ -96,11 +96,10 @@ namespace LevelEditor.Scenes.Services
                 return;
 
             var writableTextElement = elements[0] as UiWritableText;
-            var sceneEditService = this._gameServices.GetService<ISceneEditService>();
-            var currentScene = sceneEditService.CurrentScene;
+            var currentScene = this._sceneEditService.CurrentScene;
             currentScene.SceneName = writableTextElement.WritableText.TextLines[0].Text;
             currentScene.TileMap.TileMapName = writableTextElement.WritableText.TextLines[0].Text;
-            sceneEditService.SaveScene(currentScene);
+            this._sceneEditService.SaveScene(currentScene);
         }
 
         /// <summary>
@@ -115,15 +114,12 @@ namespace LevelEditor.Scenes.Services
                 return;
             }
 
-            var sceneEditService = this._gameServices.GetService<ISceneEditService>();
-
-            if (sceneEditService.CurrentScene is null)
+            if (this._sceneEditService.CurrentScene is null)
                 return;
 
             var modalName = "Save Scene Modal";
-            var uiModalService = this._gameServices.GetService<IUiModalService>();
 
-            if (uiModalService.ActiveUiModals.Any(e => e.Name == modalName))
+            if (this._uiModalService.ActiveUiModals.Any(e => e.Name == modalName))
                 return;
 
             var saveSceneModalModel = new UiModalModel
@@ -365,7 +361,7 @@ namespace LevelEditor.Scenes.Services
                     }
                 ]
             };
-            _ = uiModalService.GetUiModalFromModel(saveSceneModalModel, makeActive: true);
+            _ = this._uiModalService.GetUiModalFromModel(saveSceneModalModel, makeActive: true);
         }
     }
 }

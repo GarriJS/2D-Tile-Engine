@@ -13,10 +13,12 @@ namespace Common.UserInterface.Services
 	/// <remarks>
 	/// Initializes the user interface location service.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class UiLocationService(GameServiceContainer gameServices) : IUiLocationService
+	/// <param name="uiModalService">The ui modal service.</param>
+	/// <param name="uiGroupService">The ui group service.</param>
+	sealed public class UiLocationService(IUiModalService uiModalService, IUiGroupService uiGroupService) : IUiLocationService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IUiModalService _uiModalService = uiModalService;
+		readonly private IUiGroupService _uiGroupService = uiGroupService;
 
         /// <summary>
         /// Gets the user interface location descent.
@@ -90,8 +92,7 @@ namespace Common.UserInterface.Services
         /// <returns>A value indicating whether the user interface modal was found at the location.</returns>
         public bool TryGetUiModalAtLocation(Vector2 location, out UiModal uiModal)
 		{
-			var uiModalService = this._gameServices.GetService<IUiModalService>();
-			uiModal = uiModalService.ActiveUiModals.FirstOrDefault(e => true == e.Area.Contains(location));
+			uiModal = this._uiModalService.ActiveUiModals.FirstOrDefault(e => true == e.Area.Contains(location));
 
 			return uiModal is not null;
 		}
@@ -104,8 +105,7 @@ namespace Common.UserInterface.Services
         /// <returns>A value indicating whether the user interface zone was found at the location.</returns>
         public bool TryGetUiZoneAtLocation(Vector2 location, out UiZone uiZone)
 		{
-			var uiGroupService = this._gameServices.GetService<IUiGroupService>();
-			var activeUiGroup = uiGroupService.UserInterfaceGroups.FirstOrDefault(e => e.VisibilityGroupId == uiGroupService.ActiveVisibilityGroupId);
+			var activeUiGroup = this._uiGroupService.UserInterfaceGroups.FirstOrDefault(e => e.VisibilityGroupId == this._uiGroupService.ActiveVisibilityGroupId);
 			uiZone = activeUiGroup?._zones.FirstOrDefault(e => true == e.Area.Contains(location));
 
 			return uiZone is not null;

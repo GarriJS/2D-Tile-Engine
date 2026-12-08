@@ -15,10 +15,10 @@ namespace Engine.Physics.Services
 	/// <remarks>
 	/// Initializes a new instance of the animation service.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class AreaService(GameServiceContainer gameServices) : IAreaService
+	/// <param name="positionService">The position service.</param>
+	sealed public class AreaService(IPositionService positionService) : IAreaService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IPositionService _positionService = positionService;
 
 		/// <summary>
 		/// Gets the area from the model.
@@ -40,8 +40,7 @@ namespace Engine.Physics.Services
 		/// <returns>The area.</returns>
 		public T GetAreaFromModel<T>(IAmAAreaModel areaModel, Position position = null) where T : IAmAArea
 		{
-			var positionService = this._gameServices.GetService<IPositionService>();
-			position ??= positionService.GetPositionFromModel(areaModel.Position);
+			position ??= this._positionService.GetPositionFromModel(areaModel.Position);
 
 			switch (areaModel)
 			{

@@ -18,10 +18,10 @@ namespace Engine.Graphics.Services
 	/// <remarks>
 	/// Initializes the graphic text service.
 	/// </remarks>
-	/// <param name="gameService">The game services.</param>
-	sealed public class GraphicTextService(GameServiceContainer gameService) : IGraphicTextService
+	/// <param name="fontService">The font service.</param>
+	sealed public class GraphicTextService(IFontService fontService) : IGraphicTextService
 	{
-		readonly private GameServiceContainer _gameServices = gameService;
+		readonly private IFontService _fontService = fontService;
 
 		/// <summary>
 		/// Measures the string.
@@ -31,8 +31,7 @@ namespace Engine.Graphics.Services
 		/// <returns>The string measurements.</returns>
 		public Vector2 MeasureString(string fontName, string text)
 		{
-			var fontService = this._gameServices.GetService<IFontService>();
-			var font = fontService.GetSpriteFont(fontName);
+			var font = this._fontService.GetSpriteFont(fontName);
 			var result = font.MeasureString(text);
 
 			return result;
@@ -59,8 +58,7 @@ namespace Engine.Graphics.Services
 		/// <returns>The text line measurements.</returns>
 		public Vector2 MeasureTextLines(string fontName, IList<string> textLines)
 		{
-            var fontService = this._gameServices.GetService<IFontService>();
-            var font = fontService.GetSpriteFont(fontName);
+            var font = this._fontService.GetSpriteFont(fontName);
             var result = this.MeasureTextLines(font, textLines);
 
             return result;
@@ -152,9 +150,8 @@ namespace Engine.Graphics.Services
 			if (model is null)
 				return null;
 
-            var fontService = this._gameServices.GetService<IFontService>();
-			var font = fontService.GetSpriteFont(model.FontName);
-			font ??= fontService.DebugSpriteFont;
+			var font = this._fontService.GetSpriteFont(model.FontName);
+			font ??= this._fontService.DebugSpriteFont;
             var textLines = new List<TextLine>(model.TextLines.Length);
 
             for (int i = 0; i < model.TextLines.Length; i++)
@@ -184,9 +181,8 @@ namespace Engine.Graphics.Services
 			if (model is null)
 				return null;
 
-            var fontService = this._gameServices.GetService<IFontService>();
-			var font = fontService.GetSpriteFont(model.FontName);
-			font ??= fontService.DebugSpriteFont;
+			var font = this._fontService.GetSpriteFont(model.FontName);
+			font ??= this._fontService.DebugSpriteFont;
             var textLines = new List<TextLine>(model.TextLines.Length);
 
             for (int i = 0; i < model.TextLines.Length; i++)

@@ -19,10 +19,16 @@ namespace Common.UserInterface.Services
     /// <remarks>
     /// Initializes the user interface row service.
     /// </remarks>
-    /// <param name="gameServices">The game services.</param>
-    sealed public class UiRowService(GameServiceContainer gameServices) : IUiRowService
+    /// <param name="uiElementService">The ui element service.</param>
+    /// <param name="imageService">The image service.</param>
+    /// <param name="cursorService">The cursor service.</param>
+    /// <param name="uiMarginService">The ui margin service.</param>
+    sealed public class UiRowService(IUiElementService uiElementService, IImageService imageService, ICursorService cursorService, IUiMarginService uiMarginService) : IUiRowService
     {
-        readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IUiElementService _uiElementService = uiElementService;
+		readonly private IImageService _imageService = imageService;
+		readonly private ICursorService _cursorService = cursorService;
+		readonly private IUiMarginService _uiMarginService = uiMarginService;
 
         /// <summary>
         /// Gets the user interface row.
@@ -31,29 +37,24 @@ namespace Common.UserInterface.Services
         /// <returns>The user interface row.</returns>
         public UiRow GetUiRowFromModel(UiRowModel uiRowModel)
         {
-            var uiElementService = this._gameServices.GetService<IUiElementService>();
-            var imageService = this._gameServices.GetService<IImageService>();
-            var cursorService = this._gameServices.GetService<ICursorService>();
-            var uiZoneService = this._gameServices.GetService<IUiScreenService>();
-            var uiMarginService = this._gameServices.GetService<IUiMarginService>();
             var subElements = new List<IAmAUiElement>();
 
             foreach (var subElementModel in uiRowModel.Elements ?? [])
             {
-                var subElement = uiElementService.GetUiElement(subElementModel);
+                var subElement = this._uiElementService.GetUiElement(subElementModel);
                 subElements.Add(subElement);
             }
 
-            var margin = uiMarginService.GetUiMarginFromModel(uiRowModel.Margin);
+            var margin = this._uiMarginService.GetUiMarginFromModel(uiRowModel.Margin);
             IAmAGraphic background = null;
 
             if (uiRowModel.BackgroundTexture is not null)
-                background = imageService.GetImageFromModel(uiRowModel.BackgroundTexture);
+                background = this._imageService.GetImageFromModel(uiRowModel.BackgroundTexture);
 
             Cursor hoverCursor = null;
 
             if ((false == string.IsNullOrEmpty(uiRowModel.HoverCursorName)) &&
-                (false == cursorService.Cursors.TryGetValue(uiRowModel.HoverCursorName, out hoverCursor)))
+                (false == this._cursorService.Cursors.TryGetValue(uiRowModel.HoverCursorName, out hoverCursor)))
             {
                 // LOGGING
             }

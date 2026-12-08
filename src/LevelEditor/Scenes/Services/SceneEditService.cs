@@ -37,10 +37,26 @@ namespace LevelEditor.Scenes.Services
     /// <remarks>
     /// Initializes a new instance of the scene edit service.
     /// </remarks>
-    /// <param name="gameServices"></param>
-    public class SceneEditService(GameServiceContainer gameServices) : ISceneEditService
+    /// <param name="gameServices">The game services.</param>
+    /// <param name="uiZoneService">The ui zone service.</param>
+    /// <param name="areaService">The area service.</param>
+    /// <param name="jsonService">The json service.</param>
+    /// <param name="runtimeDrawService">The runtime draw service.</param>
+    /// <param name="spritesheetButtonService">The spritesheet button service.</param>
+    /// <param name="uiGroupService">The ui group service.</param>
+    /// <param name="controlService">The control service.</param>
+    /// <param name="graphicsDeviceService">The graphics device service.</param>
+    public class SceneEditService(GameServiceContainer gameServices, IUiZoneService uiZoneService, IAreaService areaService, IJsonService jsonService, IRuntimeDrawService runtimeDrawService, ISpritesheetButtonService spritesheetButtonService, IUiGroupService uiGroupService, IControlService controlService, IGraphicsDeviceService graphicsDeviceService) : ISceneEditService
     {
-        readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IUiZoneService _uiZoneService = uiZoneService;
+		readonly private IAreaService _areaService = areaService;
+		readonly private IJsonService _jsonService = jsonService;
+		readonly private IRuntimeDrawService _runtimeDrawService = runtimeDrawService;
+		readonly private ISpritesheetButtonService _spritesheetButtonService = spritesheetButtonService;
+		readonly private IUiGroupService _uiGroupService = uiGroupService;
+		readonly private IControlService _controlService = controlService;
+		readonly private IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
 
         /// <summary>
         /// Gets the current scene.
@@ -66,7 +82,6 @@ namespace LevelEditor.Scenes.Services
         /// <returns>The user interface zone.</returns>
         public UiZone GetTileGridUserInterfaceZone()
         {
-            var uiZoneService = this._gameServices.GetService<IUiZoneService>();
             var uiZoneModel = new UiZoneModel
             {
                 Name = "Tile Grid User Interface Zone",
@@ -159,7 +174,7 @@ namespace LevelEditor.Scenes.Services
                 ]
             };
 
-            var uiZone = uiZoneService.GetUiZoneFromModel(uiZoneModel);
+            var uiZone = this._uiZoneService.GetUiZoneFromModel(uiZoneModel);
 
             return uiZone;
         }
@@ -263,7 +278,6 @@ namespace LevelEditor.Scenes.Services
         /// <returns>The new scene.</returns>
         public Scene CreateNewScene(bool setCurrent, string sceneName = null)
         {
-            var areaService = this._gameServices.GetService<IAreaService>();
             var areaModel = new AreaModel
             {
                 Position = new PositionModel
@@ -274,7 +288,7 @@ namespace LevelEditor.Scenes.Services
                 Width = 0,
                 Height = 0,
             };
-            var area = areaService.GetAreaFromModel(areaModel);
+            var area = this._areaService.GetAreaFromModel(areaModel);
             var tileMap = new TileMap
             {
                 TileMapName = $"Test TileMap",
@@ -314,8 +328,7 @@ namespace LevelEditor.Scenes.Services
         /// <returns>A value indicating whether the scene was saved or not.</returns>
         public bool SaveScene(Scene scene)
         {
-            var jsonService = this._gameServices.GetService<IJsonService>();
-            var filePath = jsonService.GetJsonFilePath(ContentManagerParams.ContentManagerName, "TileMaps", scene.TileMap.TileMapName, createDirectoryIfDoesNotExist: true);
+            var filePath = this._jsonService.GetJsonFilePath(ContentManagerParams.ContentManagerName, "TileMaps", scene.TileMap.TileMapName, createDirectoryIfDoesNotExist: true);
             var serializer = new ModelSerializer<TileMapModel>();
             var tileMapModel = this.CurrentScene.TileMap.ToModel();
 
@@ -337,17 +350,12 @@ namespace LevelEditor.Scenes.Services
         /// <param name="scene"></param>
         public void SetCurrentScene(Scene scene)
         {
-            var runTimeDrawService = this._gameServices.GetService<IRuntimeDrawService>();
-            var spritesheetButtonService = this._gameServices.GetService<ISpritesheetButtonService>();
-            var uiGroupService = this._gameServices.GetService<IUiGroupService>();
-            var controlService = this._gameServices.GetService<IControlService>();
-            var graphicDeviceService = this._gameServices.GetService<IGraphicsDeviceService>();
-            var spritesheetButtonUiZone = spritesheetButtonService.GetUiZoneForSpritesheet("dark_grass_simplified", "gray_transparent", UiZonePositionType.Row3Col4);
+            var spritesheetButtonUiZone = this._spritesheetButtonService.GetUiZoneForSpritesheet("dark_grass_simplified", "gray_transparent", UiZonePositionType.Row3Col4);
             var tileGridUserInterfaceZone = this.GetTileGridUserInterfaceZone();
-            uiGroupService.AddUserInterfaceZoneToUserInterfaceGroup(visibilityGroupId: 1, spritesheetButtonUiZone);
-            uiGroupService.AddUserInterfaceZoneToUserInterfaceGroup(visibilityGroupId: 1, tileGridUserInterfaceZone);
-            controlService.SetControlContext(new SceneEditControlContext(this._gameServices));
-            runTimeDrawService.AddDrawable(scene.TileMap);
+            this._uiGroupService.AddUserInterfaceZoneToUserInterfaceGroup(visibilityGroupId: 1, spritesheetButtonUiZone);
+            this._uiGroupService.AddUserInterfaceZoneToUserInterfaceGroup(visibilityGroupId: 1, tileGridUserInterfaceZone);
+            this._controlService.SetControlContext(new SceneEditControlContext(this._gameServices));
+            this._runtimeDrawService.AddDrawable(scene.TileMap);
             var simpleImageModel = new SimpleImageModel
             {
                 TextureName = "tile_grid_light",
@@ -363,8 +371,8 @@ namespace LevelEditor.Scenes.Services
                     },
                     DisplayArea = new SubAreaModel
                     {
-                        Width = graphicDeviceService.GraphicsDevice.Viewport.Width,
-                        Height = graphicDeviceService.GraphicsDevice.Viewport.Height
+                        Width = this._graphicsDeviceService.GraphicsDevice.Viewport.Width,
+                        Height = this._graphicsDeviceService.GraphicsDevice.Viewport.Height
                     }
                 }
             };
@@ -383,9 +391,8 @@ namespace LevelEditor.Scenes.Services
         /// <returns>The tile map model.</returns>
         public TileMapModel LoadTileMapModel(string tileMapName)
         {
-            var jsonService = this._gameServices.GetService<IJsonService>();
             var serializer = new ModelSerializer<TileMapModel>();
-            using var tileMapStream = jsonService.GetJsonFileStream(ContentManagerParams.ContentManagerName, "TileMaps", tileMapName);
+            using var tileMapStream = this._jsonService.GetJsonFileStream(ContentManagerParams.ContentManagerName, "TileMaps", tileMapName);
             var tileMapModel = serializer.Deserialize(tileMapStream, TilingOptions.TileMapOptions);
 
             return tileMapModel;
@@ -397,8 +404,7 @@ namespace LevelEditor.Scenes.Services
         /// <returns></returns>
         private string[] GetSavedTileMapNames()
         {
-            var jsonService = this._gameServices.GetService<IJsonService>();
-            var result = jsonService.GetJsonFileNames(ContentManagerParams.ContentManagerName, "TileMaps");
+            var result = this._jsonService.GetJsonFileNames(ContentManagerParams.ContentManagerName, "TileMaps");
 
             return result;
         }

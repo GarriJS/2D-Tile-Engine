@@ -11,10 +11,12 @@ namespace Common.Controls.Cursors.Services
 	/// <remarks>
 	/// Initializes the hover state service.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class HoverStateService(GameServiceContainer gameServices) : IHoverStateService
+	/// <param name="cursorService">The cursor service.</param>
+	/// <param name="uiLocationService">The ui location service.</param>
+	sealed public class HoverStateService(ICursorService cursorService, IUiLocationService uiLocationService) : IHoverStateService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private ICursorService _cursorService = cursorService;
+		readonly private IUiLocationService _uiLocationService = uiLocationService;
 
 		/// <summary>
 		/// Gets the cursor hover state.
@@ -22,10 +24,8 @@ namespace Common.Controls.Cursors.Services
 		/// <returns>The hover state.</returns>
 		public HoverState GetCursorHoverState()
 		{
-			var cursorService = this._gameServices.GetService<ICursorService>();
-			var uiLocationService = this._gameServices.GetService<IUiLocationService>();
-			var cursorPosition = cursorService.CursorControlComponent.CursorPosition;
-			var uiLocationDescent = uiLocationService.GetUiDescentAtScreenLocation(location: cursorPosition.Coordinates);
+			var cursorPosition = this._cursorService.CursorControlComponent.CursorPosition;
+			var uiLocationDescent = this._uiLocationService.GetUiDescentAtScreenLocation(location: cursorPosition.Coordinates);
 			var hoverState = new HoverState
 			{
 				HoverLocation = cursorPosition.Coordinates,

@@ -13,10 +13,10 @@ namespace Engine.Graphics.Services
 	/// <summary>
 	/// Represents a graphic service.
 	/// </summary>
-	/// <param name="gameService"></param>
-	sealed public class GraphicService(GameServiceContainer gameService) : IGraphicService
+	/// <param name="areaService">The area service.</param>
+	sealed public class GraphicService(IAreaService areaService) : IGraphicService
 	{
-		readonly private GameServiceContainer _gameServices = gameService;
+		readonly private IAreaService _areaService = areaService;
 
 		/// <summary>
 		/// Gets the graphic from the model.
@@ -45,11 +45,10 @@ namespace Engine.Graphics.Services
 		/// <returns>The texture region.</returns>
 		public TextureRegion GetTextureRegionFromModel(TextureRegionModel textureRegionModel)
 		{
-			var areaService = this._gameServices.GetService<IAreaService>();
 			SubArea displayArea;
 
 			if (textureRegionModel.DisplayArea is not null)
-				displayArea = areaService.GetSubAreaFromModel(textureRegionModel.DisplayArea);
+				displayArea = this._areaService.GetSubAreaFromModel(textureRegionModel.DisplayArea);
 			else
 				displayArea = new SubArea { Width = textureRegionModel.TextureBox.Width, Height = textureRegionModel.TextureBox.Height };
 
