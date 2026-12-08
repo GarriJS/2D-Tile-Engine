@@ -1,5 +1,5 @@
 ﻿using Engine.Core.Constants;
-using Engine.Core.Initialization;
+using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.Textures.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -14,9 +14,11 @@ namespace Engine.Core.Textures.Services
 	/// Initializes a new instance of the texture service.
 	/// </remarks>
 	/// <param name="graphicsDeviceService">The graphics device service.</param>
-	sealed public class TextureService(IGraphicsDeviceService graphicsDeviceService) : ITextureService
+	/// <param name="loadingInstructionsService">The loading instructions service.</param>
+	sealed public class TextureService(IGraphicsDeviceService graphicsDeviceService, ILoadingInstructionsService loadingInstructionsService) : ITextureService
 	{
 		readonly private IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
+		readonly private ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
 
 		/// <summary>
 		/// Gets the debug texture.
@@ -163,14 +165,14 @@ namespace Engine.Core.Textures.Services
 		/// </summary>
 		private void LoadImages()
 		{
-			var contentManagerNames = LoadingInstructionsContainer.GetContentManagerNames();
+			var contentManagerNames = this._loadingInstructionsService.GetContentManagerNames();
 
 			foreach (var contentManagerName in contentManagerNames)
 			{
-				if (false == LoadingInstructionsContainer.TryGetContentManager(contentManagerName, out var contentManager))
+				if (false == this._loadingInstructionsService.TryGetContentManager(contentManagerName, out var contentManager))
 					continue;
 
-				var managerImageNames = LoadingInstructionsContainer.GetImageNamesForContentManager(contentManagerName);
+				var managerImageNames = this._loadingInstructionsService.GetImageNamesForContentManager(contentManagerName);
 
 				foreach (var managerImageName in managerImageNames)
 				{
@@ -185,14 +187,14 @@ namespace Engine.Core.Textures.Services
 		/// </summary>
 		private void LoadTilesets()
 		{
-			var contentManagerNames = LoadingInstructionsContainer.GetContentManagerNames();
+			var contentManagerNames = this._loadingInstructionsService.GetContentManagerNames();
 
 			foreach (var contentManagerName in contentManagerNames)
 			{
-				if (false == LoadingInstructionsContainer.TryGetContentManager(contentManagerName, out var contentManager))
+				if (false == this._loadingInstructionsService.TryGetContentManager(contentManagerName, out var contentManager))
 					continue;
 
-				var managerTilesetNames = LoadingInstructionsContainer.GetTileSetNamesForContentManager(contentManagerName);
+				var managerTilesetNames = this._loadingInstructionsService.GetTileSetNamesForContentManager(contentManagerName);
 
 				foreach (var managerTilesetName in managerTilesetNames)
 				{

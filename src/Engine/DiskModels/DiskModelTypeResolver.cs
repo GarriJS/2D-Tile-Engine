@@ -15,18 +15,18 @@ namespace Engine.DiskModels
 		/// <summary>
 		/// The type discriminator name.
 		/// </summary>
-		static readonly private string TypeDiscriminatorName = "Type";
+		private const string TypeDiscriminatorName = "Type";
 
 		/// <summary>
 		/// The type map.
 		/// </summary>
-		static readonly public Dictionary<string, Type> TypeMap = [];
+		readonly private Dictionary<string, Type> _typeMap = [];
 
 		/// <summary>
 		/// Registers the assembly base disk models.
 		/// </summary>
 		/// <param name="assembly">The assembly.</param>
-		static public void RegisterAssembly(Assembly assembly)
+		public void RegisterAssembly(Assembly assembly)
 		{
 			var types = assembly.GetTypes()
 								.Where(e => (false == e.IsAbstract) &&
@@ -34,16 +34,16 @@ namespace Engine.DiskModels
 								.ToArray();
 
 			foreach (var type in types)
-				TypeMap[type.Name] = type;
+				this._typeMap[type.Name] = type;
 		}
 
 		/// <summary>
 		/// Registers the type.
 		/// </summary>
 		/// <typeparam name="T">The base disk model type.</typeparam>
-		static public void RegisterType<T>() where T : BaseDiskModel
+		public void RegisterType<T>() where T : BaseDiskModel
 		{
-			TypeMap[typeof(T).Name] = typeof(T);
+			this._typeMap[typeof(T).Name] = typeof(T);
 		}
 
 		/// <summary>
@@ -64,7 +64,7 @@ namespace Engine.DiskModels
 					IgnoreUnrecognizedTypeDiscriminators = false
 				};
 
-				foreach (var (name, derivedType) in TypeMap)
+				foreach (var (name, derivedType) in this._typeMap)
 					if (true == type.IsAssignableFrom(derivedType))
 						info.PolymorphismOptions.DerivedTypes.Add(
 							new JsonDerivedType(derivedType, name));

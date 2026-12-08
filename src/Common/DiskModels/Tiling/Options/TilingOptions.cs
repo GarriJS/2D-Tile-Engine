@@ -4,15 +4,24 @@ using System.Text.Json;
 
 namespace Common.DiskModels.Tiling.Options
 {
-	static public class TilingOptions 
+	/// <summary>
+	/// Contains the serialization options for tiling.
+	/// </summary>
+	static public class TilingOptions
 	{
-		static readonly private JsonSerializerOptions _tileMapOptions = new()
+		/// <summary>
+		/// Creates the tile map serialization options.
+		/// </summary>
+		/// <param name="diskModelTypeResolver">The disk model type resolver.</param>
+		/// <returns>The serialization options.</returns>
+		static public JsonSerializerOptions CreateTileMapOptions(DiskModelTypeResolver diskModelTypeResolver)
 		{
-			Converters = { new RectangleJsonConverter() },
-			TypeInfoResolver = new DiskModelTypeResolver(),
-			WriteIndented = true
-		};
-
-		static public JsonSerializerOptions TileMapOptions { get => _tileMapOptions; }
+			return new JsonSerializerOptions
+			{
+				Converters = { new RectangleJsonConverter() },
+				TypeInfoResolver = diskModelTypeResolver,
+				WriteIndented = true
+			};
+		}
 	}
 }

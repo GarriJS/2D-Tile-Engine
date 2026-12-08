@@ -1,5 +1,5 @@
 ﻿using Engine.Core.Fonts.Services.Contracts;
-using Engine.Core.Initialization;
+using Engine.Core.Initialization.Services.Contracts;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 
@@ -8,8 +8,11 @@ namespace Engine.Core.Fonts.Services
 	/// <summary>s
 	/// Represents a font service.
 	/// </summary>
-	sealed public class FontService : IFontService
+	/// <param name="loadingInstructionsService">The loading instructions service.</param>
+	sealed public class FontService(ILoadingInstructionsService loadingInstructionsService) : IFontService
 	{
+		readonly private ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
+
 		/// <summary>
 		/// The sprite fonts.
 		/// </summary>
@@ -39,14 +42,14 @@ namespace Engine.Core.Fonts.Services
 		/// </summary>
 		public void LoadContent()
 		{
-			var contentManagerNames = LoadingInstructionsContainer.GetContentManagerNames();
+			var contentManagerNames = this._loadingInstructionsService.GetContentManagerNames();
 
 			foreach (var contentManagerName in contentManagerNames)
 			{
-				if (false == LoadingInstructionsContainer.TryGetContentManager(contentManagerName, out var contentManager))
+				if (false == this._loadingInstructionsService.TryGetContentManager(contentManagerName, out var contentManager))
 					continue;
 
-				var managerFontNames = LoadingInstructionsContainer.GetFontNamesForContentManager(contentManagerName);
+				var managerFontNames = this._loadingInstructionsService.GetFontNamesForContentManager(contentManagerName);
 
 				foreach (var managerFontName in managerFontNames)
 				{

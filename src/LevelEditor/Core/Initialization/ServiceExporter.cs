@@ -4,6 +4,7 @@ using Common.UserInterface.Services.Contracts;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Files.Services.Contracts;
 using Engine.Core.Textures.Services.Contracts;
+using Engine.DiskModels;
 using Engine.Monogame;
 using Engine.Physics.Services.Contracts;
 using Engine.RunTime.Services.Contracts;
@@ -42,11 +43,12 @@ namespace LevelEditor.Core.Initialization
 			var uiZoneService = game.Services.GetRequiredService<IUiZoneService>();
 			var uiGroupService = game.Services.GetRequiredService<IUiGroupService>();
 			var uiModalService = game.Services.GetRequiredService<IUiModalService>();
+			var diskModelTypeResolver = game.Services.GetRequiredService<DiskModelTypeResolver>();
 
 			// Built in dependency order
 			var editorState = new EditorState();
 			var spritesheetButtonService = new SpritesheetButtonService(cursorService, tileService, controlService, editorState, uiZoneService, textureService);
-			var sceneEditService = new SceneEditService(game.Services, uiZoneService, areaService, jsonService, runtimeDrawService, spritesheetButtonService, uiGroupService, controlService, graphicsDeviceService);
+			var sceneEditService = new SceneEditService(game.Services, uiZoneService, areaService, jsonService, runtimeDrawService, spritesheetButtonService, uiGroupService, controlService, graphicsDeviceService, diskModelTypeResolver);
 			var sceneCursorInteractionService = new SceneCursorInteractionService(uiGroupService, sceneEditService, tileService, uiModalService);
 
 			// Registration order decides the order of configuration and content loading

@@ -2,7 +2,7 @@
 using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Files.Services.Contracts;
-using Engine.Core.Initialization;
+using Engine.Core.Initialization.Services.Contracts;
 using Engine.DiskModels;
 using Engine.DiskModels.Controls;
 using Microsoft.Xna.Framework;
@@ -18,9 +18,11 @@ namespace Engine.Controls.Services
 	/// Initializes the action actionControlModel service.
 	/// </remarks>
 	/// <param name="jsonService">The json service.</param>
-	sealed public class ActionControlService(IJsonService jsonService) : IActionControlServices
+	/// <param name="loadingInstructionsService">The loading instructions service.</param>
+	sealed public class ActionControlService(IJsonService jsonService, ILoadingInstructionsService loadingInstructionsService) : IActionControlServices
 	{
 		readonly private IJsonService _jsonService = jsonService;
+		readonly private ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
 
 		/// <summary>
 		/// Gets the controls file name.
@@ -33,15 +35,15 @@ namespace Engine.Controls.Services
 		public List<ActionControlConfiguration> GetActionControls()
 		{
 			var actionControls = new List<ActionControlConfiguration>();
-			var contentManagerNames = LoadingInstructionsContainer.GetContentManagerNames();
+			var contentManagerNames = this._loadingInstructionsService.GetContentManagerNames();
 			var serializer = new ModelSerializer<ActionControlModel[]>();
 
 			foreach (var contentManagerName in contentManagerNames)
 			{
-				if (false == LoadingInstructionsContainer.TryGetContentManager(contentManagerName, out var contentManager))
+				if (false == this._loadingInstructionsService.TryGetContentManager(contentManagerName, out var contentManager))
 					continue;
 
-				var controlNames = LoadingInstructionsContainer.GetControlNamesForContentManager(contentManagerName);
+				var controlNames = this._loadingInstructionsService.GetControlNamesForContentManager(contentManagerName);
 
 				foreach (var controlName in controlNames)
 				{
