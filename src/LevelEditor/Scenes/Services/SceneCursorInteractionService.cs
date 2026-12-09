@@ -3,6 +3,7 @@ using BaseContent.BaseContentConstants.Images;
 using Common.Controls.CursorInteractions.Models;
 using Common.Controls.Cursors.Constants;
 using Common.DiskModels.UserInterface;
+using Common.DiskModels.UserInterface.Contracts;
 using Common.DiskModels.UserInterface.Elements;
 using Common.Tiling.Services.Contracts;
 using Common.UserInterface.Enums;
@@ -15,6 +16,7 @@ using Engine.Graphics.Enum;
 using LevelEditor.Core.Constants;
 using LevelEditor.LevelEditorContent.Images.Manifests;
 using LevelEditor.Scenes.Services.Contracts;
+using LevelEditor.UserInterface;
 using Microsoft.Xna.Framework;
 using System.Linq;
 
@@ -168,9 +170,43 @@ namespace LevelEditor.Scenes.Services
             if (this._uiModalService.ActiveUiModals.Any(e => e.Name == modalName))
                 return;
 
+            var titleLabel = LevelEditorUiFactory.Label("Save Scene Modal Element", "Name Scene", new UiMarginModel { LeftMargin = 10, RightMargin = 10 });
+            titleLabel.HoverCursorName = CommonCursorNames.BasicCursorName;
+            titleLabel.ResizeTexture = true;
+            titleLabel.Graphic = LevelEditorUiFactory.PalletImage(PalletColors.Hex_1C121C);
+
+            var nameInput = new UiWritableTextModel
+            {
+                Name = "Save Scene Modal Editor Element",
+                HoverCursorName = CommonCursorNames.BasicCursorName,
+                ResizeTexture = true,
+                HorizontalSizeType = UiElementSizeType.FitContent,
+                VerticalSizeType = UiElementSizeType.FitContent,
+                HorizontalTextJustificationType = UiHorizontalTextJustification.Left,
+                ClickableAreaScaler = new Vector2(1, 1),
+                Margin = new UiMarginModel { LeftMargin = 10, RightMargin = 10 },
+                Text = new WritableTextModel
+                {
+                    MaxLineCharacterCount = 15,
+                    MaxLinesCount = 1,
+                    TextColor = PalletColors.Hex_BF6F4A,
+                    FontName = FontNames.MonoBold,
+                    TextLines =
+                    [
+                        new TextLineModel
+                        {
+                            IsManualBreak = true,
+                            Text = ""
+                        }
+                    ]
+                },
+                Graphic = LevelEditorUiFactory.PalletImage(PalletColors.Hex_1C121C),
+                ActiveGraphic = LevelEditorUiFactory.PalletImage(PalletColors.Hex_1E6F50)
+            };
+
             var saveSceneModalModel = new UiModalModel
             {
-                Name = "Save Scene Modal",
+                Name = modalName,
                 ResizeTexture = true,
                 HorizontalLocationType = UiModalHorizontalLocationType.Center,
                 VerticalLocationType = UiModalVerticalLocationType.Center,
@@ -178,236 +214,66 @@ namespace LevelEditor.Scenes.Services
                 HorizontalModalSizeType = UiModalSizeType.FitContent,
                 VerticalModalSizeType = UiModalSizeType.FitContent,
                 HoverCursorName = CommonCursorNames.BasicCursorName,
-                BackgroundTexture = new SimpleImageModel
-                {
-                    TextureName = "pallet",
-                    TextureRegion = new TextureRegionModel
-                    {
-                        TextureRegionType = TextureRegionType.Tile,
-                        TextureBox = PalletColorToTextureBoxHelper.GetPalletColorTextureBox(PalletColors.Hex_C7CFDD)
-                    }
-                },
+                BackgroundTexture = LevelEditorUiFactory.PalletImage(PalletColors.Hex_C7CFDD, TextureRegionType.Tile),
                 Blocks =
                 [
-                    new UiBlockModel
-                    {
-                        Name = "Save Scene Modal Block 1",
-                        HorizontalJustificationType = UiHorizontalJustificationType.Center,
-                        VerticalJustificationType = UiVerticalJustificationType.Top,
-                        Rows =
-                        [
-                            new UiRowModel
-                            {
-                                Name = "Save Scene Modal Label Row 1",
-                                ResizeTexture = true,
-                                HorizontalJustificationType = UiHorizontalJustificationType.Center,
-                                VerticalJustificationType = UiVerticalJustificationType.Center,
-                                Elements =
-                                [
-                                    new UiTextModel
-                                    {
-                                        Name = "Save Scene Modal Element",
-                                        HoverCursorName = CommonCursorNames.BasicCursorName,
-                                        ResizeTexture = true,
-                                        Margin = new UiMarginModel
-                                        {
-                                            LeftMargin = 10,
-                                            RightMargin = 10,
-                                        },
-                                        HorizontalSizeType = UiElementSizeType.FitContent,
-                                        VerticalSizeType = UiElementSizeType.FitContent,
-                                        Text = new SimpleTextModel
-                                        {
-                                            TextColor = PalletColors.Hex_BF6F4A,
-                                            FontName = FontNames.MonoBold,
-                                            TextLines =
-                                            [
-                                                new TextLineModel
-                                                {
-                                                    IsManualBreak = true,
-                                                    Text = "Name Scene"
-                                                }
-                                            ]
-                                        },
-                                        Graphic = new SimpleImageModel
-                                        {
-                                            TextureName = "pallet",
-                                            TextureRegion = new TextureRegionModel
-                                            {
-                                                TextureRegionType = TextureRegionType.Fill,
-                                                TextureBox = PalletColorToTextureBoxHelper.GetPalletColorTextureBox(PalletColors.Hex_1C121C)
-                                            }
-                                        }
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    new UiBlockModel
-                    {
-                        Name = "Save Scene Modal Block 2",
-                        HorizontalJustificationType = UiHorizontalJustificationType.Center,
-                        VerticalJustificationType = UiVerticalJustificationType.Center,
-                        Rows =
-                        [
-                            new UiRowModel
-                            {
-                                Name = "Save Scene Modal Editor Row 1",
-                                ResizeTexture = true,
-                                HorizontalJustificationType = UiHorizontalJustificationType.Center,
-                                VerticalJustificationType = UiVerticalJustificationType.Center,
-                                Elements =
-                                [
-                                    new UiWritableTextModel
-                                    {
-                                        Name = "Save Scene Modal Editor Element",
-                                        HoverCursorName = CommonCursorNames.BasicCursorName,
-                                        ResizeTexture = true,
-                                        HorizontalSizeType = UiElementSizeType.FitContent,
-                                        VerticalSizeType = UiElementSizeType.FitContent,
-                                        HorizontalTextJustificationType = UiHorizontalTextJustification.Left,
-                                        ClickableAreaScaler = new Vector2
-                                        {
-                                            X = 1,
-                                            Y = 1
-                                        },
-                                        Margin = new UiMarginModel
-                                        {
-                                            LeftMargin = 10,
-                                            RightMargin = 10,
-                                        },
-                                        Text = new WritableTextModel
-                                        {
-                                            MaxLineCharacterCount = 15,
-                                            MaxLinesCount = 1,
-                                            TextColor = PalletColors.Hex_BF6F4A,
-                                            FontName = FontNames.MonoBold,
-                                            TextLines =
-                                            [
-                                                new TextLineModel
-                                                {
-                                                    IsManualBreak = true,
-                                                    Text = ""
-                                                }
-                                            ]
-                                        },
-                                        Graphic = new SimpleImageModel
-                                        {
-                                            TextureName = "pallet",
-                                            TextureRegion = new TextureRegionModel
-                                            {
-                                                TextureRegionType = TextureRegionType.Fill,
-                                                TextureBox = PalletColorToTextureBoxHelper.GetPalletColorTextureBox(PalletColors.Hex_1C121C)
-                                            }
-                                        },
-                                        ActiveGraphic = new SimpleImageModel
-                                        {
-                                            TextureName = "pallet",
-                                            TextureRegion = new TextureRegionModel
-                                            {
-                                                TextureRegionType = TextureRegionType.Fill,
-                                                TextureBox = PalletColorToTextureBoxHelper.GetPalletColorTextureBox(PalletColors.Hex_1E6F50)
-                                            }
-                                        }
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    new UiBlockModel
-                    {
-                        Name = "Save Scene Modal Block 3",
-                        HorizontalJustificationType = UiHorizontalJustificationType.SpaceBetween,
-                        VerticalJustificationType = UiVerticalJustificationType.Center,
-                        Rows =
-                        [
-                            new UiRowModel
-                            {
-                                Name = "Save Scene Modal Buttons Row 1",
-                                ResizeTexture = true,
-                                HorizontalJustificationType = UiHorizontalJustificationType.SpaceBetween,
-                                VerticalJustificationType = UiVerticalJustificationType.Center,
-                                Elements =
-                                [
-                                    new UiButtonModel
-                                    {
-                                        Name = "Save Scene Back Button",
-                                        HorizontalSizeType = UiElementSizeType.FitContent,
-                                        VerticalSizeType = UiElementSizeType.FitContent,
-                                        Text = new SimpleTextModel
-                                        {
-                                            TextColor = PalletColors.Hex_BF6F4A,
-                                            FontName = FontNames.MonoBold,
-                                            TextLines =
-                                            [
-                                                new TextLineModel
-                                                {
-                                                    IsManualBreak = true,
-                                                    Text = "Back"
-                                                }
-                                            ]
-                                        },
-                                        ClickableAreaAnimation = new TriggeredAnimationModel
-                                        {
-                                            CurrentFrameIndex = 0,
-                                            FrameDuration = 500,
-                                            Frames =
-                                            [
-                                                DarkBlueButtonsManifest.GetUnpressedCompositeEmptyButton(50, 50),
-                                                DarkBlueButtonsManifest.GetPressedCompositeEmptyButton(50, 50)
-                                            ],
-                                            RestingFrameIndex = 0,
-                                        },
-                                        ClickableAreaScaler = new Vector2
-                                        {
-                                            X = 1,
-                                            Y = 1
-                                        },
-                                        ClickEventName = UiEventName.CloseSaveSceneModalClick
-                                    },
-                                    new UiButtonModel
-                                    {
-                                        Name = "Save Scene Confirm Button",
-                                        HorizontalSizeType = UiElementSizeType.FitContent,
-                                        VerticalSizeType = UiElementSizeType.FitContent,
-                                        Text = new SimpleTextModel
-                                        {
-                                            TextColor = PalletColors.Hex_BF6F4A,
-                                            FontName = FontNames.MonoBold,
-                                            TextLines =
-                                            [
-                                                new TextLineModel
-                                                {
-                                                    IsManualBreak = true,
-                                                    Text = "Confirm"
-                                                }
-                                            ]
-                                        },
-                                        ClickableAreaAnimation = new TriggeredAnimationModel
-                                        {
-                                            CurrentFrameIndex = 0,
-                                            FrameDuration = 500,
-                                            Frames =
-                                            [
-                                                DarkBlueButtonsManifest.GetUnpressedCompositeEmptyButton(50, 50),
-                                                DarkBlueButtonsManifest.GetPressedCompositeEmptyButton(50, 50)
-                                            ],
-                                            RestingFrameIndex = 0,
-                                        },
-                                        ClickableAreaScaler = new Vector2
-                                        {
-                                            X = 1,
-                                            Y = 1
-                                        },
-                                        ClickEventName = UiEventName.SaveSceneClick
-                                    }
-                                ]
-                            }
-                        ]
-                    }
+                    ModalBlock("Save Scene Modal Block 1", "Save Scene Modal Label Row 1", UiHorizontalJustificationType.Center, UiVerticalJustificationType.Top, titleLabel),
+                    ModalBlock("Save Scene Modal Block 2", "Save Scene Modal Editor Row 1", UiHorizontalJustificationType.Center, UiVerticalJustificationType.Center, nameInput),
+                    ModalBlock("Save Scene Modal Block 3", "Save Scene Modal Buttons Row 1", UiHorizontalJustificationType.SpaceBetween, UiVerticalJustificationType.Center,
+                        ModalButton("Save Scene Back Button", "Back", UiEventName.CloseSaveSceneModalClick),
+                        ModalButton("Save Scene Confirm Button", "Confirm", UiEventName.SaveSceneClick))
                 ]
             };
             _ = this._uiModalService.GetUiModalFromModel(saveSceneModalModel, makeActive: true);
+        }
+
+        /// <summary>
+        /// Creates a modal block holding a single row.
+        /// </summary>
+        /// <param name="blockName">The block name.</param>
+        /// <param name="rowName">The row name.</param>
+        /// <param name="horizontalJustificationType">The horizontal justification.</param>
+        /// <param name="blockVerticalJustificationType">The vertical justification of the block.</param>
+        /// <param name="elements">The row elements.</param>
+        /// <returns>The block model.</returns>
+        static private UiBlockModel ModalBlock(string blockName, string rowName, UiHorizontalJustificationType horizontalJustificationType, UiVerticalJustificationType blockVerticalJustificationType, params IAmAUiElementModel[] elements)
+        {
+            return new UiBlockModel
+            {
+                Name = blockName,
+                HorizontalJustificationType = horizontalJustificationType,
+                VerticalJustificationType = blockVerticalJustificationType,
+                Rows =
+                [
+                    new UiRowModel
+                    {
+                        Name = rowName,
+                        ResizeTexture = true,
+                        HorizontalJustificationType = horizontalJustificationType,
+                        VerticalJustificationType = UiVerticalJustificationType.Center,
+                        Elements = elements
+                    }
+                ]
+            };
+        }
+
+        /// <summary>
+        /// Creates a modal button with a text caption.
+        /// </summary>
+        /// <param name="name">The element name.</param>
+        /// <param name="caption">The caption.</param>
+        /// <param name="clickEventName">The click event name.</param>
+        /// <returns>The button model.</returns>
+        static private UiButtonModel ModalButton(string name, string caption, string clickEventName)
+        {
+            var button = LevelEditorUiFactory.Button(
+                name,
+                DarkBlueButtonsManifest.GetUnpressedCompositeEmptyButton(50, 50),
+                DarkBlueButtonsManifest.GetPressedCompositeEmptyButton(50, 50),
+                clickEventName);
+            button.Text = LevelEditorUiFactory.Text(caption);
+
+            return button;
         }
     }
 }

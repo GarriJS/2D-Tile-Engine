@@ -5,7 +5,6 @@ using Common.Controls.Cursors.Services.Contracts;
 using Common.DiskModels.Tiling;
 using Common.DiskModels.Tiling.Options;
 using Common.DiskModels.UserInterface;
-using Common.DiskModels.UserInterface.Elements;
 using Common.Scenes.Models;
 using Common.Tiling.Models;
 using Common.UserInterface.Enums;
@@ -27,6 +26,7 @@ using LevelEditor.Scenes.Models;
 using LevelEditor.Scenes.Services.Contracts;
 using LevelEditor.Spritesheets.Services.Contracts;
 using LevelEditor.Spritesheets.Services;
+using LevelEditor.UserInterface;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -97,6 +97,15 @@ namespace LevelEditor.Scenes.Services
         /// <returns>The user interface zone.</returns>
         public UiZone GetTileGridUserInterfaceZone()
         {
+            var toggleButton = LevelEditorUiFactory.Button("Toggle Tile Grid Button", DarkBlueButtonsManifest.UnpressedTabButton, DarkBlueButtonsManifest.PressedTabButton, UiEventName.ToggleTileGridClick);
+            toggleButton.Margin = new UiMarginModel { RightMargin = 10 };
+            var toggleRow = LevelEditorUiFactory.PanelRow(
+                "Toggle Tile Grid Row",
+                UiHorizontalJustificationType.Right,
+                LevelEditorUiFactory.Label("Create Element Label", "Toggle Tile Grid", new UiMarginModel { RightMargin = 5 }),
+                toggleButton);
+            toggleRow.Margin = new UiMarginModel { TopMargin = 10, BottomMargin = 5 };
+            toggleRow.HoverCursorName = CommonCursorNames.BasicCursorName;
             var uiZoneModel = new UiZoneModel
             {
                 Name = TileGridZoneName,
@@ -107,84 +116,7 @@ namespace LevelEditor.Scenes.Services
                 [
                     new UiBlockModel
                     {
-                        Rows =
-                        [
-                            new UiRowModel
-                            {
-                                Name = "Toggle Tile Grid Row",
-                                Margin = new UiMarginModel
-                                {
-                                    TopMargin = 10,
-                                    BottomMargin = 5,
-                                },
-                                HoverCursorName = CommonCursorNames.BasicCursorName,
-                                ResizeTexture = true,
-                                BackgroundTexture = new SimpleImageModel
-                                {
-                                    TextureName = "pallet",
-                                    TextureRegion = new TextureRegionModel
-                                    {
-                                        TextureRegionType = TextureRegionType.Fill,
-                                        TextureBox = PalletColorToTextureBoxHelper.GetPalletColorTextureBox(PalletColors.Hex_C7CFDD)
-                                    }
-                                },
-                                HorizontalJustificationType =  UiHorizontalJustificationType.Right,
-                                VerticalJustificationType = UiVerticalJustificationType.Center,
-                                Elements =
-                                [
-                                    new UiTextModel
-                                    {
-                                        Name = "Create Element Label",
-                                        Margin = new UiMarginModel
-                                        {
-                                            RightMargin = 5
-                                        },
-                                        Text = new SimpleTextModel
-                                        {
-                                            TextColor = PalletColors.Hex_BF6F4A,
-                                            FontName = FontNames.MonoBold,
-                                            TextLines =
-                                            [
-                                                new TextLineModel
-                                                {
-                                                    IsManualBreak = true,
-                                                    Text = "Toggle Tile Grid"
-                                                }
-                                            ]
-                                        },
-                                        HorizontalSizeType = UiElementSizeType.FitContent,
-                                        VerticalSizeType = UiElementSizeType.FitContent,
-                                    },
-                                    new UiButtonModel
-                                    {
-                                        Name = "Toggle Tile Grid Button",
-                                        Margin = new UiMarginModel
-                                        {
-                                            RightMargin = 10
-                                        },
-                                        HorizontalSizeType = UiElementSizeType.FitContent,
-                                        VerticalSizeType = UiElementSizeType.FitContent,
-                                        ClickableAreaAnimation = new TriggeredAnimationModel
-                                        {
-                                            CurrentFrameIndex = 0,
-                                            FrameDuration = 500,
-                                            Frames =
-                                            [
-                                                DarkBlueButtonsManifest.UnpressedTabButton,
-                                                DarkBlueButtonsManifest.PressedTabButton
-                                            ],
-                                            RestingFrameIndex = 0,
-                                        },
-                                        ClickableAreaScaler = new Vector2
-                                        {
-                                            X = 1,
-                                            Y = 1
-                                        },
-                                        ClickEventName = UiEventName.ToggleTileGridClick
-                                    },
-                                ]
-                            }
-                        ]
+                        Rows = [toggleRow]
                     }
                 ]
             };
@@ -205,80 +137,35 @@ namespace LevelEditor.Scenes.Services
 
             for (int i = 0; i < savedTileMapNames.Length; i++)
             {
-                var rowModel = new UiRowModel
+                var button = LevelEditorUiFactory.Button(
+                    savedTileMapNames[i],
+                    DarkBlueButtonsManifest.GetUnpressedCompositeEmptyButton(75, 50),
+                    DarkBlueButtonsManifest.GetPressedCompositeEmptyButton(75, 50),
+                    UiEventName.LoadSceneClick);
+                button.ResizeTexture = true;
+                button.Margin = new UiMarginModel { TopMargin = 5, BottomMargin = 5 };
+                button.Text = new SimpleTextWithMarginModel
                 {
-                    Name = $"{savedTileMapNames[i]} row",
-                    ResizeTexture = true,
+                    TextColor = PalletColors.Hex_BF6F4A,
+                    FontName = FontNames.MonoBold,
                     Margin = new UiMarginModel
                     {
-                        TopMargin = 0,
-                        BottomMargin = 0,
+                        TopMargin = 10,
+                        BottomMargin = 15,
+                        LeftMargin = 50,
+                        RightMargin = 50
                     },
-                    HorizontalJustificationType = UiHorizontalJustificationType.Left,
-                    VerticalJustificationType = UiVerticalJustificationType.Center,
-                    BackgroundTexture = new SimpleImageModel
-                    {
-                        TextureName = "pallet",
-                        TextureRegion = new TextureRegionModel
-                        {
-                            TextureRegionType = TextureRegionType.Fill,
-                            TextureBox = PalletColorToTextureBoxHelper.GetPalletColorTextureBox(PalletColors.Hex_C7CFDD)
-                        }
-                    },
-                    Elements =
+                    TextLines =
                     [
-                        new UiButtonModel
+                        new TextLineModel
                         {
-                            Name = savedTileMapNames[i],
-                            ResizeTexture = true,
-                            HorizontalSizeType = UiElementSizeType.FitContent,
-                            VerticalSizeType = UiElementSizeType.FitContent,
-                            Margin = new UiMarginModel
-                            {
-                                TopMargin = 5,
-                                BottomMargin = 5,
-                            },
-                            ClickableAreaAnimation = new TriggeredAnimationModel
-                            {
-                                CurrentFrameIndex = 0,
-                                FrameDuration = 500,
-                                Frames =
-                                [
-                                    DarkBlueButtonsManifest.GetUnpressedCompositeEmptyButton(75, 50),
-                                    DarkBlueButtonsManifest.GetPressedCompositeEmptyButton(75, 50),
-                                ],
-                                RestingFrameIndex = 0
-                            },
-                            Text = new SimpleTextWithMarginModel
-                            {
-                                TextColor = PalletColors.Hex_BF6F4A,
-                                FontName = FontNames.MonoBold,
-                                Margin = new UiMarginModel
-                                {
-                                    TopMargin = 10,
-                                    BottomMargin = 15,
-                                    LeftMargin = 50,
-                                    RightMargin = 50
-                                },
-                                TextLines =
-                                [
-                                    new TextLineModel
-                                    {
-                                        IsManualBreak = true,
-                                        Text = savedTileMapNames[i]
-                                    }
-                                ]
-                            },
-                            ClickableAreaScaler = new Vector2
-                            {
-                                X = 1,
-                                Y = 1
-                            },
-                            ClickEventName = UiEventName.LoadSceneClick
+                            IsManualBreak = true,
+                            Text = savedTileMapNames[i]
                         }
                     ]
                 };
-
+                var rowModel = LevelEditorUiFactory.PanelRow($"{savedTileMapNames[i]} row", UiHorizontalJustificationType.Left, button);
+                rowModel.Margin = new UiMarginModel { TopMargin = 0, BottomMargin = 0 };
                 uiRowModels[i] = rowModel;
             }
 

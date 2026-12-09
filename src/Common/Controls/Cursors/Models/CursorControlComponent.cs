@@ -254,7 +254,7 @@ namespace Common.Controls.Cursors.Models
 				foreach (var secondaryCursor in this._secondaryHoverCursors)
 					runTimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
 
-				this._secondaryCursors.Clear();
+				this._secondaryHoverCursors.Clear();
 			}
 
 			if ((false == this.HoverCursorActive) &&

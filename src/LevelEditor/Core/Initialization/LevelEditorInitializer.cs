@@ -1,22 +1,18 @@
-﻿using BaseContent.BaseContentConstants.Fonts;
-using BaseContent.BaseContentConstants.Images;
+﻿using BaseContent.BaseContentConstants.Images;
 using Common.Controls.CursorInteractions.Models;
 using Common.Controls.Cursors.Constants;
 using Common.Controls.Cursors.Models;
 using Common.DiskModels.UserInterface;
-using Common.DiskModels.UserInterface.Elements;
 using Common.UserInterface.Enums;
-using Engine.DiskModels.Drawing;
-using Engine.Graphics.Enum;
 using LevelEditor.Controls.Constants;
 using LevelEditor.Core.Constants;
 using LevelEditor.LevelEditorContent.Images.Manifests;
 using LevelEditor.Scenes.Services.Contracts;
 using LevelEditor.Spritesheets.Services.Contracts;
+using LevelEditor.UserInterface;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace LevelEditor.Core.Initialization
 {
@@ -131,11 +127,20 @@ namespace LevelEditor.Core.Initialization
 		/// <returns>The user interface models.</returns>
 		static public IList<object> GetInitialUiModels(GameServiceContainer gameServices)
 		{
-			var spritesheetButtonService = gameServices.GetService<ISpritesheetButtonService>();
 			var sceneEditService = gameServices.GetService<ISceneEditService>();
-			var spritesheetButtons = spritesheetButtonService.GetUiButtonsForSpritesheet("dark_grass_simplified", new Point(32, 32));
-			var flattenedButtons = spritesheetButtons?.SelectMany(row => row).ToArray();
 			var savedTileMapsRowModel = sceneEditService.GetSavedTileMapUserInterfaceRows();
+
+			var titleLabel = LevelEditorUiFactory.Label("Level Editor Label Element", "Level Editor", new UiMarginModel { LeftMargin = 10, RightMargin = 10 });
+			titleLabel.HoverCursorName = CommonCursorNames.BasicCursorName;
+			titleLabel.Graphic = LevelEditorUiFactory.PalletImage(PalletColors.Hex_C7CFDD);
+
+			var savedLevelsHeader = LevelEditorUiFactory.PanelRow(
+				"Levels Header",
+				UiHorizontalJustificationType.Center,
+				LevelEditorUiFactory.Label("Saved Levels Element", "Saved Levels"));
+			savedLevelsHeader.ExtendBackgroundToMargin = true;
+			savedLevelsHeader.Margin = new UiMarginModel { TopMargin = 10, BottomMargin = 10 };
+			savedLevelsHeader.HoverCursorName = CommonCursorNames.BasicCursorName;
 
 			return
 			[
@@ -164,43 +169,7 @@ namespace LevelEditor.Core.Initialization
 											ResizeTexture = true,
 											HorizontalJustificationType = UiHorizontalJustificationType.Right,
 											VerticalJustificationType = UiVerticalJustificationType.Center,
-											Elements =
-											[
-												new UiTextModel
-												{
-													Name = "Level Editor Label Element",
-													HoverCursorName = CommonCursorNames.BasicCursorName,
-													Margin = new UiMarginModel
-													{
-														LeftMargin = 10,
-														RightMargin = 10,
-													},
-													HorizontalSizeType = UiElementSizeType.FitContent,
-													VerticalSizeType = UiElementSizeType.FitContent,
-													Text = new SimpleTextModel
-													{
-														TextColor = PalletColors.Hex_BF6F4A,
-														FontName = FontNames.MonoBold,
-														TextLines =
-														[
-															new TextLineModel
-															{
-																IsManualBreak = true,
-																Text = "Level Editor"
-															}
-														]
-													},
-													Graphic = new SimpleImageModel
-													{
-														TextureName = "pallet",
-														TextureRegion = new TextureRegionModel
-														{
-															TextureRegionType = TextureRegionType.Fill,
-															TextureBox = PalletColorToTextureBoxHelper.GetPalletColorTextureBox(PalletColors.Hex_C7CFDD)
-														}
-													}
-												}
-											]
+											Elements = [titleLabel]
 										}
 									]
 								}
@@ -218,56 +187,8 @@ namespace LevelEditor.Core.Initialization
 								new UiBlockModel
 								{
 									FlexRows = true,
-                                    HorizontalJustificationType = UiHorizontalJustificationType.Left,
-                                    Rows =
-									[
-										new UiRowModel
-										{
-											Name = "Levels Header",
-											ExtendBackgroundToMargin = true,
-											Margin = new UiMarginModel
-											{
-												TopMargin = 10,
-												BottomMargin = 10
-											},
-											ResizeTexture = true,
-											BackgroundTexture = new SimpleImageModel
-											{
-												TextureName = "pallet",
-												TextureRegion = new TextureRegionModel
-												{
-													TextureRegionType = TextureRegionType.Fill,
-													TextureBox = PalletColorToTextureBoxHelper.GetPalletColorTextureBox(PalletColors.Hex_C7CFDD)
-												}
-											},
-											HoverCursorName = CommonCursorNames.BasicCursorName,
-											HorizontalJustificationType = UiHorizontalJustificationType.Center,
-											VerticalJustificationType = UiVerticalJustificationType.Center,
-											Elements =
-											[
-												new UiTextModel
-												{
-													Name = "Saved Levels Element",
-													Text = new SimpleTextModel
-													{
-														TextColor = PalletColors.Hex_BF6F4A,
-														FontName = FontNames.MonoBold,
-														TextLines =
-														[
-															new TextLineModel
-															{
-																IsManualBreak = true,
-																Text = "Saved Levels"
-															}
-														]
-													},
-													HorizontalSizeType = UiElementSizeType.FitContent,
-													VerticalSizeType = UiElementSizeType.FitContent
-												}
-											]
-										},
-										..savedTileMapsRowModel
-									]
+									HorizontalJustificationType = UiHorizontalJustificationType.Left,
+									Rows = [savedLevelsHeader, .. savedTileMapsRowModel]
 								}
 							]
 						},
@@ -286,223 +207,13 @@ namespace LevelEditor.Core.Initialization
 									HorizontalJustificationType = UiHorizontalJustificationType.Left,
 									Rows =
 									[
-										new UiRowModel
-										{
-											Name = "Create Level Row",
-											ExtendBackgroundToMargin = true,
-											Margin = new UiMarginModel
-											{
-												TopMargin = 20,
-											},
-											ResizeTexture = true,
-											BackgroundTexture = new SimpleImageModel
-											{
-												TextureName = "pallet",
-												TextureRegion = new TextureRegionModel
-												{
-													TextureRegionType = TextureRegionType.Fill,
-													TextureBox = PalletColorToTextureBoxHelper.GetPalletColorTextureBox(PalletColors.Hex_C7CFDD)
-												}
-											},
-											HoverCursorName = CommonCursorNames.BasicCursorName,
-											HorizontalJustificationType = UiHorizontalJustificationType.Left,
-											VerticalJustificationType = UiVerticalJustificationType.Center,
-											Elements =
-											[
-												new UiTextModel
-												{
-													Name = "Create Level Label",
-													Margin = new UiMarginModel
-													{
-														LeftMargin = 10,
-														RightMargin = 5,
-													},
-													Text = new SimpleTextModel
-													{
-														TextColor = PalletColors.Hex_BF6F4A,
-														FontName = FontNames.MonoBold,
-														TextLines =
-														[
-															new TextLineModel
-															{
-																IsManualBreak = true,
-																Text = "Create Level"
-															}
-														]
-													},
-													HorizontalSizeType = UiElementSizeType.FitContent,
-													VerticalSizeType = UiElementSizeType.FitContent
-												},
-												new UiButtonModel
-												{
-													Name = "Create Level Button",
-													HorizontalSizeType = UiElementSizeType.FitContent,
-													VerticalSizeType = UiElementSizeType.FitContent,
-													ClickableAreaAnimation = new TriggeredAnimationModel
-													{
-														CurrentFrameIndex = 0,
-														FrameDuration = 500,
-														Frames =
-														[
-															DarkBlueButtonsManifest.UnpressedPlusButton,
-															DarkBlueButtonsManifest.PressedPlusButton
-														],
-														RestingFrameIndex = 0,
-													},
-													ClickableAreaScaler = new Vector2
-													{
-														X = 1,
-														Y = 1
-													},
-													ClickEventName = UiEventName.CreateSceneClick
-												}
-											]
-										},
-										new UiRowModel
-										{
-											Name = "Save Level Row",
-											ExtendBackgroundToMargin = true,
-											Margin = new UiMarginModel
-											{
-												TopMargin = 20,
-											},
-											ResizeTexture = true,
-											BackgroundTexture = new SimpleImageModel
-											{
-												TextureName = "pallet",
-												TextureRegion = new TextureRegionModel
-												{
-													TextureRegionType = TextureRegionType.Fill,
-													TextureBox = PalletColorToTextureBoxHelper.GetPalletColorTextureBox(PalletColors.Hex_C7CFDD)
-												}
-											},
-											HoverCursorName = CommonCursorNames.BasicCursorName,
-											HorizontalJustificationType = UiHorizontalJustificationType.Left,
-											VerticalJustificationType = UiVerticalJustificationType.Center,
-											Elements =
-											[
-												new UiTextModel
-												{
-													Name = "Save Element Label",
-													Margin = new UiMarginModel
-													{
-														LeftMargin = 10,
-														RightMargin = 5,
-													},
-													Text = new SimpleTextModel
-													{
-														TextColor = PalletColors.Hex_BF6F4A,
-														FontName = FontNames.MonoBold,
-														TextLines =
-														[
-															new TextLineModel
-															{
-																IsManualBreak = true,
-																Text = "Save Level"
-															}
-														]
-													},
-													HorizontalSizeType = UiElementSizeType.FitContent,
-													VerticalSizeType = UiElementSizeType.FitContent
-												},
-												new UiButtonModel
-												{
-													Name = "Save Level Button",
-													HorizontalSizeType = UiElementSizeType.FitContent,
-													VerticalSizeType = UiElementSizeType.FitContent,
-													ClickableAreaAnimation = new TriggeredAnimationModel
-													{
-														CurrentFrameIndex = 0,
-														FrameDuration = 500,
-														Frames =
-														[
-															DarkBlueButtonsManifest.UnpressedEnterButton,
-															DarkBlueButtonsManifest.PressedEnterButton
-														],
-														RestingFrameIndex = 0,
-													},
-													ClickableAreaScaler = new Vector2
-													{
-														X = 1,
-														Y = 1
-													},
-													ClickEventName = UiEventName.OpenSaveSceneModalClick
-												}
-											]
-										},
-                                        new UiRowModel
-                                        {
-                                            Name = "Unload Level Row",
-                                            ExtendBackgroundToMargin = true,
-                                            Margin = new UiMarginModel
-                                            {
-                                                TopMargin = 20,
-                                            },
-                                            ResizeTexture = true,
-                                            BackgroundTexture = new SimpleImageModel
-                                            {
-                                                TextureName = "pallet",
-                                                TextureRegion = new TextureRegionModel
-                                                {
-                                                    TextureRegionType = TextureRegionType.Fill,
-                                                    TextureBox = PalletColorToTextureBoxHelper.GetPalletColorTextureBox(PalletColors.Hex_C7CFDD)
-                                                }
-                                            },
-                                            HoverCursorName = CommonCursorNames.BasicCursorName,
-                                            HorizontalJustificationType = UiHorizontalJustificationType.Left,
-                                            VerticalJustificationType = UiVerticalJustificationType.Center,
-                                            Elements =
-                                            [
-                                                new UiTextModel
-                                                {
-                                                    Name = "Unload Level Label",
-                                                    Margin = new UiMarginModel
-                                                    {
-                                                        LeftMargin = 10,
-                                                        RightMargin = 5,
-                                                    },
-                                                    Text = new SimpleTextModel
-                                                    {
-                                                        TextColor = PalletColors.Hex_BF6F4A,
-                                                        FontName = FontNames.MonoBold,
-                                                        TextLines =
-                                                        [
-                                                            new TextLineModel
-                                                            {
-                                                                IsManualBreak = true,
-                                                                Text = "Unload Level"
-                                                            }
-                                                        ]
-                                                    },
-                                                    HorizontalSizeType = UiElementSizeType.FitContent,
-                                                    VerticalSizeType = UiElementSizeType.FitContent
-                                                },
-                                                new UiButtonModel
-                                                {
-                                                    Name = "Unload Level Button",
-                                                    HorizontalSizeType = UiElementSizeType.FitContent,
-                                                    VerticalSizeType = UiElementSizeType.FitContent,
-                                                    ClickableAreaAnimation = new TriggeredAnimationModel
-                                                    {
-                                                        CurrentFrameIndex = 0,
-                                                        FrameDuration = 500,
-                                                        Frames =
-                                                        [
-                                                            DarkBlueButtonsManifest.UnpressedMinusButton,
-                                                            DarkBlueButtonsManifest.PressedMinusButton
-                                                        ],
-                                                        RestingFrameIndex = 0,
-                                                    },
-                                                    ClickableAreaScaler = new Vector2
-                                                    {
-                                                        X = 1,
-                                                        Y = 1
-                                                    },
-                                                    ClickEventName = UiEventName.UnloadSceneClick
-                                                }
-                                            ]
-                                        }
-                                    ]
+										LevelEditorUiFactory.LabeledButtonRow("Create Level Row", "Create Level Label", "Create Level",
+											LevelEditorUiFactory.Button("Create Level Button", DarkBlueButtonsManifest.UnpressedPlusButton, DarkBlueButtonsManifest.PressedPlusButton, UiEventName.CreateSceneClick)),
+										LevelEditorUiFactory.LabeledButtonRow("Save Level Row", "Save Element Label", "Save Level",
+											LevelEditorUiFactory.Button("Save Level Button", DarkBlueButtonsManifest.UnpressedEnterButton, DarkBlueButtonsManifest.PressedEnterButton, UiEventName.OpenSaveSceneModalClick)),
+										LevelEditorUiFactory.LabeledButtonRow("Unload Level Row", "Unload Level Label", "Unload Level",
+											LevelEditorUiFactory.Button("Unload Level Button", DarkBlueButtonsManifest.UnpressedMinusButton, DarkBlueButtonsManifest.PressedMinusButton, UiEventName.UnloadSceneClick))
+									]
 								}
 							]
 						}

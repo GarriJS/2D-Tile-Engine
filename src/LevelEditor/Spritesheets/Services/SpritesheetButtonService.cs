@@ -19,6 +19,7 @@ using LevelEditor.Controls.Constants;
 using LevelEditor.Core.Constants;
 using LevelEditor.Scenes.Models;
 using LevelEditor.Spritesheets.Services.Contracts;
+using LevelEditor.UserInterface;
 using Microsoft.Xna.Framework;
 using System.Linq;
 
@@ -151,15 +152,7 @@ namespace LevelEditor.Spritesheets.Services
 						ResizeTexture = true,
 						FlexRows = true,
 						HoverCursorName = CommonCursorNames.BasicCursorName,
-						BackgroundTexture = new SimpleImageModel
-						{
-							TextureName = "pallet",
-							TextureRegion = new TextureRegionModel
-							{
-								TextureRegionType = TextureRegionType.Fill,
-								TextureBox = PalletColorToTextureBoxHelper.GetPalletColorTextureBox(PalletColorAdditions.Hex_404040_Transparent)
-							}
-						},
+						BackgroundTexture = LevelEditorUiFactory.PalletImage(PalletColorAdditions.Hex_404040_Transparent),
 						Rows =
 						[
 							new UiRowModel
