@@ -1,0 +1,25 @@
+﻿using Engine.DiskModels.Drawing.Abstract;
+
+namespace Common.Ui.Models
+{
+	/// <summary>
+	/// The saved form of a checkbox.
+	/// </summary>
+	sealed public class CheckboxNodeModel : UiNodeModel
+	{
+		/// <summary>
+		/// Gets or sets the is checked.
+		/// </summary>
+		public bool IsChecked { get; set; }
+
+		/// <summary>
+		/// Gets or sets the checked image.
+		/// </summary>
+		public ImageBaseModel CheckedImage { get; set; }
+
+		/// <summary>
+		/// Gets or sets the unchecked image.
+		/// </summary>
+		public ImageBaseModel UncheckedImage { get; set; }
+	}
+}
