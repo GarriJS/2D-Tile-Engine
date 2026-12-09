@@ -14,6 +14,7 @@ using Engine.Core.Textures.Services;
 using Engine.Core.Textures.Services.Contracts;
 using Engine.Debugging.Services;
 using Engine.Debugging.Services.Contracts;
+using Engine.DiskModels;
 using Engine.Monogame;
 using Engine.Graphics.Services;
 using Engine.Graphics.Services.Contracts;
@@ -102,19 +103,21 @@ namespace Engine.Core.Initialization
 			var runtimeDrawService = new RuntimeDrawManager(engine);
 			var runtimeOverlaidDrawService = new RuntimeOverlaidDrawManager(engine);
 			var controlService = new ControlManager(engine);
+			var loadingInstructionsService = new LoadingInstructionsService(engine.LoadingInstructions);
+			var modelProcessingService = new ModelProcessingService();
 			var functionService = new FunctionService();
 			var jsonService = new JsonService();
 			var gameStateService = new GameStateService();
-			var fontService = new FontService();
+			var fontService = new FontService(loadingInstructionsService);
 			var positionService = new PositionService();
 			var randomService = new RandomService();
 			var debugService = new DebugService(runtimeDrawService, runtimeOverlaidDrawService, runtimeUpdateService, gameStateService, fontService, positionService);
-			var textureService = new TextureService(graphicsDeviceService);
-			var actionControlService = new ActionControlService(jsonService);
+			var textureService = new TextureService(graphicsDeviceService, loadingInstructionsService);
+			var actionControlService = new ActionControlService(jsonService, loadingInstructionsService);
 			var drawingService = new DrawingService(graphicsDeviceService);
 			var writingService = new WritingService(drawingService, fontService);
 			var areaService = new AreaService(positionService);
-			var graphicService = new GraphicService(areaService);
+			var graphicService = new GraphicService(areaService, modelProcessingService);
 			var imageService = new ImageService(textureService, graphicService, graphicsDeviceService);
 			var animationService = new AnimationService(imageService, randomService);
 			var independentGraphicService = new IndependentGraphicService(positionService, animationService, imageService);
@@ -146,6 +149,9 @@ namespace Engine.Core.Initialization
 				(typeof(IPositionService), positionService),
 				(typeof(IAreaService), areaService),
 				(typeof(IRandomService), randomService),
+				(typeof(ILoadingInstructionsService), loadingInstructionsService),
+				(typeof(IModelProcessingService), modelProcessingService),
+				(typeof(DiskModelTypeResolver), engine.DiskModelTypeResolver),
 			];
 
 			return pairs;

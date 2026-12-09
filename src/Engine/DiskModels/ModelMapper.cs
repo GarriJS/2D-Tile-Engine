@@ -1,5 +1,5 @@
 ﻿using Engine.Controls.Services.Contracts;
-using Engine.Core.Initialization;
+using Engine.Core.Initialization.Services.Contracts;
 using Engine.DiskModels.Controls;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
@@ -35,8 +35,10 @@ namespace Engine.DiskModels
 		{
 			var modelProcessingMappings = modelProcessorMapProvider.Invoke(gameServices);
 
+			var modelProcessingService = gameServices.GetService<IModelProcessingService>();
+
 			foreach (var (typeIn, processor) in modelProcessingMappings)
-				ModelProcessor.ModelProcessingMappings.Add(typeIn, processor);
+				modelProcessingService.AddModelProcessor(typeIn, processor);
 		}
 
 		/// <summary>

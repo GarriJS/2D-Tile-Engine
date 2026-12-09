@@ -1,6 +1,6 @@
 ﻿using Engine.Controls.Models;
-using Engine.Core.Initialization;
 using Engine.Core.Initialization.Models;
+using Engine.DiskModels;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -24,6 +24,11 @@ namespace Engine
 		public string DebugSpriteFontName { get; set; }
 
 		/// <summary>
+		/// Gets the disk model type resolver.
+		/// </summary>
+		public DiskModelTypeResolver DiskModelTypeResolver { get; } = new();
+
+		/// <summary>
 		/// Initializes a new instance of the engine.
 		/// </summary>
 		public Engine()
@@ -40,7 +45,7 @@ namespace Engine
 		/// <param name="loadingInstructions">The loading instructions.</param>
 		public void SetLoadingInstructions(LoadingInstructions loadingInstructions)
 		{
-			LoadingInstructionsContainer.LoadingInstructions = loadingInstructions;
+			this.LoadingInstructions = loadingInstructions;
 		}
 
 		/// <summary>

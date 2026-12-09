@@ -28,6 +28,7 @@ using LevelEditor.Spritesheets.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.Text.Json;
 
 namespace LevelEditor.Scenes.Services
 {
@@ -46,7 +47,8 @@ namespace LevelEditor.Scenes.Services
     /// <param name="uiGroupService">The ui group service.</param>
     /// <param name="controlService">The control service.</param>
     /// <param name="graphicsDeviceService">The graphics device service.</param>
-    public class SceneEditService(GameServiceContainer gameServices, IUiZoneService uiZoneService, IAreaService areaService, IJsonService jsonService, IRuntimeDrawService runtimeDrawService, ISpritesheetButtonService spritesheetButtonService, IUiGroupService uiGroupService, IControlService controlService, IGraphicsDeviceService graphicsDeviceService) : ISceneEditService
+    /// <param name="diskModelTypeResolver">The disk model type resolver.</param>
+    public class SceneEditService(GameServiceContainer gameServices, IUiZoneService uiZoneService, IAreaService areaService, IJsonService jsonService, IRuntimeDrawService runtimeDrawService, ISpritesheetButtonService spritesheetButtonService, IUiGroupService uiGroupService, IControlService controlService, IGraphicsDeviceService graphicsDeviceService, DiskModelTypeResolver diskModelTypeResolver) : ISceneEditService
     {
 		readonly private GameServiceContainer _gameServices = gameServices;
 		readonly private IUiZoneService _uiZoneService = uiZoneService;
@@ -57,6 +59,7 @@ namespace LevelEditor.Scenes.Services
 		readonly private IUiGroupService _uiGroupService = uiGroupService;
 		readonly private IControlService _controlService = controlService;
 		readonly private IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
+		readonly private JsonSerializerOptions _tileMapOptions = TilingOptions.CreateTileMapOptions(diskModelTypeResolver);
 
         /// <summary>
         /// Gets the current scene.
@@ -334,7 +337,7 @@ namespace LevelEditor.Scenes.Services
 
             try
             {
-                serializer.Serialize(filePath, tileMapModel, TilingOptions.TileMapOptions);
+                serializer.Serialize(filePath, tileMapModel, this._tileMapOptions);
             }
             catch (Exception ex)
             {
@@ -393,7 +396,7 @@ namespace LevelEditor.Scenes.Services
         {
             var serializer = new ModelSerializer<TileMapModel>();
             using var tileMapStream = this._jsonService.GetJsonFileStream(ContentManagerParams.ContentManagerName, "TileMaps", tileMapName);
-            var tileMapModel = serializer.Deserialize(tileMapStream, TilingOptions.TileMapOptions);
+            var tileMapModel = serializer.Deserialize(tileMapStream, this._tileMapOptions);
 
             return tileMapModel;
         }

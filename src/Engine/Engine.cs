@@ -2,6 +2,7 @@
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Contracts;
 using Engine.Core.Initialization;
+using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.State.Contracts;
 using Engine.Debugging.Services;
@@ -21,6 +22,11 @@ namespace Engine
 	sealed public partial class Engine : Game
 	{
 		public GraphicsDeviceManager _graphics;
+
+		/// <summary>
+		/// Gets or sets the loading instructions.
+		/// </summary>
+		internal LoadingInstructions LoadingInstructions { get; private set; }
 
 		/// <summary>
 		/// Gets or sets the initial control context type.
@@ -124,8 +130,10 @@ namespace Engine
 			this.Loadables.Clear();
 
 			// Load the initial models
+			var modelProcessingService = this.Services.GetService<IModelProcessingService>();
+
 			foreach (var initialModelsProvider in this.InitialModelsProviders)
-				ModelProcessor.ProcessInitialModels(initialModelsProvider, this.Services);
+				modelProcessingService.ProcessInitialModels(initialModelsProvider, this.Services);
 
 			this.InitialModelsProviders.Clear();
 			var controlService = this.Services.GetService<IControlService>();

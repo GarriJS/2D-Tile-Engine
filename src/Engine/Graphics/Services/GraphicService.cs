@@ -1,4 +1,4 @@
-﻿using Engine.Core.Initialization;
+﻿using Engine.Core.Initialization.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Models;
@@ -14,9 +14,11 @@ namespace Engine.Graphics.Services
 	/// Represents a graphic service.
 	/// </summary>
 	/// <param name="areaService">The area service.</param>
-	sealed public class GraphicService(IAreaService areaService) : IGraphicService
+	/// <param name="modelProcessingService">The model processing service.</param>
+	sealed public class GraphicService(IAreaService areaService, IModelProcessingService modelProcessingService) : IGraphicService
 	{
 		readonly private IAreaService _areaService = areaService;
+		readonly private IModelProcessingService _modelProcessingService = modelProcessingService;
 
 		/// <summary>
 		/// Gets the graphic from the model.
@@ -28,7 +30,7 @@ namespace Engine.Graphics.Services
 			if (model is null)
 				return null;
 
-			if (false == ModelProcessor.TryInvokeModel<IAmAGraphic>(model, out var result))
+			if (false == this._modelProcessingService.TryInvokeModel<IAmAGraphic>(model, out var result))
 			{
 				// LOGGIGN
 
