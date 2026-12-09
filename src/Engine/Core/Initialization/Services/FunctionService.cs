@@ -1,5 +1,4 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
-using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 
@@ -8,14 +7,8 @@ namespace Engine.Core.Initialization.Services
 	/// <summary>
 	/// Represents a function service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a new instance of the function service.
-	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class FunctionService(GameServiceContainer gameServices) : IFunctionService
+	sealed public class FunctionService : IFunctionService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
-
 		/// <summary>
 		/// Gets the functions.
 		/// </summary>

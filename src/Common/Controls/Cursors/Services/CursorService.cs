@@ -1,10 +1,8 @@
-﻿using Common.Controls.CursorInteractions.Models;
-using Common.Controls.Cursors.Constants;
+﻿using Common.Controls.Cursors.Constants;
 using Common.Controls.Cursors.Models;
 using Common.Controls.Cursors.Services.Contracts;
 using Common.Core.Constants;
 using Common.DiskModels.Controls;
-using Common.UserInterface.Services.Contracts;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
@@ -121,24 +119,6 @@ namespace Common.Controls.Cursors.Services
 				this._cursors.Add(cursor.CursorName, cursor);
 
 			return cursor;
-		}
-
-		/// <summary>
-		/// Gets the cursor hover state.
-		/// </summary>
-		/// <returns>The hover state.</returns>
-		public HoverState GetCursorHoverState()
-		{
-			var uiLocationService = this._gameServices.GetService<IUiLocationService>();
-			var cursorPosition = this.CursorControlComponent.CursorPosition;
-            var uiLocationDescent = uiLocationService.GetUiDescentAtScreenLocation(location: cursorPosition.Coordinates);
-			var hoverState = new HoverState
-			{
-				HoverLocation = cursorPosition.Coordinates,
-				UiLocationDescent = uiLocationDescent
-			};
-
-			return hoverState;
 		}
 	}
 }

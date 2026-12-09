@@ -29,9 +29,10 @@ namespace Common.Core.Initialization
 			[
 				(typeof(ICommonDebugService), new CommonDebugService(game.Services)),
 				(typeof(ICursorService), new CursorService(game.Services)),
-				(typeof(ICursorInteractionService), new CursorInteractionService(game.Services)),
-				(typeof(IScrollStateService), new ScrollStateService(game.Services)),
-				(typeof(IUiMarginService), new UiMarginService(game.Services)),
+				(typeof(IHoverStateService), new HoverStateService(game.Services)),
+				(typeof(ICursorInteractionService), new CursorInteractionService()),
+				(typeof(IScrollStateService), new ScrollStateService()),
+				(typeof(IUiMarginService), new UiMarginService()),
 				(typeof(ISimpleTextWithMarginService), new GraphicalTextWithMarginService(game.Services)),
 				(typeof(IUiScreenService), new UiScreenService(game.Services)),
 				(typeof(IUiElementService), new UiElementService(game.Services)),

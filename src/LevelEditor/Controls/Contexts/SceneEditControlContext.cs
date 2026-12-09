@@ -34,8 +34,8 @@ namespace LevelEditor.Controls.Contexts
 		/// <param name="priorControlState">The prior control state.</param>
 		public override void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
 		{
-			var cursorService = this._gameServices.GetService<ICursorService>();
-			var hoverState = cursorService.GetCursorHoverState();
+			var hoverStateService = this._gameServices.GetService<IHoverStateService>();
+			var hoverState = hoverStateService.GetCursorHoverState();
 
 			foreach (var component in this.ControlContextComponents)
 			{

@@ -1,21 +1,14 @@
 ﻿using Common.DiskModels.UserInterface;
 using Common.UserInterface.Models;
 using Common.UserInterface.Services.Contracts;
-using Microsoft.Xna.Framework;
 
 namespace Common.UserInterface.Services
 {
 	/// <summary>
 	/// Represents a user interface margin service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes the user interface margin service.
-	/// </remarks>
-	/// <param name="gameServices">The game service.</param>
-	sealed public class UiMarginService(GameServiceContainer gameServices) : IUiMarginService
+	sealed public class UiMarginService : IUiMarginService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
-
 		/// <summary>
 		/// Gets the user interface margin from the model.
 		/// </summary>

@@ -1,6 +1,5 @@
 ﻿using Engine.Core.Fonts.Services.Contracts;
 using Engine.Core.Initialization;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 
@@ -9,14 +8,8 @@ namespace Engine.Core.Fonts.Services
 	/// <summary>s
 	/// Represents a font service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a new instance of the font service.
-	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class FontService(GameServiceContainer gameServices) : IFontService
+	sealed public class FontService : IFontService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
-
 		/// <summary>
 		/// The sprite fonts.
 		/// </summary>

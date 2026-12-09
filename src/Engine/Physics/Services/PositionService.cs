@@ -8,14 +8,8 @@ namespace Engine.Physics.Services
 	/// <summary>
 	/// Represents a position service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes the position service.
-	/// </remarks>
-	/// <param name="gameService">The game services.</param>
-	sealed public class PositionService(GameServiceContainer gameService) : IPositionService
+	sealed public class PositionService : IPositionService
 	{
-		readonly private GameServiceContainer _gameServices = gameService;
-
 		/// <summary>
 		/// Gets the position from the model.
 		/// </summary>

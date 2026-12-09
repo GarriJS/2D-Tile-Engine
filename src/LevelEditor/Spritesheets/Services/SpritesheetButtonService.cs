@@ -18,7 +18,6 @@ using Engine.Graphics.Enum;
 using LevelEditor.Controls.Constants;
 using LevelEditor.Core.Constants;
 using LevelEditor.Scenes.Models;
-using LevelEditor.Scenes.Services.Contracts;
 using LevelEditor.Spritesheets.Services.Contracts;
 using Microsoft.Xna.Framework;
 using System.Linq;
@@ -96,12 +95,12 @@ namespace LevelEditor.Spritesheets.Services
 			};
 			var secondaryHoverCursor = cursorService.GetCursorFromModel(secondaryHoverCursorModel, addCursor: false);
 			cursorService.CursorControlComponent.AddSecondaryHoverCursor(secondaryHoverCursor, disableExisting: true);
-			var sceneEditService = this._gameServices.GetService<ISceneEditService>();
+			var editorState = this._gameServices.GetService<EditorState>();
 			var addTileParams = new AddTileParams
 			{
 				TileGraphic = elementGraphicModel
 			};
-			sceneEditService.AddTileComponent.AddTileParameters = addTileParams;
+			editorState.AddTileParameters = addTileParams;
 		}
 
 		/// <summary>

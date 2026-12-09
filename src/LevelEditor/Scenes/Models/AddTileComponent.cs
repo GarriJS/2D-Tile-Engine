@@ -35,11 +35,6 @@ namespace LevelEditor.Scenes.Models
 		public bool BackgroundGraphicActive { get; private set; }
 
 		/// <summary>
-		/// Gets or sets the add tile parameters.
-		/// </summary>
-		public AddTileParams AddTileParameters { get; set; }
-
-		/// <summary>
 		/// Gets the background TileGraphic.
 		/// </summary>
 		public IndependentGraphic BackgroundGraphic { get; private set; }
@@ -52,8 +47,8 @@ namespace LevelEditor.Scenes.Models
 		/// <param name="priorControlState">The prior control state.</param>
 		public void ConsumeControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
 		{
-			var cursorService = this._gameServices.GetService<ICursorService>();
-			var hoverState = cursorService.GetCursorHoverState();
+			var hoverStateService = this._gameServices.GetService<IHoverStateService>();
+			var hoverState = hoverStateService.GetCursorHoverState();
 			this.ConsumeControlState(gameTime, controlState, priorControlState, hoverState);
 		}
 
@@ -70,9 +65,10 @@ namespace LevelEditor.Scenes.Models
 				return;
 
 			var sceneEditService = this._gameServices.GetService<ISceneEditService>();
+			var editorState = this._gameServices.GetService<EditorState>();
 
 			if ((sceneEditService.CurrentScene is null) ||
-				(this.AddTileParameters is null) ||
+				(editorState.AddTileParameters is null) ||
 				(hoverState.UiLocationDescent.UiParent is not null))
 				return;
 
@@ -83,7 +79,7 @@ namespace LevelEditor.Scenes.Models
 			{
 				Row = (int)tilePosition.Y / TileConstants.TILE_SIZE,
 				Column = (int)tilePosition.X / TileConstants.TILE_SIZE,
-				Graphic = this.AddTileParameters.TileGraphic,
+				Graphic = editorState.AddTileParameters.TileGraphic,
 			};
 			var tile = tileService.GetTileFromModel(tileModel);
 			sceneEditService.CurrentScene.TileMap.AddTile(1, tile);

@@ -1,5 +1,4 @@
 ﻿using Engine.Core.Files.Services.Contracts;
-using Microsoft.Xna.Framework;
 using System.IO;
 
 namespace Engine.Core.Files.Services
@@ -7,14 +6,8 @@ namespace Engine.Core.Files.Services
 	/// <summary>
 	/// Represents a JSON service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a new instance of the JSON service.
-	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class JsonService(GameServiceContainer gameServices) : IJsonService
+	sealed public class JsonService : IJsonService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
-
 		/// <summary>
 		/// The current directory.
 		/// </summary>
