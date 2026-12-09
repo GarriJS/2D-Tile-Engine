@@ -2,6 +2,7 @@
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Models.Contracts;
 using Engine.Physics.Models;
+using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;
 
@@ -31,10 +32,10 @@ namespace Engine.Graphics.Models
 		/// Draws the drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
-		public void Draw(GameTime gameTime, GameServiceContainer gameServices)
+		/// <param name="drawContext">The draw context.</param>
+		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
-			this.Graphic.Draw(gameTime, gameServices, this.Position.Coordinates, Color.White);
+			this.Graphic.Draw(gameTime, drawContext, this.Position.Coordinates, Color.White);
 		}
 
 		/// <summary>

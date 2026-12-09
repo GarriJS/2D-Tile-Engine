@@ -1,4 +1,5 @@
-﻿using Engine.RunTime.Models.Contracts;
+﻿using Engine.RunTime.Models;
+using Engine.RunTime.Models.Contracts;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
@@ -72,13 +73,15 @@ namespace Engine.RunTime.Managers
 		/// <param name="gameTime">The game time.</param>
 		public override void Draw(GameTime gameTime)
 		{
+			var drawContext = this.Game.Services.GetService<DrawContext>();
+
 			foreach (var subRender in this.PreRenders)
 				if (true == subRender.ShouldPreRender())
-					subRender.PreRender(gameTime, this.Game.Services);
+					subRender.PreRender(gameTime, drawContext);
 
 			foreach (var subRender in this.OverlaidPrerenders)
 				if (true == subRender.ShouldPreRender())
-					subRender.PreRender(gameTime, this.Game.Services);
+					subRender.PreRender(gameTime, drawContext);
 
 			this.GraphicsDevice.Clear(Color.CornflowerBlue);
 			base.Draw(gameTime);

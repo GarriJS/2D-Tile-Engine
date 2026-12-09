@@ -1,6 +1,6 @@
 ﻿using Common.UserInterface.Enums;
+using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
-using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -103,17 +103,16 @@ namespace Common.UserInterface.Models
 		/// Draws the sub drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		public void Draw(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Color color, Vector2 offset = default)
+		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			if ((true == this.DisableScrolling) ||
 				(false == this.DrawScrollWheel))
 				return;
 
-			var drawingSerivce = gameServices.GetService<IDrawingService>();
 			var scrollStateOffset = offset + (this.CachedOffset ?? default);
 			var backgroundRectangle = new Rectangle
 			{
@@ -122,7 +121,7 @@ namespace Common.UserInterface.Models
 				Width = this.ScrollBarWidth,
 				Height = (int)this.MaxVisibleHeight
 			};
-			drawingSerivce.DrawRectangle(backgroundRectangle, this.ScrollBackgroundColor);
+			drawContext.DrawingService.DrawRectangle(backgroundRectangle, this.ScrollBackgroundColor);
 			var maxScroll = Math.Max(0, this.ScrollRenderTarget.Height - this.MaxVisibleHeight);
 			var notchHeight = (int)Math.Max(8f, this.MaxVisibleHeight * (this.MaxVisibleHeight / this.ScrollRenderTarget.Height));
 			var scrollRatio = this.VerticalScrollOffset / maxScroll;
@@ -134,7 +133,7 @@ namespace Common.UserInterface.Models
 				Width = this.ScrollBarWidth - 2,
 				Height = notchHeight
 			};
-			drawingSerivce.DrawRectangle(notchRectangle, this.ScrollNotchColor);
+			drawContext.DrawingService.DrawRectangle(notchRectangle, this.ScrollNotchColor);
 		}
 
 		/// <summary>

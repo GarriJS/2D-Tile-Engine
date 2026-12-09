@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using Engine.RunTime.Models;
+using Microsoft.Xna.Framework;
 
 namespace Engine.RunTime.Models.Contracts
 {
@@ -16,7 +17,7 @@ namespace Engine.RunTime.Models.Contracts
 		/// Draws the drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
-		public void Draw(GameTime gameTime, GameServiceContainer gameServices);
+		/// <param name="drawContext">The draw context.</param>
+		public void Draw(GameTime gameTime, DrawContext drawContext);
 	}
 }

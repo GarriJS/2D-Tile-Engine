@@ -1,7 +1,7 @@
 ﻿using Engine.Controls.Typing.Models;
 using Engine.Controls.Typing.Models.Contracts;
 using Engine.Physics.Models;
-using Engine.RunTime.Services.Contracts;
+using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
@@ -68,22 +68,20 @@ namespace Engine.Graphics.Models
 		/// Writes the sub writable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="offset">The offset.</param>
-		override public void Write(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Vector2 offset = default)
+		override public void Write(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Vector2 offset = default)
 		{
 			if (0 == this.TextLines.Count)
 				return;
 
-			var writingService = gameServices.GetService<IWritingService>();
-			var drawingService = gameServices.GetService<IDrawingService>();
 			var textOffset = coordinates + offset;
 
 			for (int i = 0; i < this.TextLines.Count; i++)
 			{
 				var textLine = this.TextLines[i];
-				writingService.Draw(this.Font, textLine.Text, textOffset, this.TextColor);
+				drawContext.WritingService.Draw(this.Font, textLine.Text, textOffset, this.TextColor);
 				var lineDimensions = this.GetTextDimensions(textLine.Text, includeFontHeightWhenEmpty: true);
 
 				if (true == this.TextHighlightingState.IsHighlighting)
@@ -93,7 +91,7 @@ namespace Engine.Graphics.Models
 					if (TextHighlightResultType.None != highlightResult)
 					{
 						var highlightRectangle = this.GetHighlightRectangle(textLine.Text, textOffset, this.StartAnchor, this.EndAnchor, highlightResult);
-						drawingService.DrawRectangle(highlightRectangle, this.TextHighlightingState.TextHighlightColor);
+						drawContext.DrawingService.DrawRectangle(highlightRectangle, this.TextHighlightingState.TextHighlightColor);
 					}
 				}
 
@@ -101,17 +99,17 @@ namespace Engine.Graphics.Models
 			}
 
 			if (true == this.TextIsBeingEdited)
-				this.DrawTextEditingState(gameTime, gameServices, coordinates, offset);
+				this.DrawTextEditingState(gameTime, drawContext, coordinates, offset);
 		}
 
 		/// <summary>
 		/// Draws the text editing state.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="offset">The offset.</param>
-		private void DrawTextEditingState(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Vector2 offset = default)
+		private void DrawTextEditingState(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Vector2 offset = default)
 		{
 			var cursorText = this.TextLines[this.TextCursor.Position.Line].Text[..this.TextCursor.Position.Index];
 			var cursorTextOffset = this.GetTextDimensions(cursorText, includeFontHeightWhenEmpty: true);
@@ -121,7 +119,7 @@ namespace Engine.Graphics.Models
 				X = cursorTextOffset.X,
 				Y = lineOffsetHeight + ((cursorTextOffset.Y - this.TextCursor.SubArea.Height) / 2)
 			};
-			this.TextCursor.Draw(gameTime, gameServices, coordinates, this.TextCursor.Color, textEditingStateOffset);
+			this.TextCursor.Draw(gameTime, drawContext, coordinates, this.TextCursor.Color, textEditingStateOffset);
 		}
 
 		/// <summary>

@@ -16,7 +16,6 @@ namespace Engine.Debugging.Models.Contracts
 		/// Updates the updateable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
-		public void UpdateDebug(GameTime gameTime, GameServiceContainer gameServices);
+		public void UpdateDebug(GameTime gameTime);
 	}
 }

@@ -21,6 +21,7 @@ using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Services;
 using Engine.Physics.Services.Contracts;
 using Engine.RunTime.Managers;
+using Engine.RunTime.Models;
 using Engine.RunTime.Services;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
@@ -116,6 +117,7 @@ namespace Engine.Core.Initialization
 			var actionControlService = new ActionControlService(jsonService, loadingInstructionsService);
 			var drawingService = new DrawingService(graphicsDeviceService);
 			var writingService = new WritingService(drawingService, fontService);
+			var drawContext = new DrawContext(drawingService, writingService, graphicsDeviceService);
 			var areaService = new AreaService(positionService);
 			var graphicService = new GraphicService(areaService, modelProcessingService);
 			var imageService = new ImageService(textureService, graphicService, graphicsDeviceService);
@@ -141,6 +143,7 @@ namespace Engine.Core.Initialization
 				(typeof(IFontService), fontService),
 				(typeof(IDrawingService), drawingService),
 				(typeof(IWritingService), writingService),
+				(typeof(DrawContext), drawContext),
 				(typeof(IGraphicService), graphicService),
 				(typeof(IImageService), imageService),
 				(typeof(IIndependentGraphicService), independentGraphicService),

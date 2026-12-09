@@ -10,8 +10,8 @@ using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Physics.Models;
 using Engine.Physics.Models.SubAreas;
+using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
-using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -25,6 +25,11 @@ namespace Common.UserInterface.Models
 	/// </summary>
 	sealed public class UiBlock : IAmSubDrawable, IAmSubPreRenderable, IAmDebugSubDrawable, IAmScrollable, IHaveAHoverCursor, ICanBeHovered, IDisposable
 	{
+		/// <summary>
+		/// Gets the ui row service.
+		/// </summary>
+		required public IUiRowService UiRowService { private get; init; }
+
 		/// <summary>
 		/// Gets or sets the user interface layout cache.
 		/// </summary>
@@ -134,34 +139,33 @@ namespace Common.UserInterface.Models
 		/// Draws the sub drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		public void Draw(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Color color, Vector2 offset = default)
+		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
-			var drawingService = gameServices.GetService<IDrawingService>();
 			var graphicOffset = offset + (this.UiLayoutCache?.Offset ?? default);
 
 			if (this.ScrollState?.ScrollRenderTarget is not null)
 			{
 				var sourceRectangle = this.ScrollState.GetSourceRectanlge();
-				drawingService.Draw(this.ScrollState.ScrollRenderTarget, coordinates + graphicOffset, sourceRectangle, Color.White);
-				this.ScrollState.Draw(gameTime, gameServices, coordinates, color, graphicOffset);
+				drawContext.DrawingService.Draw(this.ScrollState.ScrollRenderTarget, coordinates + graphicOffset, sourceRectangle, Color.White);
+				this.ScrollState.Draw(gameTime, drawContext, coordinates, color, graphicOffset);
 			}
 			else
-				this.DrawContents(gameTime, gameServices, coordinates, Color.White, graphicOffset);
+				this.DrawContents(gameTime, drawContext, coordinates, Color.White, graphicOffset);
 		}
 
 		/// <summary>
 		/// Draws the contents.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		private void DrawContents(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Color color, Vector2 offset = default)
+		private void DrawContents(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			var marginGraphicOffset = this.ExtendBackgroundToMargin ?
 				new Vector2
@@ -171,10 +175,10 @@ namespace Common.UserInterface.Models
 				} :
 				default;
 			var backgroundOffset = offset + marginGraphicOffset;
-			this.Graphic?.Draw(gameTime, gameServices, coordinates, color, backgroundOffset);
+			this.Graphic?.Draw(gameTime, drawContext, coordinates, color, backgroundOffset);
 
 			foreach (var elementRow in this._rows ?? [])
-				elementRow.Draw(gameTime, gameServices, coordinates, color, offset);
+				elementRow.Draw(gameTime, drawContext, coordinates, color, offset);
 		}
 
 		/// <summary>
@@ -196,17 +200,15 @@ namespace Common.UserInterface.Models
 		/// Does the prerender.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game service.</param>
-		public void PreRender(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Color color, Vector2 offset = default)
+		/// <param name="drawContext">The draw context.</param>
+		public void PreRender(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			if ((null == this.UiLayoutCache) ||
 				(this.ScrollState is null) ||
 				(true == this.ScrollState.DisableScrolling))
 				return;
 
-			var graphicDeviceService = gameServices.GetService<IGraphicsDeviceService>();
-			var device = graphicDeviceService.GraphicsDevice;
-			var drawingService = gameServices.GetService<IDrawingService>();
+			var device = drawContext.GraphicsDeviceService.GraphicsDevice;
 			var contentHeight = this._rows.Sum(e => e.TotalHeight);
 
 			if ((this.ScrollState.ScrollRenderTarget is null) ||
@@ -220,11 +222,11 @@ namespace Common.UserInterface.Models
 			var previousTargets = device.GetRenderTargets();
 			device.SetRenderTarget(this.ScrollState.ScrollRenderTarget);
 			device.Clear(Color.Transparent);
-			drawingService.BeginDraw();
+			drawContext.DrawingService.BeginDraw();
 
-			this.DrawContents(gameTime, gameServices, default, color, offset);
+			this.DrawContents(gameTime, drawContext, default, color, offset);
 
-			drawingService.EndDraw();
+			drawContext.DrawingService.EndDraw();
 			device.SetRenderTargets(previousTargets);
 		}
 
@@ -232,10 +234,9 @@ namespace Common.UserInterface.Models
         /// Refreshes the layout cache.
         /// </summary>
         /// <param name="gameTime">The game time.</param>
-        /// <param name="gameServices">The game services.</param>
         /// <param name="availableWidth">The available width.</param>
         /// <param name="availabelHeight">The available height.</param>
-        public void RefreshLayoutCache(GameTime gameTime, GameServiceContainer gameServices, float availableWidth, float availabelHeight)
+        public void RefreshLayoutCache(GameTime gameTime, float availableWidth, float availabelHeight)
         {
             var fixedSizedWidth = this._rows.Where(e => e.HasWidthFlexElements).Sum(e => e.TotalWidth);
             var fixedSizedHeight = this._rows.Where(e => e.HasHeightFlexElements).Sum(e => e.TotalHeight);
@@ -254,17 +255,16 @@ namespace Common.UserInterface.Models
                     Height = 0 + this.Margin.TopMargin + this.Margin.BottomMargin
                 }
             };
-            this.UpdateRowSizes(gameTime, gameServices, availableWidth, availabelHeight);
+            this.UpdateRowSizes(gameTime, availableWidth, availabelHeight);
         }
 
         /// <summary>
         /// Updates the row sizes.
         /// </summary>
         /// <param name="gameTime">The game time.</param>
-        /// <param name="gameServices">The game services.</param>
         /// <param name="availableWidth">The available width.</param>
         /// <param name="availabelHeight">The available height.</param>
-        private void UpdateRowSizes(GameTime gameTime, GameServiceContainer gameServices, float availableWidth, float availabelHeight)
+        private void UpdateRowSizes(GameTime gameTime, float availableWidth, float availabelHeight)
 		{
 			this._rows.RemoveAll(e => 0 == e._elements.Count);
 
@@ -274,7 +274,6 @@ namespace Common.UserInterface.Models
 
             var insideWidth = availableWidth - (this.Margin.LeftMargin + this.Margin.RightMargin);
             availabelHeight -= this.Margin.TopMargin + this.Margin.BottomMargin;
-            var uiRowService = gameServices.GetService<IUiRowService>();
             var flexWidthRows = this._rows.Where(e => e.HasWidthFlexElements || 
 													  (UiHorizontalJustificationType.SpaceBetween == e.HorizontalJustificationType))
 										  .ToList();
@@ -291,7 +290,7 @@ namespace Common.UserInterface.Models
                 flexHeight = availabelHeight - this.UiLayoutCache.FixedSizedHeight / flexHeightRows.Count;
 
             foreach (var row in this._rows)
-                row.RefreshLayoutCache(gameTime, gameServices, flexWidth, flexHeight);
+                row.RefreshLayoutCache(gameTime, flexWidth, flexHeight);
 
 			if (true == this.FlexRows)
 			{
@@ -308,10 +307,10 @@ namespace Common.UserInterface.Models
 						if (UiHorizontalJustificationType.Center == this.HorizontalJustificationType)
 							targetWidth = insideWidth / (float)Math.Ceiling(row.TotalWidth / insideWidth);
 
-						var newRows = uiRowService.SplitRow(row, insideWidth);
+						var newRows = this.UiRowService.SplitRow(row, insideWidth);
 						
 						foreach (var newRow in newRows)
-							newRow.RefreshLayoutCache(gameTime, gameServices, flexWidth, flexHeight);
+							newRow.RefreshLayoutCache(gameTime, flexWidth, flexHeight);
 
 						var originalRowIndex = this._rows.IndexOf(row);
 						this._rows.InsertRange(originalRowIndex, newRows);
@@ -324,16 +323,15 @@ namespace Common.UserInterface.Models
 				insideWidth = this._rows.Max(e => e.TotalWidth);
 
 			var contentHight = this._rows.Sum(e => e.TotalHeight);
-            this.UpdateBlockArea(gameServices, insideWidth, contentHight);
+            this.UpdateBlockArea(insideWidth, contentHight);
         }
 
         /// <summary>
         /// Updates the block area.
         /// </summary>
-        /// <param name="gameServices">The game service.</param>
         /// <param name="insideWidth">The inside width.</param>
         /// <param name="insideHeight">The inside height.</param>
-        private void UpdateBlockArea(GameServiceContainer gameServices, float insideWidth, float insideHeight)
+        private void UpdateBlockArea(float insideWidth, float insideHeight)
         {
             this.UiLayoutCache.InsideArea = new SubArea
             {
@@ -431,11 +429,11 @@ namespace Common.UserInterface.Models
 		/// Draws the debug drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		public void DrawDebug(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Color color, Vector2 offset = default)
+		public void DrawDebug(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			var scrollOffset = new Vector2
 			{
@@ -445,9 +443,9 @@ namespace Common.UserInterface.Models
 			var graphicOffset = offset + scrollOffset + (this.UiLayoutCache?.Offset ?? default);
 
 			foreach (var uiRow in this._rows)
-				uiRow.DrawDebug(gameTime, gameServices, coordinates, color, graphicOffset);
+				uiRow.DrawDebug(gameTime, drawContext, coordinates, color, graphicOffset);
 
-            this.UiLayoutCache?.TotalArea.Draw(gameTime, gameServices, coordinates, color, graphicOffset);
+            this.UiLayoutCache?.TotalArea.Draw(gameTime, drawContext, coordinates, color, graphicOffset);
 		}
 
 		/// <summary>

@@ -1,6 +1,5 @@
 ﻿using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
-using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 
 namespace Engine.Graphics.Models
@@ -55,8 +54,7 @@ namespace Engine.Graphics.Models
 		/// Updates the updateable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
-		override protected void UpdateFrame(GameTime gameTime, GameServiceContainer gameServices)
+		override protected void UpdateFrame(GameTime gameTime)
 		{
 			if ((this.ElaspedFrameDuration == 0) ||
 				(this.CurrentFrameIndex == this.RestingFrameIndex))
@@ -76,8 +74,7 @@ namespace Engine.Graphics.Models
 				if ((true == this.FrameMinDuration.HasValue) &&
 					(true == this.FrameMaxDuration.HasValue))
 				{
-					var randomService = gameServices.GetService<IRandomService>();
-					this.CurrentFrameDuration = randomService.GetRandomInt(this.FrameMinDuration.Value, this.FrameMaxDuration.Value);
+					this.CurrentFrameDuration = this.RandomService.GetRandomInt(this.FrameMinDuration.Value, this.FrameMaxDuration.Value);
 				}
 
 				this.ElaspedFrameDuration = 0;

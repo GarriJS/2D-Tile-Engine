@@ -2,6 +2,7 @@
 using Engine.DiskModels.Physics;
 using Engine.Physics.Models.Contracts;
 using Engine.Physics.Models.SubAreas;
+using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 using System.Linq;
 
@@ -61,13 +62,13 @@ namespace Engine.Physics.Models
 		/// Draws the sub drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		public void Draw(GameTime gameTime, GameServiceContainer gameServices, Color color, Vector2 offset = default)
+		public void Draw(GameTime gameTime, DrawContext drawContext, Color color, Vector2 offset = default)
 		{
 			foreach (var subArea in this.SubAreas)
-				subArea.Draw(gameTime, gameServices, this.Position.Coordinates, color, offset);
+				subArea.Draw(gameTime, drawContext, this.Position.Coordinates, color, offset);
 		}
 
 		/// <summary>

@@ -1,6 +1,6 @@
 ﻿using Engine.Debugging.Models.Contracts;
 using Engine.Physics.Models;
-using Engine.RunTime.Services.Contracts;
+using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -55,22 +55,18 @@ namespace Engine.Debugging.Models
 		/// Draws the debug drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
-		public void DrawDebug(GameTime gameTime, GameServiceContainer gameServices)
+		/// <param name="drawContext">The draw context.</param>
+		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
 		{
-			var writingService = gameServices.GetService<IWritingService>();
-			writingService.Draw(this.Font, this.TpsText, this.Position.Coordinates + Offset, Color.MonoGameOrange);
+			drawContext.WritingService.Draw(this.Font, this.TpsText, this.Position.Coordinates + Offset, Color.MonoGameOrange);
 		}
 
 		/// <summary>
 		/// Updates the debug updateable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
-		public void UpdateDebug(GameTime gameTime, GameServiceContainer gameServices)
+		public void UpdateDebug(GameTime gameTime)
 		{
-			var randomService = gameServices.GetService<IRandomService>();
-
 			if (false == this.LastTickTime.HasValue)
 				this.LastTickTime = gameTime.TotalGameTime.TotalMilliseconds;
 			else

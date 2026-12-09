@@ -2,6 +2,7 @@
 using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Models.Contracts;
 using Engine.Physics.Models.SubAreas;
+using Engine.RunTime.Models;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using System.Linq;
@@ -13,6 +14,11 @@ namespace Engine.Graphics.Models
 	/// </summary>
 	public class Animation : IAmAGraphic
 	{
+		/// <summary>
+		/// Gets the random service.
+		/// </summary>
+		required public IRandomService RandomService { protected get; init; }
+
 		/// <summary>
 		/// Gets or sets the current frame index.
 		/// </summary>
@@ -67,22 +73,21 @@ namespace Engine.Graphics.Models
 		/// Draws the sub drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		public void Draw(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Color color, Vector2 offset = default)
+		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
-			this.UpdateFrame(gameTime, gameServices);
-			this.CurrentFrame.Draw(gameTime, gameServices, coordinates, color, offset);
+			this.UpdateFrame(gameTime);
+			this.CurrentFrame.Draw(gameTime, drawContext, coordinates, color, offset);
 		}
 
 		/// <summary>
 		/// Updates the updateable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
-		virtual protected void UpdateFrame(GameTime gameTime, GameServiceContainer gameServices)
+		virtual protected void UpdateFrame(GameTime gameTime)
 		{
 			if (this.ElaspedFrameDuration > this.CurrentFrameDuration)
 			{
@@ -94,8 +99,7 @@ namespace Engine.Graphics.Models
 				if ((true == this.FrameMinDuration.HasValue) &&
 					(true == this.FrameMaxDuration.HasValue))
 				{
-					var randomService = gameServices.GetService<IRandomService>();
-					this.CurrentFrameDuration = randomService.GetRandomInt(this.FrameMinDuration.Value, this.FrameMaxDuration.Value);
+					this.CurrentFrameDuration = this.RandomService.GetRandomInt(this.FrameMinDuration.Value, this.FrameMaxDuration.Value);
 				}
 
 				this.ElaspedFrameDuration = 0;

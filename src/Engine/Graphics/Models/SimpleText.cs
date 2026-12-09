@@ -2,7 +2,7 @@
 using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Models.Contracts;
-using Engine.RunTime.Services.Contracts;
+using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -183,20 +183,19 @@ namespace Engine.Graphics.Models
 		/// Writes the sub writable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="offset">The offset.</param>
-		virtual public void Write(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Vector2 offset = default)
+		virtual public void Write(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Vector2 offset = default)
 		{
 			if (0 == this.TextLines.Count)
 				return;
 
-			var writingService = gameServices.GetService<IWritingService>();
 			var textOffset = coordinates + offset;
 
 			foreach (var textLine in this.TextLines)
 			{
-				writingService.Draw(this.Font, textLine.Text, textOffset, this.TextColor);
+				drawContext.WritingService.Draw(this.Font, textLine.Text, textOffset, this.TextColor);
 				var lineDimensions = this.Font.MeasureString(textLine.Text);
 				textOffset.Y += lineDimensions.Y;
 			}

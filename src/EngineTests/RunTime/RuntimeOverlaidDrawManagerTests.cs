@@ -1,4 +1,5 @@
 using Engine.RunTime.Managers;
+using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
@@ -12,7 +13,7 @@ namespace EngineTests.RunTime
         {
             public int DrawLayer { get; set; }
 
-            public void Draw(GameTime gameTime, GameServiceContainer gameServices) { }
+            public void Draw(GameTime gameTime, DrawContext drawContext) { }
         }
 
         private class SelfAddingDrawable : IAmDrawable
@@ -29,7 +30,7 @@ namespace EngineTests.RunTime
                 ToAdd = toAdd;
             }
 
-            public void Draw(GameTime gt, GameServiceContainer services)
+            public void Draw(GameTime gt, DrawContext drawContext)
             {
                 Manager.AddDrawable(ToAdd);
             }
@@ -209,7 +210,7 @@ namespace EngineTests.RunTime
         {
             var game = new Game();
             var drawingServiceMock = new Mock<IDrawingService>();
-            game.Services.AddService(typeof(IDrawingService), drawingServiceMock.Object);
+            game.Services.AddService(typeof(DrawContext), new DrawContext(drawingServiceMock.Object, null!, null!));
             var manager = CreateManager(game);
 
             var drawableMock = new Mock<IAmDrawable>();
@@ -221,7 +222,7 @@ namespace EngineTests.RunTime
 
             drawingServiceMock.Verify(d => d.BeginDraw(), Times.Once);
             drawingServiceMock.Verify(d => d.EndDraw(), Times.Once);
-            drawableMock.Verify(d => d.Draw(It.IsAny<GameTime>(), game.Services), Times.Once);
+            drawableMock.Verify(d => d.Draw(It.IsAny<GameTime>(), It.IsAny<DrawContext>()), Times.Once);
         }
 
         [Fact]
@@ -229,7 +230,7 @@ namespace EngineTests.RunTime
         {
             var game = new Game();
             var drawingServiceMock = new Mock<IDrawingService>();
-            game.Services.AddService(typeof(IDrawingService), drawingServiceMock.Object);
+            game.Services.AddService(typeof(DrawContext), new DrawContext(drawingServiceMock.Object, null!, null!));
 
             var manager = CreateManager(game);
 
@@ -251,7 +252,7 @@ namespace EngineTests.RunTime
 
             foreach (var mock in drawableMocks)
             {
-                mock.Verify(d => d.Draw(It.IsAny<GameTime>(), game.Services), Times.Once);
+                mock.Verify(d => d.Draw(It.IsAny<GameTime>(), It.IsAny<DrawContext>()), Times.Once);
             }
         }
 
@@ -260,7 +261,7 @@ namespace EngineTests.RunTime
         {
             var game = new Game();
             var drawingServiceMock = new Mock<IDrawingService>();
-            game.Services.AddService(typeof(IDrawingService), drawingServiceMock.Object);
+            game.Services.AddService(typeof(DrawContext), new DrawContext(drawingServiceMock.Object, null!, null!));
 
             var manager = CreateManager(game);
 
@@ -272,10 +273,10 @@ namespace EngineTests.RunTime
             manager.AddDrawable(addingDrawable);
 
             manager.Draw(new GameTime());
-            newDrawableMock.Verify(d => d.Draw(It.IsAny<GameTime>(), game.Services), Times.Never);
+            newDrawableMock.Verify(d => d.Draw(It.IsAny<GameTime>(), It.IsAny<DrawContext>()), Times.Never);
 
             manager.Draw(new GameTime());
-            newDrawableMock.Verify(d => d.Draw(It.IsAny<GameTime>(), game.Services), Times.Once);
+            newDrawableMock.Verify(d => d.Draw(It.IsAny<GameTime>(), It.IsAny<DrawContext>()), Times.Once);
         }
 
         [Fact]
@@ -283,19 +284,19 @@ namespace EngineTests.RunTime
         {
             var game = new Game();
             var drawingServiceMock = new Mock<IDrawingService>();
-            game.Services.AddService(typeof(IDrawingService), drawingServiceMock.Object);
+            game.Services.AddService(typeof(DrawContext), new DrawContext(drawingServiceMock.Object, null!, null!));
             var manager = CreateManager(game);
 
             var callOrder = new List<int>();
 
             var drawable1 = new Mock<IAmDrawable>();
             drawable1.SetupGet(d => d.DrawLayer).Returns(1);
-            drawable1.Setup(d => d.Draw(It.IsAny<GameTime>(), game.Services))
+            drawable1.Setup(d => d.Draw(It.IsAny<GameTime>(), It.IsAny<DrawContext>()))
                      .Callback(() => callOrder.Add(1));
 
             var drawable2 = new Mock<IAmDrawable>();
             drawable2.SetupGet(d => d.DrawLayer).Returns(2);
-            drawable2.Setup(d => d.Draw(It.IsAny<GameTime>(), game.Services))
+            drawable2.Setup(d => d.Draw(It.IsAny<GameTime>(), It.IsAny<DrawContext>()))
                      .Callback(() => callOrder.Add(2));
 
             manager.AddDrawable(drawable2.Object);
@@ -311,7 +312,7 @@ namespace EngineTests.RunTime
         {
             var game = new Game();
             var drawingServiceMock = new Mock<IDrawingService>();
-            game.Services.AddService(typeof(IDrawingService), drawingServiceMock.Object);
+            game.Services.AddService(typeof(DrawContext), new DrawContext(drawingServiceMock.Object, null!, null!));
             var manager = CreateManager(game);
 
             manager.Draw(new GameTime());

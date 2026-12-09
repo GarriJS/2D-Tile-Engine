@@ -59,7 +59,7 @@ namespace Common.Core.Initialization
 			var uiMarginService = new UiMarginService();
 			var textWithMarginService = new GraphicalTextWithMarginService(fontService, uiMarginService, graphicTextService);
 			var uiElementService = new UiElementService(game.Services, functionService, graphicService, cursorService, uiMarginService, graphicTextService, cursorInteractionService, animationService, uiScreenService, fontService, controlService);
-			var uiRowService = new UiRowService(uiElementService, imageService, cursorService, uiMarginService);
+			var uiRowService = new UiRowService(uiElementService, imageService, cursorService, uiMarginService, uiScreenService);
 			var uiBlockService = new UiBlockService(imageService, cursorService, scrollStateService, uiMarginService, uiRowService);
 			var uiZoneService = new UIZoneService(uiScreenService, imageService, cursorService, cursorInteractionService, scrollStateService, uiBlockService);
 			var uiGroupService = new UiGroupService(runtimeOverlaidDrawService, uiZoneService);

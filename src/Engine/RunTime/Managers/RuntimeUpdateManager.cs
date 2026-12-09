@@ -78,7 +78,7 @@ namespace Engine.RunTime.Managers
 					if (true == this._runTimeCollection._pendingRemovals.Contains(updateable))
 						continue;
 
-					updateable.Update(gameTime, this.Game.Services);
+					updateable.Update(gameTime);
 				}
 
 				this._runTimeCollection.ResolvePendingModels();

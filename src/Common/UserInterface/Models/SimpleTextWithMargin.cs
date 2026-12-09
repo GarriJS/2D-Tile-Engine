@@ -1,6 +1,6 @@
 ﻿using Common.DiskModels.UserInterface;
 using Engine.Graphics.Models;
-using Engine.RunTime.Services.Contracts;
+using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 
 namespace Common.UserInterface.Models
@@ -50,15 +50,14 @@ namespace Common.UserInterface.Models
 		/// Draws the sub drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="offset">The offset.</param>
-		override public void Write(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Vector2 offset = default)
+		override public void Write(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Vector2 offset = default)
 		{
 			if (0 == this.TextLines.Count)
 				return;
 
-			var writingService = gameServices.GetService<IWritingService>();
 			var textOffset = coordinates + offset + new Vector2
 			{
 				X = this.Margin.LeftMargin,
@@ -67,7 +66,7 @@ namespace Common.UserInterface.Models
 
 			foreach (var textLine in this.TextLines)
 			{
-				writingService.Draw(this.Font, textLine.Text, textOffset, this.TextColor);
+				drawContext.WritingService.Draw(this.Font, textLine.Text, textOffset, this.TextColor);
 				var lineDimensions = this.Font.MeasureString(textLine.Text);
 				textOffset.Y += lineDimensions.Y;
 			}

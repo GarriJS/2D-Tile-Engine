@@ -1,7 +1,7 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Physics;
 using Engine.Monogame;
-using Engine.RunTime.Services.Contracts;
+using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 using System.Linq;
 
@@ -31,13 +31,12 @@ namespace Engine.Physics.Models.SubAreas
 		/// Draws the sub drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		virtual public void Draw(GameTime gameTime, GameServiceContainer gameServices, Vector2 coordinates, Color color, Vector2 offset = default)
+		virtual public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
-			var drawingService = gameServices.GetService<IDrawingService>();
 			var thisRectangle = new Rectangle
 			{
 				X = (int)(coordinates.X + offset.X),
@@ -49,7 +48,7 @@ namespace Engine.Physics.Models.SubAreas
 											  .ToArray();
 
 			foreach (var sideRectangle in sideRectangles ?? [])
-				drawingService.DrawRectangle(sideRectangle, color);
+				drawContext.DrawingService.DrawRectangle(sideRectangle, color);
 		}
 
 		/// <summary>

@@ -58,8 +58,7 @@ namespace Engine.Debugging.Models
 		/// Updates the active updateables.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
-		public void Update(GameTime gameTime, GameServiceContainer gameServices)
+		public void Update(GameTime gameTime)
 		{
 			foreach (var kvp in this.RunTimeCollection._activeModels)
 			{
@@ -70,7 +69,7 @@ namespace Engine.Debugging.Models
 					if (true == this.RunTimeCollection._pendingRemovals.Contains(updateable))
 						continue;
 
-					updateable.UpdateDebug(gameTime, gameServices);
+					updateable.UpdateDebug(gameTime);
 				}
 
 				this.RunTimeCollection.ResolvePendingModels();

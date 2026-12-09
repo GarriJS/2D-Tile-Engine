@@ -1,6 +1,5 @@
 ﻿using Engine.Debugging.Models.Contracts;
 using Engine.RunTime.Models.Contracts;
-using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 
 namespace Engine.RunTime.Models
@@ -34,22 +33,20 @@ namespace Engine.RunTime.Models
 		/// Draws the drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
-		public void Draw(GameTime gameTime, GameServiceContainer gameServices)
+		/// <param name="drawContext">The draw context.</param>
+		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
-			var drawService = gameServices.GetService<IDrawingService>();
-			drawService.DrawRectangle(this.Rectangle, this.Color);
+			drawContext.DrawingService.DrawRectangle(this.Rectangle, this.Color);
 		}
 
 		/// <summary>
 		/// Draws the debug drawable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game services.</param>
-		public void DrawDebug(GameTime gameTime, GameServiceContainer gameServices)
+		/// <param name="drawContext">The draw context.</param>
+		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
 		{
-			var drawService = gameServices.GetService<IDrawingService>();
-			drawService.DrawRectangle(this.Rectangle, this.DebugColor);
+			drawContext.DrawingService.DrawRectangle(this.Rectangle, this.DebugColor);
 		}
 	}
 }
