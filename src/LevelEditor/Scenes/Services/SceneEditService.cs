@@ -101,16 +101,17 @@ namespace LevelEditor.Scenes.Services
         public PanelNodeModel GetTileGridPanelModel()
         {
             var toggleButton = LevelEditorUiFactory.Button("Toggle Tile Grid Button", DarkBlueButtonsManifest.UnpressedTabButton, DarkBlueButtonsManifest.PressedTabButton, UiEventName.ToggleTileGridClick);
-            toggleButton.Margin = new UiEdges(0, 0, 10, 0);
-            var toggleRow = LevelEditorUiFactory.PanelRow(
-                TileGridPanelName,
-                UiJustify.End,
-                LevelEditorUiFactory.Label("Create Element Label", "Toggle Tile Grid", new UiEdges(10, 0, 5, 0)),
-                toggleButton);
-            toggleRow.Anchor = UiAnchor.BottomRight;
-            toggleRow.Margin = new UiEdges(10, 10, 10, 10);
 
-            return toggleRow;
+            return LevelEditorUiFactory.Frame(
+                TileGridPanelName,
+                UiAnchor.BottomRight,
+                LevelEditorUiFactory.Card(
+                    "Toggle Tile Grid Row",
+                    UiDirection.Row,
+                    16,
+                    new UiEdges(16, 8, 8, 8),
+                    LevelEditorUiFactory.Label("Create Element Label", "Toggle Tile Grid"),
+                    toggleButton));
         }
 
         /// <summary>
@@ -119,32 +120,27 @@ namespace LevelEditor.Scenes.Services
         /// <returns>The panel model.</returns>
         public PanelNodeModel GetSavedLevelsPanelModel()
         {
-            var header = LevelEditorUiFactory.PanelRow(
+            var header = LevelEditorUiFactory.Row(
                 "Levels Header",
                 UiJustify.Center,
-                LevelEditorUiFactory.Label("Saved Levels Element", "Saved Levels", new UiEdges(10, 10, 10, 10)));
-
-            return new PanelNodeModel
+                0,
+                LevelEditorUiFactory.Label("Saved Levels Element", "Saved Levels"));
+            var list = new PanelNodeModel
             {
-                Id = SavedLevelsPanelName,
-                Anchor = UiAnchor.BottomLeft,
-                Margin = new UiEdges(10, 10, 10, 10),
-                MaxHeight = 400,
+                Id = "Saved Levels List",
                 Direction = UiDirection.Column,
-                Align = UiAlign.Stretch,
-                Children =
-                [
-                    header,
-                    new PanelNodeModel
-                    {
-                        Id = "Saved Levels List",
-                        Direction = UiDirection.Column,
-                        Align = UiAlign.Stretch,
-                        Scrollable = true,
-                        Children = this.GetSavedTileMapButtons()
-                    }
-                ]
+                Gap = 6,
+                Align = UiAlign.Center,
+                Scrollable = true,
+                Children = this.GetSavedTileMapButtons()
             };
+            var card = LevelEditorUiFactory.Card("Saved Levels Card", UiDirection.Column, 12, new UiEdges(16, 14, 16, 14), header, list);
+
+            // The list scrolls when there are more levels than fit.
+            var frame = LevelEditorUiFactory.Frame(SavedLevelsPanelName, UiAnchor.BottomLeft, card);
+            frame.MaxHeight = 400;
+
+            return frame;
         }
 
         /// <summary>
@@ -178,10 +174,7 @@ namespace LevelEditor.Scenes.Services
             var buttons = new UiNodeModel[savedTileMapNames.Length];
 
             for (var i = 0; i < savedTileMapNames.Length; i++)
-                buttons[i] = LevelEditorUiFactory.PanelRow(
-                    $"{savedTileMapNames[i]} row",
-                    UiJustify.Start,
-                    LevelEditorUiFactory.TextButton(savedTileMapNames[i], savedTileMapNames[i], UiEventName.LoadSceneClick, 200, 50, new UiEdges(0, 5, 0, 5)));
+                buttons[i] = LevelEditorUiFactory.TextButton(savedTileMapNames[i], savedTileMapNames[i], UiEventName.LoadSceneClick, 200, 48);
 
             return buttons;
         }
