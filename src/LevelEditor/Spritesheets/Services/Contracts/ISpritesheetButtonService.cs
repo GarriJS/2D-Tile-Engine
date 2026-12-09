@@ -1,45 +1,41 @@
-﻿using Common.Controls.CursorInteractions.Models;
-using Common.Controls.Cursors.Models;
-using Common.DiskModels.UserInterface.Elements;
-using Common.UserInterface.Enums;
-using Common.UserInterface.Models;
+﻿using Common.Controls.Cursors.Models;
+using Common.Ui.Models;
+using Common.Ui.Nodes;
 using Microsoft.Xna.Framework;
 
 namespace LevelEditor.Spritesheets.Services.Contracts
 {
 	/// <summary>
-	/// Represents a user interface service.
+	/// Represents a spritesheet button service.
 	/// </summary>
 	public interface ISpritesheetButtonService
 	{
 		/// <summary>
 		/// The spritesheet button click event processor.
 		/// </summary>
-		/// <param name="cursorInteraction">The cursor interaction.</param>
-		public void SpritesheetButtonClickEventProcessor(CursorInteraction cursorInteraction);
+		/// <param name="node">The clicked button.</param>
+		public void SpritesheetButtonClickEventProcessor(UiNode node);
 
 		/// <summary>
 		/// Updates the spritesheet button trailing cursor.
 		/// </summary>
-		/// <param name="cursor">The cursor.</param>\
+		/// <param name="cursor">The cursor.</param>
 		/// <param name="gameTime">The game time.</param>
 		public void SpritesheetButtonCursorUpdater(Cursor cursor, GameTime gameTime);
 
 		/// <summary>
-		/// Gets the user interface zone for the spritesheet buttons.
+		/// Gets the panel model holding a button for each sprite of the spritesheet.
 		/// </summary>
 		/// <param name="spritesheetName">The spritesheet name.</param>
-		/// <param name="backgroundTexture">The background texture.</param>
-		/// <param name="uiZonePositionType">The user interface zone position type.</param>
-		/// <returns>The user interface zone.</returns>
-		public UiZone GetUiZoneForSpritesheet(string spritesheetName, string backgroundTexture, UiZonePositionType uiZonePositionType);
+		/// <returns>The panel model.</returns>
+		public PanelNodeModel GetSpritesheetPanelModel(string spritesheetName);
 
 		/// <summary>
 		/// Gets the user interface buttons for the spritesheet.
 		/// </summary>
 		/// <param name="spritesheetName">The spritesheet name.</param>
 		/// <param name="spriteDimensions">The sprite dimensions.</param>
-		/// <returns></returns>
-		public UiButtonModel[][] GetUiButtonsForSpritesheet(string spritesheetName, Point spriteDimensions);
+		/// <returns>The buttons, or null when the spritesheet is not loaded.</returns>
+		public ButtonNodeModel[][] GetUiButtonsForSpritesheet(string spritesheetName, Point spriteDimensions);
 	}
 }

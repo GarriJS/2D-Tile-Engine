@@ -2,6 +2,7 @@
 using Common.Ui.Services.Contracts;
 using Engine.DiskModels.Drawing.Abstract;
 using Microsoft.Xna.Framework;
+using System;
 
 namespace Common.Ui.Nodes
 {
@@ -35,7 +36,24 @@ namespace Common.Ui.Nodes
 		/// </summary>
 		public ImageBaseModel ActiveBackground { get; init; }
 
+		/// <summary>
+		/// Gets or sets where the caret sits in the text.
+		/// </summary>
+		public int CaretIndex { get; set; }
+
+		/// <summary>
+		/// Whether the node is receiving typed text.
+		/// </summary>
+		public bool IsActive { get; set; }
+
+		/// <summary>
+		/// Occurs when the node is clicked and so asks to receive typed text.
+		/// </summary>
+		public event Action<UiTextInputNode> Activated;
+
 		override public bool IsInteractive => true;
+
+		override protected void OnClick() => this.Activated?.Invoke(this);
 
 		override protected UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer)
 		{

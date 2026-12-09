@@ -1,11 +1,8 @@
-﻿using BaseContent.BaseContentConstants.Controls;
-using Common.Controls.CursorInteractions.Models;
-using Common.Controls.CursorInteractions.Models.Contracts;
+﻿using Common.Controls.Cursors.Constants;
 using Common.Controls.Cursors.Services.Contracts;
 using Common.Controls.Models.Contracts;
 using Common.Debugging.Services.Contracts;
-using Common.UserInterface.Models;
-using Common.UserInterface.Services.Contracts;
+using Common.Ui.Services.Contracts;
 using Engine.Controls.Models;
 using Engine.Core.State.Contracts;
 using Engine.Debugging.Services;
@@ -81,20 +78,22 @@ namespace Common.Controls.Cursors.Models
 		public void ConsumeControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState, HoverState hoverState)
 		{
 			var cursorService = this._gameServices.GetService<ICursorService>();
+			var uiService = this._gameServices.GetService<IUiService>();
 			var commonDebugService = this._gameServices.GetService<ICommonDebugService>();
 			var gameStateService = this._gameServices.GetService<IGameStateService>();
-			commonDebugService.ClearDebugUserInterfaceZones();
-			commonDebugService.ClearDebugUserInterfaceModals();
+			commonDebugService.ClearDebugUiBounds();
 
 			if (controlState is null)
 				return;
 
 			this.CursorPosition.Coordinates = controlState.MousePosition;
 
-			if (hoverState.UiLocationDescent.TopHoverCursor is not null)
+			// The user interface shows the basic cursor.
+			if ((true == hoverState.IsOverUi) &&
+				(true == cursorService.Cursors.TryGetValue(CommonCursorNames.BasicCursorName, out var hoverCursor)))
 			{
 				this.SetHoverState();
-				this.SetPrimaryHoverCursor(hoverState.UiLocationDescent.TopHoverCursor, clearSecondaryCursors: false);
+				this.SetPrimaryHoverCursor(hoverCursor, clearSecondaryCursors: false);
 
 				foreach (var secondaryCursor in this._secondaryHoverCursors)
 					this.AddSecondaryHoverCursor(secondaryCursor, false);
@@ -109,43 +108,14 @@ namespace Common.Controls.Cursors.Models
 			}
 
 			this.UpdateActiveCursors(gameTime);
-            var uiModalService = this._gameServices.GetService<IUiModalService>();
-
-            if ((hoverState.UiLocationDescent.PrimaryUiObject is not null) &&
-				((hoverState.UiLocationDescent.UiParent is UiModal) ||
-			 	 (false == uiModalService.HasActiveModals)))
-			{
-                var cursorInteraction = new CursorInteraction
-				{
-					CursorLocation = cursorService.CursorControlComponent.CursorPosition.Coordinates,
-					SubjectLocation = hoverState.UiLocationDescent.PrimaryUiObjectLocation,
-					Subject = hoverState.UiLocationDescent.PrimaryUiObject,
-					SubjectUiParent = hoverState.UiLocationDescent.UiParent
-                };
-
-				if ((hoverState.UiLocationDescent.PrimaryUiObject is ICanBePressed pressable) &&
-					(true == controlState.ActionNameIsFresh(BaseControlNames.LeftClick)))
-					pressable.RaisePressEvent(cursorInteraction);
-				else
-					hoverState.UiLocationDescent.PrimaryUiObject.RaiseHoverEvent(cursorInteraction);
-			}
-
 			gameStateService.CheckGameStateFlagValue(DebugService.DebugFlagName, out var isDebugMode);
 
+			// Last, as a click may change the cursors, the screen or the control context.
+			uiService.Update(gameTime, controlState);
+
 			if ((true == isDebugMode) &&
-				(hoverState.UiLocationDescent.UiParent is not null))
-			{
-				if (hoverState.UiLocationDescent.UiParent is UiZone hoveredUiZone)
-					commonDebugService.AddDebugUserInterfaceZone(hoveredUiZone);
-
-				if (hoverState.UiLocationDescent.UiParent is UiModal hoveredUiModal)
-					commonDebugService.AddDebugUserInterfaceModal(hoveredUiModal);
-			}
-
-			if ((hoverState.UiLocationDescent.BottomScrollable?.ScrollState is not null) &&
-				(false == hoverState.UiLocationDescent.BottomScrollable.ScrollState.DisableScrolling) &&
-				(0 != controlState.MouseVerticalScrollDelta))
-				hoverState.UiLocationDescent.BottomScrollable.ScrollState.Scroll(controlState.MouseVerticalScrollDelta);
+				(uiService.Pointer.Hovered is not null))
+				commonDebugService.ShowDebugUiBounds(uiService.Pointer.Hovered);
 		}
 
 		/// <summary>

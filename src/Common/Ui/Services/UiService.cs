@@ -1,0 +1,199 @@
+using Common.Controls.Contexts;
+using Common.Core.Constants;
+using Common.Ui.Models;
+using Common.Ui.Nodes;
+using Common.Ui.Services.Contracts;
+using Engine.Controls.Models;
+using Engine.Controls.Services.Contracts;
+using Engine.Core.Fonts.Services.Contracts;
+using Engine.Core.Initialization.Services.Contracts;
+using Engine.Graphics.Services.Contracts;
+using Engine.RunTime.Services.Contracts;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+using System;
+using System.Collections.Generic;
+
+namespace Common.Ui.Services
+{
+	/// <summary>
+	/// Owns the user interface screen, and runs and draws it.
+	/// </summary>
+	sealed public class UiService : IUiService
+	{
+		/// <summary>
+		/// How far one notch of the scroll wheel moves a panel, in pixels.
+		/// </summary>
+		private const float ScrollNotchPixels = 40;
+
+		readonly private GameServiceContainer _gameServices;
+		readonly private IGraphicsDeviceService _graphicsDeviceService;
+		readonly private IControlService _controlService;
+		readonly private IRuntimeOverlaidDrawService _runtimeOverlaidDrawService;
+		readonly private UiTextMeasurer _textMeasurer;
+		readonly private UiNodeBuilder _nodeBuilder;
+		readonly private UiRenderer _renderer;
+
+		/// <summary>
+		/// Initializes the user interface service.
+		/// </summary>
+		/// <param name="gameServices">The game services.</param>
+		/// <param name="graphicsDeviceService">The graphics device service.</param>
+		/// <param name="controlService">The control service.</param>
+		/// <param name="functionService">The function service.</param>
+		/// <param name="graphicTextService">The graphic text service.</param>
+		/// <param name="imageService">The image service.</param>
+		/// <param name="fontService">The font service.</param>
+		/// <param name="runtimeOverlaidDrawService">The runtime overlaid draw service.</param>
+		public UiService(GameServiceContainer gameServices, IGraphicsDeviceService graphicsDeviceService, IControlService controlService, IFunctionService functionService, IGraphicTextService graphicTextService, IImageService imageService, IFontService fontService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService)
+		{
+			this._gameServices = gameServices;
+			this._graphicsDeviceService = graphicsDeviceService;
+			this._controlService = controlService;
+			this._runtimeOverlaidDrawService = runtimeOverlaidDrawService;
+			this._textMeasurer = new UiTextMeasurer(graphicTextService);
+			this._nodeBuilder = new UiNodeBuilder(clickEventName => FindClickHandler(functionService, clickEventName));
+			this.Screen = new UiScreen();
+			this.Pointer = new UiPointer(this.Screen);
+			this._renderer = new UiRenderer(this.Screen, this.Pointer, this._textMeasurer, imageService, fontService)
+			{
+				DrawLayer = RunTimeConstants.BaseUiDrawLayer
+			};
+		}
+
+		/// <summary>
+		/// Gets the screen.
+		/// </summary>
+		public UiScreen Screen { get; }
+
+		/// <summary>
+		/// Gets the pointer.
+		/// </summary>
+		public UiPointer Pointer { get; }
+
+		/// <summary>
+		/// Starts drawing the user interface.
+		/// </summary>
+		public void PostLoadInitialize()
+		{
+			this._runtimeOverlaidDrawService.AddDrawable(this._renderer);
+		}
+
+		/// <summary>
+		/// Creates the node and its children from the model.
+		/// </summary>
+		/// <param name="model">The model.</param>
+		/// <returns>The node.</returns>
+		public UiNode Build(UiNodeModel model)
+		{
+			var node = this._nodeBuilder.Build(model);
+
+			foreach (var textInput in Descendants(node))
+				if (textInput is UiTextInputNode input)
+					input.Activated += this.Activate;
+
+			return node;
+		}
+
+		/// <summary>
+		/// Creates a panel from the model and adds it to the screen.
+		/// </summary>
+		/// <param name="model">The model.</param>
+		/// <returns>The panel.</returns>
+		public UiNode AddPanel(PanelNodeModel model)
+		{
+			var panel = this.Build(model);
+			this.Screen.Add(panel);
+
+			return panel;
+		}
+
+		/// <summary>
+		/// Creates a panel from the model and opens it as a modal.
+		/// </summary>
+		/// <param name="model">The model.</param>
+		/// <returns>The modal.</returns>
+		public UiNode ShowModal(PanelNodeModel model)
+		{
+			var modal = this.Build(model);
+			this.Screen.ShowModal(modal);
+
+			return modal;
+		}
+
+		/// <summary>
+		/// Removes the node with the id from the screen, or from its parent when it is not at the top.
+		/// </summary>
+		/// <param name="id">The node id.</param>
+		/// <returns>A value indicating whether a node was removed.</returns>
+		public bool Remove(string id)
+		{
+			var node = this.Screen.Find(id);
+
+			if (node is null)
+				return false;
+
+			if (node.Parent is UiPanelNode parent)
+				return parent.Remove(node);
+
+			return this.Screen.Remove(node);
+		}
+
+		/// <summary>
+		/// Determines whether the user interface claims the point, so that the world below should ignore it.
+		/// </summary>
+		/// <param name="point">The point.</param>
+		/// <returns>A value indicating whether the user interface claims the point.</returns>
+		public bool ClaimsPointer(Vector2 point) => this.Screen.ClaimsPointer(point);
+
+		/// <summary>
+		/// Lays out the screen and processes the pointer. Call once a frame.
+		/// </summary>
+		/// <param name="gameTime">The game time.</param>
+		/// <param name="controlState">The control state.</param>
+		public void Update(GameTime gameTime, ControlState controlState)
+		{
+			if (controlState is null)
+				return;
+
+			var viewport = this._graphicsDeviceService.GraphicsDevice.Viewport;
+			var position = controlState.MousePosition;
+			this.Screen.Resize(viewport.Width, viewport.Height);
+			this.Screen.UpdateLayout(this._textMeasurer);
+
+			if (0 != controlState.MouseVerticalScrollDelta)
+				this.Screen.Scroll(position, -Math.Sign(controlState.MouseVerticalScrollDelta) * ScrollNotchPixels);
+
+			this.Pointer.Update(position, ButtonState.Pressed == controlState.MouseState.LeftButton, gameTime.ElapsedGameTime.TotalMilliseconds);
+			this._renderer.PointerPosition = position;
+		}
+
+		/// <summary>
+		/// Sends typing to the text input.
+		/// </summary>
+		/// <param name="textInput">The text input.</param>
+		private void Activate(UiTextInputNode textInput)
+		{
+			if (true == textInput.IsActive)
+				return;
+
+			textInput.IsActive = true;
+			this._controlService.SetControlContext(new UiTextInputControlContext(this._gameServices, textInput));
+		}
+
+		static private Action<UiNode> FindClickHandler(IFunctionService functionService, string clickEventName)
+		{
+			return true == functionService.TryGetFunction<Action<UiNode>>(clickEventName, out var handler) ? handler : null;
+		}
+
+		static private IEnumerable<UiNode> Descendants(UiNode node)
+		{
+			yield return node;
+
+			foreach (var child in node.Children)
+				foreach (var descendant in Descendants(child))
+					yield return descendant;
+		}
+	}
+}

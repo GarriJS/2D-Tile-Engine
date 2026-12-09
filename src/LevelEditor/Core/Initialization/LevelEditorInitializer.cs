@@ -1,9 +1,8 @@
-﻿using BaseContent.BaseContentConstants.Images;
-using Common.Controls.CursorInteractions.Models;
-using Common.Controls.Cursors.Constants;
-using Common.Controls.Cursors.Models;
-using Common.DiskModels.UserInterface;
-using Common.UserInterface.Enums;
+﻿using Common.Controls.Cursors.Models;
+using Common.Ui.Enums;
+using Common.Ui.Layout;
+using Common.Ui.Models;
+using Common.Ui.Nodes;
 using LevelEditor.Controls.Constants;
 using LevelEditor.Core.Constants;
 using LevelEditor.LevelEditorContent.Images.Manifests;
@@ -33,12 +32,6 @@ namespace LevelEditor.Core.Initialization
 			foreach (var kv in GetCursorUpdaters(gameServices))
 				result[kv.Key] = kv.Value;
 
-			foreach (var kv in GetHoverEventProcessors(gameServices))
-				result[kv.Key] = kv.Value;
-
-			foreach (var kv in GetPressEventProcessors(gameServices))
-				result[kv.Key] = kv.Value;
-
 			foreach (var kv in GetClickEventProcessors(gameServices))
 				result[kv.Key] = kv.Value;
 
@@ -54,42 +47,9 @@ namespace LevelEditor.Core.Initialization
 		{
 			var spritesheetButtonService = gameService.GetService<ISpritesheetButtonService>();
 
-
 			var dict = new Dictionary<string, Action<Cursor, GameTime>>
 			{
 				[LevelEditorCursorUpdatersNames.SpritesheetButtonCursorUpdater] = spritesheetButtonService.SpritesheetButtonCursorUpdater,
-			};
-
-			return dict;
-		}
-
-		/// <summary>
-		/// Gets the hover event processors.
-		/// </summary>
-		/// <param name="gameServices">The game services.</param>
-		/// <returns>A dictionary of the hover event processors.</returns>
-		static public Dictionary<string, Action<CursorInteraction>> GetHoverEventProcessors(GameServiceContainer gameServices)
-		{
-			var spritesheetButtonService = gameServices.GetService<ISpritesheetButtonService>();
-
-			var dict = new Dictionary<string, Action<CursorInteraction>>
-			{
-
-			};
-
-			return dict;
-		}
-
-		/// <summary>
-		/// Gets the press event processors.
-		/// </summary>
-		/// <param name="gameServices">The game services.</param>
-		/// <returns>A dictionary of the press event processors.</returns>
-		static public Dictionary<string, Action<CursorInteraction>> GetPressEventProcessors(GameServiceContainer gameServices)
-		{
-			var dict = new Dictionary<string, Action<CursorInteraction>>
-			{
-
 			};
 
 			return dict;
@@ -100,12 +60,12 @@ namespace LevelEditor.Core.Initialization
 		/// </summary>
 		/// <param name="gameServices">The game services.</param>
 		/// <returns>A dictionary of the click event processors.</returns>
-		static public Dictionary<string, Action<CursorInteraction>> GetClickEventProcessors(GameServiceContainer gameServices)
+		static public Dictionary<string, Action<UiNode>> GetClickEventProcessors(GameServiceContainer gameServices)
 		{
 			var spritesheetButtonService = gameServices.GetService<ISpritesheetButtonService>();
 			var sceneCursorInteractionService = gameServices.GetService<ISceneCursorInteractionService>();
 
-			var dict = new Dictionary<string, Action<CursorInteraction>>
+			var dict = new Dictionary<string, Action<UiNode>>
 			{
 				[UiEventName.UnloadSceneClick] = sceneCursorInteractionService.ProcessUnloadSceneButtonClickEvent,
 				[UiEventName.CloseSaveSceneModalClick] = sceneCursorInteractionService.ProcessCloseSaveSceneModalClickEvent,
@@ -128,73 +88,32 @@ namespace LevelEditor.Core.Initialization
 		static public IList<object> GetInitialUiModels(GameServiceContainer gameServices)
 		{
 			var sceneEditService = gameServices.GetService<ISceneEditService>();
+			var title = LevelEditorUiFactory.PanelRow(
+				"Level Editor Label Row",
+				UiJustify.End,
+				LevelEditorUiFactory.Label("Level Editor Label Element", "Level Editor", new UiEdges(10, 5, 10, 5)));
+			title.Anchor = UiAnchor.TopRight;
+			title.Margin = new UiEdges(10, 10, 10, 10);
 
-			var titleLabel = LevelEditorUiFactory.Label("Level Editor Label Element", "Level Editor", new UiMarginModel { LeftMargin = 10, RightMargin = 10 });
-			titleLabel.HoverCursorName = CommonCursorNames.BasicCursorName;
-			titleLabel.Graphic = LevelEditorUiFactory.PalletImage(PalletColors.Hex_C7CFDD);
+			var menu = new PanelNodeModel
+			{
+				Id = "Create Level Panel",
+				Anchor = UiAnchor.Bottom,
+				Margin = new UiEdges(10, 10, 10, 10),
+				Direction = UiDirection.Column,
+				Align = UiAlign.Stretch,
+				Children =
+				[
+					LevelEditorUiFactory.LabeledButtonRow("Create Level Row", "Create Level Label", "Create Level",
+						LevelEditorUiFactory.Button("Create Level Button", DarkBlueButtonsManifest.UnpressedPlusButton, DarkBlueButtonsManifest.PressedPlusButton, UiEventName.CreateSceneClick)),
+					LevelEditorUiFactory.LabeledButtonRow("Save Level Row", "Save Element Label", "Save Level",
+						LevelEditorUiFactory.Button("Save Level Button", DarkBlueButtonsManifest.UnpressedEnterButton, DarkBlueButtonsManifest.PressedEnterButton, UiEventName.OpenSaveSceneModalClick)),
+					LevelEditorUiFactory.LabeledButtonRow("Unload Level Row", "Unload Level Label", "Unload Level",
+						LevelEditorUiFactory.Button("Unload Level Button", DarkBlueButtonsManifest.UnpressedMinusButton, DarkBlueButtonsManifest.PressedMinusButton, UiEventName.UnloadSceneClick))
+				]
+			};
 
-			return
-			[
-				new UiGroupModel
-				{
-					Name = "Level Editor Main UI",
-					VisibilityGroupId = 1,
-					MakeVisible = true,
-					Zones =
-					[
-						new UiZoneModel
-						{
-							Name = "Level Editor Label Row",
-							UiZonePositionType = UiZonePositionType.Row1Col4,
-							BackgroundTexture = null,
-							VerticalJustificationType = UiVerticalJustificationType.Top,
-							Blocks =
-							[
-								new UiBlockModel
-								{
-									Rows =
-									[
-										new UiRowModel
-										{
-											Name = "Level Editor Label Row",
-											ResizeTexture = true,
-											HorizontalJustificationType = UiHorizontalJustificationType.Right,
-											VerticalJustificationType = UiVerticalJustificationType.Center,
-											Elements = [titleLabel]
-										}
-									]
-								}
-							]
-						},
-						sceneEditService.GetSavedLevelsZoneModel(),
-						new UiZoneModel
-						{
-							Name = "Create Level Zone",
-							UiZonePositionType = UiZonePositionType.Row3Col2,
-							BackgroundTexture = null,
-							VerticalJustificationType = UiVerticalJustificationType.Top,
-							HoverCursorName = CommonCursorNames.BasicCursorName,
-							Blocks =
-							[
-								new UiBlockModel
-								{
-									FlexRows = true,
-									HorizontalJustificationType = UiHorizontalJustificationType.Left,
-									Rows =
-									[
-										LevelEditorUiFactory.LabeledButtonRow("Create Level Row", "Create Level Label", "Create Level",
-											LevelEditorUiFactory.Button("Create Level Button", DarkBlueButtonsManifest.UnpressedPlusButton, DarkBlueButtonsManifest.PressedPlusButton, UiEventName.CreateSceneClick)),
-										LevelEditorUiFactory.LabeledButtonRow("Save Level Row", "Save Element Label", "Save Level",
-											LevelEditorUiFactory.Button("Save Level Button", DarkBlueButtonsManifest.UnpressedEnterButton, DarkBlueButtonsManifest.PressedEnterButton, UiEventName.OpenSaveSceneModalClick)),
-										LevelEditorUiFactory.LabeledButtonRow("Unload Level Row", "Unload Level Label", "Unload Level",
-											LevelEditorUiFactory.Button("Unload Level Button", DarkBlueButtonsManifest.UnpressedMinusButton, DarkBlueButtonsManifest.PressedMinusButton, UiEventName.UnloadSceneClick))
-									]
-								}
-							]
-						}
-					]
-				}
-			];
+			return [title, sceneEditService.GetSavedLevelsPanelModel(), menu];
 		}
 	}
 }

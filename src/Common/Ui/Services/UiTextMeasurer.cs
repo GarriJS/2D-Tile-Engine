@@ -1,0 +1,26 @@
+using Common.Ui.Services.Contracts;
+using Engine.Graphics.Services.Contracts;
+using Microsoft.Xna.Framework;
+
+namespace Common.Ui.Services
+{
+	/// <summary>
+	/// Measures text with the loaded fonts.
+	/// </summary>
+	/// <param name="graphicTextService">The graphic text service.</param>
+	sealed public class UiTextMeasurer(IGraphicTextService graphicTextService) : IUiTextMeasurer
+	{
+		readonly private IGraphicTextService _graphicTextService = graphicTextService;
+
+		/// <summary>
+		/// Measures the text.
+		/// </summary>
+		/// <param name="fontName">The font name.</param>
+		/// <param name="text">The text.</param>
+		/// <returns>The size of the text.</returns>
+		public Vector2 Measure(string fontName, string text)
+		{
+			return this._graphicTextService.MeasureString(fontName, text ?? string.Empty);
+		}
+	}
+}

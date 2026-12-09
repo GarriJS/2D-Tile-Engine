@@ -1,7 +1,6 @@
-﻿using Common.Controls.CursorInteractions.Models;
+using Common.Controls.Cursors.Models;
 using Common.Controls.Cursors.Services.Contracts;
-using Common.UserInterface.Services.Contracts;
-using Microsoft.Xna.Framework;
+using Common.Ui.Services.Contracts;
 
 namespace Common.Controls.Cursors.Services
 {
@@ -12,11 +11,11 @@ namespace Common.Controls.Cursors.Services
 	/// Initializes the hover state service.
 	/// </remarks>
 	/// <param name="cursorService">The cursor service.</param>
-	/// <param name="uiLocationService">The ui location service.</param>
-	sealed public class HoverStateService(ICursorService cursorService, IUiLocationService uiLocationService) : IHoverStateService
+	/// <param name="uiService">The ui service.</param>
+	sealed public class HoverStateService(ICursorService cursorService, IUiService uiService) : IHoverStateService
 	{
 		readonly private ICursorService _cursorService = cursorService;
-		readonly private IUiLocationService _uiLocationService = uiLocationService;
+		readonly private IUiService _uiService = uiService;
 
 		/// <summary>
 		/// Gets the cursor hover state.
@@ -24,12 +23,11 @@ namespace Common.Controls.Cursors.Services
 		/// <returns>The hover state.</returns>
 		public HoverState GetCursorHoverState()
 		{
-			var cursorPosition = this._cursorService.CursorControlComponent.CursorPosition;
-			var uiLocationDescent = this._uiLocationService.GetUiDescentAtScreenLocation(location: cursorPosition.Coordinates);
+			var location = this._cursorService.CursorControlComponent.CursorPosition.Coordinates;
 			var hoverState = new HoverState
 			{
-				HoverLocation = cursorPosition.Coordinates,
-				UiLocationDescent = uiLocationDescent
+				HoverLocation = location,
+				IsOverUi = this._uiService.ClaimsPointer(location)
 			};
 
 			return hoverState;

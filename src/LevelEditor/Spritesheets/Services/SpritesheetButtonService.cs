@@ -1,16 +1,13 @@
 ﻿using BaseContent.BaseContentConstants.Images;
-using Common.Controls.CursorInteractions.Models;
 using Common.Controls.Cursors.Constants;
 using Common.Controls.Cursors.Models;
 using Common.Controls.Cursors.Services.Contracts;
 using Common.DiskModels.Controls;
-using Common.DiskModels.UserInterface;
-using Common.DiskModels.UserInterface.Elements;
 using Common.Tiling.Services.Contracts;
-using Common.UserInterface.Enums;
-using Common.UserInterface.Models;
-using Common.UserInterface.Models.Contracts;
-using Common.UserInterface.Services.Contracts;
+using Common.Ui.Enums;
+using Common.Ui.Layout;
+using Common.Ui.Models;
+using Common.Ui.Nodes;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Textures.Services.Contracts;
 using Engine.DiskModels.Drawing;
@@ -35,33 +32,31 @@ namespace LevelEditor.Spritesheets.Services
 	/// <param name="tileService">The tile service.</param>
 	/// <param name="controlService">The control service.</param>
 	/// <param name="editorState">The editor state.</param>
-	/// <param name="uiZoneService">The ui zone service.</param>
 	/// <param name="textureService">The texture service.</param>
-	public class SpritesheetButtonService(ICursorService cursorService, ITileService tileService, IControlService controlService, EditorState editorState, IUiZoneService uiZoneService, ITextureService textureService) : ISpritesheetButtonService
+	public class SpritesheetButtonService(ICursorService cursorService, ITileService tileService, IControlService controlService, EditorState editorState, ITextureService textureService) : ISpritesheetButtonService
 	{
 		readonly private ICursorService _cursorService = cursorService;
 		readonly private ITileService _tileService = tileService;
 		readonly private IControlService _controlService = controlService;
 		readonly private EditorState _editorState = editorState;
-		readonly private IUiZoneService _uiZoneService = uiZoneService;
 		readonly private ITextureService _textureService = textureService;
 
 		/// <summary>
-		/// The spritesheet buttons zone name.
+		/// The spritesheet buttons panel name.
 		/// </summary>
-		public const string SpritesheetZoneName = "Spritesheet Buttons Zone";
+		public const string SpritesheetPanelName = "Spritesheet Buttons Panel";
 
 		/// <summary>
 		/// The spritesheet button click event processor.
 		/// </summary>
-		/// <param name="cursorInteraction">The cursor interaction.</param>
-		public void SpritesheetButtonClickEventProcessor(CursorInteraction cursorInteraction)
+		/// <param name="node">The clicked button.</param>
+		public void SpritesheetButtonClickEventProcessor(UiNode node)
 		{
-			if (cursorInteraction.Subject is not IAmAUiElement element)
+			if (node.Background is null)
 			{
 				// LOGGING
 				return;
-            }
+			}
 
             if (false == this._cursorService.Cursors.TryGetValue(CommonCursorNames.TileGridCursorName, out var tileGridCursor))
 			{
@@ -72,7 +67,7 @@ namespace LevelEditor.Spritesheets.Services
 			this._cursorService.CursorControlComponent.SetPrimaryCursor(tileGridCursor, maintainHoverState: true);
 			var position = this._controlService.ControlState.MousePosition;
 			var localTileLocation = this._tileService.GetLocalTileCoordinates(position);
-			var elementGraphicModel = element.Graphic.ToModel();
+			var elementGraphicModel = node.Background;
 			var secondaryCursorModel = new CursorModel
 			{
 				CursorName = LevelEditorCursorNames.SpritesheetButtonCursorName,
@@ -130,49 +125,31 @@ namespace LevelEditor.Spritesheets.Services
 		}
 
 		/// <summary>
-		/// Gets the user interface zone for the spritesheet buttons.
+		/// Gets the panel model holding a button for each sprite of the spritesheet.
 		/// </summary>
 		/// <param name="spritesheetName">The spritesheet name.</param>
-		/// <param name="backgroundTexture">The background texture.</param>
-		/// <param name="uiZonePositionType">The user interface zone position type.</param>
-		/// <returns>The user interface zone.</returns>
-		public UiZone GetUiZoneForSpritesheet(string spritesheetName, string backgroundTexture, UiZonePositionType uiZonePositionType)
+		/// <returns>The panel model.</returns>
+		public PanelNodeModel GetSpritesheetPanelModel(string spritesheetName)
 		{
 			var spritesheetButtons = this.GetUiButtonsForSpritesheet(spritesheetName, new Point(32, 32));
-			var flattenedButtons = spritesheetButtons?.SelectMany(row => row).ToArray();
-			var uiZoneModel = new UiZoneModel
-			{
-				Name = SpritesheetZoneName,
-				UiZonePositionType = uiZonePositionType,
-				VerticalJustificationType = UiVerticalJustificationType.Bottom,
-				Blocks =
-				[
-					new UiBlockModel
-					{
-						ResizeTexture = true,
-						FlexRows = true,
-						HoverCursorName = CommonCursorNames.BasicCursorName,
-						BackgroundTexture = LevelEditorUiFactory.PalletImage(PalletColorAdditions.Hex_404040_Transparent),
-						Rows =
-						[
-							new UiRowModel
-							{
-								Name = "Spritesheet Buttons Row",
-								Margin = new UiMarginModel
-								{
-									TopMargin = 15,
-									BottomMargin = 30,
-								},
-								HorizontalJustificationType =  UiHorizontalJustificationType.Center,
-								VerticalJustificationType = UiVerticalJustificationType.Bottom,
-								Elements = flattenedButtons
-							}
-						]
-					}
-				]
-			};
+			var flattenedButtons = spritesheetButtons?.SelectMany(row => row).Where(e => e is not null).ToArray();
 
-			return this._uiZoneService.GetUiZoneFromModel(uiZoneModel);
+			return new PanelNodeModel
+			{
+				Id = SpritesheetPanelName,
+				Anchor = UiAnchor.BottomRight,
+				Margin = new UiEdges(10, 10, 10, 80),
+				MaxWidth = 340,
+				MaxHeight = 400,
+				Background = LevelEditorUiFactory.PalletImage(PalletColorAdditions.Hex_404040_Transparent),
+				Direction = UiDirection.Row,
+				Wrap = true,
+				Scrollable = true,
+				Gap = 4,
+				Padding = new UiEdges(15, 15, 15, 15),
+				Justify = UiJustify.Center,
+				Children = flattenedButtons
+			};
 		}
 
 		/// <summary>
@@ -181,7 +158,7 @@ namespace LevelEditor.Spritesheets.Services
 		/// <param name="spritesheetName">The spritesheet name.</param>
 		/// <param name="spriteDimensions">The sprite dimensions.</param>
 		/// <returns></returns>
-		public UiButtonModel[][] GetUiButtonsForSpritesheet(string spritesheetName, Point spriteDimensions)
+		public ButtonNodeModel[][] GetUiButtonsForSpritesheet(string spritesheetName, Point spriteDimensions)
 		{
 			if (true == string.IsNullOrEmpty(spritesheetName))
 			{
@@ -195,11 +172,11 @@ namespace LevelEditor.Spritesheets.Services
 
 			var horizontalSize = texture.Width / spriteDimensions.X;
 			var verticalSize = texture.Height / spriteDimensions.Y;
-			var buttons = new UiButtonModel[horizontalSize][];
+			var buttons = new ButtonNodeModel[horizontalSize][];
 
 			for (var i = 0; i < horizontalSize; i++)
 			{
-				buttons[i] = new UiButtonModel[verticalSize];
+				buttons[i] = new ButtonNodeModel[verticalSize];
 
 				for (var j = 0; j < verticalSize; j++)
 				{
@@ -225,26 +202,12 @@ namespace LevelEditor.Spritesheets.Services
 						continue;
 					}
 
-					buttons[i][j] = new UiButtonModel
+					buttons[i][j] = new ButtonNodeModel
 					{
-						Name = textureName,
-						Margin = new UiMarginModel
-						{ 
-							LeftMargin = 2,
-							RightMargin = 2,
-						},
-						FixedSized = new Vector2
-						{
-							X = spriteDimensions.X,
-							Y = spriteDimensions.Y
-						},
-						Graphic = imageModel,
-						Text = null,
-						ClickableAreaScaler = new Vector2
-						{
-							X = 1,
-							Y = 1
-						},
+						Id = textureName,
+						Width = UiLength.Pixels(spriteDimensions.X),
+						Height = UiLength.Pixels(spriteDimensions.Y),
+						Background = imageModel,
 						ClickEventName = UiEventName.SpritesheetButtonClick
 					};
 				}

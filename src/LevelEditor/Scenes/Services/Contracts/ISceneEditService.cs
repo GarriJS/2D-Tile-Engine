@@ -1,9 +1,7 @@
-﻿using Common.Controls.CursorInteractions.Models;
-using Common.DiskModels.Tiling;
-using Common.DiskModels.UserInterface;
+﻿using Common.DiskModels.Tiling;
+using Common.Ui.Models;
 using Common.Scenes.Models;
 using Common.Tiling.Models;
-using Common.UserInterface.Models;
 using Engine.Core.Contracts;
 using LevelEditor.Scenes.Models;
 
@@ -25,21 +23,21 @@ namespace LevelEditor.Scenes.Services.Contracts
 		public AddTileComponent AddTileComponent { get; }
 
 		/// <summary>
-		/// Gets the tile grid user interface zone.
+		/// Gets the tile grid panel.
 		/// </summary>
 		/// <returns>The user interface zone.</returns>
-		public UiZone GetTileGridUserInterfaceZone();
+		public PanelNodeModel GetTileGridPanelModel();
 
 		/// <summary>
-		/// Gets the saved levels zone, listing the tile maps currently on disk.
+		/// Gets the saved levels panel, listing the tile maps currently on disk.
 		/// </summary>
 		/// <returns>The user interface zone model.</returns>
-		public UiZoneModel GetSavedLevelsZoneModel();
+		public PanelNodeModel GetSavedLevelsPanelModel();
 
 		/// <summary>
-		/// Rebuilds the saved levels zone.
+		/// Rebuilds the saved levels panel.
 		/// </summary>
-		public void RefreshSavedLevelsZone();
+		public void RefreshSavedLevelsPanel();
 
 		/// <summary>
 		/// Determines whether a tile map has been saved under the name.
