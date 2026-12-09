@@ -1,5 +1,5 @@
 ﻿using Common.DiskModels.Tiling;
-using Common.Ui.Models;
+using Common.UserInterface.Models;
 using Common.Scenes.Models;
 using Common.Tiling.Models;
 using Engine.Core.Contracts;

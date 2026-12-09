@@ -2,7 +2,7 @@
 using Common.Controls.Cursors.Services.Contracts;
 using Common.Controls.Models.Contracts;
 using Common.Debugging.Services.Contracts;
-using Common.Ui.Services.Contracts;
+using Common.UserInterface.Services.Contracts;
 using Engine.Controls.Models;
 using Engine.Core.State.Contracts;
 using Engine.Debugging.Services;

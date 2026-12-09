@@ -1,7 +1,7 @@
 using Common.Controls.Cursors.Services.Contracts;
 using Common.Controls.Models.Contracts;
-using Common.Ui.Models;
-using Common.Ui.Nodes;
+using Common.UserInterface.Models;
+using Common.UserInterface.Nodes;
 using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
 using Microsoft.Xna.Framework;

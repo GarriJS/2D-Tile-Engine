@@ -1,8 +1,8 @@
 ﻿using Common.Controls.Cursors.Models;
-using Common.Ui.Enums;
-using Common.Ui.Layout;
-using Common.Ui.Models;
-using Common.Ui.Nodes;
+using Common.UserInterface.Enums;
+using Common.UserInterface.Layout;
+using Common.UserInterface.Models;
+using Common.UserInterface.Nodes;
 using LevelEditor.Controls.Constants;
 using LevelEditor.Core.Constants;
 using LevelEditor.LevelEditorContent.Images.Manifests;
