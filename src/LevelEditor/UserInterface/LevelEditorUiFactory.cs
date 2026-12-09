@@ -1,8 +1,8 @@
 using BaseContent.BaseContentConstants.Fonts;
 using BaseContent.BaseContentConstants.Images;
-using Common.Ui.Enums;
-using Common.Ui.Layout;
-using Common.Ui.Models;
+using Common.UserInterface.Enums;
+using Common.UserInterface.Layout;
+using Common.UserInterface.Models;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Enum;

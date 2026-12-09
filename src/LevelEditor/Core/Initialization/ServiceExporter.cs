@@ -1,6 +1,6 @@
 ﻿using Common.Controls.Cursors.Services.Contracts;
 using Common.Tiling.Services.Contracts;
-using Common.Ui.Services.Contracts;
+using Common.UserInterface.Services.Contracts;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Files.Services.Contracts;
 using Engine.Core.Textures.Services.Contracts;

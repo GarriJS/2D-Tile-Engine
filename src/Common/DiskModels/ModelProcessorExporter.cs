@@ -1,8 +1,8 @@
 ﻿using Common.Controls.Cursors.Services.Contracts;
 using Common.DiskModels.Controls;
 using Common.DiskModels.Tiling;
-using Common.Ui.Models;
-using Common.Ui.Services.Contracts;
+using Common.UserInterface.Models;
+using Common.UserInterface.Services.Contracts;
 using Common.Tiling.Services.Contracts;
 using Microsoft.Xna.Framework;
 using System;

@@ -1,4 +1,4 @@
-﻿using Common.Ui.Nodes;
+﻿using Common.UserInterface.Nodes;
 
 namespace LevelEditor.Scenes.Services.Contracts
 {

@@ -1,6 +1,6 @@
 ﻿using Common.Controls.Cursors.Models;
-using Common.Ui.Models;
-using Common.Ui.Nodes;
+using Common.UserInterface.Models;
+using Common.UserInterface.Nodes;
 using Microsoft.Xna.Framework;
 
 namespace LevelEditor.Spritesheets.Services.Contracts

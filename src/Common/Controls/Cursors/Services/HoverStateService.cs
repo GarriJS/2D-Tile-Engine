@@ -1,6 +1,6 @@
 using Common.Controls.Cursors.Models;
 using Common.Controls.Cursors.Services.Contracts;
-using Common.Ui.Services.Contracts;
+using Common.UserInterface.Services.Contracts;
 
 namespace Common.Controls.Cursors.Services
 {
