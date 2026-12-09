@@ -13,6 +13,7 @@ using Engine.Physics.Models;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Common.Controls.Cursors.Models
 {
@@ -305,6 +306,20 @@ namespace Common.Controls.Cursors.Models
 
 			if (true == this.HoverCursorActive)
 				runTimeOverlaidDrawService.AddDrawable(cursor);
+		}
+
+		/// <summary>
+		/// Removes all secondary cursors and secondary hover cursors.
+		/// </summary>
+		public void ClearSecondaryCursors()
+		{
+			var runTimeOverlaidDrawService = this._gameServices.GetService<IRuntimeOverlaidDrawService>();
+
+			foreach (var secondaryCursor in this._secondaryCursors.Concat(this._secondaryHoverCursors))
+				runTimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
+
+			this._secondaryCursors.Clear();
+			this._secondaryHoverCursors.Clear();
 		}
 
 		/// <summary>

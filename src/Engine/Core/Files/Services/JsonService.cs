@@ -54,6 +54,20 @@ namespace Engine.Core.Files.Services
 		}
 
 		/// <summary>
+		/// Determines whether the name can be used as a file name inside a content folder.
+		/// </summary>
+		/// <param name="fileName">The file name, without extension.</param>
+		/// <returns>A value indicating whether the name is usable.</returns>
+		public bool IsValidFileName(string fileName)
+		{
+			var result = (false == string.IsNullOrWhiteSpace(fileName)) &&
+						 (0 > fileName.IndexOfAny(Path.GetInvalidFileNameChars())) &&
+						 (0 > fileName.IndexOfAny(['/', '\\']));
+
+			return result;
+		}
+
+		/// <summary>
 		/// Gets the JSON file names inside the folder.
 		/// </summary>
 		/// <param name="contentManagerName">The content manager name.</param>

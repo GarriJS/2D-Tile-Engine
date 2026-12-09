@@ -302,7 +302,7 @@ namespace Common.UserInterface.Services
 				var subArea = new SubArea
 				{
 					Width = element.BaseCursorConfiguration.SubArea.Width,
-					Height = frame.Dimensions.Width
+					Height = frame.Dimensions.Height
 				};
 
 				frame.SetDrawDimensions(subArea);

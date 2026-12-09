@@ -1,6 +1,7 @@
 ﻿using BaseContent.BaseContentConstants.Fonts;
 using BaseContent.BaseContentConstants.Images;
 using Common.Controls.Cursors.Constants;
+using Common.Controls.Cursors.Services.Contracts;
 using Common.DiskModels.Tiling;
 using Common.DiskModels.Tiling.Options;
 using Common.DiskModels.UserInterface;
@@ -25,9 +26,11 @@ using LevelEditor.LevelEditorContent.Images.Manifests;
 using LevelEditor.Scenes.Models;
 using LevelEditor.Scenes.Services.Contracts;
 using LevelEditor.Spritesheets.Services.Contracts;
+using LevelEditor.Spritesheets.Services;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.Diagnostics;
 using System.Text.Json;
 
 namespace LevelEditor.Scenes.Services
@@ -48,7 +51,9 @@ namespace LevelEditor.Scenes.Services
     /// <param name="controlService">The control service.</param>
     /// <param name="graphicsDeviceService">The graphics device service.</param>
     /// <param name="diskModelTypeResolver">The disk model type resolver.</param>
-    public class SceneEditService(GameServiceContainer gameServices, IUiZoneService uiZoneService, IAreaService areaService, IJsonService jsonService, IRuntimeDrawService runtimeDrawService, ISpritesheetButtonService spritesheetButtonService, IUiGroupService uiGroupService, IControlService controlService, IGraphicsDeviceService graphicsDeviceService, DiskModelTypeResolver diskModelTypeResolver) : ISceneEditService
+    /// <param name="editorState">The editor state.</param>
+    /// <param name="cursorService">The cursor service.</param>
+    public class SceneEditService(GameServiceContainer gameServices, IUiZoneService uiZoneService, IAreaService areaService, IJsonService jsonService, IRuntimeDrawService runtimeDrawService, ISpritesheetButtonService spritesheetButtonService, IUiGroupService uiGroupService, IControlService controlService, IGraphicsDeviceService graphicsDeviceService, DiskModelTypeResolver diskModelTypeResolver, EditorState editorState, ICursorService cursorService) : ISceneEditService
     {
 		readonly private GameServiceContainer _gameServices = gameServices;
 		readonly private IUiZoneService _uiZoneService = uiZoneService;
@@ -60,6 +65,13 @@ namespace LevelEditor.Scenes.Services
 		readonly private IControlService _controlService = controlService;
 		readonly private IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
 		readonly private JsonSerializerOptions _tileMapOptions = TilingOptions.CreateTileMapOptions(diskModelTypeResolver);
+		readonly private EditorState _editorState = editorState;
+		readonly private ICursorService _cursorService = cursorService;
+
+		/// <summary>
+		/// The tile grid zone name.
+		/// </summary>
+		private const string TileGridZoneName = "Tile Grid User Interface Zone";
 
         /// <summary>
         /// Gets the current scene.
@@ -87,7 +99,7 @@ namespace LevelEditor.Scenes.Services
         {
             var uiZoneModel = new UiZoneModel
             {
-                Name = "Tile Grid User Interface Zone",
+                Name = TileGridZoneName,
                 UiZonePositionType = UiZonePositionType.Row3Col3,
                 BackgroundTexture = null,
                 VerticalJustificationType = UiVerticalJustificationType.Bottom,
@@ -331,20 +343,62 @@ namespace LevelEditor.Scenes.Services
         /// <returns>A value indicating whether the scene was saved or not.</returns>
         public bool SaveScene(Scene scene)
         {
-            var filePath = this._jsonService.GetJsonFilePath(ContentManagerParams.ContentManagerName, "TileMaps", scene.TileMap.TileMapName, createDirectoryIfDoesNotExist: true);
-            var serializer = new ModelSerializer<TileMapModel>();
-            var tileMapModel = this.CurrentScene.TileMap.ToModel();
+            var tileMapName = scene?.TileMap?.TileMapName;
+
+            if (false == this._jsonService.IsValidFileName(tileMapName))
+            {
+                Debug.WriteLine($"Saving failed, invalid tile map name: '{tileMapName}'");
+
+                return false;
+            }
 
             try
             {
-                serializer.Serialize(filePath, tileMapModel, this._tileMapOptions);
+                var filePath = this._jsonService.GetJsonFilePath(ContentManagerParams.ContentManagerName, "TileMaps", tileMapName, createDirectoryIfDoesNotExist: true);
+                var serializer = new ModelSerializer<TileMapModel>();
+                serializer.Serialize(filePath, scene.TileMap.ToModel(), this._tileMapOptions);
             }
             catch (Exception ex)
             {
+                Debug.WriteLine($"Saving failed for '{tileMapName}': {ex.Message}");
+
                 return false;
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Restores the scene editing controls.
+        /// </summary>
+        public void RestoreSceneEditControls()
+        {
+            this._controlService.SetControlContext(new SceneEditControlContext(this._gameServices));
+        }
+
+        /// <summary>
+        /// Unloads the current scene along with its editing user interface.
+        /// </summary>
+        public void UnloadCurrentScene()
+        {
+            if (this.CurrentScene is null)
+                return;
+
+            this._runtimeDrawService.RemoveDrawable(this.CurrentScene.TileMap);
+            this._uiGroupService.TryUnloadUserInterfaceZonesByName(SpritesheetButtonService.SpritesheetZoneName, inActiveGroupOnly: false);
+            this._uiGroupService.TryUnloadUserInterfaceZonesByName(TileGridZoneName, inActiveGroupOnly: false);
+
+            if (true == this.AddTileComponent.BackgroundGraphicActive)
+                this.AddTileComponent.ToggleBackgroundGraphic();
+
+            this._editorState.AddTileParameters = null;
+
+            if (true == this._cursorService.Cursors.TryGetValue(CommonCursorNames.BasicCursorName, out var basicCursor))
+                this._cursorService.CursorControlComponent.SetPrimaryCursor(basicCursor, maintainHoverState: true);
+
+            this._cursorService.CursorControlComponent.ClearSecondaryCursors();
+            this._controlService.SetControlContext(new LevelEditorStartControlContext(this._gameServices));
+            this.CurrentScene = null;
         }
 
         /// <summary>
@@ -358,6 +412,9 @@ namespace LevelEditor.Scenes.Services
             this._uiGroupService.AddUserInterfaceZoneToUserInterfaceGroup(visibilityGroupId: 1, spritesheetButtonUiZone);
             this._uiGroupService.AddUserInterfaceZoneToUserInterfaceGroup(visibilityGroupId: 1, tileGridUserInterfaceZone);
             this._controlService.SetControlContext(new SceneEditControlContext(this._gameServices));
+            if (this.CurrentScene?.TileMap is not null)
+                this._runtimeDrawService.RemoveDrawable(this.CurrentScene.TileMap);
+
             this._runtimeDrawService.AddDrawable(scene.TileMap);
             var simpleImageModel = new SimpleImageModel
             {

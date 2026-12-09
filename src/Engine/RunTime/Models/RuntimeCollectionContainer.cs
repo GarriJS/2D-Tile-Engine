@@ -98,7 +98,15 @@ namespace Engine.RunTime.Models
 			var key = this.KeyFunction(model);
 
 			if (false == this._activeModels.TryGetValue(key, out var modelList))
+			{
+				// The model may still be waiting for its layer to be created.
+				if ((true == this._pendingListAdds.TryGetValue(key, out var pendingModelList)) &&
+					(true == pendingModelList.Remove(model)) &&
+					(0 == pendingModelList.Count))
+					this._pendingListAdds.Remove(key);
+
 				return;
+			}
 
 			if (key == this.CurrentKey)
 			{

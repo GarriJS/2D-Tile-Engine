@@ -6,6 +6,7 @@ using Common.DiskModels.UserInterface;
 using Common.DiskModels.UserInterface.Elements;
 using Common.Tiling.Services.Contracts;
 using Common.UserInterface.Enums;
+using Common.UserInterface.Models;
 using Common.UserInterface.Models.Contracts;
 using Common.UserInterface.Models.Elements;
 using Common.UserInterface.Services.Contracts;
@@ -36,9 +37,13 @@ namespace LevelEditor.Scenes.Services
 		readonly private ITileService _tileService = tileService;
 		readonly private IUiModalService _uiModalService = uiModalService;
 
-        public void ProcessUnloadUiZoneButtonClickEvent(CursorInteraction cursorInteraction)
+        /// <summary>
+        /// Process the unload scene button click event.
+        /// </summary>
+        /// <param name="cursorInteraction">The cursor interaction.</param>
+        public void ProcessUnloadSceneButtonClickEvent(CursorInteraction cursorInteraction)
         {
-            this._uiGroupService.TryUnloadUserInterfaceZonesByName("Create Level Zone", inActiveGroupOnly: false);
+            this._sceneEditService.UnloadCurrentScene();
         }
 
         /// <summary>
@@ -97,9 +102,50 @@ namespace LevelEditor.Scenes.Services
 
             var writableTextElement = elements[0] as UiWritableText;
             var currentScene = this._sceneEditService.CurrentScene;
-            currentScene.SceneName = writableTextElement.WritableText.TextLines[0].Text;
-            currentScene.TileMap.TileMapName = writableTextElement.WritableText.TextLines[0].Text;
-            this._sceneEditService.SaveScene(currentScene);
+
+            if (currentScene is null)
+                return;
+
+            var name = writableTextElement.WritableText.TextLines[0].Text?.Trim();
+            var priorSceneName = currentScene.SceneName;
+            var priorTileMapName = currentScene.TileMap.TileMapName;
+            currentScene.SceneName = name;
+            currentScene.TileMap.TileMapName = name;
+
+            if (false == this._sceneEditService.SaveScene(currentScene))
+            {
+                // The modal stays open so the name can be corrected.
+                currentScene.SceneName = priorSceneName;
+                currentScene.TileMap.TileMapName = priorTileMapName;
+
+                return;
+            }
+
+            this.CloseModal(cursorInteraction.SubjectUiParent as UiModal);
+        }
+
+        /// <summary>
+        /// Process the close save scene modal click event.
+        /// </summary>
+        /// <param name="cursorInteraction">The cursor interaction.</param>
+        public void ProcessCloseSaveSceneModalClickEvent(CursorInteraction cursorInteraction)
+        {
+            this.CloseModal(cursorInteraction.SubjectUiParent as UiModal);
+        }
+
+        /// <summary>
+        /// Closes the modal and returns to the scene editing controls.
+        /// </summary>
+        /// <param name="uiModal">The user interface modal.</param>
+        private void CloseModal(UiModal uiModal)
+        {
+            if ((uiModal is null) ||
+                (false == this._uiModalService.RemoveActiveModal(uiModal)))
+                return;
+
+            uiModal.Dispose();
+            // Typing in the modal may have replaced the control context.
+            this._sceneEditService.RestoreSceneEditControls();
         }
 
         /// <summary>
@@ -317,7 +363,7 @@ namespace LevelEditor.Scenes.Services
                                             X = 1,
                                             Y = 1
                                         },
-                                        //ClickEventName = UiEventName.SaveSceneClick
+                                        ClickEventName = UiEventName.CloseSaveSceneModalClick
                                     },
                                     new UiButtonModel
                                     {

@@ -126,7 +126,14 @@ namespace UserInterfaceTests.UiZoneJustificationTests
 											},
 											Text = new SimpleTextModel
                                             { 
-												Text = "Top Left",
+												TextLines =
+												[
+													new TextLineModel
+													{
+														IsManualBreak = true,
+														Text = "Top Left"
+													}
+												],
 												TextColor = Color.Black,
 												FontName = FontNames.MonoBold
 											}
@@ -219,7 +226,14 @@ namespace UserInterfaceTests.UiZoneJustificationTests
 											},
 											Text = new SimpleTextModel
                                             {
-												Text = "Top Right",
+												TextLines =
+												[
+													new TextLineModel
+													{
+														IsManualBreak = true,
+														Text = "Top Right"
+													}
+												],
 												TextColor = Color.Black,
 												FontName = FontNames.MonoBold
 											}
@@ -312,7 +326,14 @@ namespace UserInterfaceTests.UiZoneJustificationTests
 											},
 											Text = new SimpleTextModel
                                             {
-												Text = "Bottom Right",
+												TextLines =
+												[
+													new TextLineModel
+													{
+														IsManualBreak = true,
+														Text = "Bottom Right"
+													}
+												],
 												TextColor = Color.Black,
 												FontName = FontNames.MonoBold
 											}
@@ -405,7 +426,14 @@ namespace UserInterfaceTests.UiZoneJustificationTests
 											},
 											Text = new SimpleTextModel
                                             {
-												Text = "Bottom Left",
+												TextLines =
+												[
+													new TextLineModel
+													{
+														IsManualBreak = true,
+														Text = "Bottom Left"
+													}
+												],
 												TextColor = Color.Black,
 												FontName = FontNames.MonoBold
 											}

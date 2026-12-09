@@ -7,7 +7,17 @@ namespace LevelEditor.Scenes.Services.Contracts
     /// </summary>
     public interface ISceneCursorInteractionService
     {
-        public void ProcessUnloadUiZoneButtonClickEvent(CursorInteraction cursorInteraction);
+        /// <summary>
+        /// Process the unload scene button click event.
+        /// </summary>
+        /// <param name="cursorInteraction">The cursor interaction.</param>
+        public void ProcessUnloadSceneButtonClickEvent(CursorInteraction cursorInteraction);
+
+        /// <summary>
+        /// Process the close save scene modal click event.
+        /// </summary>
+        /// <param name="cursorInteraction">The cursor interaction.</param>
+        public void ProcessCloseSaveSceneModalClickEvent(CursorInteraction cursorInteraction);
 
         /// <summary>
         /// Process the create scene button click event.

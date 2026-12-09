@@ -5,7 +5,7 @@ using Moq;
 
 namespace EngineTests.RunTime
 {
-	public class RuntimeUpdateManagerTests
+	public class RuntimeUpdateManagerTests : GameTestBase
     {
         private class FakeUpdateable : IAmUpdateable
 		{
@@ -36,7 +36,7 @@ namespace EngineTests.RunTime
 
         private RuntimeUpdateManager CreateManager(Game game = null)
         {
-            game ??= new Game();
+            game ??= CreateGame();
             var manager = new RuntimeUpdateManager(game);
             manager.Initialize();
 
@@ -206,7 +206,7 @@ namespace EngineTests.RunTime
         [Fact]
         public void Update_ShouldCallUpdateable()
         {
-            var game = new Game();
+            var game = CreateGame();
             var manager = CreateManager(game);
 
             var updateableMock = new Mock<IAmUpdateable>();
@@ -221,7 +221,7 @@ namespace EngineTests.RunTime
         [Fact]
         public void Update_ShouldInvokeEachUpdateableExactlyOncePerFrame()
         {
-            var game = new Game();
+            var game = CreateGame();
 
             var manager = CreateManager(game);
 
@@ -247,7 +247,7 @@ namespace EngineTests.RunTime
         [Fact]
         public void Update_ShouldDeferNewOrderUntilNextFrame_WhenAddedMidFrame()
         {
-            var game = new Game();
+            var game = CreateGame();
 
             var manager = CreateManager(game);
 
@@ -268,7 +268,7 @@ namespace EngineTests.RunTime
         [Fact]
         public void Update_ShouldRespectOrderOrdering_WhenUpdating()
         {
-            var game = new Game();
+            var game = CreateGame();
             var manager = CreateManager(game);
 
             var callOrder = new List<int>();
