@@ -1,0 +1,64 @@
+using Common.Ui.Models;
+using Common.Ui.Nodes;
+using Engine.Physics.Models;
+using Microsoft.Xna.Framework.Input;
+
+namespace CommonTests.Ui
+{
+	public class UiTextInputStateTests
+	{
+		static private void Press(UiTextInputState state, UiTextInputNode node, Keys key)
+		{
+			state.Apply(node, [key], [new ElapsedTimeExtender<Keys> { Subject = key, ElaspedTime = 0 }]);
+			state.Apply(node, [], []);
+		}
+
+		[Fact]
+		public void Typing_AppendsAtTheCaret()
+		{
+			var node = new UiTextInputNode { FontName = "font", MaxCharacters = 10 };
+			var state = new UiTextInputState();
+
+			Press(state, node, Keys.A);
+			Press(state, node, Keys.B);
+
+			Assert.Equal("ab", node.Text.ToLowerInvariant());
+			Assert.Equal(2, node.CaretIndex);
+		}
+
+		[Fact]
+		public void Backspace_RemovesTheCharacterBeforeTheCaret()
+		{
+			var node = new UiTextInputNode { FontName = "font", MaxCharacters = 10, Text = "ab", CaretIndex = 2 };
+			var state = new UiTextInputState();
+
+			Press(state, node, Keys.Back);
+
+			Assert.Equal("a", node.Text);
+			Assert.Equal(1, node.CaretIndex);
+		}
+
+		[Fact]
+		public void Typing_StopsAtTheCharacterLimit()
+		{
+			var node = new UiTextInputNode { FontName = "font", MaxCharacters = 2, Text = "ab", CaretIndex = 2 };
+			var state = new UiTextInputState();
+
+			Press(state, node, Keys.C);
+
+			Assert.Equal("ab", node.Text);
+		}
+
+		[Fact]
+		public void Clicking_AsksForTheTypedText()
+		{
+			var node = new UiTextInputNode { FontName = "font" };
+			UiTextInputNode activated = null;
+			node.Activated += e => activated = e;
+
+			node.Click();
+
+			Assert.Same(node, activated);
+		}
+	}
+}

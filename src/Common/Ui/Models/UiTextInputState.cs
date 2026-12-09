@@ -1,0 +1,52 @@
+using Common.Ui.Nodes;
+using Engine.Controls.Typing.Models;
+using Engine.Physics.Models;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
+using System;
+using System.Collections.Generic;
+
+namespace Common.Ui.Models
+{
+	/// <summary>
+	/// Applies typing to a text input node.
+	/// </summary>
+	sealed public class UiTextInputState
+	{
+		private TextHighlightingState _highlighting = new()
+		{
+			TextAnchor = null,
+			TextHighlightColor = Color.White
+		};
+
+		/// <summary>
+		/// Applies the keys to the node's text and moves its caret.
+		/// </summary>
+		/// <param name="node">The node.</param>
+		/// <param name="freshKeys">The keys pressed this frame.</param>
+		/// <param name="pressedKeys">The keys being held.</param>
+		public void Apply(UiTextInputNode node, List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys)
+		{
+			var lines = new List<TextLine>
+			{
+				new() { IsManualBreak = true, Text = node.Text ?? string.Empty }
+			};
+			var constraints = new TextConstraints
+			{
+				MaxLineCharacterCount = node.MaxCharacters > 0 ? node.MaxCharacters : null,
+				MaxLinesCount = 1,
+				TextHighlightingState = this._highlighting
+			};
+			var cursor = new TextPosition
+			{
+				Line = 0,
+				Index = Math.Clamp(node.CaretIndex, 0, lines[0].Text.Length)
+			};
+			var editor = new TextEditor { TextLines = lines };
+			var result = editor.ModifyTextLines(constraints, cursor, freshKeys, pressedKeys);
+			this._highlighting = result.TextHighlightingState;
+			node.Text = lines[0].Text;
+			node.CaretIndex = Math.Clamp(result.TextCursorPosition.Index, 0, node.Text.Length);
+		}
+	}
+}

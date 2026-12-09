@@ -1,4 +1,4 @@
-﻿using Common.Controls.CursorInteractions.Models;
+﻿using Common.Controls.Cursors.Models;
 using Engine.Controls.Models;
 using Engine.Controls.Models.Contracts;
 using Microsoft.Xna.Framework;

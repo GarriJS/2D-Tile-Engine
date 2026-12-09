@@ -1,4 +1,4 @@
-﻿using Common.Controls.CursorInteractions.Models;
+﻿using Common.Controls.Cursors.Models;
 
 namespace Common.Controls.Cursors.Services.Contracts
 {

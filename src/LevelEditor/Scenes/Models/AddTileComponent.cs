@@ -1,10 +1,9 @@
 ﻿using BaseContent.BaseContentConstants.Controls;
-using Common.Controls.CursorInteractions.Models;
+using Common.Controls.Cursors.Models;
 using Common.Controls.Cursors.Services.Contracts;
 using Common.Controls.Models.Contracts;
 using Common.DiskModels.Tiling;
 using Common.Tiling.Services.Contracts;
-using Common.UserInterface.Models;
 using Engine.Controls.Models;
 using Engine.Core.Constants;
 using Engine.DiskModels.Drawing;
@@ -69,7 +68,7 @@ namespace LevelEditor.Scenes.Models
 
 			if ((sceneEditService.CurrentScene is null) ||
 				(editorState.AddTileParameters is null) ||
-				(hoverState.UiLocationDescent.UiParent is not null))
+				(true == hoverState.IsOverUi))
 				return;
 
 			var cursorService = this._gameServices.GetService<ICursorService>();

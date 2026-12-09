@@ -1,15 +1,14 @@
-﻿using BaseContent.BaseContentConstants.Fonts;
-using BaseContent.BaseContentConstants.Images;
+﻿using BaseContent.BaseContentConstants.Images;
 using Common.Controls.Cursors.Constants;
 using Common.Controls.Cursors.Services.Contracts;
 using Common.DiskModels.Tiling;
 using Common.DiskModels.Tiling.Options;
-using Common.DiskModels.UserInterface;
 using Common.Scenes.Models;
+using Common.Ui.Enums;
+using Common.Ui.Layout;
+using Common.Ui.Models;
+using Common.Ui.Services.Contracts;
 using Common.Tiling.Models;
-using Common.UserInterface.Enums;
-using Common.UserInterface.Models;
-using Common.UserInterface.Services.Contracts;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Files.Services.Contracts;
 using Engine.DiskModels;
@@ -24,8 +23,8 @@ using LevelEditor.LevelEditorContent;
 using LevelEditor.LevelEditorContent.Images.Manifests;
 using LevelEditor.Scenes.Models;
 using LevelEditor.Scenes.Services.Contracts;
-using LevelEditor.Spritesheets.Services.Contracts;
 using LevelEditor.Spritesheets.Services;
+using LevelEditor.Spritesheets.Services.Contracts;
 using LevelEditor.UserInterface;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -43,26 +42,24 @@ namespace LevelEditor.Scenes.Services
     /// Initializes a new instance of the scene edit service.
     /// </remarks>
     /// <param name="gameServices">The game services.</param>
-    /// <param name="uiZoneService">The ui zone service.</param>
     /// <param name="areaService">The area service.</param>
     /// <param name="jsonService">The json service.</param>
     /// <param name="runtimeDrawService">The runtime draw service.</param>
     /// <param name="spritesheetButtonService">The spritesheet button service.</param>
-    /// <param name="uiGroupService">The ui group service.</param>
+    /// <param name="uiService">The ui service.</param>
     /// <param name="controlService">The control service.</param>
     /// <param name="graphicsDeviceService">The graphics device service.</param>
     /// <param name="diskModelTypeResolver">The disk model type resolver.</param>
     /// <param name="editorState">The editor state.</param>
     /// <param name="cursorService">The cursor service.</param>
-    public class SceneEditService(GameServiceContainer gameServices, IUiZoneService uiZoneService, IAreaService areaService, IJsonService jsonService, IRuntimeDrawService runtimeDrawService, ISpritesheetButtonService spritesheetButtonService, IUiGroupService uiGroupService, IControlService controlService, IGraphicsDeviceService graphicsDeviceService, DiskModelTypeResolver diskModelTypeResolver, EditorState editorState, ICursorService cursorService) : ISceneEditService
+    public class SceneEditService(GameServiceContainer gameServices, IAreaService areaService, IJsonService jsonService, IRuntimeDrawService runtimeDrawService, ISpritesheetButtonService spritesheetButtonService, IUiService uiService, IControlService controlService, IGraphicsDeviceService graphicsDeviceService, DiskModelTypeResolver diskModelTypeResolver, EditorState editorState, ICursorService cursorService) : ISceneEditService
     {
 		readonly private GameServiceContainer _gameServices = gameServices;
-		readonly private IUiZoneService _uiZoneService = uiZoneService;
 		readonly private IAreaService _areaService = areaService;
 		readonly private IJsonService _jsonService = jsonService;
 		readonly private IRuntimeDrawService _runtimeDrawService = runtimeDrawService;
 		readonly private ISpritesheetButtonService _spritesheetButtonService = spritesheetButtonService;
-		readonly private IUiGroupService _uiGroupService = uiGroupService;
+		readonly private IUiService _uiService = uiService;
 		readonly private IControlService _controlService = controlService;
 		readonly private IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
 		readonly private JsonSerializerOptions _tileMapOptions = TilingOptions.CreateTileMapOptions(diskModelTypeResolver);
@@ -70,9 +67,14 @@ namespace LevelEditor.Scenes.Services
 		readonly private ICursorService _cursorService = cursorService;
 
 		/// <summary>
-		/// The tile grid zone name.
+		/// The tile grid panel name.
 		/// </summary>
-		private const string TileGridZoneName = "Tile Grid User Interface Zone";
+		private const string TileGridPanelName = "Tile Grid User Interface Panel";
+
+		/// <summary>
+		/// The saved levels panel name.
+		/// </summary>
+		public const string SavedLevelsPanelName = "Saved Levels Panel";
 
         /// <summary>
         /// Gets the current scene.
@@ -93,80 +95,65 @@ namespace LevelEditor.Scenes.Services
         }
 
         /// <summary>
-        /// Gets the tile grid user interface zone.
+        /// Gets the tile grid panel.
         /// </summary>
-        /// <returns>The user interface zone.</returns>
-        public UiZone GetTileGridUserInterfaceZone()
+        /// <returns>The panel model.</returns>
+        public PanelNodeModel GetTileGridPanelModel()
         {
             var toggleButton = LevelEditorUiFactory.Button("Toggle Tile Grid Button", DarkBlueButtonsManifest.UnpressedTabButton, DarkBlueButtonsManifest.PressedTabButton, UiEventName.ToggleTileGridClick);
-            toggleButton.Margin = new UiMarginModel { RightMargin = 10 };
+            toggleButton.Margin = new UiEdges(0, 0, 10, 0);
             var toggleRow = LevelEditorUiFactory.PanelRow(
-                "Toggle Tile Grid Row",
-                UiHorizontalJustificationType.Right,
-                LevelEditorUiFactory.Label("Create Element Label", "Toggle Tile Grid", new UiMarginModel { RightMargin = 5 }),
+                TileGridPanelName,
+                UiJustify.End,
+                LevelEditorUiFactory.Label("Create Element Label", "Toggle Tile Grid", new UiEdges(10, 0, 5, 0)),
                 toggleButton);
-            toggleRow.Margin = new UiMarginModel { TopMargin = 10, BottomMargin = 5 };
-            toggleRow.HoverCursorName = CommonCursorNames.BasicCursorName;
-            var uiZoneModel = new UiZoneModel
-            {
-                Name = TileGridZoneName,
-                UiZonePositionType = UiZonePositionType.Row3Col3,
-                BackgroundTexture = null,
-                VerticalJustificationType = UiVerticalJustificationType.Bottom,
-                Blocks =
-                [
-                    new UiBlockModel
-                    {
-                        Rows = [toggleRow]
-                    }
-                ]
-            };
+            toggleRow.Anchor = UiAnchor.BottomRight;
+            toggleRow.Margin = new UiEdges(10, 10, 10, 10);
 
-            var uiZone = this._uiZoneService.GetUiZoneFromModel(uiZoneModel);
-
-            return uiZone;
+            return toggleRow;
         }
 
         /// <summary>
-        /// Gets the saved levels zone, listing the tile maps currently on disk.
+        /// Gets the saved levels panel, listing the tile maps currently on disk.
         /// </summary>
-        /// <returns>The user interface zone model.</returns>
-        public UiZoneModel GetSavedLevelsZoneModel()
+        /// <returns>The panel model.</returns>
+        public PanelNodeModel GetSavedLevelsPanelModel()
         {
             var header = LevelEditorUiFactory.PanelRow(
                 "Levels Header",
-                UiHorizontalJustificationType.Center,
-                LevelEditorUiFactory.Label("Saved Levels Element", "Saved Levels"));
-            header.ExtendBackgroundToMargin = true;
-            header.Margin = new UiMarginModel { TopMargin = 10, BottomMargin = 10 };
-            header.HoverCursorName = CommonCursorNames.BasicCursorName;
+                UiJustify.Center,
+                LevelEditorUiFactory.Label("Saved Levels Element", "Saved Levels", new UiEdges(10, 10, 10, 10)));
 
-            return new UiZoneModel
+            return new PanelNodeModel
             {
-                Name = "Saved Levels Zone",
-                UiZonePositionType = UiZonePositionType.Row3Col1,
-                BackgroundTexture = null,
-                VerticalJustificationType = UiVerticalJustificationType.Bottom,
-                HoverCursorName = CommonCursorNames.BasicCursorName,
-                Blocks =
+                Id = SavedLevelsPanelName,
+                Anchor = UiAnchor.BottomLeft,
+                Margin = new UiEdges(10, 10, 10, 10),
+                MaxHeight = 400,
+                Direction = UiDirection.Column,
+                Align = UiAlign.Stretch,
+                Children =
                 [
-                    new UiBlockModel
+                    header,
+                    new PanelNodeModel
                     {
-                        FlexRows = true,
-                        HorizontalJustificationType = UiHorizontalJustificationType.Left,
-                        Rows = [header, .. this.GetSavedTileMapUserInterfaceRows()]
+                        Id = "Saved Levels List",
+                        Direction = UiDirection.Column,
+                        Align = UiAlign.Stretch,
+                        Scrollable = true,
+                        Children = this.GetSavedTileMapButtons()
                     }
                 ]
             };
         }
 
         /// <summary>
-        /// Rebuilds the saved levels zone.
+        /// Rebuilds the saved levels panel.
         /// </summary>
-        public void RefreshSavedLevelsZone()
+        public void RefreshSavedLevelsPanel()
         {
-            var uiZone = this._uiZoneService.GetUiZoneFromModel(this.GetSavedLevelsZoneModel());
-            this._uiGroupService.AddUserInterfaceZoneToUserInterfaceGroup(visibilityGroupId: 1, uiZone);
+            _ = this._uiService.Remove(SavedLevelsPanelName);
+            _ = this._uiService.AddPanel(this.GetSavedLevelsPanelModel());
         }
 
         /// <summary>
@@ -182,49 +169,21 @@ namespace LevelEditor.Scenes.Services
         }
 
         /// <summary>
-        /// Gets the saved tile map user interface rows.
+        /// Gets a button for each saved tile map.
         /// </summary>
-        /// <returns>The saved tile map user interface rows.</returns>
-        private UiRowModel[] GetSavedTileMapUserInterfaceRows()
+        /// <returns>The buttons.</returns>
+        private UiNodeModel[] GetSavedTileMapButtons()
         {
             var savedTileMapNames = this.GetSavedTileMapNames();
-            var uiRowModels = new UiRowModel[savedTileMapNames.Length];
+            var buttons = new UiNodeModel[savedTileMapNames.Length];
 
-            for (int i = 0; i < savedTileMapNames.Length; i++)
-            {
-                var button = LevelEditorUiFactory.Button(
-                    savedTileMapNames[i],
-                    DarkBlueButtonsManifest.GetUnpressedCompositeEmptyButton(75, 50),
-                    DarkBlueButtonsManifest.GetPressedCompositeEmptyButton(75, 50),
-                    UiEventName.LoadSceneClick);
-                button.ResizeTexture = true;
-                button.Margin = new UiMarginModel { TopMargin = 5, BottomMargin = 5 };
-                button.Text = new SimpleTextWithMarginModel
-                {
-                    TextColor = PalletColors.Hex_BF6F4A,
-                    FontName = FontNames.MonoBold,
-                    Margin = new UiMarginModel
-                    {
-                        TopMargin = 10,
-                        BottomMargin = 15,
-                        LeftMargin = 50,
-                        RightMargin = 50
-                    },
-                    TextLines =
-                    [
-                        new TextLineModel
-                        {
-                            IsManualBreak = true,
-                            Text = savedTileMapNames[i]
-                        }
-                    ]
-                };
-                var rowModel = LevelEditorUiFactory.PanelRow($"{savedTileMapNames[i]} row", UiHorizontalJustificationType.Left, button);
-                rowModel.Margin = new UiMarginModel { TopMargin = 0, BottomMargin = 0 };
-                uiRowModels[i] = rowModel;
-            }
+            for (var i = 0; i < savedTileMapNames.Length; i++)
+                buttons[i] = LevelEditorUiFactory.PanelRow(
+                    $"{savedTileMapNames[i]} row",
+                    UiJustify.Start,
+                    LevelEditorUiFactory.TextButton(savedTileMapNames[i], savedTileMapNames[i], UiEventName.LoadSceneClick, 200, 50, new UiEdges(0, 5, 0, 5)));
 
-            return uiRowModels;
+            return buttons;
         }
 
         /// <summary>
@@ -327,8 +286,8 @@ namespace LevelEditor.Scenes.Services
                 return;
 
             this._runtimeDrawService.RemoveDrawable(this.CurrentScene.TileMap);
-            this._uiGroupService.TryUnloadUserInterfaceZonesByName(SpritesheetButtonService.SpritesheetZoneName, inActiveGroupOnly: false);
-            this._uiGroupService.TryUnloadUserInterfaceZonesByName(TileGridZoneName, inActiveGroupOnly: false);
+            _ = this._uiService.Remove(SpritesheetButtonService.SpritesheetPanelName);
+            _ = this._uiService.Remove(TileGridPanelName);
 
             if (true == this.AddTileComponent.BackgroundGraphicActive)
                 this.AddTileComponent.ToggleBackgroundGraphic();
@@ -349,10 +308,8 @@ namespace LevelEditor.Scenes.Services
         /// <param name="scene"></param>
         public void SetCurrentScene(Scene scene)
         {
-            var spritesheetButtonUiZone = this._spritesheetButtonService.GetUiZoneForSpritesheet("dark_grass_simplified", "gray_transparent", UiZonePositionType.Row3Col4);
-            var tileGridUserInterfaceZone = this.GetTileGridUserInterfaceZone();
-            this._uiGroupService.AddUserInterfaceZoneToUserInterfaceGroup(visibilityGroupId: 1, spritesheetButtonUiZone);
-            this._uiGroupService.AddUserInterfaceZoneToUserInterfaceGroup(visibilityGroupId: 1, tileGridUserInterfaceZone);
+            _ = this._uiService.AddPanel(this._spritesheetButtonService.GetSpritesheetPanelModel("dark_grass_simplified"));
+            _ = this._uiService.AddPanel(this.GetTileGridPanelModel());
             this._controlService.SetControlContext(new SceneEditControlContext(this._gameServices));
             if (this.CurrentScene?.TileMap is not null)
                 this._runtimeDrawService.RemoveDrawable(this.CurrentScene.TileMap);
