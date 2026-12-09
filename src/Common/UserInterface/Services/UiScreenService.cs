@@ -16,10 +16,12 @@ namespace Common.UserInterface.Services
 	/// <remarks>
 	/// Initializes the user interface screen service.
 	/// </remarks>
-	/// <param name="gameServices">The game service.</param>
-	sealed public class UiScreenService(GameServiceContainer gameServices) : IUiScreenService
+	/// <param name="graphicsDeviceService">The graphics device service.</param>
+	/// <param name="areaService">The area service.</param>
+	sealed public class UiScreenService(IGraphicsDeviceService graphicsDeviceService, IAreaService areaService) : IUiScreenService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
+		readonly private IAreaService _areaService = areaService;
 
 		/// <summary>
 		/// Gets or sets the screen zone size.
@@ -68,12 +70,10 @@ namespace Common.UserInterface.Services
 		/// </summary>
 		public void InitializeUiScreenZones()
 		{
-			var graphicsDeviceService = this._gameServices.GetService<IGraphicsDeviceService>();
-			var areaService = this._gameServices.GetService<IAreaService>();
 			this.ScreenZoneSize = new SubArea
 			{
-				Width = graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferWidth / 4,
-				Height = graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferHeight / 3
+				Width = this._graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferWidth / 4,
+				Height = this._graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferHeight / 3
 			};
 
 			for (int y = 0; y < this.ScreenZoneSize.Height * 3; y += (int)this.ScreenZoneSize.Height)
@@ -97,7 +97,7 @@ namespace Common.UserInterface.Services
 						Width = this.ScreenZoneSize.Width,
 						Height = this.ScreenZoneSize.Height,
 					};
-					var area = areaService.GetAreaFromModel(areaModel);
+					var area = this._areaService.GetAreaFromModel(areaModel);
 					var zone = new UiScreenZone
 					{
 						UiZoneType = zoneType,
@@ -117,7 +117,7 @@ namespace Common.UserInterface.Services
 				Width = this.ScreenZoneSize.Width,
 				Height = this.ScreenZoneSize.Height,
 			};
-			var noneArea = areaService.GetAreaFromModel(noneAreaModel);
+			var noneArea = this._areaService.GetAreaFromModel(noneAreaModel);
 			var noneZone = new UiScreenZone
 			{
 				UiZoneType = UiZonePositionType.Unknown,

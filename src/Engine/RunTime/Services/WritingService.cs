@@ -11,10 +11,12 @@ namespace Engine.RunTime.Services
 	/// <remarks>
 	/// Initializes the writing service.
 	/// </remarks>
-	/// <param name="gameServices">The game service.</param>
-	sealed public class WritingService(GameServiceContainer gameServices) : IWritingService
+	/// <param name="drawingService">The drawing service.</param>
+	/// <param name="fontService">The font service.</param>
+	sealed public class WritingService(IDrawingService drawingService, IFontService fontService) : IWritingService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IDrawingService _drawingService = drawingService;
+		readonly private IFontService _fontService = fontService;
 
 		/// <summary>
 		/// Gets the spritebatch.
@@ -26,9 +28,7 @@ namespace Engine.RunTime.Services
 		/// </summary>
 		public void ConfigureService()
 		{
-			var drawingService = _gameServices.GetService<IDrawingService>();
-
-			this.SpriteBatch = drawingService.SpriteBatch;
+			this.SpriteBatch = this._drawingService.SpriteBatch;
 		}
 
 		/// <summary>
@@ -40,9 +40,7 @@ namespace Engine.RunTime.Services
 		/// <param name="color">The color.</param>
 		public void Draw(string fontName, string text, Vector2 position, Color color)
 		{
-			var fontService = _gameServices.GetService<IFontService>();		
-
-			var font = fontService.GetSpriteFont(fontName);
+			var font = this._fontService.GetSpriteFont(fontName);
 			Draw(font, text, position, color);
 		}
 

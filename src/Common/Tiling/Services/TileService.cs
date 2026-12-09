@@ -22,17 +22,20 @@ namespace Common.Tiling.Services
 	/// <remarks>
 	/// Initializes the tile service.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class TileService(GameServiceContainer gameServices) : ITileService
+	/// <param name="cursorService">The cursor service.</param>
+	/// <param name="areaService">The area service.</param>
+	/// <param name="graphicService">The graphic service.</param>
+	sealed public class TileService(ICursorService cursorService, IAreaService areaService, IGraphicService graphicService) : ITileService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private ICursorService _cursorService = cursorService;
+		readonly private IAreaService _areaService = areaService;
+		readonly private IGraphicService _graphicService = graphicService;
 
 		/// <summary>
 		/// Loads the content.
 		/// </summary>
 		public void LoadContent()
 		{
-			var cursorService = this._gameServices.GetService<ICursorService>();
 			var cursorModel = new CursorModel
 			{
 				CursorName = CommonCursorNames.TileGridCursorName,
@@ -53,7 +56,7 @@ namespace Common.Tiling.Services
 				},
 				CursorUpdaterName = CommonCursorUpdatersNames.TileGridCursorUpdater
 			};
-			_ = cursorService.GetCursorFromModel(cursorModel, addCursor: true);
+			_ = this._cursorService.GetCursorFromModel(cursorModel, addCursor: true);
 		}
 
 		/// <summary>
@@ -97,7 +100,6 @@ namespace Common.Tiling.Services
 		/// <returns>The tile map.</returns>
 		public TileMap GetTileMapFromModel(TileMapModel tileMapModel)
 		{
-			var areaService = this._gameServices.GetService<IAreaService>();
 			var areaModel = new AreaModel
 			{
 				Position = new PositionModel
@@ -108,7 +110,7 @@ namespace Common.Tiling.Services
 				Width = 0,
 				Height = 0,
 			};
-			var area = areaService.GetAreaFromModel(areaModel);
+			var area = this._areaService.GetAreaFromModel(areaModel);
 			var tileMap = new TileMap
 			{
 				TileMapName = tileMapModel.TileMapName,
@@ -175,8 +177,7 @@ namespace Common.Tiling.Services
 		/// <returns>The tile.</returns>
 		public Tile GetTileFromModel(TileModel tileModel)
 		{
-			var graphicService = this._gameServices.GetService<IGraphicService>();
-			var graphic = graphicService.GetGraphicFromModel(tileModel.Graphic);
+			var graphic = this._graphicService.GetGraphicFromModel(tileModel.Graphic);
 			var tile = new Tile
 			{
 				Row = tileModel.Row,

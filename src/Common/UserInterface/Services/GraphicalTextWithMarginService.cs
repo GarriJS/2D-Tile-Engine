@@ -15,10 +15,14 @@ namespace Common.UserInterface.Services
 	/// <remarks>
 	/// Initializes the simple text with margin service.
 	/// </remarks>
-	/// <param name="gameServices">The game service.</param>
-	sealed public class GraphicalTextWithMarginService(GameServiceContainer gameServices) : ISimpleTextWithMarginService
+	/// <param name="fontService">The font service.</param>
+	/// <param name="uiMarginService">The ui margin service.</param>
+	/// <param name="graphicTextService">The graphic text service.</param>
+	sealed public class GraphicalTextWithMarginService(IFontService fontService, IUiMarginService uiMarginService, IGraphicTextService graphicTextService) : ISimpleTextWithMarginService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IFontService _fontService = fontService;
+		readonly private IUiMarginService _uiMarginService = uiMarginService;
+		readonly private IGraphicTextService _graphicTextService = graphicTextService;
 
 		/// <summary>
 		/// Gets the simple text with margin from the model.
@@ -30,16 +34,13 @@ namespace Common.UserInterface.Services
 			if (model is null)
 				return null;
 
-			var fontService = this._gameServices.GetService<IFontService>();
-			var uiMarginService = this._gameServices.GetService<IUiMarginService>();
-            var graphicTextService = this._gameServices.GetService<IGraphicTextService>();
-            var font = fontService.GetSpriteFont(model.FontName);
-			font ??= fontService.DebugSpriteFont;
-			var margin = uiMarginService.GetUiMarginFromModel(model.Margin);
+            var font = this._fontService.GetSpriteFont(model.FontName);
+			font ??= this._fontService.DebugSpriteFont;
+			var margin = this._uiMarginService.GetUiMarginFromModel(model.Margin);
             var textLines = new List<TextLine>(model.TextLines.Length);
 
             for (int i = 0; i < model.TextLines.Length; i++)
-                textLines.Add(graphicTextService.GetTextLineFromModel(model.TextLines[i]));
+                textLines.Add(this._graphicTextService.GetTextLineFromModel(model.TextLines[i]));
 
             var result = new SimpleTextWithMargin
 			{

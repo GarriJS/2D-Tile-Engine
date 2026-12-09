@@ -4,6 +4,7 @@ using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
 using Engine.RunTime.Services;
+using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 
 namespace Engine.Graphics.Services
@@ -14,10 +15,12 @@ namespace Engine.Graphics.Services
 	/// <remarks>
 	/// Initializes a new instance of the animation service.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class AnimationService(GameServiceContainer gameServices) : IAnimationService
+	/// <param name="imageService">The image service.</param>
+	/// <param name="randomService">The random service.</param>
+	sealed public class AnimationService(IImageService imageService, IRandomService randomService) : IAnimationService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IImageService _imageService = imageService;
+		readonly private IRandomService _randomService = randomService;
 
 		/// <summary>
 		/// Gets the animation from the model.
@@ -26,11 +29,10 @@ namespace Engine.Graphics.Services
 		/// <returns>The animation.</returns>
 		public Animation GetAnimationFromModel(AnimationModel animationModel)
 		{
-			var imageService = this._gameServices.GetService<IImageService>();
 			var frames = new IAmAImage[animationModel.Frames.Length];
 
 			for (int i = 0; i < frames.Length; i++)
-				frames[i] = imageService.GetImageFromModel(animationModel.Frames[i]);
+				frames[i] = this._imageService.GetImageFromModel(animationModel.Frames[i]);
 
 			var animation = animationModel switch
 			{
@@ -59,9 +61,7 @@ namespace Engine.Graphics.Services
 				animation.CurrentFrameDuration = animationModel.FrameDuration.Value;
 			else
 			{
-				var randomService = this._gameServices.GetService<RandomService>();
-
-				animation.CurrentFrameDuration = randomService.GetRandomInt(animationModel.FrameMinDuration.Value, animationModel.FrameMaxDuration.Value);
+				animation.CurrentFrameDuration = this._randomService.GetRandomInt(animationModel.FrameMinDuration.Value, animationModel.FrameMaxDuration.Value);
 			}
 
 			return animation;

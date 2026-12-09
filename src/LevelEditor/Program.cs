@@ -20,9 +20,9 @@ var loadingInstructions = GameContainer.GetLoadingInstructions(game._graphics);
 game.SetLoadingInstructions(loadingInstructions);
 game.SetInitialControlContextType<LevelEditorStartControlContext>();
 
-// Add the external service providers
-game.AddExternalServiceProvider(ServiceExporter.GetServiceContractPairs);
+// Add the external service providers, each layer after the ones it depends on
 game.AddExternalServiceProvider(Common.Core.Initialization.ServiceExporter.GetServiceContractPairs);
+game.AddExternalServiceProvider(ServiceExporter.GetServiceContractPairs);
 
 // Add the external model processor mappings
 game.AddModelProcessingMapProvider(Common.DiskModels.ModelProcessorExporter.GetModelProcessingMappings);

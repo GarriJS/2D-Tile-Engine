@@ -17,10 +17,10 @@ namespace Engine.Controls.Services
 	/// <remarks>
 	/// Initializes the action actionControlModel service.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class ActionControlService(GameServiceContainer gameServices) : IActionControlServices
+	/// <param name="jsonService">The json service.</param>
+	sealed public class ActionControlService(IJsonService jsonService) : IActionControlServices
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IJsonService _jsonService = jsonService;
 
 		/// <summary>
 		/// Gets the controls file name.
@@ -32,7 +32,6 @@ namespace Engine.Controls.Services
 		/// </summary>
 		public List<ActionControlConfiguration> GetActionControls()
 		{
-			var jsonService = this._gameServices.GetService<IJsonService>();
 			var actionControls = new List<ActionControlConfiguration>();
 			var contentManagerNames = LoadingInstructionsContainer.GetContentManagerNames();
 			var serializer = new ModelSerializer<ActionControlModel[]>();
@@ -46,7 +45,7 @@ namespace Engine.Controls.Services
 
 				foreach (var controlName in controlNames)
 				{
-					using var stream = jsonService.GetJsonFileStream(contentManagerName, this._controlsFileName, controlName);
+					using var stream = this._jsonService.GetJsonFileStream(contentManagerName, this._controlsFileName, controlName);
 					var actionControlModels = serializer.Deserialize(stream);
 
 					foreach (var actionControlModel in actionControlModels)

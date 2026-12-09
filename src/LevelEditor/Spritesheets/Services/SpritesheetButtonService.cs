@@ -30,10 +30,20 @@ namespace LevelEditor.Spritesheets.Services
 	/// <remarks>
 	/// Initializes the spritesheet button service.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	public class SpritesheetButtonService(GameServiceContainer gameServices) : ISpritesheetButtonService
+	/// <param name="cursorService">The cursor service.</param>
+	/// <param name="tileService">The tile service.</param>
+	/// <param name="controlService">The control service.</param>
+	/// <param name="editorState">The editor state.</param>
+	/// <param name="uiZoneService">The ui zone service.</param>
+	/// <param name="textureService">The texture service.</param>
+	public class SpritesheetButtonService(ICursorService cursorService, ITileService tileService, IControlService controlService, EditorState editorState, IUiZoneService uiZoneService, ITextureService textureService) : ISpritesheetButtonService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private ICursorService _cursorService = cursorService;
+		readonly private ITileService _tileService = tileService;
+		readonly private IControlService _controlService = controlService;
+		readonly private EditorState _editorState = editorState;
+		readonly private IUiZoneService _uiZoneService = uiZoneService;
+		readonly private ITextureService _textureService = textureService;
 
 		/// <summary>
 		/// The spritesheet button click event processor.
@@ -41,25 +51,21 @@ namespace LevelEditor.Spritesheets.Services
 		/// <param name="cursorInteraction">The cursor interaction.</param>
 		public void SpritesheetButtonClickEventProcessor(CursorInteraction cursorInteraction)
 		{
-			var cursorService = this._gameServices.GetService<ICursorService>();
-
 			if (cursorInteraction.Subject is not IAmAUiElement element)
 			{
 				// LOGGING
 				return;
             }
 
-            if (false == cursorService.Cursors.TryGetValue(CommonCursorNames.TileGridCursorName, out var tileGridCursor))
+            if (false == this._cursorService.Cursors.TryGetValue(CommonCursorNames.TileGridCursorName, out var tileGridCursor))
 			{
 				// LOGGING
 				return;
 			}
 
-			var tileService = this._gameServices.GetService<ITileService>();
-			var controlService = this._gameServices.GetService<IControlService>();
-			cursorService.CursorControlComponent.SetPrimaryCursor(tileGridCursor, maintainHoverState: true);
-			var position = controlService.ControlState.MousePosition;
-			var localTileLocation = tileService.GetLocalTileCoordinates(position);
+			this._cursorService.CursorControlComponent.SetPrimaryCursor(tileGridCursor, maintainHoverState: true);
+			var position = this._controlService.ControlState.MousePosition;
+			var localTileLocation = this._tileService.GetLocalTileCoordinates(position);
 			var elementGraphicModel = element.Graphic.ToModel();
 			var secondaryCursorModel = new CursorModel
 			{
@@ -73,10 +79,10 @@ namespace LevelEditor.Spritesheets.Services
 				Graphic = elementGraphicModel,
 				CursorUpdaterName = LevelEditorCursorUpdatersNames.SpritesheetButtonCursorUpdater
 			};
-			var secondaryCursor = cursorService.GetCursorFromModel(secondaryCursorModel, addCursor: false, drawLayerOffset: 1);
-			cursorService.CursorControlComponent.AddSecondaryCursor(secondaryCursor, disableExisting: true);
+			var secondaryCursor = this._cursorService.GetCursorFromModel(secondaryCursorModel, addCursor: false, drawLayerOffset: 1);
+			this._cursorService.CursorControlComponent.AddSecondaryCursor(secondaryCursor, disableExisting: true);
 
-			if (false == cursorService.Cursors.TryGetValue(CommonCursorNames.BasicCursorName, out var primaryCursor))
+			if (false == this._cursorService.Cursors.TryGetValue(CommonCursorNames.BasicCursorName, out var primaryCursor))
 			{
 				// LOGGING
 				return;
@@ -93,14 +99,13 @@ namespace LevelEditor.Spritesheets.Services
 				},
 				Graphic = elementGraphicModel
 			};
-			var secondaryHoverCursor = cursorService.GetCursorFromModel(secondaryHoverCursorModel, addCursor: false);
-			cursorService.CursorControlComponent.AddSecondaryHoverCursor(secondaryHoverCursor, disableExisting: true);
-			var editorState = this._gameServices.GetService<EditorState>();
+			var secondaryHoverCursor = this._cursorService.GetCursorFromModel(secondaryHoverCursorModel, addCursor: false);
+			this._cursorService.CursorControlComponent.AddSecondaryHoverCursor(secondaryHoverCursor, disableExisting: true);
 			var addTileParams = new AddTileParams
 			{
 				TileGraphic = elementGraphicModel
 			};
-			editorState.AddTileParameters = addTileParams;
+			this._editorState.AddTileParameters = addTileParams;
 		}
 
 		/// <summary>
@@ -110,8 +115,7 @@ namespace LevelEditor.Spritesheets.Services
 		/// <param name="gameTime">The game time.</param>
 		public void SpritesheetButtonCursorUpdater(Cursor cursor, GameTime gameTime)
 		{
-			var tileService = this._gameServices.GetService<ITileService>();
-			var localTileLocation = tileService.GetLocalTileCoordinates(cursor.Position.Coordinates);
+			var localTileLocation = this._tileService.GetLocalTileCoordinates(cursor.Position.Coordinates);
 			cursor.Offset = new Vector2
 			{
 				X = localTileLocation.X - cursor.Position.Coordinates.X,
@@ -128,7 +132,6 @@ namespace LevelEditor.Spritesheets.Services
 		/// <returns>The user interface zone.</returns>
 		public UiZone GetUiZoneForSpritesheet(string spritesheetName, string backgroundTexture, UiZonePositionType uiZonePositionType)
 		{
-			var uiZoneService = this._gameServices.GetService<IUiZoneService>();
 			var spritesheetButtons = this.GetUiButtonsForSpritesheet(spritesheetName, new Point(32, 32));
 			var flattenedButtons = spritesheetButtons?.SelectMany(row => row).ToArray();
 			var uiZoneModel = new UiZoneModel
@@ -171,7 +174,7 @@ namespace LevelEditor.Spritesheets.Services
 				]
 			};
 
-			return uiZoneService.GetUiZoneFromModel(uiZoneModel);
+			return this._uiZoneService.GetUiZoneFromModel(uiZoneModel);
 		}
 
 		/// <summary>
@@ -182,14 +185,12 @@ namespace LevelEditor.Spritesheets.Services
 		/// <returns></returns>
 		public UiButtonModel[][] GetUiButtonsForSpritesheet(string spritesheetName, Point spriteDimensions)
 		{
-			var textureService = this._gameServices.GetService<ITextureService>();
-
 			if (true == string.IsNullOrEmpty(spritesheetName))
 			{
 				return null;
 			}
 
-			if (false == textureService.TryGetTexture(spritesheetName, out var texture))
+			if (false == this._textureService.TryGetTexture(spritesheetName, out var texture))
 			{
 				return null;
 			}
@@ -219,9 +220,9 @@ namespace LevelEditor.Spritesheets.Services
 							}
 						}
 					};
-					var textureName = textureService.GetTextureName(imageModel.TextureName, imageModel.TextureRegion.TextureBox);
+					var textureName = this._textureService.GetTextureName(imageModel.TextureName, imageModel.TextureRegion.TextureBox);
 
-					if (false == textureService.TryGetTexture(textureName, out var buttonTexture))
+					if (false == this._textureService.TryGetTexture(textureName, out var buttonTexture))
 					{
 						continue;
 					}

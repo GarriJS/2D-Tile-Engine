@@ -9,7 +9,6 @@ namespace Engine.RunTime.Services
 	/// </summary>
 	sealed public class DrawingService : IDrawingService
 	{
-		readonly private GameServiceContainer _gameServices;
 		readonly public SpriteBatch _spriteBatch;
 		readonly Texture2D _pixel;
 
@@ -26,13 +25,11 @@ namespace Engine.RunTime.Services
 		/// <summary>
 		/// Initializes a new instance of the drawing service.
 		/// </summary>
-		/// <param name="gameServices">The game services.</param>
-		public DrawingService(GameServiceContainer gameServices)
+		/// <param name="graphicsDeviceService">The graphics device service.</param>
+		public DrawingService(IGraphicsDeviceService graphicsDeviceService)
 		{
-			this._gameServices = gameServices;
-			var graphicDeviceService = this._gameServices.GetService<IGraphicsDeviceService>();
-			this._spriteBatch = new SpriteBatch(graphicDeviceService.GraphicsDevice);
-			this._pixel = new Texture2D(graphicDeviceService.GraphicsDevice, 1, 1);
+			this._spriteBatch = new SpriteBatch(graphicsDeviceService.GraphicsDevice);
+			this._pixel = new Texture2D(graphicsDeviceService.GraphicsDevice, 1, 1);
 			this._pixel.SetData([Color.White]);
 		}
 

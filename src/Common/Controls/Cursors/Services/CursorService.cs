@@ -22,9 +22,15 @@ namespace Common.Controls.Cursors.Services
 	/// Initializes the cursor service.
 	/// </remarks>
 	/// <param name="gameServices">The game services.</param>
-	sealed public class CursorService(GameServiceContainer gameServices) : ICursorService
+	/// <param name="positionService">The position service.</param>
+	/// <param name="graphicService">The graphic service.</param>
+	/// <param name="functionService">The function service.</param>
+	sealed public class CursorService(GameServiceContainer gameServices, IPositionService positionService, IGraphicService graphicService, IFunctionService functionService) : ICursorService
 	{
 		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IPositionService _positionService = positionService;
+		readonly private IGraphicService _graphicService = graphicService;
+		readonly private IFunctionService _functionService = functionService;
 
 		/// <summary>
 		/// Gets or sets the cursor control Block.
@@ -46,13 +52,12 @@ namespace Common.Controls.Cursors.Services
 		/// </summary>
 		public void LoadContent()
 		{
-			var positionService = this._gameServices.GetService<IPositionService>();
 			var positionModel = new PositionModel
 			{
 				X = default,
 				Y = default
 			};
-			var position = positionService.GetPositionFromModel(positionModel);
+			var position = this._positionService.GetPositionFromModel(positionModel);
 			this.CursorControlComponent = new CursorControlComponent(this._gameServices)
 			{
 				CursorPosition = position
@@ -97,13 +102,10 @@ namespace Common.Controls.Cursors.Services
 			if (cursorModel is null)
 				return null;
 
-			var graphicSerivce = this._gameServices.GetService<IGraphicService>();
-			var functionService = this._gameServices.GetService<IFunctionService>();
-
-			if (false == functionService.TryGetFunction<Action<Cursor, GameTime>>(cursorModel.CursorUpdaterName, out var cursorUpdater))
+			if (false == this._functionService.TryGetFunction<Action<Cursor, GameTime>>(cursorModel.CursorUpdaterName, out var cursorUpdater))
 				cursorUpdater = null;
 
-			var graphic = graphicSerivce.GetGraphicFromModel(cursorModel.Graphic);
+			var graphic = this._graphicService.GetGraphicFromModel(cursorModel.Graphic);
 			var cursor = new Cursor
 			{
 				DrawLayer = (cursorModel.AboveUi ? RunTimeConstants.BaseAboveUiCursorDrawLayer : RunTimeConstants.BaseBelowUiCursorDrawLayer) + drawLayerOffset,

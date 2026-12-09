@@ -20,10 +20,14 @@ namespace Engine.Graphics.Services
 	/// <remarks>
 	/// Initializes the image service.
 	/// </remarks>
-	/// <param name="gameService">The game services.</param>
-	sealed public class ImageService(GameServiceContainer gameService) : IImageService
+	/// <param name="textureService">The texture service.</param>
+	/// <param name="graphicService">The graphic service.</param>
+	/// <param name="graphicsDeviceService">The graphics device service.</param>
+	sealed public class ImageService(ITextureService textureService, IGraphicService graphicService, IGraphicsDeviceService graphicsDeviceService) : IImageService
 	{
-		readonly private GameServiceContainer _gameServices = gameService;
+		readonly private ITextureService _textureService = textureService;
+		readonly private IGraphicService _graphicService = graphicService;
+		readonly private IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
 
 		/// <summary>
 		/// Gets the image from the model.
@@ -45,11 +49,8 @@ namespace Engine.Graphics.Services
 		/// <returns>The image.</returns>
 		public T GetImageFromModel<T>(ImageBaseModel model) where T : IAmAImage
 		{
-			var textureService = this._gameServices.GetService<ITextureService>();
-			var graphicService = this._gameServices.GetService<IGraphicService>();
-
-			if (false == textureService.TryGetTexture(model.TextureName, out var texture))
-				texture = textureService.DebugTexture;
+			if (false == this._textureService.TryGetTexture(model.TextureName, out var texture))
+				texture = this._textureService.DebugTexture;
 
 			//TODO switch around so we can set the actual texture region value here
 			IAmAImage image = model switch
@@ -71,7 +72,7 @@ namespace Engine.Graphics.Services
 			if (image is SimpleImage simpleImage)
 			{
 				var simpleImageModel = model as SimpleImageModel;
-				simpleImage.TextureRegion = graphicService.GetTextureRegionFromModel(simpleImageModel.TextureRegion);
+				simpleImage.TextureRegion = this._graphicService.GetTextureRegionFromModel(simpleImageModel.TextureRegion);
 			}
 
 			if (image is CompositeImage compositeImage)
@@ -84,7 +85,7 @@ namespace Engine.Graphics.Services
 					compositeImage.TextureRegions[i] = new TextureRegion[compositeImageModel.TextureRegions[i].Length];
 
 					for (int j = 0; j < compositeImageModel.TextureRegions.Length; j++)
-						compositeImage.TextureRegions[i][j] = graphicService.GetTextureRegionFromModel(compositeImageModel.TextureRegions[i][j]);
+						compositeImage.TextureRegions[i][j] = this._graphicService.GetTextureRegionFromModel(compositeImageModel.TextureRegions[i][j]);
 				}
 
 				if ((compositeImage.TextureRegions is null) ||
@@ -128,10 +129,8 @@ namespace Engine.Graphics.Services
 			if (true == string.IsNullOrEmpty(textureName))
 				return null;
 
-			var textureService = this._gameServices.GetService<ITextureService>();
-
-			if (false == textureService.TryGetTexture(textureName, out var texture))
-				texture = textureService.DebugTexture;
+			if (false == this._textureService.TryGetTexture(textureName, out var texture))
+				texture = this._textureService.DebugTexture;
 
 			var result = new SimpleImage
 			{
@@ -171,9 +170,7 @@ namespace Engine.Graphics.Services
 				(false == images.All(e => e.Length == images[0].Length)))
 				return null;
 
-			var graphicDeviceService = this._gameServices.GetService<IGraphicsDeviceService>();
-			var textureService = this._gameServices.GetService<ITextureService>();
-			var graphicsDevice = graphicDeviceService.GraphicsDevice;
+			var graphicsDevice = this._graphicsDeviceService.GraphicsDevice;
 			var totalWidth = 0;
 			var totalHeight = 0;
 
@@ -229,7 +226,7 @@ namespace Engine.Graphics.Services
 			var data = new Color[renderTarget.Width * renderTarget.Height];
 			renderTarget.GetData(data);
 			renderTarget.Dispose();
-			var finalTexture = textureService.ExtendTexture(data, totalWidth, totalHeight, TextureConstants.TEXTURE_EXTENSION_AMOUNT);
+			var finalTexture = this._textureService.ExtendTexture(data, totalWidth, totalHeight, TextureConstants.TEXTURE_EXTENSION_AMOUNT);
 
 			return finalTexture;
 		}

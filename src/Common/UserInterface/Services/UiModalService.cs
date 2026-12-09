@@ -26,10 +26,26 @@ namespace Common.UserInterface.Services
 	/// <remarks>
 	/// Initializes the user interface modal service.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	public class UiModalService(GameServiceContainer gameServices) : IUiModalService
+	/// <param name="imageService">The image service.</param>
+	/// <param name="cursorService">The cursor service.</param>
+	/// <param name="cursorInteractionService">The cursor interaction service.</param>
+	/// <param name="scrollStateService">The scroll state service.</param>
+	/// <param name="uiBlockService">The ui block service.</param>
+	/// <param name="runtimeOverlaidDrawService">The runtime overlaid draw service.</param>
+	/// <param name="uiScreenService">The ui screen service.</param>
+	/// <param name="graphicsDeviceService">The graphics device service.</param>
+	/// <param name="positionService">The position service.</param>
+	public class UiModalService(IImageService imageService, ICursorService cursorService, ICursorInteractionService cursorInteractionService, IScrollStateService scrollStateService, IUiBlockService uiBlockService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService, IUiScreenService uiScreenService, IGraphicsDeviceService graphicsDeviceService, IPositionService positionService) : IUiModalService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IImageService _imageService = imageService;
+		readonly private ICursorService _cursorService = cursorService;
+		readonly private ICursorInteractionService _cursorInteractionService = cursorInteractionService;
+		readonly private IScrollStateService _scrollStateService = scrollStateService;
+		readonly private IUiBlockService _uiBlockService = uiBlockService;
+		readonly private IRuntimeOverlaidDrawService _runtimeOverlaidDrawService = runtimeOverlaidDrawService;
+		readonly private IUiScreenService _uiScreenService = uiScreenService;
+		readonly private IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
+		readonly private IPositionService _positionService = positionService;
 
 		/// <summary>
 		/// The active user interface modals.
@@ -61,17 +77,12 @@ namespace Common.UserInterface.Services
 		/// <returns>The user interface modal.</returns>
 		public UiModal GetUiModalFromModel(UiModalModel uiModalModel, bool makeActive = true)
 		{
-			var imageService = this._gameServices.GetService<IImageService>();
-			var cursorService = this._gameServices.GetService<ICursorService>();
-			var cursorInteractionService = this._gameServices.GetService<ICursorInteractionService>();
-			var scrollStateService = this._gameServices.GetService<IScrollStateService>();
-			var uiBlockService = this._gameServices.GetService<IUiBlockService>();
 			var area = this.GetModalArea(uiModalModel);
 			var blocks = new List<UiBlock>();
 
 			foreach (var uiBlockModel in uiModalModel.Blocks ?? [])
 			{
-				var block = uiBlockService.GetUiBlockFromModel(uiBlockModel, area.ToSubArea);
+				var block = this._uiBlockService.GetUiBlockFromModel(uiBlockModel, area.ToSubArea);
 				blocks.Add(block);
 			}
 
@@ -92,7 +103,7 @@ namespace Common.UserInterface.Services
 
 			if (uiModalModel.BackgroundTexture is not null)
 			{
-				background = imageService.GetImageFromModel(uiModalModel.BackgroundTexture);
+				background = this._imageService.GetImageFromModel(uiModalModel.BackgroundTexture);
 
 				if ((true == uiModalModel.ResizeTexture) ||
 					(background is CompositeImage))
@@ -102,13 +113,13 @@ namespace Common.UserInterface.Services
 			Cursor hoverCursor = null;
 
 			if ((false == string.IsNullOrEmpty(uiModalModel.HoverCursorName)) &&
-				(false == cursorService.Cursors.TryGetValue(uiModalModel.HoverCursorName, out hoverCursor)))
+				(false == this._cursorService.Cursors.TryGetValue(uiModalModel.HoverCursorName, out hoverCursor)))
 			{
 				// LOGGING
 			}
 
-			var scrollState = scrollStateService.GetScrollStateFromModel(uiModalModel.ScrollStateModel);
-			var cursorConfiguration = cursorInteractionService.GetCursorConfiguration(area.ToSubArea, null);
+			var scrollState = this._scrollStateService.GetScrollStateFromModel(uiModalModel.ScrollStateModel);
+			var cursorConfiguration = this._cursorInteractionService.GetCursorConfiguration(area.ToSubArea, null);
 			var result = new UiModal
 			{
 				ResetCalculateCachedOffsets = true,
@@ -142,8 +153,7 @@ namespace Common.UserInterface.Services
 			if (true == this._activeUiModals.Contains(uiModal))
 				return false;
 
-			var runTimeOverliadDrawService = this._gameServices.GetService<IRuntimeOverlaidDrawService>();
-            runTimeOverliadDrawService.AddDrawable(uiModal);
+            this._runtimeOverlaidDrawService.AddDrawable(uiModal);
 			this._activeUiModals.Add(uiModal);
 
 			return true;
@@ -159,8 +169,7 @@ namespace Common.UserInterface.Services
 			if (false == this._activeUiModals.Contains(uiModal))
 				return false;
 
-            var runTimeOverliadDrawService = this._gameServices.GetService<IRuntimeOverlaidDrawService>();
-            runTimeOverliadDrawService.RemoveDrawable(uiModal);
+            this._runtimeOverlaidDrawService.RemoveDrawable(uiModal);
 			this._activeUiModals.Remove(uiModal);
 
 			return true;
@@ -194,30 +203,27 @@ namespace Common.UserInterface.Services
 				return fixedResult;
 			}
 
-			var uiScreenService = this._gameServices.GetService<IUiScreenService>();
-			var graphicsDeviceService = this._gameServices.GetService<IGraphicsDeviceService>();
-
-			if (uiScreenService?.ScreenZoneSize is null)
+			if (this._uiScreenService?.ScreenZoneSize is null)
 				return default;
 
 			var uiElementHorizontalSize = uiModalModel.HorizontalModalSizeType switch
 			{
-				UiModalSizeType.ExtraSmall => uiScreenService.ScreenZoneSize.Width * ModalSizesScalars.ExtraSmall.X,
-				UiModalSizeType.Small => uiScreenService.ScreenZoneSize.Width * ModalSizesScalars.Small.X,
-				UiModalSizeType.Medium => uiScreenService.ScreenZoneSize.Width * ModalSizesScalars.Medium.X,
-				UiModalSizeType.Large => uiScreenService.ScreenZoneSize.Width * ModalSizesScalars.Large.X,
-				UiModalSizeType.ExtraLarge => uiScreenService.ScreenZoneSize.Width * ModalSizesScalars.ExtraLarge.X,
-				UiModalSizeType.Fullscreen => graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferWidth,
+				UiModalSizeType.ExtraSmall => this._uiScreenService.ScreenZoneSize.Width * ModalSizesScalars.ExtraSmall.X,
+				UiModalSizeType.Small => this._uiScreenService.ScreenZoneSize.Width * ModalSizesScalars.Small.X,
+				UiModalSizeType.Medium => this._uiScreenService.ScreenZoneSize.Width * ModalSizesScalars.Medium.X,
+				UiModalSizeType.Large => this._uiScreenService.ScreenZoneSize.Width * ModalSizesScalars.Large.X,
+				UiModalSizeType.ExtraLarge => this._uiScreenService.ScreenZoneSize.Width * ModalSizesScalars.ExtraLarge.X,
+				UiModalSizeType.Fullscreen => this._graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferWidth,
 				_ => 0
 			};
 			var uiElementVerticalSize = uiModalModel.VerticalModalSizeType switch
 			{
-				UiModalSizeType.ExtraSmall => uiScreenService.ScreenZoneSize.Height * ModalSizesScalars.ExtraSmall.Y,
-				UiModalSizeType.Small => uiScreenService.ScreenZoneSize.Height * ModalSizesScalars.Small.Y,
-				UiModalSizeType.Medium => uiScreenService.ScreenZoneSize.Height * ModalSizesScalars.Medium.Y,
-				UiModalSizeType.Large => uiScreenService.ScreenZoneSize.Height * ModalSizesScalars.Large.Y,
-				UiModalSizeType.ExtraLarge => uiScreenService.ScreenZoneSize.Height * ModalSizesScalars.ExtraLarge.Y,
-				UiModalSizeType.Fullscreen => graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferHeight,
+				UiModalSizeType.ExtraSmall => this._uiScreenService.ScreenZoneSize.Height * ModalSizesScalars.ExtraSmall.Y,
+				UiModalSizeType.Small => this._uiScreenService.ScreenZoneSize.Height * ModalSizesScalars.Small.Y,
+				UiModalSizeType.Medium => this._uiScreenService.ScreenZoneSize.Height * ModalSizesScalars.Medium.Y,
+				UiModalSizeType.Large => this._uiScreenService.ScreenZoneSize.Height * ModalSizesScalars.Large.Y,
+				UiModalSizeType.ExtraLarge => this._uiScreenService.ScreenZoneSize.Height * ModalSizesScalars.ExtraLarge.Y,
+				UiModalSizeType.Fullscreen => this._graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferHeight,
 				_ => 0
 			};
 			var position = this.GetModalPostion(uiModalModel, uiElementHorizontalSize, uiElementVerticalSize);
@@ -240,20 +246,18 @@ namespace Common.UserInterface.Services
 		/// <returns>The modal position.</returns>
 		private Position GetModalPostion(UiModalModel uiModalModel, float width, float height)
 		{
-			var graphicsDeviceService = this._gameServices.GetService<IGraphicsDeviceService>();
-			var positionService = this._gameServices.GetService<IPositionService>();
 			var x = uiModalModel.HorizontalLocationType switch
 			{
 				UiModalHorizontalLocationType.Left => 0f,
-				UiModalHorizontalLocationType.Center => (graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferWidth - width) / 2,
-				UiModalHorizontalLocationType.Right => graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferWidth - width,
+				UiModalHorizontalLocationType.Center => (this._graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferWidth - width) / 2,
+				UiModalHorizontalLocationType.Right => this._graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferWidth - width,
 				_ => 0
 			};
 			var y = uiModalModel.VerticalLocationType switch
 			{
 				UiModalVerticalLocationType.Top => 0f,
-				UiModalVerticalLocationType.Center => (graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferHeight - height) / 2,
-				UiModalVerticalLocationType.Bottom => graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferHeight - height,
+				UiModalVerticalLocationType.Center => (this._graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferHeight - height) / 2,
+				UiModalVerticalLocationType.Bottom => this._graphicsDeviceService.GraphicsDevice.PresentationParameters.BackBufferHeight - height,
 				_ => 0
 			};
 			var positionModel = new PositionModel
@@ -261,7 +265,7 @@ namespace Common.UserInterface.Services
 				X = x,
 				Y = y
 			};
-			var result = positionService.GetPositionFromModel(positionModel);
+			var result = this._positionService.GetPositionFromModel(positionModel);
 
 			return result;
 		}

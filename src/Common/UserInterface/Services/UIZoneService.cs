@@ -20,10 +20,20 @@ namespace Common.UserInterface.Services
 	/// <remarks>
 	/// Initializes the user interface zone service.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class UIZoneService(GameServiceContainer gameServices) : IUiZoneService
+	/// <param name="uiScreenService">The ui screen service.</param>
+	/// <param name="imageService">The image service.</param>
+	/// <param name="cursorService">The cursor service.</param>
+	/// <param name="cursorInteractionService">The cursor interaction service.</param>
+	/// <param name="scrollStateService">The scroll state service.</param>
+	/// <param name="uiBlockService">The ui block service.</param>
+	sealed public class UIZoneService(IUiScreenService uiScreenService, IImageService imageService, ICursorService cursorService, ICursorInteractionService cursorInteractionService, IScrollStateService scrollStateService, IUiBlockService uiBlockService) : IUiZoneService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IUiScreenService _uiScreenService = uiScreenService;
+		readonly private IImageService _imageService = imageService;
+		readonly private ICursorService _cursorService = cursorService;
+		readonly private ICursorInteractionService _cursorInteractionService = cursorInteractionService;
+		readonly private IScrollStateService _scrollStateService = scrollStateService;
+		readonly private IUiBlockService _uiBlockService = uiBlockService;
 
         /// <summary>
         /// Gets the user interface zone from the model.
@@ -32,21 +42,14 @@ namespace Common.UserInterface.Services
         /// <returns>The user interface zone.</returns>
         public UiZone GetUiZoneFromModel(UiZoneModel uiZoneModel)
 		{
-			var uiZoneService = this._gameServices.GetService<IUiScreenService>();
-			var imageService = this._gameServices.GetService<IImageService>();
-			var cursorService = this._gameServices.GetService<ICursorService>();
-			var cursorInteractionService = this._gameServices.GetService<ICursorInteractionService>();
-			var scrollStateService = this._gameServices.GetService<IScrollStateService>();
-			var uiBlockService = this._gameServices.GetService<IUiBlockService>();
-
-			if (false == uiZoneService.UiScreenZones.TryGetValue(uiZoneModel.UiZonePositionType, out UiScreenZone uiScreenZone))
-				uiScreenZone = uiZoneService.UiScreenZones[UiZonePositionType.Unknown];
+			if (false == this._uiScreenService.UiScreenZones.TryGetValue(uiZoneModel.UiZonePositionType, out UiScreenZone uiScreenZone))
+				uiScreenZone = this._uiScreenService.UiScreenZones[UiZonePositionType.Unknown];
 
 			var blocks = new List<UiBlock>();
 
 			foreach (var uiBlockModel in uiZoneModel.Blocks ?? [])
 			{
-				var block = uiBlockService.GetUiBlockFromModel(uiBlockModel);
+				var block = this._uiBlockService.GetUiBlockFromModel(uiBlockModel);
 				blocks.Add(block);
 			}
 
@@ -67,7 +70,7 @@ namespace Common.UserInterface.Services
 
 			if (uiZoneModel.BackgroundTexture is not null)
 			{
-				background = imageService.GetImageFromModel(uiZoneModel.BackgroundTexture);
+				background = this._imageService.GetImageFromModel(uiZoneModel.BackgroundTexture);
 
 				if ((true == uiZoneModel.ResizeTexture) ||
 					(background is CompositeImage))
@@ -77,13 +80,13 @@ namespace Common.UserInterface.Services
 			Cursor hoverCursor = null;
 
 			if ((false == string.IsNullOrEmpty(uiZoneModel.HoverCursorName)) &&
-				(false == cursorService.Cursors.TryGetValue(uiZoneModel.HoverCursorName, out hoverCursor)))
+				(false == this._cursorService.Cursors.TryGetValue(uiZoneModel.HoverCursorName, out hoverCursor)))
 			{
 				// LOGGING
 			}
 
-			var scrollState = scrollStateService.GetScrollStateFromModel(uiZoneModel.ScrollStateModel);
-			var cursorConfiguration = cursorInteractionService.GetCursorConfiguration(uiScreenZone.Area.ToSubArea, null);
+			var scrollState = this._scrollStateService.GetScrollStateFromModel(uiZoneModel.ScrollStateModel);
+			var cursorConfiguration = this._cursorInteractionService.GetCursorConfiguration(uiScreenZone.Area.ToSubArea, null);
 			var result = new UiZone
 			{
 				ResetCalculateCachedOffsets = true,

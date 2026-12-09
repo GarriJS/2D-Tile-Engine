@@ -17,10 +17,12 @@ namespace Common.UserInterface.Services
 	/// <remarks>
 	/// Initializes the user group interface service.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class UiGroupService(GameServiceContainer gameServices) : IUiGroupService
+	/// <param name="runtimeOverlaidDrawService">The runtime overlaid draw service.</param>
+	/// <param name="uiZoneService">The ui zone service.</param>
+	sealed public class UiGroupService(IRuntimeOverlaidDrawService runtimeOverlaidDrawService, IUiZoneService uiZoneService) : IUiGroupService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IRuntimeOverlaidDrawService _runtimeOverlaidDrawService = runtimeOverlaidDrawService;
+		readonly private IUiZoneService _uiZoneService = uiZoneService;
 
 		/// <summary>
 		/// Gets the active visibility group id.
@@ -80,18 +82,17 @@ namespace Common.UserInterface.Services
 				return;
 			}
 
-			var runTimeOverlaidDrawService = this._gameServices.GetService<IRuntimeOverlaidDrawService>();
 			var existingZone = uiGroup._zones.FirstOrDefault(e => e.UserInterfaceScreenZone.UiZoneType == uiZone.UserInterfaceScreenZone.UiZoneType);
 
 			if (uiGroup._zones.FirstOrDefault(e => e.UserInterfaceScreenZone.UiZoneType == uiZone.UserInterfaceScreenZone.UiZoneType) is not null)
 			{
-				runTimeOverlaidDrawService.RemoveDrawable(existingZone);
+				this._runtimeOverlaidDrawService.RemoveDrawable(existingZone);
 				uiGroup._zones.Remove(existingZone);
 				existingZone.Dispose();
 			}
 
 			uiGroup._zones.Add(uiZone);
-			runTimeOverlaidDrawService.AddDrawable(uiZone);
+			this._runtimeOverlaidDrawService.AddDrawable(uiZone);
 		}
 
         /// <summary>
@@ -127,11 +128,9 @@ namespace Common.UserInterface.Services
 			if (0 == uiZones.Length)
 				return false;
 
-			var runtimeOverlaidDrawService = this._gameServices.GetService<IRuntimeOverlaidDrawService>();
-
             foreach (var uiZone in uiZones)
 			{
-                runtimeOverlaidDrawService.RemoveDrawable(uiZone);
+                this._runtimeOverlaidDrawService.RemoveDrawable(uiZone);
 				uiZone.Dispose();
             }
 
@@ -157,14 +156,12 @@ namespace Common.UserInterface.Services
 			if (uiGroup is null)
 				return;
 
-			var runTimeOverlaidDrawService = this._gameServices.GetService<IRuntimeOverlaidDrawService>();
-
 			if (true == this.ActiveVisibilityGroupId.HasValue)
 			{
 				var activeGroup = this._userInterfaceGroups.FirstOrDefault(e => e.VisibilityGroupId == this.ActiveVisibilityGroupId);
 
 				foreach (var uiZoneContainer in activeGroup._zones)
-					runTimeOverlaidDrawService.RemoveDrawable(uiZoneContainer);
+					this._runtimeOverlaidDrawService.RemoveDrawable(uiZoneContainer);
 			}
 
 			this.ActiveVisibilityGroupId = uiGroup.VisibilityGroupId;
@@ -172,11 +169,9 @@ namespace Common.UserInterface.Services
 			if (0 == uiGroup._zones.Count)
 				return;
 
-			var animationService = this._gameServices.GetService<IAnimationService>();
-
 			foreach (var uiZone in uiGroup._zones)
 			{
-				runTimeOverlaidDrawService.AddDrawable(uiZone);
+				this._runtimeOverlaidDrawService.AddDrawable(uiZone);
 				var clickAnimations = uiZone.Blocks.SelectMany(e => e._rows)
 												   .SelectMany(e => e._elements)
 												   .OfType<UiButton>()
@@ -199,12 +194,11 @@ namespace Common.UserInterface.Services
 		/// <returns>The user interface group.</returns>
 		public UiGroup GetUiGroupFromModel(UiGroupModel uiGroupModel)
 		{
-			var uiZoneService = this._gameServices.GetService<IUiZoneService>();
 			var uiZones = new List<UiZone>();
 
 			foreach (var uiZoneModel in uiGroupModel.Zones)
 			{
-				var uiZone = uiZoneService.GetUiZoneFromModel(uiZoneModel);
+				var uiZone = this._uiZoneService.GetUiZoneFromModel(uiZoneModel);
 
 				if (uiZone is not null)
 					uiZones.Add(uiZone);

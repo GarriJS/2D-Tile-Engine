@@ -17,10 +17,18 @@ namespace Common.UserInterface.Services
 	/// <remarks>
 	/// Initializes the user interface block service.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class UiBlockService(GameServiceContainer gameServices) : IUiBlockService
+	/// <param name="imageService">The image service.</param>
+	/// <param name="cursorService">The cursor service.</param>
+	/// <param name="scrollStateService">The scroll state service.</param>
+	/// <param name="uiMarginService">The ui margin service.</param>
+	/// <param name="uiRowService">The ui row service.</param>
+	sealed public class UiBlockService(IImageService imageService, ICursorService cursorService, IScrollStateService scrollStateService, IUiMarginService uiMarginService, IUiRowService uiRowService) : IUiBlockService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IImageService _imageService = imageService;
+		readonly private ICursorService _cursorService = cursorService;
+		readonly private IScrollStateService _scrollStateService = scrollStateService;
+		readonly private IUiMarginService _uiMarginService = uiMarginService;
+		readonly private IUiRowService _uiRowService = uiRowService;
 
 		/// <summary>
 		/// Get the user interface block from the model.
@@ -30,34 +38,29 @@ namespace Common.UserInterface.Services
 		/// <returns>The user interface block.</returns>
 		public UiBlock GetUiBlockFromModel(UiBlockModel uiBlockModel, SubArea outterArea = null)
 		{
-			var imageService = this._gameServices.GetService<IImageService>();
-			var cursorService = this._gameServices.GetService<ICursorService>();
-			var scrollStateService = this._gameServices.GetService<IScrollStateService>();
-			var uiMarginService = this._gameServices.GetService<IUiMarginService>();
-			var uiRowService = this._gameServices.GetService<IUiRowService>();
 			var rows = new List<UiRow>();
 
 			foreach (var rowModel in uiBlockModel.Rows ?? [])
 			{
-				var row = uiRowService.GetUiRowFromModel(rowModel);
+				var row = this._uiRowService.GetUiRowFromModel(rowModel);
 				rows.Add(row);
 			}
 
-			var margin = uiMarginService.GetUiMarginFromModel(uiBlockModel.Margin); 
+			var margin = this._uiMarginService.GetUiMarginFromModel(uiBlockModel.Margin); 
 			IAmAGraphic background = null;
 
 			if (uiBlockModel.BackgroundTexture is not null)
-				background = imageService.GetImageFromModel(uiBlockModel.BackgroundTexture);
+				background = this._imageService.GetImageFromModel(uiBlockModel.BackgroundTexture);
 
 			Cursor hoverCursor = null;
 
 			if ((false == string.IsNullOrEmpty(uiBlockModel.HoverCursorName)) &&
-				(false == cursorService.Cursors.TryGetValue(uiBlockModel.HoverCursorName, out hoverCursor)))
+				(false == this._cursorService.Cursors.TryGetValue(uiBlockModel.HoverCursorName, out hoverCursor)))
 			{
 				// LOGGING
 			}
 
-			var scrollState = scrollStateService.GetScrollStateFromModel(uiBlockModel.ScrollStateModel);
+			var scrollState = this._scrollStateService.GetScrollStateFromModel(uiBlockModel.ScrollStateModel);
 			var result = new UiBlock
 			{
 				Name = uiBlockModel.Name,

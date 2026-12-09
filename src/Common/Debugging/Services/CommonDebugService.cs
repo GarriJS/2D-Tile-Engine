@@ -18,10 +18,14 @@ namespace Common.Debugging.Services
 	/// <remarks>
 	/// Initializes a new instance of the common debug service.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	sealed public class CommonDebugService(GameServiceContainer gameServices) : ICommonDebugService
+	/// <param name="uiScreenService">The ui screen service.</param>
+	/// <param name="gameStateService">The game state service.</param>
+	/// <param name="debugService">The debug service.</param>
+	sealed public class CommonDebugService(IUiScreenService uiScreenService, IGameStateService gameStateService, IDebugService debugService) : ICommonDebugService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		readonly private IUiScreenService _uiScreenService = uiScreenService;
+		readonly private IGameStateService _gameStateService = gameStateService;
+		readonly private IDebugService _debugService = debugService;
 
 		/// <summary>
 		/// Gets or sets a value indicating whether the screen area indicators are enabled.
@@ -48,8 +52,7 @@ namespace Common.Debugging.Services
 		/// </summary>
 		public void PostLoadInitialize()
 		{
-			var uiScreenService = this._gameServices.GetService<IUiScreenService>();
-			var uiScreenZonesRectangles = uiScreenService.UiScreenZones.Values.Select(e => e.Area.ToRectangle);
+			var uiScreenZonesRectangles = this._uiScreenService.UiScreenZones.Values.Select(e => e.Area.ToRectangle);
 			var drawableRectangles = uiScreenZonesRectangles.SelectMany(e => e.GetEdgeRectangles(1)).Select(e => new DrawableRectangle
 			{
 				DrawLayer = IDebugService.DebugDrawLayer,
@@ -57,10 +60,9 @@ namespace Common.Debugging.Services
 				Rectangle = e
 			}).ToArray();
 			this._screenAreaDrawableRectangles.AddRange(drawableRectangles);
-			var gameStateService = this._gameServices.GetService<IGameStateService>();
-			gameStateService.SubscribeToFlag(DebugService.DebugFlagName, this.DebugFlagSubscription);
+			this._gameStateService.SubscribeToFlag(DebugService.DebugFlagName, this.DebugFlagSubscription);
 
-			if (true == gameStateService.CheckGameStateFlagValue(DebugService.DebugFlagName, out var debugModeActive))
+			if (true == this._gameStateService.CheckGameStateFlagValue(DebugService.DebugFlagName, out var debugModeActive))
 				this.DebugFlagSubscription(debugModeActive);
 		}
 
@@ -82,14 +84,12 @@ namespace Common.Debugging.Services
 			if (enable == this.ScreenAreaIndicatorsEnabled)
 				return;
 
-			var debugService = this._gameServices.GetService<IDebugService>();
-
 			if (true == enable)
 				foreach (var drawableRectangle in this._screenAreaDrawableRectangles ?? [])
-					debugService.DebugOverlaidDrawRuntime.AddDrawable(drawableRectangle);
+					this._debugService.DebugOverlaidDrawRuntime.AddDrawable(drawableRectangle);
 			else
 				foreach (var drawableRectangle in this._screenAreaDrawableRectangles ?? [])
-					debugService.DebugOverlaidDrawRuntime.RemoveDrawable(drawableRectangle);
+					this._debugService.DebugOverlaidDrawRuntime.RemoveDrawable(drawableRectangle);
 
 			this.ScreenAreaIndicatorsEnabled = enable;
 		}
@@ -103,8 +103,7 @@ namespace Common.Debugging.Services
 			if (true == this._activeDebugUserInterfaceZones.Contains(uiZone))
 				return;
 
-			var debugService = this._gameServices.GetService<IDebugService>();
-			debugService.DebugOverlaidDrawRuntime.AddDrawable(uiZone);
+			this._debugService.DebugOverlaidDrawRuntime.AddDrawable(uiZone);
 			this._activeDebugUserInterfaceZones.Add(uiZone);		
 		}
 
@@ -117,8 +116,7 @@ namespace Common.Debugging.Services
 			if (false == this._activeDebugUserInterfaceZones.Contains(uiZone))
 				return;
 
-			var debugService = this._gameServices.GetService<IDebugService>();
-			debugService.DebugOverlaidDrawRuntime.RemoveDrawable(uiZone);
+			this._debugService.DebugOverlaidDrawRuntime.RemoveDrawable(uiZone);
 			this._activeDebugUserInterfaceZones.Remove(uiZone);
 		}
 
@@ -127,10 +125,8 @@ namespace Common.Debugging.Services
 		/// </summary>
 		public void ClearDebugUserInterfaceZones()
 		{
-			var debugService = this._gameServices.GetService<IDebugService>();
-
 			foreach (var uiZone in this._activeDebugUserInterfaceZones ?? [])
-				debugService.DebugOverlaidDrawRuntime.RemoveDrawable(uiZone);
+				this._debugService.DebugOverlaidDrawRuntime.RemoveDrawable(uiZone);
 
 			this._activeDebugUserInterfaceZones.Clear();
 		}
@@ -144,8 +140,7 @@ namespace Common.Debugging.Services
 			if (true == this._activeDebugUserInterfaceModals.Contains(uiModal))
 				return;
 
-			var debugService = this._gameServices.GetService<IDebugService>();
-			debugService.DebugOverlaidDrawRuntime.AddDrawable(uiModal);
+			this._debugService.DebugOverlaidDrawRuntime.AddDrawable(uiModal);
 			this._activeDebugUserInterfaceModals.Add(uiModal);
 		}
 
@@ -158,8 +153,7 @@ namespace Common.Debugging.Services
 			if (false == this._activeDebugUserInterfaceModals.Contains(uiModal))
 				return;
 
-			var debugService = this._gameServices.GetService<IDebugService>();
-			debugService.DebugOverlaidDrawRuntime.RemoveDrawable(uiModal);
+			this._debugService.DebugOverlaidDrawRuntime.RemoveDrawable(uiModal);
 			this._activeDebugUserInterfaceModals.Remove(uiModal);
 		}
 
@@ -168,10 +162,8 @@ namespace Common.Debugging.Services
 		/// </summary>
 		public void ClearDebugUserInterfaceModals()
 		{
-			var debugService = this._gameServices.GetService<IDebugService>();
-
 			foreach (var uiZone in this._activeDebugUserInterfaceModals ?? [])
-				debugService.DebugOverlaidDrawRuntime.RemoveDrawable(uiZone);
+				this._debugService.DebugOverlaidDrawRuntime.RemoveDrawable(uiZone);
 
 			this._activeDebugUserInterfaceModals.Clear();
 		}

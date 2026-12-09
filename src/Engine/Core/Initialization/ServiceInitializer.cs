@@ -14,6 +14,7 @@ using Engine.Core.Textures.Services;
 using Engine.Core.Textures.Services.Contracts;
 using Engine.Debugging.Services;
 using Engine.Debugging.Services.Contracts;
+using Engine.Monogame;
 using Engine.Graphics.Services;
 using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Services;
@@ -23,6 +24,7 @@ using Engine.RunTime.Services;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
+using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Diagnostics;
 
@@ -91,31 +93,59 @@ namespace Engine.Core.Initialization
 		/// <returns>The service contract pairs.</returns>
 		static private (Type type, object provider)[] GetEngineServiceContractPairs(Engine engine)
 		{
+			// Services registered by earlier layers
+			var graphicsDeviceService = engine.Services.GetRequiredService<IGraphicsDeviceService>();
+
+			// Built in dependency order
+			var preRenderService = new PreRenderManager(engine);
+			var runtimeUpdateService = new RuntimeUpdateManager(engine);
+			var runtimeDrawService = new RuntimeDrawManager(engine);
+			var runtimeOverlaidDrawService = new RuntimeOverlaidDrawManager(engine);
+			var controlService = new ControlManager(engine);
+			var functionService = new FunctionService();
+			var jsonService = new JsonService();
+			var gameStateService = new GameStateService();
+			var fontService = new FontService();
+			var positionService = new PositionService();
+			var randomService = new RandomService();
+			var debugService = new DebugService(runtimeDrawService, runtimeOverlaidDrawService, runtimeUpdateService, gameStateService, fontService, positionService);
+			var textureService = new TextureService(graphicsDeviceService);
+			var actionControlService = new ActionControlService(jsonService);
+			var drawingService = new DrawingService(graphicsDeviceService);
+			var writingService = new WritingService(drawingService, fontService);
+			var areaService = new AreaService(positionService);
+			var graphicService = new GraphicService(areaService);
+			var imageService = new ImageService(textureService, graphicService, graphicsDeviceService);
+			var animationService = new AnimationService(imageService, randomService);
+			var independentGraphicService = new IndependentGraphicService(positionService, animationService, imageService);
+			var graphicTextService = new GraphicTextService(fontService);
+
+			// Registration order decides the order of configuration and content loading
 			(Type type, object provider)[] pairs =
 			[
 				(typeof(ContentManager), engine.Content),
-				(typeof(IPreRenderService), new PreRenderManager(engine)),
-				(typeof(IRuntimeUpdateService), new RuntimeUpdateManager(engine)),
-				(typeof(IRuntimeDrawService), new RuntimeDrawManager(engine)),               
-				(typeof(IRuntimeOverlaidDrawService), new RuntimeOverlaidDrawManager(engine)),
-				(typeof(IControlService), new ControlManager(engine)),
-				(typeof(IFunctionService), new FunctionService()),
-				(typeof(IJsonService), new JsonService()),
-				(typeof(IGameStateService), new GameStateService()),
-				(typeof(IDebugService), new DebugService(engine.Services)),
-				(typeof(ITextureService), new TextureService(engine.Services)),
-				(typeof(IActionControlServices), new ActionControlService(engine.Services)),
-				(typeof(IFontService), new FontService()),
-				(typeof(IDrawingService), new DrawingService(engine.Services)),
-				(typeof(IWritingService), new WritingService(engine.Services)),
-				(typeof(IGraphicService), new GraphicService(engine.Services)),
-				(typeof(IImageService), new ImageService(engine.Services)),
-				(typeof(IIndependentGraphicService), new IndependentGraphicService(engine.Services)),
-				(typeof(IGraphicTextService), new GraphicTextService(engine.Services)),
-				(typeof(IAnimationService), new AnimationService(engine.Services)),
-				(typeof(IPositionService), new PositionService()),
-				(typeof(IAreaService), new AreaService(engine.Services)),
-				(typeof(IRandomService), new RandomService()),
+				(typeof(IPreRenderService), preRenderService),
+				(typeof(IRuntimeUpdateService), runtimeUpdateService),
+				(typeof(IRuntimeDrawService), runtimeDrawService),
+				(typeof(IRuntimeOverlaidDrawService), runtimeOverlaidDrawService),
+				(typeof(IControlService), controlService),
+				(typeof(IFunctionService), functionService),
+				(typeof(IJsonService), jsonService),
+				(typeof(IGameStateService), gameStateService),
+				(typeof(IDebugService), debugService),
+				(typeof(ITextureService), textureService),
+				(typeof(IActionControlServices), actionControlService),
+				(typeof(IFontService), fontService),
+				(typeof(IDrawingService), drawingService),
+				(typeof(IWritingService), writingService),
+				(typeof(IGraphicService), graphicService),
+				(typeof(IImageService), imageService),
+				(typeof(IIndependentGraphicService), independentGraphicService),
+				(typeof(IGraphicTextService), graphicTextService),
+				(typeof(IAnimationService), animationService),
+				(typeof(IPositionService), positionService),
+				(typeof(IAreaService), areaService),
+				(typeof(IRandomService), randomService),
 			];
 
 			return pairs;
