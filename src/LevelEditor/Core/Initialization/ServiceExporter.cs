@@ -49,7 +49,7 @@ namespace LevelEditor.Core.Initialization
 			var editorState = new EditorState();
 			var spritesheetButtonService = new SpritesheetButtonService(cursorService, tileService, controlService, editorState, uiZoneService, textureService);
 			var sceneEditService = new SceneEditService(game.Services, uiZoneService, areaService, jsonService, runtimeDrawService, spritesheetButtonService, uiGroupService, controlService, graphicsDeviceService, diskModelTypeResolver, editorState, cursorService);
-			var sceneCursorInteractionService = new SceneCursorInteractionService(uiGroupService, sceneEditService, tileService, uiModalService);
+			var sceneCursorInteractionService = new SceneCursorInteractionService(uiGroupService, sceneEditService, tileService, uiModalService, jsonService);
 
 			// Registration order decides the order of configuration and content loading
 			return

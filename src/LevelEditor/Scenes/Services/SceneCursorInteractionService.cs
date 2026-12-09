@@ -11,6 +11,7 @@ using Common.UserInterface.Models;
 using Common.UserInterface.Models.Contracts;
 using Common.UserInterface.Models.Elements;
 using Common.UserInterface.Services.Contracts;
+using Engine.Core.Files.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Enum;
 using LevelEditor.Core.Constants;
@@ -18,6 +19,7 @@ using LevelEditor.LevelEditorContent.Images.Manifests;
 using LevelEditor.Scenes.Services.Contracts;
 using LevelEditor.UserInterface;
 using Microsoft.Xna.Framework;
+using System;
 using System.Linq;
 
 namespace LevelEditor.Scenes.Services
@@ -32,12 +34,24 @@ namespace LevelEditor.Scenes.Services
     /// <param name="sceneEditService">The scene edit service.</param>
     /// <param name="tileService">The tile service.</param>
     /// <param name="uiModalService">The ui modal service.</param>
-    public class SceneCursorInteractionService(IUiGroupService uiGroupService, ISceneEditService sceneEditService, ITileService tileService, IUiModalService uiModalService) : ISceneCursorInteractionService
+    /// <param name="jsonService">The json service.</param>
+    public class SceneCursorInteractionService(IUiGroupService uiGroupService, ISceneEditService sceneEditService, ITileService tileService, IUiModalService uiModalService, IJsonService jsonService) : ISceneCursorInteractionService
     {
 		readonly private IUiGroupService _uiGroupService = uiGroupService;
 		readonly private ISceneEditService _sceneEditService = sceneEditService;
 		readonly private ITileService _tileService = tileService;
 		readonly private IUiModalService _uiModalService = uiModalService;
+		readonly private IJsonService _jsonService = jsonService;
+
+        /// <summary>
+        /// The save scene modal name.
+        /// </summary>
+        private const string SaveSceneModalName = "Save Scene Modal";
+
+        /// <summary>
+        /// The existing name the user has been asked to confirm overwriting.
+        /// </summary>
+        private string _pendingOverwriteName;
 
         /// <summary>
         /// Process the unload scene button click event.
@@ -80,7 +94,8 @@ namespace LevelEditor.Scenes.Services
                 return;
 
             var tileMap = this._tileService.GetTileMapFromModel(tileMapModel);
-            this._sceneEditService.CreateNewScene(true, tileMap, element.Name);
+            var scene = this._sceneEditService.CreateNewScene(true, tileMap, element.Name);
+            scene.SavedTileMapName = element.Name;
         }
 
         /// <summary>
@@ -108,7 +123,28 @@ namespace LevelEditor.Scenes.Services
             if (currentScene is null)
                 return;
 
-            var name = writableTextElement.WritableText.TextLines[0].Text?.Trim();
+            var uiModal = cursorInteraction.SubjectUiParent as UiModal;
+            var typedName = writableTextElement.WritableText.TextLines[0].Text ?? string.Empty;
+            var name = typedName.Trim();
+
+            if (false == this._jsonService.IsValidFileName(name))
+            {
+                this.ReopenSaveSceneModal(uiModal, "Invalid name", typedName);
+
+                return;
+            }
+
+            // Ask once before replacing a different level. File names are not case sensitive.
+            if ((false == string.Equals(name, currentScene.SavedTileMapName, StringComparison.OrdinalIgnoreCase)) &&
+                (false == string.Equals(name, this._pendingOverwriteName, StringComparison.OrdinalIgnoreCase)) &&
+                (true == this._sceneEditService.SavedTileMapExists(name)))
+            {
+                this.ReopenSaveSceneModal(uiModal, "Overwrite map?", typedName);
+                this._pendingOverwriteName = name;
+
+                return;
+            }
+
             var priorSceneName = currentScene.SceneName;
             var priorTileMapName = currentScene.TileMap.TileMapName;
             currentScene.SceneName = name;
@@ -116,14 +152,30 @@ namespace LevelEditor.Scenes.Services
 
             if (false == this._sceneEditService.SaveScene(currentScene))
             {
-                // The modal stays open so the name can be corrected.
                 currentScene.SceneName = priorSceneName;
                 currentScene.TileMap.TileMapName = priorTileMapName;
+                this.ReopenSaveSceneModal(uiModal, "Save failed", typedName);
 
                 return;
             }
 
-            this.CloseModal(cursorInteraction.SubjectUiParent as UiModal);
+            currentScene.SavedTileMapName = name;
+            this._pendingOverwriteName = null;
+            this.CloseModal(uiModal);
+            this._sceneEditService.RefreshSavedLevelsZone();
+        }
+
+        /// <summary>
+        /// Replaces the save scene modal with one showing a message, keeping the typed name.
+        /// </summary>
+        /// <param name="uiModal">The current modal.</param>
+        /// <param name="title">The message to show as the title.</param>
+        /// <param name="name">The typed name.</param>
+        private void ReopenSaveSceneModal(UiModal uiModal, string title, string name)
+        {
+            this._pendingOverwriteName = null;
+            this.CloseModal(uiModal);
+            this.OpenSaveSceneModal(title, name);
         }
 
         /// <summary>
@@ -165,12 +217,21 @@ namespace LevelEditor.Scenes.Services
             if (this._sceneEditService.CurrentScene is null)
                 return;
 
-            var modalName = "Save Scene Modal";
-
-            if (this._uiModalService.ActiveUiModals.Any(e => e.Name == modalName))
+            if (this._uiModalService.ActiveUiModals.Any(e => e.Name == SaveSceneModalName))
                 return;
 
-            var titleLabel = LevelEditorUiFactory.Label("Save Scene Modal Element", "Name Scene", new UiMarginModel { LeftMargin = 10, RightMargin = 10 });
+            this._pendingOverwriteName = null;
+            this.OpenSaveSceneModal("Name Scene", string.Empty);
+        }
+
+        /// <summary>
+        /// Builds and shows the save scene modal.
+        /// </summary>
+        /// <param name="title">The title.</param>
+        /// <param name="name">The text to start the name input with.</param>
+        private void OpenSaveSceneModal(string title, string name)
+        {
+            var titleLabel = LevelEditorUiFactory.Label("Save Scene Modal Element", title, new UiMarginModel { LeftMargin = 10, RightMargin = 10 });
             titleLabel.HoverCursorName = CommonCursorNames.BasicCursorName;
             titleLabel.ResizeTexture = true;
             titleLabel.Graphic = LevelEditorUiFactory.PalletImage(PalletColors.Hex_1C121C);
@@ -196,7 +257,7 @@ namespace LevelEditor.Scenes.Services
                         new TextLineModel
                         {
                             IsManualBreak = true,
-                            Text = ""
+                            Text = name
                         }
                     ]
                 },
@@ -206,7 +267,7 @@ namespace LevelEditor.Scenes.Services
 
             var saveSceneModalModel = new UiModalModel
             {
-                Name = modalName,
+                Name = SaveSceneModalName,
                 ResizeTexture = true,
                 HorizontalLocationType = UiModalHorizontalLocationType.Center,
                 VerticalLocationType = UiModalVerticalLocationType.Center,
