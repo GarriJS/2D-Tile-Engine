@@ -11,27 +11,27 @@ namespace Common.Tiling.Models
 	/// <summary>
 	/// Represents a tile.
 	/// </summary>
-	sealed public class Tile : IAmSubDrawable
+	public sealed class Tile : IAmSubDrawable
 	{
 		/// <summary>
 		/// Gets or sets the row.
 		/// </summary>
-		required public int Row { get; set; }
+		public required int Row { get; set; }
 
 		/// <summary>
 		/// Gets or sets the columns.
 		/// </summary>
-		required public int Column { get; set; }
+		public required int Column { get; set; }
 
 		/// <summary>
 		/// Gets or sets the area.
 		/// </summary>
-		required public SubArea Area { get; set; }
+		public required SubArea Area { get; set; }
 
 		/// <summary>
 		/// Gets the SimpleText.
 		/// </summary>
-		required public IAmAGraphic Graphic { get; set; }
+		public required IAmAGraphic Graphic { get; set; }
 
 		/// <summary>
 		/// Draws the sub drawable.

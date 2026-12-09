@@ -14,7 +14,7 @@ namespace LevelEditor.UserInterface
 	/// <summary>
 	/// Creates the user interface models which share the level editor's style.
 	/// </summary>
-	static internal class LevelEditorUiFactory
+	internal static class LevelEditorUiFactory
 	{
 		/// <summary>
 		/// Creates a solid color image from the pallet.
@@ -22,17 +22,20 @@ namespace LevelEditor.UserInterface
 		/// <param name="color">The pallet color.</param>
 		/// <param name="textureRegionType">The texture region type.</param>
 		/// <returns>The image model.</returns>
-		static internal SimpleImageModel PalletImage(Color color, TextureRegionType textureRegionType = TextureRegionType.Fill)
+		internal static SimpleImageModel PalletImage(Color color, TextureRegionType textureRegionType = TextureRegionType.Fill)
 		{
-			return new SimpleImageModel
+			var textureBox = PalletColorToTextureBoxHelper.GetPalletColorTextureBox(color);
+			var result = new SimpleImageModel
 			{
 				TextureName = "pallet",
 				TextureRegion = new TextureRegionModel
 				{
 					TextureRegionType = textureRegionType,
-					TextureBox = PalletColorToTextureBoxHelper.GetPalletColorTextureBox(color)
+					TextureBox = textureBox
 				}
 			};
+
+			return result;
 		}
 
 		/// <summary>
@@ -42,7 +45,7 @@ namespace LevelEditor.UserInterface
 		/// <param name="text">The text.</param>
 		/// <param name="margin">The margin.</param>
 		/// <returns>The node model.</returns>
-		static internal TextNodeModel Label(string id, string text, UiEdges margin = default)
+		internal static TextNodeModel Label(string id, string text, UiEdges margin = default)
 		{
 			return new TextNodeModel
 			{
@@ -62,18 +65,22 @@ namespace LevelEditor.UserInterface
 		/// <param name="pressed">The pressed frame.</param>
 		/// <param name="clickEventName">The click event name.</param>
 		/// <returns>The node model.</returns>
-		static internal ButtonNodeModel Button(string id, ImageBaseModel unpressed, ImageBaseModel pressed, string clickEventName)
+		internal static ButtonNodeModel Button(string id, ImageBaseModel unpressed, ImageBaseModel pressed, string clickEventName)
 		{
 			var size = unpressed.GetDimensions();
-
-			return new ButtonNodeModel
+			var buttonWidth = UiLength.Pixels(size.Width);
+			var buttonHeight = UiLength.Pixels(size.Height);
+			var clickAnimation = ClickAnimation(unpressed, pressed);
+			var result = new ButtonNodeModel
 			{
 				Id = id,
-				Width = UiLength.Pixels(size.Width),
-				Height = UiLength.Pixels(size.Height),
-				ClickAnimation = ClickAnimation(unpressed, pressed),
+				Width = buttonWidth,
+				Height = buttonHeight,
+				ClickAnimation = clickAnimation,
 				ClickEventName = clickEventName
 			};
+
+			return result;
 		}
 
 		/// <summary>
@@ -85,21 +92,27 @@ namespace LevelEditor.UserInterface
 		/// <param name="width">The button width.</param>
 		/// <param name="height">The button height.</param>
 		/// <returns>The node model.</returns>
-		static internal ButtonNodeModel TextButton(string id, string caption, string clickEventName, int width, int height)
+		internal static ButtonNodeModel TextButton(string id, string caption, string clickEventName, int width, int height)
 		{
-			return new ButtonNodeModel
+			var buttonWidth = UiLength.Pixels(width);
+			var buttonHeight = UiLength.Pixels(height);
+			var unpressedImage = DarkBlueButtonsManifest.GetUnpressedCompositeEmptyButton(width, height);
+			var pressedImage = DarkBlueButtonsManifest.GetPressedCompositeEmptyButton(width, height);
+			var clickAnimation = ClickAnimation(unpressedImage, pressedImage);
+			var label = Label($"{id} Caption", caption);
+			var result = new ButtonNodeModel
 			{
 				Id = id,
-				Width = UiLength.Pixels(width),
-				Height = UiLength.Pixels(height),
+				Width = buttonWidth,
+				Height = buttonHeight,
 				Justify = UiJustify.Center,
 				Align = UiAlign.Center,
-				ClickAnimation = ClickAnimation(
-					DarkBlueButtonsManifest.GetUnpressedCompositeEmptyButton(width, height),
-					DarkBlueButtonsManifest.GetPressedCompositeEmptyButton(width, height)),
+				ClickAnimation = clickAnimation,
 				ClickEventName = clickEventName,
-				Children = [Label($"{id} Caption", caption)]
+				Children = [label]
 			};
+
+			return result;
 		}
 
 		/// <summary>
@@ -121,18 +134,21 @@ namespace LevelEditor.UserInterface
 		/// <param name="padding">The padding.</param>
 		/// <param name="children">The children.</param>
 		/// <returns>The node model.</returns>
-		static internal PanelNodeModel Card(string id, UiDirection direction, float gap, UiEdges padding, params UiNodeModel[] children)
+		internal static PanelNodeModel Card(string id, UiDirection direction, float gap, UiEdges padding, params UiNodeModel[] children)
 		{
-			return new PanelNodeModel
+			var background = PalletImage(PalletColors.Hex_C7CFDD);
+			var result = new PanelNodeModel
 			{
 				Id = id,
 				Direction = direction,
 				Gap = gap,
 				Padding = padding,
 				Align = UiAlign.Stretch,
-				Background = PalletImage(PalletColors.Hex_C7CFDD),
+				Background = background,
 				Children = children
 			};
+
+			return result;
 		}
 
 		/// <summary>
@@ -142,18 +158,21 @@ namespace LevelEditor.UserInterface
 		/// <param name="anchor">The screen edge or corner.</param>
 		/// <param name="content">The content.</param>
 		/// <returns>The node model.</returns>
-		static internal PanelNodeModel Frame(string id, UiAnchor anchor, PanelNodeModel content)
+		internal static PanelNodeModel Frame(string id, UiAnchor anchor, PanelNodeModel content)
 		{
-			return new PanelNodeModel
+			var background = PalletImage(PalletColors.Hex_1C121C);
+			var result = new PanelNodeModel
 			{
 				Id = id,
 				Anchor = anchor,
 				Margin = new UiEdges(ScreenMargin, ScreenMargin, ScreenMargin, ScreenMargin),
 				Padding = new UiEdges(FrameThickness, FrameThickness, FrameThickness, FrameThickness),
 				Align = UiAlign.Stretch,
-				Background = PalletImage(PalletColors.Hex_1C121C),
+				Background = background,
 				Children = [content]
 			};
+
+			return result;
 		}
 
 		/// <summary>
@@ -164,7 +183,7 @@ namespace LevelEditor.UserInterface
 		/// <param name="gap">The gap between children.</param>
 		/// <param name="children">The children.</param>
 		/// <returns>The node model.</returns>
-		static internal PanelNodeModel Row(string id, UiJustify justify, float gap, params UiNodeModel[] children)
+		internal static PanelNodeModel Row(string id, UiJustify justify, float gap, params UiNodeModel[] children)
 		{
 			return new PanelNodeModel
 			{
@@ -185,12 +204,15 @@ namespace LevelEditor.UserInterface
 		/// <param name="labelText">The label text.</param>
 		/// <param name="button">The button.</param>
 		/// <returns>The node model.</returns>
-		static internal PanelNodeModel LabeledButtonRow(string id, string labelId, string labelText, ButtonNodeModel button)
+		internal static PanelNodeModel LabeledButtonRow(string id, string labelId, string labelText, ButtonNodeModel button)
 		{
-			return Row(id, UiJustify.SpaceBetween, 24, Label(labelId, labelText), button);
+			var label = Label(labelId, labelText);
+			var result = Row(id, UiJustify.SpaceBetween, 24, label, button);
+
+			return result;
 		}
 
-		static private TriggeredAnimationModel ClickAnimation(ImageBaseModel unpressed, ImageBaseModel pressed)
+		private static TriggeredAnimationModel ClickAnimation(ImageBaseModel unpressed, ImageBaseModel pressed)
 		{
 			return new TriggeredAnimationModel
 			{

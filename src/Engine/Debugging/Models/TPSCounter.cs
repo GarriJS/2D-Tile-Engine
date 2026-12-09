@@ -10,12 +10,12 @@ namespace Engine.Debugging.Models
 	/// <summary>
 	/// Represents a TPS counter.
 	/// </summary>
-	sealed internal class TpsCounter : IAmDebugDrawable, IAmDebugUpdateable
+	internal sealed class TpsCounter : IAmDebugDrawable, IAmDebugUpdateable
 	{
 		/// <summary>
 		/// The draw offset.
 		/// </summary>
-		readonly private Vector2 Offset = new()
+		private readonly Vector2 Offset = new()
 		{
 			X = 0,
 			Y = 20
@@ -24,12 +24,12 @@ namespace Engine.Debugging.Models
 		/// <summary>
 		/// Gets or sets the draw layer.
 		/// </summary>
-		required public int DrawLayer { get; set; }
+		public required int DrawLayer { get; set; }
 
 		/// <summary>
 		/// Gets or sets the update order.
 		/// </summary>
-		required public int UpdateOrder { get; set; }
+		public required int UpdateOrder { get; set; }
 
 		/// <summary>
 		/// Gets or sets the TPS text.
@@ -39,17 +39,17 @@ namespace Engine.Debugging.Models
 		/// <summary>
 		/// Gets or sets the last tick time.
 		/// </summary>
-		required public double? LastTickTime { get; set; }
+		public required double? LastTickTime { get; set; }
 
 		/// <summary>
 		/// Gets or sets the position.
 		/// </summary>
-		required public Position Position { get; set; }
+		public required Position Position { get; set; }
 
 		/// <summary>
 		/// Gets or sets the font.
 		/// </summary>
-		required public SpriteFont Font { get; set; }
+		public required SpriteFont Font { get; set; }
 
 		/// <summary>
 		/// Draws the debug drawable.

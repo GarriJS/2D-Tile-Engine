@@ -2,7 +2,7 @@
 
 namespace Engine.DiskModels.Drawing.Abstract
 {
-	abstract public class ImageBaseModel : GraphicBaseModel
+	public abstract class ImageBaseModel : GraphicBaseModel
 	{
 		[JsonPropertyName("textureName")]
 		public string TextureName { get; set; }

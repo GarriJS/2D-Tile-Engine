@@ -2,10 +2,10 @@
 
 namespace Engine.RunTime.Services.Contracts
 {
-    /// <summary>
-    /// Represents a runtime update manager.
-    /// </summary>
-    public interface IRuntimeUpdateService
+	/// <summary>
+	/// Represents a runtime update manager.
+	/// </summary>
+	public interface IRuntimeUpdateService
 	{
 		/// <summary>
 		/// Adds the updateable.

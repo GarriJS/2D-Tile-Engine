@@ -70,7 +70,8 @@ Always qualify instance members with `this.` (fields, properties, methods): `thi
 
 ## Comments and docs
 
-- Every type and member (including private fields, properties, and interface members) gets an XML doc comment, with `<summary>`, `<param>` for each parameter, and `<returns>`. Primary-constructor parameters are documented on the class.
+- **Disk models (`DiskModels/`, types ending in `Model`) do not get XML doc comments.** Don't add them, and don't remove their attributes.
+- Every other type and member (including private fields, properties, and interface members) gets an XML doc comment, with `<summary>`, `<param>` for each parameter, and `<returns>`. Primary-constructor parameters are documented on the class.
 - Summary phrasing: properties `Gets or sets the ...` / `Gets the ...`; methods start with a verb (`Gets`, `Sets`, `Loads`, `Determines if`); booleans return `A value indicating whether ...`; types `Represents a ...`.
 - Inline `//` comments are sparse and explain why. Existing markers: `//TODO ...`, `//LOGGING` (placeholder where logging would go).
 - No `#region`.
@@ -91,6 +92,7 @@ Always qualify instance members with `this.` (fields, properties, methods): `thi
 Never resolve a function call inside a `return` statement or inside an object creation. Resolve it into a local variable first, then use the variable.
 
 - **Returns:** `return` only returns a variable, literal, or other value that needs no call. Not `return this.GetFoo();` or `return a.Bar(b);`.
+- **Property accessors are exempt.** A `get`/`set` (including expression-bodied ones such as `{ get => this.Coordinates.ToPoint(); }`) may call functions directly.
 - **Object creation:** object initializers, constructor arguments and collection expressions use variables, not function calls, for their values.
 - **A `return`, `continue` or `break` is always separated from the other logic in the method by a blank line.** The only exception is when it is the sole statement in the method or block (including the body of an `if`, such as `if (x is null)` followed by `continue;`).
 

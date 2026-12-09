@@ -14,17 +14,17 @@ namespace Engine.RunTime.Managers
 	/// Creates a new instance of the runtime overlaid draw manager.
 	/// </remarks>
 	/// <param name="game">The game.</param>
-	sealed public class RuntimeOverlaidDrawManager(Game game) : DrawableGameComponent(game), IRuntimeOverlaidDrawService
+	public sealed class RuntimeOverlaidDrawManager(Game game) : DrawableGameComponent(game), IRuntimeOverlaidDrawService
 	{
 		/// <summary>
 		/// The sub renders.
 		/// </summary>
-		readonly public List<IAmPreRenderable> _subRenders = [];
+		public readonly List<IAmPreRenderable> _subRenders = [];
 
 		/// <summary>
 		/// The run time collection.
 		/// </summary>
-		readonly public RunTimeCollection<IAmDrawable> _runTimeCollection = new()
+		public readonly RunTimeCollection<IAmDrawable> _runTimeCollection = new()
 		{
 			CurrentKey = null,
 			KeyFunction = drawable => drawable.DrawLayer
@@ -33,7 +33,7 @@ namespace Engine.RunTime.Managers
 		/// <summary>
 		/// Initializes the runtime draw manager.
 		/// </summary>
-		override public void Initialize()
+		public override void Initialize()
 		{
 			this.UpdateOrder = ManagerOrderConstants.UnusedOrder;
 			this.DrawOrder = ManagerOrderConstants.OverlaidDrawMangerDrawOrder;
@@ -86,7 +86,7 @@ namespace Engine.RunTime.Managers
 		/// Draws the active drawables.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		override public void Draw(GameTime gameTime)
+		public override void Draw(GameTime gameTime)
 		{
 			var drawContext = this.Game.Services.GetService<DrawContext>();
 			drawContext.DrawingService.BeginDraw();

@@ -80,11 +80,11 @@ namespace LevelEditor.Scenes.Services.Contracts
 		/// </summary>
 		public void UnloadCurrentScene();
 
-        /// <summary>
-        /// Sets the current scene.
-        /// </summary>
-        /// <param name="scene"></param>
-        public void SetCurrentScene(Scene scene);
+		/// <summary>
+		/// Sets the current scene.
+		/// </summary>
+		/// <param name="scene"></param>
+		public void SetCurrentScene(Scene scene);
 
 		/// <summary>
 		/// Loads the tile map model.

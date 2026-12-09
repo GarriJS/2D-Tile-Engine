@@ -13,10 +13,10 @@ namespace Common.Debugging.Services
 	/// Represents a common debug service.
 	/// </summary>
 	/// <param name="debugService">The debug service.</param>
-	sealed public class CommonDebugService(IDebugService debugService) : ICommonDebugService
+	public sealed class CommonDebugService(IDebugService debugService) : ICommonDebugService
 	{
-		readonly private IDebugService _debugService = debugService;
-		readonly private List<DrawableRectangle> _activeBounds = [];
+		private readonly IDebugService _debugService = debugService;
+		private readonly List<DrawableRectangle> _activeBounds = [];
 
 		/// <summary>
 		/// Outlines the bounds of the user interface node, until the bounds are cleared.

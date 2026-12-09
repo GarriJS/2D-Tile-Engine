@@ -25,12 +25,12 @@ namespace Common.Controls.Cursors.Services
 	/// <param name="positionService">The position service.</param>
 	/// <param name="graphicService">The graphic service.</param>
 	/// <param name="functionService">The function service.</param>
-	sealed public class CursorService(GameServiceContainer gameServices, IPositionService positionService, IGraphicService graphicService, IFunctionService functionService) : ICursorService
+	public sealed class CursorService(GameServiceContainer gameServices, IPositionService positionService, IGraphicService graphicService, IFunctionService functionService) : ICursorService
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
-		readonly private IPositionService _positionService = positionService;
-		readonly private IGraphicService _graphicService = graphicService;
-		readonly private IFunctionService _functionService = functionService;
+		private readonly GameServiceContainer _gameServices = gameServices;
+		private readonly IPositionService _positionService = positionService;
+		private readonly IGraphicService _graphicService = graphicService;
+		private readonly IFunctionService _functionService = functionService;
 
 		/// <summary>
 		/// Gets or sets the cursor control Block.
@@ -40,7 +40,7 @@ namespace Common.Controls.Cursors.Services
 		/// <summary>
 		/// The cursors.
 		/// </summary>
-		readonly public Dictionary<string, Cursor> _cursors = [];
+		public readonly Dictionary<string, Cursor> _cursors = [];
 
 		/// <summary>
 		/// Gets the cursors.

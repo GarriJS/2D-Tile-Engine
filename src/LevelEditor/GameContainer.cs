@@ -9,22 +9,22 @@ namespace LevelEditor
 	/// <summary>
 	/// The game container.
 	/// </summary>
-	static internal class GameContainer
+	internal static class GameContainer
 	{
 		/// <summary>
 		/// Gets or sets the game.
 		/// </summary>
-		static internal Engine.Engine Game { get; set; }
+		internal static Engine.Engine Game { get; set; }
 
 		/// <summary>
 		/// Gets the game services.
 		/// </summary>
-		static internal GameServiceContainer GameService { get; }
+		internal static GameServiceContainer GameService { get; }
 
 		/// <summary>
 		/// Gets or sets the content exporters
 		/// </summary>
-		readonly static private List<IAmAContentExporter> ContentExporters = 
+		private readonly static List<IAmAContentExporter> ContentExporters = 
 		[
 			new ContentExporter(LevelEditorContent.ContentManagerParams.ContentManagerName),
 			new ContentExporter(BaseContent.BaseContent.ContentManagerParams.ContentManagerName)
@@ -35,7 +35,7 @@ namespace LevelEditor
 		/// </summary>
 		/// <param name="graphicsDeviceManager">The graphics device manager.</param>
 		/// <returns>The loading instructions.</returns>
-		static internal LoadingInstructions GetLoadingInstructions(GraphicsDeviceManager graphicsDeviceManager)
+		internal static LoadingInstructions GetLoadingInstructions(GraphicsDeviceManager graphicsDeviceManager)
 		{
 			var contentManagers = new Dictionary<string, ContentManager>();
 			var controlLinkages = new List<ContentManagerLinkage>();

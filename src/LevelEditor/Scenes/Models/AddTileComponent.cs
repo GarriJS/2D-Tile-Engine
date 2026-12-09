@@ -26,7 +26,7 @@ namespace LevelEditor.Scenes.Models
 	/// <param name="gameServices">The game services.</param>
 	public class AddTileComponent(GameServiceContainer gameServices) : IAmACursorControlContextComponent
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		private readonly GameServiceContainer _gameServices = gameServices;
 
 		/// <summary>
 		/// Gets a value indicating whether the background TileGraphic is active.

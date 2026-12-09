@@ -114,7 +114,10 @@ namespace BaseContent
 		{
 			var serviceProvider = new BaseServiceProvider(graphicsDeviceManager);
 
-			return new ContentManager(serviceProvider, Directory.GetCurrentDirectory());
+			var contentDirectory = Directory.GetCurrentDirectory();
+			var contentManager = new ContentManager(serviceProvider, contentDirectory);
+
+			return contentManager;
 		}
 	}
 }

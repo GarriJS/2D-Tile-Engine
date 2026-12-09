@@ -15,17 +15,17 @@ namespace Common.Tiling.Models
 	/// <summary>
 	/// Represents a tileModel map.
 	/// </summary>
-	sealed public class TileMap : IAmDrawable, IHaveArea, ICanBeSerialized<TileMapModel>
+	public sealed class TileMap : IAmDrawable, IHaveArea, ICanBeSerialized<TileMapModel>
 	{
 		/// <summary>
 		/// Gets or sets the draw layer.
 		/// </summary>
-		required public int DrawLayer { get; set; }
+		public required int DrawLayer { get; set; }
 
 		/// <summary>
 		/// Gets or sets the tileModel map name.
 		/// </summary>
-		required public string TileMapName { get; set; }
+		public required string TileMapName { get; set; }
 
 		/// <summary>
 		/// Gets the position.
@@ -35,12 +35,12 @@ namespace Common.Tiling.Models
 		/// <summary>
 		/// Gets or sets the area.
 		/// </summary>
-		required public IAmAArea Area { get; set; }
+		public required IAmAArea Area { get; set; }
 
 		/// <summary>
 		/// The tile map layers.
 		/// </summary>
-		readonly public Dictionary<int, TileMapLayer> _tileMapLayers = [];
+		public readonly Dictionary<int, TileMapLayer> _tileMapLayers = [];
 
 		/// <summary>
 		/// Adds the tile. 

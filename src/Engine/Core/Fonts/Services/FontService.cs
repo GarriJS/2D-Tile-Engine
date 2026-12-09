@@ -9,14 +9,14 @@ namespace Engine.Core.Fonts.Services
 	/// Represents a font service.
 	/// </summary>
 	/// <param name="loadingInstructionsService">The loading instructions service.</param>
-	sealed public class FontService(ILoadingInstructionsService loadingInstructionsService) : IFontService
+	public sealed class FontService(ILoadingInstructionsService loadingInstructionsService) : IFontService
 	{
-		readonly private ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
+		private readonly ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
 
 		/// <summary>
 		/// The sprite fonts.
 		/// </summary>
-		readonly private Dictionary<string, SpriteFont> _spriteFonts = [];
+		private readonly Dictionary<string, SpriteFont> _spriteFonts = [];
 
 		/// <summary>
 		/// Gets or sets the debug sprite font name.

@@ -8,7 +8,7 @@ namespace Common.UserInterface.Models
 	/// <summary>
 	/// The saved form of a user interface node.
 	/// </summary>
-	abstract public class UiNodeModel : BaseDiskModel
+	public abstract class UiNodeModel : BaseDiskModel
 	{
 		/// <summary>
 		/// Gets or sets the id.

@@ -35,7 +35,7 @@ namespace Engine.Physics.Models.SubAreas
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		virtual public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
+		public virtual void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			var thisRectangle = new Rectangle
 			{
@@ -56,7 +56,7 @@ namespace Engine.Physics.Models.SubAreas
 		/// </summary>
 		/// <param name="location">The location of the rectangle.</param>
 		/// <returns>The rectangle.</returns>
-		virtual public Rectangle ToRectangle(Vector2? location)
+		public virtual Rectangle ToRectangle(Vector2? location)
 		{
 			location ??= default;
 			var result = new Rectangle
@@ -74,7 +74,7 @@ namespace Engine.Physics.Models.SubAreas
 		/// Converts the object to a serialization model.
 		/// </summary>
 		/// <returns>The serialization model.</returns>
-		virtual public SubAreaModel ToModel()
+		public virtual SubAreaModel ToModel()
 		{
 			var result = new SubAreaModel
 			{
@@ -89,7 +89,7 @@ namespace Engine.Physics.Models.SubAreas
 		/// The offset sub area as a string.
 		/// </summary>
 		/// <returns>The offset sub area as a string.</returns>
-		override public string ToString()
+		public override string ToString()
 		{
 			var result = "{Width:" + this.Width + " Height:" + this.Height + "}";
 

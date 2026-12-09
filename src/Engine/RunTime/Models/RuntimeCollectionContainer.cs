@@ -12,37 +12,37 @@ namespace Engine.RunTime.Models
 		/// <summary>
 		/// Gets the current key.
 		/// </summary>
-		required public int? CurrentKey { get; set; }
+		public required int? CurrentKey { get; set; }
 
 		/// <summary>
 		/// Gets the active models.
 		/// </summary>
-		readonly public SortedDictionary<int, List<T>> _activeModels = [];
+		public readonly SortedDictionary<int, List<T>> _activeModels = [];
 
 		/// <summary>
 		/// Gets the pending list adds.
 		/// </summary>
-		readonly public SortedDictionary<int, List<T>> _pendingListAdds = [];
+		public readonly SortedDictionary<int, List<T>> _pendingListAdds = [];
 
 		/// <summary>
 		/// Gets the pending list removals.
 		/// </summary>
-		readonly public HashSet<int> _pendingListRemovals = [];
+		public readonly HashSet<int> _pendingListRemovals = [];
 
 		/// <summary>
 		/// Gets the pending adds.
 		/// </summary>
-		readonly public HashSet<T> _pendingAdds = [];
+		public readonly HashSet<T> _pendingAdds = [];
 
 		/// <summary>
 		/// Gets the pending removals.
 		/// </summary>
-		readonly public HashSet<T> _pendingRemovals = [];
+		public readonly HashSet<T> _pendingRemovals = [];
 
 		/// <summary>
 		/// Gets the key function.
 		/// </summary>
-		required public Func<T, int> KeyFunction { get; init; }
+		public required Func<T, int> KeyFunction { get; init; }
 
 		/// <summary>
 		/// Adds the model to the runtime collection.

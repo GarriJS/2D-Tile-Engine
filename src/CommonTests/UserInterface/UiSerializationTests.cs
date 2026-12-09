@@ -19,7 +19,9 @@ namespace CommonTests.UserInterface
 			resolver.RegisterAssembly(typeof(BaseDiskModel).Assembly);
 			resolver.RegisterAssembly(typeof(UiNodeModel).Assembly);
 
-			return UiSerialization.CreateOptions(resolver);
+			var result = UiSerialization.CreateOptions(resolver);
+
+			return result;
 		}
 
 		private static PanelNodeModel Sample()

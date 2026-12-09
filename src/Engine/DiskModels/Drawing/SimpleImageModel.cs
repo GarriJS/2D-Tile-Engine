@@ -10,19 +10,19 @@ namespace Engine.DiskModels.Drawing
 		[JsonPropertyName("textureRegion")]
 		public TextureRegionModel TextureRegion { get; set; }
 
-		override public SubArea GetDimensions()
+		public override SubArea GetDimensions()
 		{
 			var result = this.TextureRegion.GetDimensions();
 
 			return result;
 		}
 
-		override public void SetDrawDimensions(SubAreaModel dimensions)
+		public override void SetDrawDimensions(SubAreaModel dimensions)
 		{ 
 			this.TextureRegion.DisplayArea = dimensions;
 		}
 
-		override public bool Equals(object obj)
+		public override bool Equals(object obj)
 		{
 			if (obj is not SimpleImageModel simpleImageModel)
 			{ 

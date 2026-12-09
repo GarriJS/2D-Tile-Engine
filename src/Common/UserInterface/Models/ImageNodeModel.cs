@@ -5,7 +5,7 @@ namespace Common.UserInterface.Models
 	/// <summary>
 	/// The saved form of a picture.
 	/// </summary>
-	sealed public class ImageNodeModel : UiNodeModel
+	public sealed class ImageNodeModel : UiNodeModel
 	{
 		/// <summary>
 		/// Gets or sets the image.

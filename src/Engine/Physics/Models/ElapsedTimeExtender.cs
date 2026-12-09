@@ -4,16 +4,16 @@
 	/// Represents a elapsed time extender.
 	/// </summary>
 	/// <typeparam name="T">The type being extended with elapsed time.</typeparam>
-	readonly public struct ElapsedTimeExtender<T>
+	public readonly struct ElapsedTimeExtender<T>
 	{
 		/// <summary>
 		/// Gets or sets the elapsed time.
 		/// </summary>
-		required readonly public double ElaspedTime { get; init; }
+		public required readonly double ElaspedTime { get; init; }
 
 		/// <summary>
 		/// Gets or sets the subject.
 		/// </summary>
-		required readonly public T Subject { get; init; }
+		public required readonly T Subject { get; init; }
 	}
 }

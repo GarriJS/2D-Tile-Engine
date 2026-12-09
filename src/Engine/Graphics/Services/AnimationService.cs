@@ -17,10 +17,10 @@ namespace Engine.Graphics.Services
 	/// </remarks>
 	/// <param name="imageService">The image service.</param>
 	/// <param name="randomService">The random service.</param>
-	sealed public class AnimationService(IImageService imageService, IRandomService randomService) : IAnimationService
+	public sealed class AnimationService(IImageService imageService, IRandomService randomService) : IAnimationService
 	{
-		readonly private IImageService _imageService = imageService;
-		readonly private IRandomService _randomService = randomService;
+		private readonly IImageService _imageService = imageService;
+		private readonly IRandomService _randomService = randomService;
 
 		/// <summary>
 		/// Gets the animation from the model.

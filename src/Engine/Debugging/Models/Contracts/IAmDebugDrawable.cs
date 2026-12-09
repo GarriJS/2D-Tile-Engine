@@ -3,15 +3,15 @@ using Microsoft.Xna.Framework;
 
 namespace Engine.Debugging.Models.Contracts
 {
-    /// <summary>
-    /// Represents something debug drawable.
-    /// </summary>
-    public interface IAmDebugDrawable
-    {
-        /// <summary>
-        /// Gets or sets the draw layer.
-        /// </summary>
-        public int DrawLayer { get; set; }
+	/// <summary>
+	/// Represents something debug drawable.
+	/// </summary>
+	public interface IAmDebugDrawable
+	{
+		/// <summary>
+		/// Gets or sets the draw layer.
+		/// </summary>
+		public int DrawLayer { get; set; }
 
 		/// <summary>
 		/// Draws the debug drawable.

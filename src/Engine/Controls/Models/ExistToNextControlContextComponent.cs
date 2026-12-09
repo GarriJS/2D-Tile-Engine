@@ -12,17 +12,17 @@ namespace Engine.Controls.Models
 		/// <summary>
 		/// Gets or sets the next control context.
 		/// </summary>
-		required public ControlContext NextControlContext { get; set; }
+		public required ControlContext NextControlContext { get; set; }
 
 		/// <summary>
 		/// Gets or sets the exist function.
 		/// </summary>
-		required public Action<GameTime, ControlState, ControlState> ExistFunction { get; set; }
+		public required Action<GameTime, ControlState, ControlState> ExistFunction { get; set; }
 
 		/// <summary>
 		/// Gets or sets the exist condition.
 		/// </summary>
-		required public Func<GameTime, ControlState, ControlState, bool> ExistCondition { get; set; }
+		public required Func<GameTime, ControlState, ControlState, bool> ExistCondition { get; set; }
 
 		/// <summary>
 		/// Consumes the control state.

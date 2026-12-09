@@ -35,14 +35,14 @@ namespace Engine.Core.Initialization
 	/// <summary>
 	/// Represents a service initializer.
 	/// </summary>
-	static internal class ServiceInitializer
+	internal static class ServiceInitializer
 	{
 		/// <summary>
 		/// Starts the engine services.
 		/// </summary>
 		/// <param name="engine">The engine.</param>
 		/// <returns>A value indicating whether if all services were started.</returns>
-		static internal bool StartEngineServices(Engine engine)
+		internal static bool StartEngineServices(Engine engine)
 		{
 			var result = StartServices(engine, GetEngineServiceContractPairs);
 
@@ -55,7 +55,7 @@ namespace Engine.Core.Initialization
 		/// <param name="engine">The engine.</param>
 		/// <param name="serviceProvider">The service provider.</param>
 		/// <returns>A value indicating whether if all services were started.</returns>
-		static internal bool StartServices(Engine engine, Func<Engine, (Type type, object provider)[]> serviceProvider)
+		internal static bool StartServices(Engine engine, Func<Engine, (Type type, object provider)[]> serviceProvider)
 		{
 			var success = true;
 			var serviceContractPairs = serviceProvider?.Invoke(engine);
@@ -93,7 +93,7 @@ namespace Engine.Core.Initialization
 		/// </summary>
 		/// <param name="engine">The engine.</param>
 		/// <returns>The service contract pairs.</returns>
-		static private (Type type, object provider)[] GetEngineServiceContractPairs(Engine engine)
+		private static (Type type, object provider)[] GetEngineServiceContractPairs(Engine engine)
 		{
 			// Services registered by earlier layers
 			var graphicsDeviceService = engine.Services.GetRequiredService<IGraphicsDeviceService>();

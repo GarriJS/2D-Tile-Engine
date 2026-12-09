@@ -7,9 +7,9 @@ namespace Common.UserInterface
 	/// Turns pointer movement and button state into hovering, clicking and tooltips.
 	/// </summary>
 	/// <param name="screen">The screen.</param>
-	sealed public class UiPointer(UiScreen screen)
+	public sealed class UiPointer(UiScreen screen)
 	{
-		readonly private UiScreen _screen = screen;
+		private readonly UiScreen _screen = screen;
 		private bool _wasDown;
 		private double _hoverMilliseconds;
 
@@ -60,7 +60,7 @@ namespace Common.UserInterface
 			clicked?.Click();
 		}
 
-		static private UiNode FindUpwards(UiNode node, System.Func<UiNode, bool> predicate)
+		private static UiNode FindUpwards(UiNode node, System.Func<UiNode, bool> predicate)
 		{
 			while ((node is not null) && (false == predicate(node)))
 				node = node.Parent;

@@ -5,13 +5,13 @@ using System.Text.Json.Serialization;
 
 namespace Common.DiskModels.Tiling
 {
-    public class TileMapModel : BaseDiskModel
+	public class TileMapModel : BaseDiskModel
 	{
-        [JsonPropertyName("tileMapName")]
-        public string TileMapName { get; set; }
+		[JsonPropertyName("tileMapName")]
+		public string TileMapName { get; set; }
 
-        [JsonPropertyName("tileMapLayers")]
-        public TileMapLayerModel[] TileMapLayers { get; set; }
+		[JsonPropertyName("tileMapLayers")]
+		public TileMapLayerModel[] TileMapLayers { get; set; }
 
 		[JsonPropertyName("graphics")]
 		public Dictionary<int, GraphicBaseModel> Graphics { get; set; }

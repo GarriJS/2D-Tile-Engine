@@ -10,21 +10,21 @@ namespace Common.UserInterface.Layout
 		/// <summary>
 		/// Just large enough for the content.
 		/// </summary>
-		static public UiLength Content => default;
+		public static UiLength Content => default;
 
 		/// <summary>
 		/// A number of pixels.
 		/// </summary>
-		static public UiLength Pixels(float pixels) => new(UiLengthKind.Pixels, pixels);
+		public static UiLength Pixels(float pixels) => new(UiLengthKind.Pixels, pixels);
 
 		/// <summary>
 		/// A fraction of the offered space, where 1 is all of it.
 		/// </summary>
-		static public UiLength Percent(float fraction) => new(UiLengthKind.Percent, fraction);
+		public static UiLength Percent(float fraction) => new(UiLengthKind.Percent, fraction);
 
 		/// <summary>
 		/// A weighted share of the left over space.
 		/// </summary>
-		static public UiLength Fill(float weight = 1) => new(UiLengthKind.Fill, weight);
+		public static UiLength Fill(float weight = 1) => new(UiLengthKind.Fill, weight);
 	}
 }

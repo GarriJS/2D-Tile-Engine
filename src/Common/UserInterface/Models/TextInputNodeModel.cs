@@ -6,7 +6,7 @@ namespace Common.UserInterface.Models
 	/// <summary>
 	/// The saved form of a text input.
 	/// </summary>
-	sealed public class TextInputNodeModel : UiNodeModel
+	public sealed class TextInputNodeModel : UiNodeModel
 	{
 		/// <summary>
 		/// Gets or sets the text.

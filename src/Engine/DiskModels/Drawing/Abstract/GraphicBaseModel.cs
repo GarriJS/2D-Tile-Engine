@@ -3,10 +3,10 @@ using Engine.Physics.Models.SubAreas;
 
 namespace Engine.DiskModels.Drawing.Abstract
 {
-	abstract public class GraphicBaseModel : BaseDiskModel
+	public abstract class GraphicBaseModel : BaseDiskModel
 	{
-		abstract public SubArea GetDimensions();
+		public abstract SubArea GetDimensions();
 
-		abstract public void SetDrawDimensions(SubAreaModel dimensions);
+		public abstract void SetDrawDimensions(SubAreaModel dimensions);
 	}
 }

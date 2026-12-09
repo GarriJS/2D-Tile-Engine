@@ -1,4 +1,4 @@
 ﻿namespace Engine.DiskModels
 {
-	abstract public class BaseDiskModel { }
+	public abstract class BaseDiskModel { }
 }

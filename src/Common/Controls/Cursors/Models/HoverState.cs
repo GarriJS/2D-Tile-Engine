@@ -5,7 +5,7 @@ namespace Common.Controls.Cursors.Models
 	/// <summary>
 	/// Represents a hover state.
 	/// </summary>
-	sealed public class HoverState
+	public sealed class HoverState
 	{
 		/// <summary>
 		/// Gets or initializes the hover location.

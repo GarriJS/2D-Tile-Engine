@@ -19,21 +19,21 @@ namespace Common.UserInterface.Services
 	/// <summary>
 	/// Draws the user interface screen.
 	/// </summary>
-	sealed public class UiRenderer(UiScreen screen, UiPointer pointer, IUiTextMeasurer textMeasurer, IImageService imageService, IFontService fontService) : IAmDrawable
+	public sealed class UiRenderer(UiScreen screen, UiPointer pointer, IUiTextMeasurer textMeasurer, IImageService imageService, IFontService fontService) : IAmDrawable
 	{
-		static readonly private RasterizerState ClippedRasterizerState = new()
+		private static readonly RasterizerState ClippedRasterizerState = new()
 		{
 			ScissorTestEnable = true,
 			CullMode = CullMode.None
 		};
 
-		readonly private UiScreen _screen = screen;
-		readonly private UiPointer _pointer = pointer;
-		readonly private IUiTextMeasurer _textMeasurer = textMeasurer;
-		readonly private IImageService _imageService = imageService;
-		readonly private IFontService _fontService = fontService;
-		readonly private ConditionalWeakTable<UiNode, Dictionary<ImageBaseModel, (IAmAImage Image, UiSize Size)>> _images = new();
-		readonly private Stack<Rectangle> _clips = new();
+		private readonly UiScreen _screen = screen;
+		private readonly UiPointer _pointer = pointer;
+		private readonly IUiTextMeasurer _textMeasurer = textMeasurer;
+		private readonly IImageService _imageService = imageService;
+		private readonly IFontService _fontService = fontService;
+		private readonly ConditionalWeakTable<UiNode, Dictionary<ImageBaseModel, (IAmAImage Image, UiSize Size)>> _images = new();
+		private readonly Stack<Rectangle> _clips = new();
 
 		/// <summary>
 		/// Gets or sets the draw layer.
@@ -74,12 +74,15 @@ namespace Common.UserInterface.Services
 				case UiButtonNode { ClickAnimation.Frames.Length: > 0 } button:
 					var frames = button.ClickAnimation.Frames;
 					this.DrawImage(gameTime, drawContext, node, frames[pressed && frames.Length > 1 ? 1 : 0], color);
+
 					break;
 				case UiTextInputNode { IsActive: true, ActiveBackground: not null } input:
 					this.DrawImage(gameTime, drawContext, node, input.ActiveBackground, color);
+
 					break;
 				default:
 					this.DrawImage(gameTime, drawContext, node, node.Background, color);
+
 					break;
 			}
 
@@ -87,15 +90,19 @@ namespace Common.UserInterface.Services
 			{
 				case UiImageNode image:
 					this.DrawImage(gameTime, drawContext, node, image.Image, color);
+
 					break;
 				case UiCheckboxNode checkbox:
 					this.DrawImage(gameTime, drawContext, node, true == checkbox.IsChecked ? checkbox.CheckedImage : checkbox.UncheckedImage, color);
+
 					break;
 				case UiTextNode text:
 					this.DrawText(drawContext, text.FontName, text.Text, new Vector2(node.Bounds.X, node.Bounds.Y), text.TextColor, node.Enabled);
+
 					break;
 				case UiTextInputNode input:
 					this.DrawTextInput(gameTime, drawContext, input);
+
 					break;
 			}
 

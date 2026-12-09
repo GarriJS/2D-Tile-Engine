@@ -13,7 +13,7 @@ namespace BaseContent
 	/// <param name="graphicsDeviceManager">The graphics device manager.</param>
 	public class BaseServiceProvider(GraphicsDeviceManager graphicsDeviceManager) : IServiceProvider
 	{
-		readonly private IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceManager;
+		private readonly IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceManager;
 
 		/// <summary>
 		/// Gets the service type.

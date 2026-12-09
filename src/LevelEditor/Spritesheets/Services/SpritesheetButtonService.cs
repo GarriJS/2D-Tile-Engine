@@ -35,11 +35,11 @@ namespace LevelEditor.Spritesheets.Services
 	/// <param name="textureService">The texture service.</param>
 	public class SpritesheetButtonService(ICursorService cursorService, ITileService tileService, IControlService controlService, EditorState editorState, ITextureService textureService) : ISpritesheetButtonService
 	{
-		readonly private ICursorService _cursorService = cursorService;
-		readonly private ITileService _tileService = tileService;
-		readonly private IControlService _controlService = controlService;
-		readonly private EditorState _editorState = editorState;
-		readonly private ITextureService _textureService = textureService;
+		private readonly ICursorService _cursorService = cursorService;
+		private readonly ITileService _tileService = tileService;
+		private readonly IControlService _controlService = controlService;
+		private readonly EditorState _editorState = editorState;
+		private readonly ITextureService _textureService = textureService;
 
 		/// <summary>
 		/// The spritesheet buttons panel name.
@@ -58,7 +58,7 @@ namespace LevelEditor.Spritesheets.Services
 				return;
 			}
 
-            if (false == this._cursorService.Cursors.TryGetValue(CommonCursorNames.TileGridCursorName, out var tileGridCursor))
+			if (false == this._cursorService.Cursors.TryGetValue(CommonCursorNames.TileGridCursorName, out var tileGridCursor))
 			{
 				// LOGGING
 				return;
@@ -205,11 +205,13 @@ namespace LevelEditor.Spritesheets.Services
 						continue;
 					}
 
+					var buttonWidth = UiLength.Pixels(spriteDimensions.X);
+					var buttonHeight = UiLength.Pixels(spriteDimensions.Y);
 					buttons[i][j] = new ButtonNodeModel
 					{
 						Id = textureName,
-						Width = UiLength.Pixels(spriteDimensions.X),
-						Height = UiLength.Pixels(spriteDimensions.Y),
+						Width = buttonWidth,
+						Height = buttonHeight,
 						Background = imageModel,
 						ClickEventName = UiEventName.SpritesheetButtonClick
 					};

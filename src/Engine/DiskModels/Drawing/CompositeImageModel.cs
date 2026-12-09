@@ -10,7 +10,7 @@ namespace Engine.DiskModels.Drawing
 		[JsonPropertyName("textureRegions")]
 		public TextureRegionModel[][] TextureRegions { get; set; }
 
-		override public SubArea GetDimensions()
+		public override SubArea GetDimensions()
 		{
 			if ((this.TextureRegions is null) || 
 				(0 == this.TextureRegions.Length))
@@ -72,7 +72,7 @@ namespace Engine.DiskModels.Drawing
 			return result;
 		}
 
-		override public void SetDrawDimensions(SubAreaModel dimensions)
+		public override void SetDrawDimensions(SubAreaModel dimensions)
 		{
 			if ((this.TextureRegions is null) ||
 				(0 == this.TextureRegions.Length) ||
@@ -155,9 +155,11 @@ namespace Engine.DiskModels.Drawing
 			}
 		}
 
-		override public bool Equals(object obj)
+		public override bool Equals(object obj)
 		{
-			return base.Equals(obj);
+			var result = base.Equals(obj);
+
+			return result;
 		}
 	}
 }

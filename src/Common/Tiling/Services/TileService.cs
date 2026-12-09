@@ -25,11 +25,11 @@ namespace Common.Tiling.Services
 	/// <param name="cursorService">The cursor service.</param>
 	/// <param name="areaService">The area service.</param>
 	/// <param name="graphicService">The graphic service.</param>
-	sealed public class TileService(ICursorService cursorService, IAreaService areaService, IGraphicService graphicService) : ITileService
+	public sealed class TileService(ICursorService cursorService, IAreaService areaService, IGraphicService graphicService) : ITileService
 	{
-		readonly private ICursorService _cursorService = cursorService;
-		readonly private IAreaService _areaService = areaService;
-		readonly private IGraphicService _graphicService = graphicService;
+		private readonly ICursorService _cursorService = cursorService;
+		private readonly IAreaService _areaService = areaService;
+		private readonly IGraphicService _graphicService = graphicService;
 
 		/// <summary>
 		/// Loads the content.
@@ -122,7 +122,7 @@ namespace Common.Tiling.Services
 				return tileMap;
 
 			var mapTileModels = tileMapModel.TileMapLayers.SelectMany(e => e.Tiles)
-													      .ToArray();
+														  .ToArray();
 
 			foreach (var mapTile in mapTileModels)
 				if ((mapTile is TileModel tileModel) &&

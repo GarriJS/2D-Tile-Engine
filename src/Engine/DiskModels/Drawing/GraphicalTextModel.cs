@@ -11,13 +11,13 @@ namespace Engine.DiskModels.Drawing
 		[JsonPropertyName("fontName")]
 		public string FontName { get; set; }
 
-        [JsonPropertyName("maxLineCharacterCount")]
-        public int? MaxLineCharacterCount { get; set; }
+		[JsonPropertyName("maxLineCharacterCount")]
+		public int? MaxLineCharacterCount { get; set; }
 
-        [JsonPropertyName("maxLinesCount")]
-        public int? MaxLinesCount { get; set; }
+		[JsonPropertyName("maxLinesCount")]
+		public int? MaxLinesCount { get; set; }
 
-        [JsonPropertyName("textLines")]
-        public TextLineModel[] TextLines { get; set; }
-    }
+		[JsonPropertyName("textLines")]
+		public TextLineModel[] TextLines { get; set; }
+	}
 }

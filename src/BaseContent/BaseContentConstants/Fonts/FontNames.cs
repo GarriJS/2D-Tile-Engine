@@ -3,22 +3,22 @@
 	/// <summary>
 	/// Represents font names.
 	/// </summary>
-	static public class FontNames
+	public static class FontNames
 	{
 		/// <summary>
 		/// Gets the MonoLight font name.
 		/// </summary>
-		static public string MonoLight { get; } = "Monolight";
+		public static string MonoLight { get; } = "Monolight";
 
 		/// <summary>
 		/// Gets the MonoRegular font name.
 		/// </summary>
-		static public string MonoRegular { get; } = "Monoregular";
+		public static string MonoRegular { get; } = "Monoregular";
 
 		/// <summary>
 		/// Gets the MonoBold font name.
 		/// </summary>
-		static public string MonoBold { get; } = "Monobold";
+		public static string MonoBold { get; } = "Monobold";
 
 	}
 }

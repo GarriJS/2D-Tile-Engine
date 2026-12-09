@@ -7,12 +7,12 @@ namespace Engine.RunTime.Models
 	/// <summary>
 	/// Represents a drawable rectangle.
 	/// </summary>
-	sealed public class DrawableRectangle : IAmDrawable, IAmDebugDrawable
+	public sealed class DrawableRectangle : IAmDrawable, IAmDebugDrawable
 	{
 		/// <summary>
 		/// Gets or sets the draw layer.
 		/// </summary>
-		required public int DrawLayer { get; set; }
+		public required int DrawLayer { get; set; }
 
 		/// <summary>
 		/// Gets or sets the color.
@@ -27,7 +27,7 @@ namespace Engine.RunTime.Models
 		/// <summary>
 		/// Gets or sets the rectangle.
 		/// </summary>
-		required public Rectangle Rectangle { get; set; }
+		public required Rectangle Rectangle { get; set; }
 
 		/// <summary>
 		/// Draws the drawable.

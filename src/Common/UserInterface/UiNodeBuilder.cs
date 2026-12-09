@@ -10,9 +10,9 @@ namespace Common.UserInterface
 	/// Creates live nodes from their saved form.
 	/// </summary>
 	/// <param name="findClickHandler">Finds the function for a click event name.</param>
-	sealed public class UiNodeBuilder(Func<string, Action<UiNode>> findClickHandler = null)
+	public sealed class UiNodeBuilder(Func<string, Action<UiNode>> findClickHandler = null)
 	{
-		readonly private Func<string, Action<UiNode>> _findClickHandler = findClickHandler;
+		private readonly Func<string, Action<UiNode>> _findClickHandler = findClickHandler;
 
 		/// <summary>
 		/// Creates the node and its children from the model.

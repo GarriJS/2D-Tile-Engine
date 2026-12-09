@@ -11,7 +11,7 @@ namespace Common.UserInterface.Models
 	/// <summary>
 	/// Applies typing to a text input node.
 	/// </summary>
-	sealed public class UiTextInputState
+	public sealed class UiTextInputState
 	{
 		private TextHighlightingState _highlighting = new()
 		{
@@ -37,10 +37,11 @@ namespace Common.UserInterface.Models
 				MaxLinesCount = 1,
 				TextHighlightingState = this._highlighting
 			};
+			var cursorIndex = Math.Clamp(node.CaretIndex, 0, lines[0].Text.Length);
 			var cursor = new TextPosition
 			{
 				Line = 0,
-				Index = Math.Clamp(node.CaretIndex, 0, lines[0].Text.Length)
+				Index = cursorIndex
 			};
 			var editor = new TextEditor { TextLines = lines };
 			var result = editor.ModifyTextLines(constraints, cursor, freshKeys, pressedKeys);

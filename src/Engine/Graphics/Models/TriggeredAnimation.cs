@@ -10,7 +10,7 @@ namespace Engine.Graphics.Models
 	/// <remarks>
 	/// Loops once per trigger before returning to the resting frame index.
 	/// </remarks>
-	sealed public class TriggeredAnimation : Animation
+	public sealed class TriggeredAnimation : Animation
 	{
 		/// <summary>
 		/// Gets a value indicating whether this animation has been triggered. 
@@ -20,7 +20,7 @@ namespace Engine.Graphics.Models
 		/// <summary>
 		/// Gets or sets the resting frame index.
 		/// </summary>
-		required public int RestingFrameIndex { get; set; }
+		public required int RestingFrameIndex { get; set; }
 
 		/// <summary>
 		/// Triggers the animation.
@@ -54,7 +54,7 @@ namespace Engine.Graphics.Models
 		/// Updates the updateable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		override protected void UpdateFrame(GameTime gameTime)
+		protected override void UpdateFrame(GameTime gameTime)
 		{
 			if ((this.ElaspedFrameDuration == 0) ||
 				(this.CurrentFrameIndex == this.RestingFrameIndex))
@@ -87,7 +87,7 @@ namespace Engine.Graphics.Models
 		/// Converts the object to a serialization model.
 		/// </summary>
 		/// <returns>The serialization model.</returns>
-		override public GraphicBaseModel ToModel()
+		public override GraphicBaseModel ToModel()
 		{
 			var frameModels = new SimpleImageModel[this.Frames.Length];
 

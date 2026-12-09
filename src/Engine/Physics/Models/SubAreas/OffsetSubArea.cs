@@ -24,7 +24,7 @@ namespace Engine.Physics.Models.SubAreas
 		/// </summary>
 		/// <param name="location">The location of the rectangle.</param>
 		/// <returns>The rectangle.</returns>
-		override public Rectangle ToRectangle(Vector2? location)
+		public override Rectangle ToRectangle(Vector2? location)
 		{
 			location ??= default;
 
@@ -43,7 +43,7 @@ namespace Engine.Physics.Models.SubAreas
 		/// Converts the object to a serialization model.
 		/// </summary>
 		/// <returns>The serialization model.</returns>
-		override public OffsetSubAreaModel ToModel()
+		public override OffsetSubAreaModel ToModel()
 		{
 			var result = new OffsetSubAreaModel
 			{
@@ -60,7 +60,7 @@ namespace Engine.Physics.Models.SubAreas
 		/// The offset sub area as a string.
 		/// </summary>
 		/// <returns>The offset sub area as a string.</returns>
-		override public string ToString()
+		public override string ToString()
 		{
 			return "{Width:" + this.Width + " Height:" + this.Height + "HorizontalOffset:" + this.HorizontalOffset + "VerticalOffset:" + this.VerticalOffset + "}";
 		}

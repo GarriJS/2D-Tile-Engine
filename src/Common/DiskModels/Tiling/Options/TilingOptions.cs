@@ -7,14 +7,14 @@ namespace Common.DiskModels.Tiling.Options
 	/// <summary>
 	/// Contains the serialization options for tiling.
 	/// </summary>
-	static public class TilingOptions
+	public static class TilingOptions
 	{
 		/// <summary>
 		/// Creates the tile map serialization options.
 		/// </summary>
 		/// <param name="diskModelTypeResolver">The disk model type resolver.</param>
 		/// <returns>The serialization options.</returns>
-		static public JsonSerializerOptions CreateTileMapOptions(DiskModelTypeResolver diskModelTypeResolver)
+		public static JsonSerializerOptions CreateTileMapOptions(DiskModelTypeResolver diskModelTypeResolver)
 		{
 			return new JsonSerializerOptions
 			{

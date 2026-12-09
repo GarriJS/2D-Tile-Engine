@@ -3,41 +3,41 @@
 	/// <summary>
 	/// Represents base control names.
 	/// </summary>
-	static public class BaseControlNames
+	public static class BaseControlNames
 	{
 		/// <summary>
 		/// The left click name.
 		/// </summary>
-		static public string LeftClick { get => "leftClick"; }
+		public static string LeftClick { get => "leftClick"; }
 
 		/// <summary>
 		/// The right click name.
 		/// </summary>
-		static public string RightClick { get => "rightClick"; }
+		public static string RightClick { get => "rightClick"; }
 
 		/// <summary>
 		/// The middle click name.
 		/// </summary>
-		static public string MiddleClick { get => "middleClick"; }
+		public static string MiddleClick { get => "middleClick"; }
 
 		/// <summary>
 		/// The up name.
 		/// </summary>
-		static public string Up { get => "up"; }
+		public static string Up { get => "up"; }
 
 		/// <summary>
 		/// The right name.
 		/// </summary>
-		static public string Down { get => "down"; }
+		public static string Down { get => "down"; }
 
 		/// <summary>
 		/// The left name.
 		/// </summary>
-		static public string Left { get => "left"; }
+		public static string Left { get => "left"; }
 
 		/// <summary>
 		/// The right name.
 		/// </summary>
-		static public string Right { get => "right"; }
+		public static string Right { get => "right"; }
 	}
 }

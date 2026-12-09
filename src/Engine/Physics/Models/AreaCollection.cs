@@ -11,27 +11,27 @@ namespace Engine.Physics.Models
 	/// <summary>
 	/// Represents a area collection
 	/// </summary>
-	sealed public class AreaCollection : IAmAArea, ICanBeSerialized<AreaCollectionModel>
+	public sealed class AreaCollection : IAmAArea, ICanBeSerialized<AreaCollectionModel>
 	{
 		/// <summary>
 		/// Gets the width.
 		/// </summary>
-		required public float Width { get; set; }
+		public required float Width { get; set; }
 
 		/// <summary>
 		/// Gets the height.
 		/// </summary>
-		required public float Height { get; set; }
+		public required float Height { get; set; }
 
 		/// <summary>
 		/// Gets or sets the position.
 		/// </summary>
-		required public Position Position { get; set; }
+		public required Position Position { get; set; }
 
 		/// <summary>
 		/// Gets or sets the sub areas.
 		/// </summary>
-		required public OffsetSubArea[] SubAreas { get; set; }
+		public required OffsetSubArea[] SubAreas { get; set; }
 
 		/// <summary>
 		/// Determines if a the area contains the coordinate.

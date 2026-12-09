@@ -11,32 +11,32 @@ namespace Engine.Graphics.Models
 	/// <summary>
 	/// Represents writable text.
 	/// </summary>
-	sealed public class WritableText : SimpleText, IHaveATextHighlightingState
+	public sealed class WritableText : SimpleText, IHaveATextHighlightingState
 	{
 		/// <summary>
 		/// Gets or sets a value indicating whether the text is being edited.
 		/// </summary>
-		required public bool TextIsBeingEdited { get; set; }
+		public required bool TextIsBeingEdited { get; set; }
 		
 		/// <summary>
 		/// Gets or sets the text highlighting state.
 		/// </summary>
-		required public TextHighlightingState TextHighlightingState { get; set; }
+		public required TextHighlightingState TextHighlightingState { get; set; }
 
 		/// <summary>
 		/// Gets the start anchor.
 		/// </summary>
-		required public TextPosition StartAnchor { get; set; }
+		public required TextPosition StartAnchor { get; set; }
 
 		/// <summary>
 		/// Gets the end anchor.
 		/// </summary>
-		required public TextPosition EndAnchor { get; set; }
+		public required TextPosition EndAnchor { get; set; }
 
 		/// <summary>
 		/// Gets or sets the text cursor.
 		/// </summary>
-		required public TextCursor TextCursor { get; set; }
+		public required TextCursor TextCursor { get; set; }
 
 		/// <summary>
 		/// Updates the text.
@@ -71,7 +71,7 @@ namespace Engine.Graphics.Models
 		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="offset">The offset.</param>
-		override public void Write(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Vector2 offset = default)
+		public override void Write(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Vector2 offset = default)
 		{
 			if (0 == this.TextLines.Count)
 				return;
@@ -188,10 +188,10 @@ namespace Engine.Graphics.Models
 		/// <param name="endAnchor">The end anchor.</param>
 		/// <param name="line">The line.</param>
 		/// <returns>A value indicating whether the text line has highlighting.</returns>
-		static private TextHighlightResultType TextLineHasHighlighting(TextPosition startAnchor, TextPosition endAnchor, int line)
+		private static TextHighlightResultType TextLineHasHighlighting(TextPosition startAnchor, TextPosition endAnchor, int line)
 		{
 			if ((startAnchor.Line <= line) &&
-			    (endAnchor.Line >= line))
+				(endAnchor.Line >= line))
 			{
 				if (line == startAnchor.Line)
 					return TextHighlightResultType.StartLine;

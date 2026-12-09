@@ -8,17 +8,17 @@ namespace Engine.Debugging.Models
 	/// <summary>
 	/// Represents a debug overlaid draw runtime.
 	/// </summary>
-	sealed public class DebugOverlaidDrawRuntime : IAmDrawable
+	public sealed class DebugOverlaidDrawRuntime : IAmDrawable
 	{
 		/// <summary>
 		/// Gets or sets the draw layer.
 		/// </summary>
-		required public int DrawLayer { get; set; }
+		public required int DrawLayer { get; set; }
 
 		/// <summary>
 		/// The run time collection.
 		/// </summary>
-		readonly public RunTimeCollection<IAmDebugDrawable> RunTimeCollection = new()
+		public readonly RunTimeCollection<IAmDebugDrawable> RunTimeCollection = new()
 		{
 			CurrentKey = null,
 			KeyFunction = drawable => drawable.DrawLayer
@@ -49,9 +49,9 @@ namespace Engine.Debugging.Models
 		/// <param name="drawable">The drawable.</param>
 		public void ChangeDrawableLayer(int newDrawOrder, IAmDebugDrawable drawable)
 		{
-			RemoveDrawable(drawable);
+			this.RemoveDrawable(drawable);
 			drawable.DrawLayer = newDrawOrder;
-			AddDrawable(drawable);
+			this.AddDrawable(drawable);
 		}
 
 		/// <summary>

@@ -9,12 +9,12 @@ namespace Engine.Core.Initialization.Services
 	/// <summary>
 	/// Represents a model processing service.
 	/// </summary>
-	sealed public class ModelProcessingService : IModelProcessingService
+	public sealed class ModelProcessingService : IModelProcessingService
 	{
 		/// <summary>
 		/// The model processing mappings.
 		/// </summary>
-		readonly private Dictionary<Type, Delegate> _modelProcessingMappings = [];
+		private readonly Dictionary<Type, Delegate> _modelProcessingMappings = [];
 
 		/// <summary>
 		/// Adds the model processor for the type.

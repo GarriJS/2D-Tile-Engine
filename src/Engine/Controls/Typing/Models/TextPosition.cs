@@ -8,11 +8,11 @@
 		/// <summary>
 		/// Gets or sets the index.
 		/// </summary>
-		required public int Index { get; set; }
+		public required int Index { get; set; }
 
 		/// <summary>
 		/// Gets or sets the line.
 		/// </summary>
-		required public int Line { get; set; }
+		public required int Line { get; set; }
 	}
 }

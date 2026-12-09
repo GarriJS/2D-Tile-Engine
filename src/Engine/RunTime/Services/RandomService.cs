@@ -6,12 +6,12 @@ namespace Engine.RunTime.Services
 	/// <summary>
 	/// Represents a random service.
 	/// </summary>
-	sealed public class RandomService : IRandomService
+	public sealed class RandomService : IRandomService
 	{
 		/// <summary>
 		/// The random generator.
 		/// </summary>
-		readonly private Random _random = new();
+		private readonly Random _random = new();
 
 		/// <summary>
 		/// Gets a random int.

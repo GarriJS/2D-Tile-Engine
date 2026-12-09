@@ -15,10 +15,10 @@ namespace Engine.Core.Textures.Services
 	/// </remarks>
 	/// <param name="graphicsDeviceService">The graphics device service.</param>
 	/// <param name="loadingInstructionsService">The loading instructions service.</param>
-	sealed public class TextureService(IGraphicsDeviceService graphicsDeviceService, ILoadingInstructionsService loadingInstructionsService) : ITextureService
+	public sealed class TextureService(IGraphicsDeviceService graphicsDeviceService, ILoadingInstructionsService loadingInstructionsService) : ITextureService
 	{
-		readonly private IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
-		readonly private ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
+		private readonly IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
+		private readonly ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
 
 		/// <summary>
 		/// Gets the debug texture.

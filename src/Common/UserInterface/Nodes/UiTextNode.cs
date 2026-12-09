@@ -7,7 +7,7 @@ namespace Common.UserInterface.Nodes
 	/// <summary>
 	/// A piece of text. Lines are separated by new line characters.
 	/// </summary>
-	sealed public class UiTextNode : UiNode
+	public sealed class UiTextNode : UiNode
 	{
 		private string _text = string.Empty;
 
@@ -26,7 +26,7 @@ namespace Common.UserInterface.Nodes
 		/// </summary>
 		public Color TextColor { get; init; }
 
-		override protected UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer)
+		protected override UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer)
 		{
 			var size = textMeasurer.Measure(this.FontName, this.Text);
 

@@ -16,11 +16,11 @@ namespace Engine.Graphics.Services
 	/// <param name="positionService">The position service.</param>
 	/// <param name="animationService">The animation service.</param>
 	/// <param name="imageService">The image service.</param>
-	sealed public class IndependentGraphicService(IPositionService positionService, IAnimationService animationService, IImageService imageService) : IIndependentGraphicService
+	public sealed class IndependentGraphicService(IPositionService positionService, IAnimationService animationService, IImageService imageService) : IIndependentGraphicService
 	{
-		readonly private IPositionService _positionService = positionService;
-		readonly private IAnimationService _animationService = animationService;
-		readonly private IImageService _imageService = imageService;
+		private readonly IPositionService _positionService = positionService;
+		private readonly IAnimationService _animationService = animationService;
+		private readonly IImageService _imageService = imageService;
 
 		/// <summary>
 		/// Gets the independent graphic from the image.

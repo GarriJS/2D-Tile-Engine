@@ -11,12 +11,12 @@ namespace Engine.Graphics.Models
 	/// <summary>
 	/// Represents a simple image.
 	/// </summary>
-	sealed public class SimpleImage : IAmAImage
+	public sealed class SimpleImage : IAmAImage
 	{
 		/// <summary>
 		/// Gets or sets the texture name.
 		/// </summary>
-		required public string TextureName { get; set; }
+		public required string TextureName { get; set; }
 
 		/// <summary>
 		/// Gets the dimensions.
@@ -26,12 +26,12 @@ namespace Engine.Graphics.Models
 		/// <summary>
 		/// Gets or sets the texture.
 		/// </summary>
-		required public Texture2D Texture { get; set; }
+		public required Texture2D Texture { get; set; }
 
 		/// <summary>
 		/// Gets or sets the texture region.
 		/// </summary>
-		required public TextureRegion TextureRegion { get; set; }
+		public required TextureRegion TextureRegion { get; set; }
 
 		/// <summary>
 		/// Sets the draw dimensions.

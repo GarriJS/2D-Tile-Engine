@@ -10,7 +10,7 @@ namespace Engine.Physics.Models
 	/// <summary>
 	/// Represents a offset area.
 	/// </summary>
-	sealed public class OffsetArea : SimpleArea, ICanBeSerialized<OffsetAreaModel>
+	public sealed class OffsetArea : SimpleArea, ICanBeSerialized<OffsetAreaModel>
 	{
 		/// <summary>
 		/// Gets the offset position.
@@ -27,24 +27,24 @@ namespace Engine.Physics.Models
 		/// <summary>
 		/// Gets or sets the vertical offset.
 		/// </summary>
-		required public float VerticalOffset { get; set; }
+		public required float VerticalOffset { get; set; }
 
 		/// <summary>
 		/// Gets or sets the horizontal offset.
 		/// </summary>
-		required public float HorizontalOffset { get; set; }
+		public required float HorizontalOffset { get; set; }
 
 		/// <summary>
 		/// The area to a rectangle.
 		/// </summary>
-		override public Rectangle ToRectangle { get => new() { X = (int)(this.Position.X + this.HorizontalOffset), Y = (int)(this.Position.Y + this.VerticalOffset), Width = (int)this.Width, Height = (int)this.Height }; }
+		public override Rectangle ToRectangle { get => new() { X = (int)(this.Position.X + this.HorizontalOffset), Y = (int)(this.Position.Y + this.VerticalOffset), Width = (int)this.Width, Height = (int)this.Height }; }
 
 		/// <summary>
 		/// Determines if a the area contains the coordinate.
 		/// </summary>
 		/// <param name="coordinate">The coordinate.</param>
 		/// <returns>A value indicating whether the area contains the coordinate.</returns>
-		override public bool Contains(Vector2 coordinate)
+		public override bool Contains(Vector2 coordinate)
 		{
 			var result = this.Position.X + HorizontalOffset <= coordinate.X &&
 						 this.Position.X + HorizontalOffset + Width >= coordinate.X &&
@@ -61,7 +61,7 @@ namespace Engine.Physics.Models
 		/// <param name="drawContext">The draw context.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		override public void Draw(GameTime gameTime, DrawContext drawContext, Color color, Vector2 offset = default)
+		public override void Draw(GameTime gameTime, DrawContext drawContext, Color color, Vector2 offset = default)
 		{
 			var thisRectangle = new Rectangle
 			{
@@ -81,7 +81,7 @@ namespace Engine.Physics.Models
 		/// Converts the object to a serialization model.
 		/// </summary>
 		/// <returns>The serialization model.</returns>
-		override public OffsetAreaModel ToModel()
+		public override OffsetAreaModel ToModel()
 		{
 			var positionModel = Position.ToModel();
 			var result = new OffsetAreaModel

@@ -8,7 +8,7 @@ namespace Engine.Physics.Services
 	/// <summary>
 	/// Represents a position service.
 	/// </summary>
-	sealed public class PositionService : IPositionService
+	public sealed class PositionService : IPositionService
 	{
 		/// <summary>
 		/// Gets the position from the model.
