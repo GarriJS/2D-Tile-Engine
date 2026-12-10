@@ -1,4 +1,4 @@
-using BaseContent.BaseContentConstants.Fonts;
+﻿using BaseContent.BaseContentConstants.Fonts;
 using BaseContent.BaseContentConstants.Images;
 using Common.UserInterface.Enums;
 using Common.UserInterface.Layout;
@@ -84,16 +84,14 @@ namespace LevelEditor.UserInterface
 		/// <param name="clickEventName">The click event name.</param>
 		/// <param name="width">The button width.</param>
 		/// <param name="height">The button height.</param>
-		/// <param name="margin">The margin.</param>
 		/// <returns>The node model.</returns>
-		static internal ButtonNodeModel TextButton(string id, string caption, string clickEventName, int width, int height, UiEdges margin = default)
+		static internal ButtonNodeModel TextButton(string id, string caption, string clickEventName, int width, int height)
 		{
 			return new ButtonNodeModel
 			{
 				Id = id,
 				Width = UiLength.Pixels(width),
 				Height = UiLength.Pixels(height),
-				Margin = margin,
 				Justify = UiJustify.Center,
 				Align = UiAlign.Center,
 				ClickAnimation = ClickAnimation(
@@ -105,13 +103,68 @@ namespace LevelEditor.UserInterface
 		}
 
 		/// <summary>
-		/// Creates a row with the panel background.
+		/// The distance kept between a panel and the edge of the screen.
+		/// </summary>
+		internal const float ScreenMargin = 12;
+
+		/// <summary>
+		/// The thickness of the dark border around a panel.
+		/// </summary>
+		private const float FrameThickness = 3;
+
+		/// <summary>
+		/// Creates a column or row on the panel background, without any placement.
+		/// </summary>
+		/// <param name="id">The node id.</param>
+		/// <param name="direction">The stacking direction.</param>
+		/// <param name="gap">The gap between children.</param>
+		/// <param name="padding">The padding.</param>
+		/// <param name="children">The children.</param>
+		/// <returns>The node model.</returns>
+		static internal PanelNodeModel Card(string id, UiDirection direction, float gap, UiEdges padding, params UiNodeModel[] children)
+		{
+			return new PanelNodeModel
+			{
+				Id = id,
+				Direction = direction,
+				Gap = gap,
+				Padding = padding,
+				Align = UiAlign.Stretch,
+				Background = PalletImage(PalletColors.Hex_C7CFDD),
+				Children = children
+			};
+		}
+
+		/// <summary>
+		/// Surrounds the content with a dark border and places it against the screen.
+		/// </summary>
+		/// <param name="id">The id of the whole panel.</param>
+		/// <param name="anchor">The screen edge or corner.</param>
+		/// <param name="content">The content.</param>
+		/// <returns>The node model.</returns>
+		static internal PanelNodeModel Frame(string id, UiAnchor anchor, PanelNodeModel content)
+		{
+			return new PanelNodeModel
+			{
+				Id = id,
+				Anchor = anchor,
+				Margin = new UiEdges(ScreenMargin, ScreenMargin, ScreenMargin, ScreenMargin),
+				Padding = new UiEdges(FrameThickness, FrameThickness, FrameThickness, FrameThickness),
+				Align = UiAlign.Stretch,
+				Background = PalletImage(PalletColors.Hex_1C121C),
+				Children = [content]
+			};
+		}
+
+		/// <summary>
+		/// Creates a row whose children are centered across it.
 		/// </summary>
 		/// <param name="id">The node id.</param>
 		/// <param name="justify">Where the children sit along the row.</param>
+		/// <param name="gap">The gap between children.</param>
 		/// <param name="children">The children.</param>
 		/// <returns>The node model.</returns>
-		static internal PanelNodeModel PanelRow(string id, UiJustify justify, params UiNodeModel[] children)
+		static internal PanelNodeModel Row(string id, UiJustify justify, float gap, params UiNodeModel[] children)
 		{
 			return new PanelNodeModel
 			{
@@ -119,13 +172,13 @@ namespace LevelEditor.UserInterface
 				Direction = UiDirection.Row,
 				Justify = justify,
 				Align = UiAlign.Center,
-				Background = PalletImage(PalletColors.Hex_C7CFDD),
+				Gap = gap,
 				Children = children
 			};
 		}
 
 		/// <summary>
-		/// Creates a menu row holding a label followed by a button.
+		/// Creates a menu row holding a label with a button at the far end, so the buttons of a menu line up.
 		/// </summary>
 		/// <param name="id">The node id.</param>
 		/// <param name="labelId">The label id.</param>
@@ -134,11 +187,7 @@ namespace LevelEditor.UserInterface
 		/// <returns>The node model.</returns>
 		static internal PanelNodeModel LabeledButtonRow(string id, string labelId, string labelText, ButtonNodeModel button)
 		{
-			var label = Label(labelId, labelText, new UiEdges(10, 0, 5, 0));
-			var row = PanelRow(id, UiJustify.Start, label, button);
-			row.Margin = new UiEdges(0, 20, 0, 0);
-
-			return row;
+			return Row(id, UiJustify.SpaceBetween, 24, Label(labelId, labelText), button);
 		}
 
 		static private TriggeredAnimationModel ClickAnimation(ImageBaseModel unpressed, ImageBaseModel pressed)

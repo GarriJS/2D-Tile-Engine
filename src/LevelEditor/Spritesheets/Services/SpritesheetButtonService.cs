@@ -134,22 +134,25 @@ namespace LevelEditor.Spritesheets.Services
 			var spritesheetButtons = this.GetUiButtonsForSpritesheet(spritesheetName, new Point(32, 32));
 			var flattenedButtons = spritesheetButtons?.SelectMany(row => row).Where(e => e is not null).ToArray();
 
-			return new PanelNodeModel
+			var buttons = new PanelNodeModel
 			{
-				Id = SpritesheetPanelName,
-				Anchor = UiAnchor.BottomRight,
-				Margin = new UiEdges(10, 10, 10, 80),
-				MaxWidth = 340,
-				MaxHeight = 400,
-				Background = LevelEditorUiFactory.PalletImage(PalletColorAdditions.Hex_404040_Transparent),
+				Id = "Spritesheet Buttons",
 				Direction = UiDirection.Row,
 				Wrap = true,
 				Scrollable = true,
-				Gap = 4,
-				Padding = new UiEdges(15, 15, 15, 15),
+				Gap = 6,
 				Justify = UiJustify.Center,
 				Children = flattenedButtons
 			};
+			var card = LevelEditorUiFactory.Card("Spritesheet Buttons Card", UiDirection.Column, 0, new UiEdges(14, 14, 14, 14), buttons);
+			var frame = LevelEditorUiFactory.Frame(SpritesheetPanelName, UiAnchor.BottomRight, card);
+
+			// Above the tile grid toggle, which sits in the same corner.
+			frame.Margin = new UiEdges(LevelEditorUiFactory.ScreenMargin, LevelEditorUiFactory.ScreenMargin, LevelEditorUiFactory.ScreenMargin, 110);
+			frame.MaxWidth = 340;
+			frame.MaxHeight = 400;
+
+			return frame;
 		}
 
 		/// <summary>

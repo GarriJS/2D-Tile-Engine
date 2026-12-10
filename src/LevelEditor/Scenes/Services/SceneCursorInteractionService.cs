@@ -200,13 +200,12 @@ namespace LevelEditor.Scenes.Services
         /// <param name="name">The text to start the name input with.</param>
         private void OpenSaveSceneModal(string title, string name)
         {
-            var titleLabel = LevelEditorUiFactory.Label("Save Scene Modal Element", title, new UiEdges(10, 5, 10, 5));
-            titleLabel.Background = LevelEditorUiFactory.PalletImage(PalletColors.Hex_1C121C);
+            var titleLabel = LevelEditorUiFactory.Label("Save Scene Modal Element", title);
+            var titleRow = LevelEditorUiFactory.Row("Save Scene Modal Title Row", UiJustify.Center, 0, titleLabel);
 
             var nameInput = new TextInputNodeModel
             {
                 Id = SaveSceneInputName,
-                Margin = new UiEdges(10, 0, 10, 0),
                 Text = name,
                 MaxCharacters = 15,
                 FontName = FontNames.MonoBold,
@@ -214,32 +213,28 @@ namespace LevelEditor.Scenes.Services
                 Background = LevelEditorUiFactory.PalletImage(PalletColors.Hex_1C121C),
                 ActiveBackground = LevelEditorUiFactory.PalletImage(PalletColors.Hex_1E6F50)
             };
-
-            var buttons = new PanelNodeModel
+            var inputRow = new PanelNodeModel
             {
-                Id = "Save Scene Modal Buttons Row",
+                Id = "Save Scene Modal Input Row",
                 Direction = UiDirection.Row,
-                Justify = UiJustify.SpaceBetween,
+                Padding = new UiEdges(8, 6, 8, 6),
                 Align = UiAlign.Center,
-                Children =
-                [
-                    LevelEditorUiFactory.TextButton("Save Scene Back Button", "Back", UiEventName.CloseSaveSceneModalClick, 100, 50),
-                    LevelEditorUiFactory.TextButton("Save Scene Confirm Button", "Confirm", UiEventName.SaveSceneClick, 100, 50)
-                ]
+                Background = LevelEditorUiFactory.PalletImage(PalletColors.Hex_1C121C),
+                Children = [nameInput]
             };
+            nameInput.Background = null;
 
-            var saveSceneModalModel = new PanelNodeModel
-            {
-                Id = SaveSceneModalName,
-                Anchor = UiAnchor.Center,
-                Direction = UiDirection.Column,
-                Justify = UiJustify.SpaceBetween,
-                Align = UiAlign.Stretch,
-                Gap = 15,
-                Padding = new UiEdges(15, 15, 15, 15),
-                Background = LevelEditorUiFactory.PalletImage(PalletColors.Hex_C7CFDD, TextureRegionType.Tile),
-                Children = [titleLabel, nameInput, buttons]
-            };
+            var buttons = LevelEditorUiFactory.Row(
+                "Save Scene Modal Buttons Row",
+                UiJustify.SpaceBetween,
+                20,
+                LevelEditorUiFactory.TextButton("Save Scene Back Button", "Back", UiEventName.CloseSaveSceneModalClick, 120, 48),
+                LevelEditorUiFactory.TextButton("Save Scene Confirm Button", "Confirm", UiEventName.SaveSceneClick, 120, 48));
+
+            var saveSceneModalModel = LevelEditorUiFactory.Frame(
+                SaveSceneModalName,
+                UiAnchor.Center,
+                LevelEditorUiFactory.Card("Save Scene Modal Card", UiDirection.Column, 16, new UiEdges(20, 18, 20, 18), titleRow, inputRow, buttons));
             _ = this._uiService.ShowModal(saveSceneModalModel);
         }
     }

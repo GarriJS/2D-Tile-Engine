@@ -1,0 +1,129 @@
+# Code style guide
+
+Conventions observed in this codebase (C#, .NET 8, MonoGame). Match them when adding or modifying code.
+## Solution layout (`src/`)
+
+- `Engine` – core engine (controls, graphics, physics, runtime, disk models, initialization).
+- `Common` – shared game-level features built on Engine (cursors, tiling, user interface).
+- `BaseContent` – content/assets and content exporters.
+- `LevelEditor` – the level editor application.
+- `EngineTests`, `CommonTests` – xUnit tests.
+
+Folders are organized by feature, then by kind: `Feature/Models`, `Feature/Services`, `Feature/Services/Contracts`, `Feature/Enums`, `Feature/Constants`. Namespaces match the folder path exactly (`Common.Tiling.Services.Contracts`).
+
+## Files
+
+- One top-level type per file, file named after the type.
+- UTF-8 **with BOM** and **CRLF** line endings (see `.gitattributes`). Preserve this when editing; don't normalize.
+- **Tabs** for indentation.
+- Block-scoped namespaces (`namespace X { ... }`), not file-scoped. Everything inside is indented one level.
+- `using` directives go above the namespace, sorted alphabetically with `System` namespaces last (after `Microsoft.*`). `using static` goes last. Test projects use implicit usings.
+- Allman braces (opening brace on its own line).
+
+## Modifier order
+
+Use the standard C# order: **access modifier first**, then the other modifiers.
+
+```csharp
+public sealed class Foo
+public static class Foo
+public abstract class Foo
+private readonly IFooService _fooService;
+public required int Row { get; set; }
+private static int Helper()
+internal static ...
+```
+
+## Types
+
+- Classes are `sealed` unless designed for inheritance.
+- Services use **primary constructors** and an interface in a `Contracts` subfolder (`IFooService` in `Services/Contracts/`, `FooService` in `Services/`).
+- Contract interfaces for lifecycle compose small marker interfaces: `IDoConfiguration`, `ILoadContent`, `IPostLoadInitialize`.
+- Models use `public required` properties with `{ get; set; }` and are built with object initializers.
+- Disk (serialization) models live in `DiskModels/` and end in `Model`. Live objects expose `ToModel()`; services expose `GetXFromModel(model)`.
+- Enums: explicit values (`Start = 0`), a `[JsonConverter(typeof(JsonStringEnumConverter<T>))]` attribute when serialized.
+- Collection expressions (`[]`) for initialization.
+
+## Dependency fields
+
+Fields that hold injected dependencies form **one contiguous block with no blank lines** between them, directly under the class brace, assigned from the primary-constructor parameter:
+
+```csharp
+public sealed class TileService(ICursorService cursorService, IAreaService areaService) : ITileService
+{
+	private readonly ICursorService _cursorService = cursorService;
+	private readonly IAreaService _areaService = areaService;
+```
+
+## Naming
+
+- Private fields: `_camelCase`. Properties, methods, types: `PascalCase`. Locals and parameters: `camelCase`.
+- Constants: `PascalCase` for private `const` (`ScrollNotchPixels`); `UPPER_SNAKE_CASE` for public static constant properties (`TileConstants.TILE_SIZE`, a `public static ... { get; }`).
+- Interfaces: `I` prefix; "capability" interfaces use `IAm...` / `IHave...` / `ICan...` / `IDo...` (`IAmSubDrawable`, `ICanBeSerialized`).
+- **Anything that holds a service ends in `Service`**: `fontService`, `_fontService`, never `font` or `fontSvc`. This applies to locals, parameters, and fields, including composition roots (`ServiceExporter`, initializers).
+- Descriptive, full-word names. Avoid abbreviations except established ones (`Ui`, `FPS`).
+- Tests: `Subject_Behavior_Condition` method names (`Column_StacksChildren_WithPaddingMarginAndGap`), `[Fact]` / `[Theory]` + `[InlineData]`.
+
+## `this.`
+
+Always qualify instance members with `this.` (fields, properties, methods): `this._cursorService`, `this.GetLocalTileCoordinates(...)`.
+
+## Comments and docs
+
+- Every type and member (including private fields, properties, and interface members) gets an XML doc comment, with `<summary>`, `<param>` for each parameter, and `<returns>`. Primary-constructor parameters are documented on the class.
+- Summary phrasing: properties `Gets or sets the ...` / `Gets the ...`; methods start with a verb (`Gets`, `Sets`, `Loads`, `Determines if`); booleans return `A value indicating whether ...`; types `Represents a ...`.
+- Inline `//` comments are sparse and explain why. Existing markers: `//TODO ...`, `//LOGGING` (placeholder where logging would go).
+- No `#region`.
+
+## Control flow and expressions
+
+- **Constant on the left for boolean comparisons**: `if (false == x)`, `if (true == dict.TryGetValue(...))`, `var result = true == this.List?.Contains(key);`. Used pervasively; follow it for new `bool` checks. Null checks use `is null` / `is not null`.
+- Single-statement `if`/`foreach` bodies are **not braced** and sit on the next line, indented. Multi-line conditions wrap with each `&&`/`||` operand on its own line, parenthesized, aligned under the first.
+- See "Returns, jumps and function calls" below for `return`/`continue`/`break` and call-placement rules.
+- `var` for locals. Use `out var`, pattern matching (`is X x`), `switch` expressions, `_ =` for discarded results, `ArgumentNullException.ThrowIfNull`.
+- Object initializers put each property on its own line, even for small ones (`new Vector2 { X = ..., Y = ... }`). Trailing commas are inconsistent; either is acceptable.
+- LINQ method syntax with single-letter lambda parameter `e` (`.Any(e => e.Subject == key)`), chained calls aligned.
+
+## Returns, jumps and function calls
+
+`return`, `continue` and `break` are treated alike: each stands on its own, set apart by a blank line.
+
+Never resolve a function call inside a `return` statement or inside an object creation. Resolve it into a local variable first, then use the variable.
+
+- **Returns:** `return` only returns a variable, literal, or other value that needs no call. Not `return this.GetFoo();` or `return a.Bar(b);`.
+- **Object creation:** object initializers, constructor arguments and collection expressions use variables, not function calls, for their values.
+- **A `return`, `continue` or `break` is always separated from the other logic in the method by a blank line.** The only exception is when it is the sole statement in the method or block (including the body of an `if`, such as `if (x is null)` followed by `continue;`).
+
+```csharp
+// Wrong
+return this._graphicService.GetGraphicFromModel(tileModel.Graphic);
+
+var tile = new Tile
+{
+	Graphic = this._graphicService.GetGraphicFromModel(tileModel.Graphic),
+};
+
+// Right
+var graphic = this._graphicService.GetGraphicFromModel(tileModel.Graphic);
+var tile = new Tile
+{
+	Graphic = graphic,
+};
+
+return tile;
+```
+
+Compute into a local (named `result` when it is the method's value), then `return result;`.
+
+## Blank lines
+
+- Blank line between members, and between logical steps within a method.
+- No blank line between consecutive dependency fields (see above).
+
+## Composition roots
+
+`ServiceExporter` / `ServiceInitializer` resolve earlier-layer services with `GetRequiredService<T>()` into `xService` locals, construct new services in dependency order, and return the registration array. Registration order determines configuration and content-loading order.
+
+## Tests
+
+xUnit in `EngineTests` / `CommonTests`, mirroring the source folder structure. Shared helpers live in a `...TestHelpers` static class imported with `using static`. Use arrange / act / assert separated by blank lines.
