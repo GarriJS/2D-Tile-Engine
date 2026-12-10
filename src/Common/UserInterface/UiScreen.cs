@@ -12,10 +12,10 @@ namespace Common.UserInterface
 	/// <summary>
 	/// The top of the user interface: anchored panels, with modals above them.
 	/// </summary>
-	sealed public class UiScreen
+	public sealed class UiScreen
 	{
-		readonly private List<UiNode> _panels = [];
-		readonly private List<UiNode> _modals = [];
+		private readonly List<UiNode> _panels = [];
+		private readonly List<UiNode> _modals = [];
 		private bool _isDirty = true;
 
 		/// <summary>
@@ -68,9 +68,11 @@ namespace Common.UserInterface
 		/// </summary>
 		public UiNode Find(string id)
 		{
-			return this._modals.Concat(this._panels)
-							   .Select(e => e.Find(id))
-							   .FirstOrDefault(e => e is not null);
+			var result = this._modals.Concat(this._panels)
+									 .Select(e => e.Find(id))
+									 .FirstOrDefault(e => e is not null);
+
+			return result;
 		}
 
 		/// <summary>
@@ -116,7 +118,11 @@ namespace Common.UserInterface
 		public UiNode HitTest(Vector2 point)
 		{
 			if (true == this.HasModal)
-				return this._modals[^1].HitTest(point);
+			{
+				var modalHit = this._modals[^1].HitTest(point);
+
+				return modalHit;
+			}
 
 			for (var i = this._panels.Count - 1; i >= 0; i--)
 			{
@@ -132,7 +138,12 @@ namespace Common.UserInterface
 		/// <summary>
 		/// Whether the user interface claims the pointer, so that the world below should ignore it.
 		/// </summary>
-		public bool ClaimsPointer(Vector2 point) => this.HasModal || (this.HitTest(point) is not null);
+		public bool ClaimsPointer(Vector2 point)
+		{
+			var result = this.HasModal || (this.HitTest(point) is not null);
+
+			return result;
+		}
 
 		/// <summary>
 		/// Scrolls the innermost panel under the point which can still move that way.
@@ -166,7 +177,11 @@ namespace Common.UserInterface
 			if (y + tooltipSize.Height > this.Size.Height)
 				y = pointer.Y - distance - tooltipSize.Height;
 
-			return new UiRect(Math.Max(0, x), Math.Max(0, y), tooltipSize.Width, tooltipSize.Height);
+			var left = Math.Max(0, x);
+			var top = Math.Max(0, y);
+			var result = new UiRect(left, top, tooltipSize.Width, tooltipSize.Height);
+
+			return result;
 		}
 
 		private void AddTo(List<UiNode> list, UiNode node)

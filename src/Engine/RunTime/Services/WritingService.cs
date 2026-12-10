@@ -13,10 +13,10 @@ namespace Engine.RunTime.Services
 	/// </remarks>
 	/// <param name="drawingService">The drawing service.</param>
 	/// <param name="fontService">The font service.</param>
-	sealed public class WritingService(IDrawingService drawingService, IFontService fontService) : IWritingService
+	public sealed class WritingService(IDrawingService drawingService, IFontService fontService) : IWritingService
 	{
-		readonly private IDrawingService _drawingService = drawingService;
-		readonly private IFontService _fontService = fontService;
+		private readonly IDrawingService _drawingService = drawingService;
+		private readonly IFontService _fontService = fontService;
 
 		/// <summary>
 		/// Gets the spritebatch.

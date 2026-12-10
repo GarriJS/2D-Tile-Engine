@@ -23,12 +23,14 @@ namespace Engine.DiskModels.Drawing
 		[JsonPropertyName("frames")]
 		public ImageBaseModel[] Frames { get; set; }
 
-		override public SubArea GetDimensions()
+		public override SubArea GetDimensions()
 		{
-			return this.Frames.FirstOrDefault()?.GetDimensions();
+			var dimensions = this.Frames.FirstOrDefault()?.GetDimensions();
+
+			return dimensions;
 		}
 
-		override public void SetDrawDimensions(SubAreaModel dimensions)
+		public override void SetDrawDimensions(SubAreaModel dimensions)
 		{
 			foreach (var frame in this.Frames ?? [])
 			{
@@ -42,9 +44,11 @@ namespace Engine.DiskModels.Drawing
 			}
 		}
 
-		override public bool Equals(object obj)
+		public override bool Equals(object obj)
 		{ 
-			return base.Equals(obj);
+			var result = base.Equals(obj);
+
+			return result;
 		}
 	}
 }

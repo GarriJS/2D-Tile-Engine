@@ -9,37 +9,37 @@ namespace Engine.Controls.Typing.Models
 	/// <summary>
 	/// Represents a text cursor.
 	/// </summary>
-	sealed public class TextCursor : IAmSubDrawable, IHaveASubArea
+	public sealed class TextCursor : IAmSubDrawable, IHaveASubArea
 	{
 		/// <summary>
 		/// Get or sets a value indicating whether the text cursor should blink.
 		/// </summary>
-		required public bool Blink { get; set; }
+		public required bool Blink { get; set; }
 
 		/// <summary>
 		/// Gets or sets a value indicating whether the text cursor is visible.
 		/// </summary>
-		required public bool IsVisible { get; set; }
+		public required bool IsVisible { get; set; }
 
 		/// <summary>
 		/// Gets or sets the current blink time in milliseconds.
 		/// </summary>
-		required public double ElaspedFrameDuration { get; set; }
+		public required double ElaspedFrameDuration { get; set; }
 
 		/// <summary>
 		/// Gets or sets the color.
 		/// </summary>
-		required public Color Color { get; set; }
+		public required Color Color { get; set; }
 
 		/// <summary>
 		/// Gets or sets the position.
 		/// </summary>
-		required public TextPosition Position { get; set; }
+		public required TextPosition Position { get; set; }
 
 		/// <summary>
 		/// Gets or sets the area.
 		/// </summary>
-		required public SubArea SubArea { get; set; }
+		public required SubArea SubArea { get; set; }
 
 		/// <summary>
 		/// Draws the sub drawable.
@@ -57,7 +57,7 @@ namespace Engine.Controls.Typing.Models
 
 				if (this.ElaspedFrameDuration >= 500) // blink time is always 1/2 a second
 				{
-					this.IsVisible = !this.IsVisible;
+					this.IsVisible = false == this.IsVisible;
 					this.ElaspedFrameDuration = 0;
 				}
 			}

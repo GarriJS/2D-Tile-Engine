@@ -7,9 +7,9 @@ namespace Engine.Controls.Models
 	/// <summary>
 	/// Represents a control context.
 	/// </summary>
-	abstract public class ControlContext
+	public abstract class ControlContext
 	{
-		readonly protected GameServiceContainer _gameServices;
+		protected readonly GameServiceContainer _gameServices;
 
 		/// <summary>
 		/// Gets or sets the control context components.
@@ -29,7 +29,7 @@ namespace Engine.Controls.Models
 		/// <summary>
 		/// Initializes the control context.
 		/// </summary>
-		abstract public void Initialize();
+		public abstract void Initialize();
 
 		/// <summary>
 		/// Processes the control state.
@@ -37,6 +37,6 @@ namespace Engine.Controls.Models
 		/// <param name="gameTime">The game time.</param>
 		/// <param name="controlState">The control state.</param>
 		/// <param name="priorControlState">The prior control state.</param>
-		abstract public void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState);
+		public abstract void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState);
 	}
 }

@@ -7,7 +7,7 @@ namespace Engine.Core.State
 	/// <summary>
 	/// Represents a game state service.
 	/// </summary>
-	sealed public class GameStateService : IGameStateService
+	public sealed class GameStateService : IGameStateService
 	{
 		/// <summary>
 		/// Gets or sets a value describing whether the engine should launch in debug mode.
@@ -17,12 +17,12 @@ namespace Engine.Core.State
 		/// <summary>
 		/// The game state flags.
 		/// </summary>
-		readonly private Dictionary<string, bool> _gameStateFlags = new(StringComparer.OrdinalIgnoreCase);
+		private readonly Dictionary<string, bool> _gameStateFlags = new(StringComparer.OrdinalIgnoreCase);
 
 		/// <summary>
 		/// The flag listeners.
 		/// </summary>
-		readonly private Dictionary<string, List<Action<bool>>> _flagListeners = [];
+		private readonly Dictionary<string, List<Action<bool>>> _flagListeners = [];
 
 		/// <summary>
 		/// Creates the game state flag.

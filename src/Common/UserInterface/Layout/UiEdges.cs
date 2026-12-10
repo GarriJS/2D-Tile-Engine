@@ -12,6 +12,6 @@
 		/// <summary>
 		/// Creates edges with the same value on every side.
 		/// </summary>
-		static public UiEdges All(float value) => new(value, value, value, value);
+		public static UiEdges All(float value) => new(value, value, value, value);
 	}
 }

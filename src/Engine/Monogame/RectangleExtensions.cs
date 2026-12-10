@@ -6,14 +6,14 @@ namespace Engine.Monogame
 	/// <summary>
 	/// Provides extensions to the Monogame rectangle.
 	/// </summary>
-	static public class RectangleExtensions
+	public static class RectangleExtensions
 	{
 		/// <summary>
 		/// Returns four rectangles representing the edges of the rectangle.
 		/// </summary>
 		/// <param name="rect">The initial rectangle.</param>
 		/// <param name="thickness">The thickness of the edge rectangles.</param>
-		static public IEnumerable<Rectangle> GetEdgeRectangles(this Rectangle rect, int thickness)
+		public static IEnumerable<Rectangle> GetEdgeRectangles(this Rectangle rect, int thickness)
 		{
 			yield return new Rectangle(rect.X, rect.Y, rect.Width, thickness); // Top
 			yield return new Rectangle(rect.X, rect.Bottom - thickness, rect.Width, thickness); // Bottom

@@ -18,14 +18,14 @@ namespace LevelEditor.Core.Initialization
 	/// <summary>
 	/// Represents a level editor initializer.
 	/// </summary>
-	static public class LevelEditorInitializer
+	public static class LevelEditorInitializer
 	{
 		/// <summary>
 		/// Gets the function providers. 
 		/// </summary>
 		/// <param name="gameServices">The game service.</param>
 		/// <returns>The function providers.</returns>
-		static public Dictionary<string, Delegate> GetFunctionProviders(GameServiceContainer gameServices)
+		public static Dictionary<string, Delegate> GetFunctionProviders(GameServiceContainer gameServices)
 		{
 			var result = new Dictionary<string, Delegate>();
 
@@ -43,7 +43,7 @@ namespace LevelEditor.Core.Initialization
 		/// </summary>
 		/// <param name="gameService">The game service.</param>
 		/// <returns>A dictionary of the cursor updaters.</returns>
-		static public Dictionary<string, Action<Cursor, GameTime>> GetCursorUpdaters(GameServiceContainer gameService)
+		public static Dictionary<string, Action<Cursor, GameTime>> GetCursorUpdaters(GameServiceContainer gameService)
 		{
 			var spritesheetButtonService = gameService.GetService<ISpritesheetButtonService>();
 
@@ -60,7 +60,7 @@ namespace LevelEditor.Core.Initialization
 		/// </summary>
 		/// <param name="gameServices">The game services.</param>
 		/// <returns>A dictionary of the click event processors.</returns>
-		static public Dictionary<string, Action<UiNode>> GetClickEventProcessors(GameServiceContainer gameServices)
+		public static Dictionary<string, Action<UiNode>> GetClickEventProcessors(GameServiceContainer gameServices)
 		{
 			var spritesheetButtonService = gameServices.GetService<ISpritesheetButtonService>();
 			var sceneCursorInteractionService = gameServices.GetService<ISceneCursorInteractionService>();
@@ -69,13 +69,13 @@ namespace LevelEditor.Core.Initialization
 			{
 				[UiEventName.UnloadSceneClick] = sceneCursorInteractionService.ProcessUnloadSceneButtonClickEvent,
 				[UiEventName.CloseSaveSceneModalClick] = sceneCursorInteractionService.ProcessCloseSaveSceneModalClickEvent,
-                [UiEventName.SpritesheetButtonClick] = spritesheetButtonService.SpritesheetButtonClickEventProcessor,
+				[UiEventName.SpritesheetButtonClick] = spritesheetButtonService.SpritesheetButtonClickEventProcessor,
 				[UiEventName.CreateSceneClick] = sceneCursorInteractionService.PrcoessCreateSceneButtonClickEvent,
 				[UiEventName.OpenSaveSceneModalClick] = sceneCursorInteractionService.ProcessOpenSaveSceneModalClickEvent,
 				[UiEventName.ToggleTileGridClick] = sceneCursorInteractionService.ProcessToggleTileGridClickEvent,
 				[UiEventName.LoadSceneClick] = sceneCursorInteractionService.ProcessLoadSceneButtonClickEvent,
-                [UiEventName.SaveSceneClick] = sceneCursorInteractionService.ProcessSaveSceneButtonClickEvent
-            };
+				[UiEventName.SaveSceneClick] = sceneCursorInteractionService.ProcessSaveSceneButtonClickEvent
+			};
 
 			return dict;
 		}
@@ -85,7 +85,7 @@ namespace LevelEditor.Core.Initialization
 		/// </summary>
 		/// <param name="gameServices">The game services.</param>
 		/// <returns>The user interface models.</returns>
-		static public IList<object> GetInitialUiModels(GameServiceContainer gameServices)
+		public static IList<object> GetInitialUiModels(GameServiceContainer gameServices)
 		{
 			var sceneEditService = gameServices.GetService<ISceneEditService>();
 			var title = LevelEditorUiFactory.Frame(
@@ -113,7 +113,9 @@ namespace LevelEditor.Core.Initialization
 					LevelEditorUiFactory.LabeledButtonRow("Unload Level Row", "Unload Level Label", "Unload Level",
 						LevelEditorUiFactory.Button("Unload Level Button", DarkBlueButtonsManifest.UnpressedMinusButton, DarkBlueButtonsManifest.PressedMinusButton, UiEventName.UnloadSceneClick))));
 
-			return [title, sceneEditService.GetSavedLevelsPanelModel(), menu];
+			var savedLevelsPanel = sceneEditService.GetSavedLevelsPanelModel();
+
+			return [title, savedLevelsPanel, menu];
 		}
 	}
 }

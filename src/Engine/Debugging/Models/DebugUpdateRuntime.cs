@@ -8,17 +8,17 @@ namespace Engine.Debugging.Models
 	/// <summary>
 	/// Represents a debug draw runtime.
 	/// </summary>
-	sealed public class DebugUpdateRuntime : IAmUpdateable
+	public sealed class DebugUpdateRuntime : IAmUpdateable
 	{
 		/// <summary>
 		/// Gets or sets the update order.
 		/// </summary>
-		required public int UpdateOrder { get; set; }
+		public required int UpdateOrder { get; set; }
 
 		/// <summary>
 		/// Gets the run time collection.
 		/// </summary>
-		readonly public RunTimeCollection<IAmDebugUpdateable> RunTimeCollection = new()
+		public readonly RunTimeCollection<IAmDebugUpdateable> RunTimeCollection = new()
 		{
 			CurrentKey = null,
 			KeyFunction = updateable => updateable.UpdateOrder

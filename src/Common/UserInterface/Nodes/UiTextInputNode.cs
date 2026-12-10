@@ -9,7 +9,7 @@ namespace Common.UserInterface.Nodes
 	/// <summary>
 	/// A single line of editable text. Its size depends on the character limit, not on what has been typed.
 	/// </summary>
-	sealed public class UiTextInputNode : UiNode
+	public sealed class UiTextInputNode : UiNode
 	{
 		/// <summary>
 		/// Gets or sets the text.
@@ -51,11 +51,11 @@ namespace Common.UserInterface.Nodes
 		/// </summary>
 		public event Action<UiTextInputNode> Activated;
 
-		override public bool IsInteractive => true;
+		public override bool IsInteractive => true;
 
-		override protected void OnClick() => this.Activated?.Invoke(this);
+		protected override void OnClick() => this.Activated?.Invoke(this);
 
-		override protected UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer)
+		protected override UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer)
 		{
 			var widest = textMeasurer.Measure(this.FontName, "W");
 

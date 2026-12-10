@@ -8,12 +8,12 @@ namespace Common.UserInterface
 	/// <summary>
 	/// Serialization settings for user interface files.
 	/// </summary>
-	static public class UiSerialization
+	public static class UiSerialization
 	{
 		/// <summary>
 		/// Creates the options for reading and writing user interface files.
 		/// </summary>
-		static public JsonSerializerOptions CreateOptions(DiskModelTypeResolver diskModelTypeResolver)
+		public static JsonSerializerOptions CreateOptions(DiskModelTypeResolver diskModelTypeResolver)
 		{
 			return new JsonSerializerOptions
 			{

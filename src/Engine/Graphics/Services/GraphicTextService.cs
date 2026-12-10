@@ -19,9 +19,9 @@ namespace Engine.Graphics.Services
 	/// Initializes the graphic text service.
 	/// </remarks>
 	/// <param name="fontService">The font service.</param>
-	sealed public class GraphicTextService(IFontService fontService) : IGraphicTextService
+	public sealed class GraphicTextService(IFontService fontService) : IGraphicTextService
 	{
-		readonly private IFontService _fontService = fontService;
+		private readonly IFontService _fontService = fontService;
 
 		/// <summary>
 		/// Measures the string.
@@ -58,19 +58,19 @@ namespace Engine.Graphics.Services
 		/// <returns>The text line measurements.</returns>
 		public Vector2 MeasureTextLines(string fontName, IList<string> textLines)
 		{
-            var font = this._fontService.GetSpriteFont(fontName);
-            var result = this.MeasureTextLines(font, textLines);
+			var font = this._fontService.GetSpriteFont(fontName);
+			var result = this.MeasureTextLines(font, textLines);
 
-            return result;
-        }
+			return result;
+		}
 
-        /// <summary>
-        /// Measures the text lines.
-        /// </summary>
-        /// <param name="font">The font.</param>
-        /// <param name="textLines">The text lines.</param>
-        /// <returns>The text line measurements.</returns>
-        public Vector2 MeasureTextLines(SpriteFont font, IList<string> textLines)
+		/// <summary>
+		/// Measures the text lines.
+		/// </summary>
+		/// <param name="font">The font.</param>
+		/// <param name="textLines">The text lines.</param>
+		/// <returns>The text line measurements.</returns>
+		public Vector2 MeasureTextLines(SpriteFont font, IList<string> textLines)
 		{ 
 			var result = new Vector2(0, 0);
 
@@ -79,36 +79,36 @@ namespace Engine.Graphics.Services
 				var textLineMeasurement = this.MeasureString(font, textLine);
 				result.X = MathHelper.Max(result.X, textLineMeasurement.X);
 				result.Y += textLineMeasurement.Y;
-            }
+			}
 
 			return result;
 		}
 
-        /// <summary>
-        /// Gets the text line from the model.
-        /// </summary>
-        /// <param name="model">The model.</param>
-        /// <returns>The text line.</returns>
-        public TextLine GetTextLineFromModel(TextLineModel model)
-        {
-            if (model is null)
-                return null;
+		/// <summary>
+		/// Gets the text line from the model.
+		/// </summary>
+		/// <param name="model">The model.</param>
+		/// <returns>The text line.</returns>
+		public TextLine GetTextLineFromModel(TextLineModel model)
+		{
+			if (model is null)
+				return null;
 
-            var result = new TextLine
-            {
-                IsManualBreak = model.IsManualBreak,
-                Text = model.Text
-            };
+			var result = new TextLine
+			{
+				IsManualBreak = model.IsManualBreak,
+				Text = model.Text
+			};
 
-            return result;
-        }
+			return result;
+		}
 
-        /// <summary>
-        /// Gets the graphic text from the model.
-        /// </summary>
-        /// <param name="model">The model.</param>
-        /// <returns></returns>
-        public IAmGraphicText GetGraphicTextFromModel(GraphicalTextModel model)
+		/// <summary>
+		/// Gets the graphic text from the model.
+		/// </summary>
+		/// <param name="model">The model.</param>
+		/// <returns></returns>
+		public IAmGraphicText GetGraphicTextFromModel(GraphicalTextModel model)
 		{
 			var result = this.GetGraphicTextFromModel<IAmGraphicText>(model);
 
@@ -152,12 +152,12 @@ namespace Engine.Graphics.Services
 
 			var font = this._fontService.GetSpriteFont(model.FontName);
 			font ??= this._fontService.DebugSpriteFont;
-            var textLines = new List<TextLine>(model.TextLines.Length);
+			var textLines = new List<TextLine>(model.TextLines.Length);
 
-            for (int i = 0; i < model.TextLines.Length; i++)
-                textLines.Add(this.GetTextLineFromModel(model.TextLines[i]));
+			for (int i = 0; i < model.TextLines.Length; i++)
+				textLines.Add(this.GetTextLineFromModel(model.TextLines[i]));
 
-            var result = new SimpleText
+			var result = new SimpleText
 			{
 				MaxLineCharacterCount = model.MaxLineCharacterCount,
 				MaxLinesCount = model.MaxLinesCount,
@@ -183,12 +183,13 @@ namespace Engine.Graphics.Services
 
 			var font = this._fontService.GetSpriteFont(model.FontName);
 			font ??= this._fontService.DebugSpriteFont;
-            var textLines = new List<TextLine>(model.TextLines.Length);
+			var textLines = new List<TextLine>(model.TextLines.Length);
 
-            for (int i = 0; i < model.TextLines.Length; i++)
-                textLines.Add(this.GetTextLineFromModel(model.TextLines[i]));
+			for (int i = 0; i < model.TextLines.Length; i++)
+				textLines.Add(this.GetTextLineFromModel(model.TextLines[i]));
 
-            var result = new WritableText
+			var lastLineLength = textLines.LastOrDefault()?.Text.Length ?? 0;
+			var result = new WritableText
 			{
 				TextIsBeingEdited = false,
 				MaxLinesCount = model.MaxLinesCount,
@@ -216,9 +217,9 @@ namespace Engine.Graphics.Services
 					Color = Color.DarkSlateGray,
 					Position = new TextPosition
 					{
-						Index = textLines.LastOrDefault()?.Text.Length ?? 0,
+						Index = lastLineLength,
 						Line = textLines?.Count - 1 ?? 0
-                    },
+					},
 					SubArea = new SubArea
 					{
 						Width = 2,

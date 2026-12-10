@@ -19,15 +19,15 @@ namespace Engine.Controls.Services
 	/// </remarks>
 	/// <param name="jsonService">The json service.</param>
 	/// <param name="loadingInstructionsService">The loading instructions service.</param>
-	sealed public class ActionControlService(IJsonService jsonService, ILoadingInstructionsService loadingInstructionsService) : IActionControlServices
+	public sealed class ActionControlService(IJsonService jsonService, ILoadingInstructionsService loadingInstructionsService) : IActionControlServices
 	{
-		readonly private IJsonService _jsonService = jsonService;
-		readonly private ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
+		private readonly IJsonService _jsonService = jsonService;
+		private readonly ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
 
 		/// <summary>
 		/// Gets the controls file name.
 		/// </summary>
-		readonly private string _controlsFileName = "Controls";
+		private readonly string _controlsFileName = "Controls";
 
 		/// <summary>
 		/// Gets the action actionControlModels.

@@ -10,42 +10,42 @@ namespace Common.Controls.Cursors.Models
 	/// <summary>
 	/// Represents a cursor.
 	/// </summary>
-	sealed public class Cursor : IHaveAGraphic, IAmDrawable, IAmSubUpdateable
-    {
+	public sealed class Cursor : IHaveAGraphic, IAmDrawable, IAmSubUpdateable
+	{
 		/// <summary>
 		/// Gets or sets the draw layer.
 		/// </summary>
-		required public int DrawLayer { get; set; }
+		public required int DrawLayer { get; set; }
 
 		/// <summary>
 		/// Gets or sets the update order.
 		/// </summary>
-		required public int UpdateOrder { get; set; }
+		public required int UpdateOrder { get; set; }
 
 		/// <summary>
 		/// Gets or sets the cursor name.
 		/// </summary>
-		required public string CursorName { get; set; }
+		public required string CursorName { get; set; }
 
-        /// <summary>
-        /// Gets or sets the offset.
-        /// </summary>
-        required public Vector2 Offset { get; set; }
+		/// <summary>
+		/// Gets or sets the offset.
+		/// </summary>
+		public required Vector2 Offset { get; set; }
 
 		/// <summary>
 		/// Gets or sets the position.
 		/// </summary>
-		required public Position Position { get; set; }
+		public required Position Position { get; set; }
 
 		/// <summary>
 		/// Gets the SimpleText.
 		/// </summary>
-		required public IAmAGraphic Graphic { get; set; }
+		public required IAmAGraphic Graphic { get; set; }
 
-        /// <summary>
-        /// Gets or sets the cursor updater.
-        /// </summary>
-        required public Action<Cursor, GameTime> CursorUpdater { get; set; }
+		/// <summary>
+		/// Gets or sets the cursor updater.
+		/// </summary>
+		public required Action<Cursor, GameTime> CursorUpdater { get; set; }
 
 		/// <summary>
 		/// Draws the sub drawable.
@@ -57,21 +57,21 @@ namespace Common.Controls.Cursors.Models
 			this.Graphic.Draw(gameTime, drawContext, this.Position.Coordinates, Color.White, this.Offset);
 		}
 
-        /// <summary>
-        /// Updates the updateable.
-        /// </summary>
-        /// <param name="gameTime">The game time.</param>
-        public void Update(GameTime gameTime)
-        {
+		/// <summary>
+		/// Updates the updateable.
+		/// </summary>
+		/// <param name="gameTime">The game time.</param>
+		public void Update(GameTime gameTime)
+		{
 			this.CursorUpdater?.Invoke(this, gameTime);
-        }
+		}
 
-        /// <summary>
-        /// Disposes of the draw data texture.
-        /// </summary>
-        public void Dispose()
-        {
-            this.Graphic.Dispose();
-        }
-    }
+		/// <summary>
+		/// Disposes of the draw data texture.
+		/// </summary>
+		public void Dispose()
+		{
+			this.Graphic.Dispose();
+		}
+	}
 }

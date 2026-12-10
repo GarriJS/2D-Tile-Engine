@@ -19,7 +19,7 @@ namespace Engine
 	/// <summary>
 	/// Represents a engine.
 	/// </summary>
-	sealed public partial class Engine : Game
+	public sealed partial class Engine : Game
 	{
 		public GraphicsDeviceManager _graphics;
 
@@ -159,7 +159,7 @@ namespace Engine
 
 				gameStateService.CheckGameStateFlagValue(DebugService.DebugFlagName, out var currentValue);
 
-				gameStateService.ChangeGameStateFlagState(DebugService.DebugFlagName, !currentValue);
+				gameStateService.ChangeGameStateFlagState(DebugService.DebugFlagName, false == currentValue);
 			}
 
 			base.Update(gameTime);

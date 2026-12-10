@@ -2,10 +2,10 @@
 
 namespace Engine.RunTime.Services.Contracts
 {
-    /// <summary>
-    /// Represents a runtime draw manager.
-    /// </summary>
-    public interface IRuntimeDrawService
+	/// <summary>
+	/// Represents a runtime draw manager.
+	/// </summary>
+	public interface IRuntimeDrawService
 	{
 		/// <summary>
 		/// Adds the drawable.

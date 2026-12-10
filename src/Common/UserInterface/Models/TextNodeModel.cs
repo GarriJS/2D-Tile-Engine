@@ -5,7 +5,7 @@ namespace Common.UserInterface.Models
 	/// <summary>
 	/// The saved form of a piece of text.
 	/// </summary>
-	sealed public class TextNodeModel : UiNodeModel
+	public sealed class TextNodeModel : UiNodeModel
 	{
 		/// <summary>
 		/// Gets or sets the text.

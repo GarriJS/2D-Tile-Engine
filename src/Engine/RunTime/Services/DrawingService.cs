@@ -7,9 +7,9 @@ namespace Engine.RunTime.Services
 	/// <summary>
 	/// Represents a drawing service.
 	/// </summary>
-	sealed public class DrawingService : IDrawingService
+	public sealed class DrawingService : IDrawingService
 	{
-		readonly public SpriteBatch _spriteBatch;
+		public readonly SpriteBatch _spriteBatch;
 		readonly Texture2D _pixel;
 
 		/// <summary>

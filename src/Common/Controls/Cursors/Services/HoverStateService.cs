@@ -12,10 +12,10 @@ namespace Common.Controls.Cursors.Services
 	/// </remarks>
 	/// <param name="cursorService">The cursor service.</param>
 	/// <param name="uiService">The ui service.</param>
-	sealed public class HoverStateService(ICursorService cursorService, IUiService uiService) : IHoverStateService
+	public sealed class HoverStateService(ICursorService cursorService, IUiService uiService) : IHoverStateService
 	{
-		readonly private ICursorService _cursorService = cursorService;
-		readonly private IUiService _uiService = uiService;
+		private readonly ICursorService _cursorService = cursorService;
+		private readonly IUiService _uiService = uiService;
 
 		/// <summary>
 		/// Gets the cursor hover state.
@@ -24,10 +24,11 @@ namespace Common.Controls.Cursors.Services
 		public HoverState GetCursorHoverState()
 		{
 			var location = this._cursorService.CursorControlComponent.CursorPosition.Coordinates;
+			var isOverUi = this._uiService.ClaimsPointer(location);
 			var hoverState = new HoverState
 			{
 				HoverLocation = location,
-				IsOverUi = this._uiService.ClaimsPointer(location)
+				IsOverUi = isOverUi
 			};
 
 			return hoverState;

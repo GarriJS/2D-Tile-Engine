@@ -16,13 +16,13 @@ namespace Engine.DiskModels
 	/// <summary>
 	/// Represents a model mappings.
 	/// </summary>
-	static internal class ModelMapper
+	internal static class ModelMapper
 	{
 		/// <summary>
 		/// Loads the engine model type mappings.
 		/// </summary>
 		/// <param name="gameServices">The game services.</param>
-		static internal void LoadEngineModelProcessingMappings(GameServiceContainer gameServices)
+		internal static void LoadEngineModelProcessingMappings(GameServiceContainer gameServices)
 		{
 			LoadModelProcessingMappings(gameServices, GetModelProcessingMappings);
 		}
@@ -31,7 +31,7 @@ namespace Engine.DiskModels
 		/// Loads the model processing mappings.
 		/// </summary>
 		/// <param name="gameServices">The game services.</param>
-		static internal void LoadModelProcessingMappings(GameServiceContainer gameServices, Func<GameServiceContainer, (Type typeIn, Delegate)[]> modelProcessorMapProvider)
+		internal static void LoadModelProcessingMappings(GameServiceContainer gameServices, Func<GameServiceContainer, (Type typeIn, Delegate)[]> modelProcessorMapProvider)
 		{
 			var modelProcessingMappings = modelProcessorMapProvider.Invoke(gameServices);
 
@@ -46,7 +46,7 @@ namespace Engine.DiskModels
 		/// </summary>
 		/// <param name="gameServices">The game services.</param>
 		/// <returns>The model processing mappings.</returns>
-		static private (Type type, Delegate factory)[] GetModelProcessingMappings(GameServiceContainer gameServices)
+		private static (Type type, Delegate factory)[] GetModelProcessingMappings(GameServiceContainer gameServices)
 		{
 			var positionService = gameServices.GetService<IPositionService>();
 			var areaService = gameServices.GetService<IAreaService>();
@@ -69,8 +69,8 @@ namespace Engine.DiskModels
 				(typeof(SimpleImageModel), imageService.GetImageFromModel<SimpleImage>),
 				(typeof(CompositeImageModel), imageService.GetImageFromModel<CompositeImage>),
 				(typeof(IndependentGraphicModel), independentGraphicService.GetIndependentGraphicFromModel),
-                (typeof(TextLineModel), graphicTextService.GetTextLineFromModel),
-                (typeof(SimpleTextModel), graphicTextService.GetGraphicTextFromModel<SimpleText>),
+				(typeof(TextLineModel), graphicTextService.GetTextLineFromModel),
+				(typeof(SimpleTextModel), graphicTextService.GetGraphicTextFromModel<SimpleText>),
 				(typeof(WritableTextModel), graphicTextService.GetGraphicTextFromModel<WritableText>),
 				(typeof(AnimationModel), animationService.GetAnimationFromModel),
 				(typeof(TriggeredAnimationModel), animationService.GetAnimationFromModel),

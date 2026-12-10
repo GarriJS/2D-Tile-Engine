@@ -7,7 +7,7 @@ namespace CommonTests.UserInterface
 {
 	public class UiTextInputStateTests
 	{
-		static private void Press(UiTextInputState state, UiTextInputNode node, Keys key)
+		private static void Press(UiTextInputState state, UiTextInputNode node, Keys key)
 		{
 			state.Apply(node, [key], [new ElapsedTimeExtender<Keys> { Subject = key, ElaspedTime = 0 }]);
 			state.Apply(node, [], []);

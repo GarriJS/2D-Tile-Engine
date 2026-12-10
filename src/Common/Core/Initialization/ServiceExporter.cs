@@ -24,14 +24,14 @@ namespace Common.Core.Initialization
 	/// <summary>
 	/// Represents a service exporter.
 	/// </summary>
-	static public class ServiceExporter
+	public static class ServiceExporter
 	{
 		/// <summary>
 		/// Gets the service contract pairs.
 		/// </summary>
 		/// <param name="game">The game.</param>
 		/// <returns>The service contract pairs.</returns>
-		static public (Type type, object provider)[] GetServiceContractPairs(Game game)
+		public static (Type type, object provider)[] GetServiceContractPairs(Game game)
 		{
 			// Services registered by earlier layers
 			var graphicsDeviceService = game.Services.GetRequiredService<IGraphicsDeviceService>();

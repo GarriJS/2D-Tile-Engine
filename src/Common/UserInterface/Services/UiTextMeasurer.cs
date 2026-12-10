@@ -8,9 +8,9 @@ namespace Common.UserInterface.Services
 	/// Measures text with the loaded fonts.
 	/// </summary>
 	/// <param name="graphicTextService">The graphic text service.</param>
-	sealed public class UiTextMeasurer(IGraphicTextService graphicTextService) : IUiTextMeasurer
+	public sealed class UiTextMeasurer(IGraphicTextService graphicTextService) : IUiTextMeasurer
 	{
-		readonly private IGraphicTextService _graphicTextService = graphicTextService;
+		private readonly IGraphicTextService _graphicTextService = graphicTextService;
 
 		/// <summary>
 		/// Measures the text.
@@ -20,7 +20,9 @@ namespace Common.UserInterface.Services
 		/// <returns>The size of the text.</returns>
 		public Vector2 Measure(string fontName, string text)
 		{
-			return this._graphicTextService.MeasureString(fontName, text ?? string.Empty);
+			var result = this._graphicTextService.MeasureString(fontName, text ?? string.Empty);
+
+			return result;
 		}
 	}
 }

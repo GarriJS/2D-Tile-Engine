@@ -9,12 +9,12 @@ namespace Engine.Controls.Models
 	/// <summary>
 	/// Represents a control state.
 	/// </summary>
-	sealed public class ControlState
+	public sealed class ControlState
 	{
 		/// <summary>
 		/// Gets or sets the direction.
 		/// </summary>
-		required public float? Direction { get; set; }
+		public required float? Direction { get; set; }
 
 		/// <summary>
 		/// Gets the mouse position.
@@ -24,32 +24,32 @@ namespace Engine.Controls.Models
 		/// <summary>
 		/// Gets or sets the mouse state.
 		/// </summary>
-		required public MouseState MouseState { get; set; }
+		public required MouseState MouseState { get; set; }
 
 		/// <summary>
 		/// Gets or sets the mouse vertical scroll delta.
 		/// </summary>
-		required public float MouseVerticalScrollDelta { get; set; }
+		public required float MouseVerticalScrollDelta { get; set; }
 
 		/// <summary>
 		/// Gets or sets the fresh pressed keys.
 		/// </summary>
-		required public List<Keys> FreshPressedKeys { get; set; }
+		public required List<Keys> FreshPressedKeys { get; set; }
 
 		/// <summary>
 		/// Gets or sets the pressed keys.
 		/// </summary>
-		required public List<ElapsedTimeExtender<Keys>> PressedKeys { get; set; }
+		public required List<ElapsedTimeExtender<Keys>> PressedKeys { get; set; }
 
 		/// <summary>
 		/// Gets or sets the fresh action names. 
 		/// </summary>
-		required public List<ActionControlConfiguration> FreshActionControls { get; set; }
+		public required List<ActionControlConfiguration> FreshActionControls { get; set; }
 
 		/// <summary>
 		/// Gets or sets the active action names.
 		/// </summary>
-		required public List<ElapsedTimeExtender<ActionControlConfiguration>> ActiveActionControls { get; set; }
+		public required List<ElapsedTimeExtender<ActionControlConfiguration>> ActiveActionControls { get; set; }
 
 		/// <summary>
 		/// Determines if the key is fresh.

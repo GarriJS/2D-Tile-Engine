@@ -23,11 +23,11 @@ namespace Engine.Graphics.Services
 	/// <param name="textureService">The texture service.</param>
 	/// <param name="graphicService">The graphic service.</param>
 	/// <param name="graphicsDeviceService">The graphics device service.</param>
-	sealed public class ImageService(ITextureService textureService, IGraphicService graphicService, IGraphicsDeviceService graphicsDeviceService) : IImageService
+	public sealed class ImageService(ITextureService textureService, IGraphicService graphicService, IGraphicsDeviceService graphicsDeviceService) : IImageService
 	{
-		readonly private ITextureService _textureService = textureService;
-		readonly private IGraphicService _graphicService = graphicService;
-		readonly private IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
+		private readonly ITextureService _textureService = textureService;
+		private readonly IGraphicService _graphicService = graphicService;
+		private readonly IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
 
 		/// <summary>
 		/// Gets the image from the model.

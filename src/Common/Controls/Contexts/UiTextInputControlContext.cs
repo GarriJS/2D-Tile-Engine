@@ -16,7 +16,7 @@ namespace Common.Controls.Contexts
 	/// <param name="textInput">The text input receiving the typing.</param>
 	public class UiTextInputControlContext(GameServiceContainer gameServices, UiTextInputNode textInput) : ControlContext(gameServices)
 	{
-		readonly private UiTextInputState _state = new();
+		private readonly UiTextInputState _state = new();
 		private ControlContext _initialControlContext;
 
 		/// <summary>
@@ -78,7 +78,9 @@ namespace Common.Controls.Contexts
 
 		private bool ExitCondition(GameTime gameTime, ControlState controlState, ControlState priorControlState)
 		{
-			return controlState.KeyIsActive(Keys.Escape);
+			var result = controlState.KeyIsActive(Keys.Escape);
+
+			return result;
 		}
 	}
 }

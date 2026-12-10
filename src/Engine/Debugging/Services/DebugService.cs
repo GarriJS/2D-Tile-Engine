@@ -21,19 +21,19 @@ namespace Engine.Debugging.Services
 	/// <param name="gameStateService">The game state service.</param>
 	/// <param name="fontService">The font service.</param>
 	/// <param name="positionService">The position service.</param>
-	sealed public class DebugService(IRuntimeDrawService runtimeDrawService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService, IRuntimeUpdateService runtimeUpdateService, IGameStateService gameStateService, IFontService fontService, IPositionService positionService) : IDebugService
+	public sealed class DebugService(IRuntimeDrawService runtimeDrawService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService, IRuntimeUpdateService runtimeUpdateService, IGameStateService gameStateService, IFontService fontService, IPositionService positionService) : IDebugService
 	{
-		readonly private IRuntimeDrawService _runtimeDrawService = runtimeDrawService;
-		readonly private IRuntimeOverlaidDrawService _runtimeOverlaidDrawService = runtimeOverlaidDrawService;
-		readonly private IRuntimeUpdateService _runtimeUpdateService = runtimeUpdateService;
-		readonly private IGameStateService _gameStateService = gameStateService;
-		readonly private IFontService _fontService = fontService;
-		readonly private IPositionService _positionService = positionService;
+		private readonly IRuntimeDrawService _runtimeDrawService = runtimeDrawService;
+		private readonly IRuntimeOverlaidDrawService _runtimeOverlaidDrawService = runtimeOverlaidDrawService;
+		private readonly IRuntimeUpdateService _runtimeUpdateService = runtimeUpdateService;
+		private readonly IGameStateService _gameStateService = gameStateService;
+		private readonly IFontService _fontService = fontService;
+		private readonly IPositionService _positionService = positionService;
 
 		/// <summary>
 		/// The debug flag name. TODO find a proper place.
 		/// </summary>
-		static readonly public string DebugFlagName = "DebugModeActive";
+		public static readonly string DebugFlagName = "DebugModeActive";
 
 		/// <summary>
 		/// Gets or sets a value indicating whether the performance counters are active.

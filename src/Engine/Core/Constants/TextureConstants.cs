@@ -3,11 +3,11 @@
 	/// <summary>
 	/// Constants for textures.
 	/// </summary>
-	static public class TextureConstants
+	public static class TextureConstants
 	{
 		/// <summary>
 		/// Gets the texture extension amount.
 		/// </summary>
-		static public int TEXTURE_EXTENSION_AMOUNT { get; } = 2;
+		public static int TEXTURE_EXTENSION_AMOUNT { get; } = 2;
 	}
 }

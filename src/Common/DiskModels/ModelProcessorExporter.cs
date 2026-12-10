@@ -12,14 +12,14 @@ namespace Common.DiskModels
 	/// <summary>
 	/// Represents a model processor exporter.
 	/// </summary>
-	static public class ModelProcessorExporter
+	public static class ModelProcessorExporter
 	{
 		/// <summary>
 		/// Gets the model processing mappings.
 		/// </summary>
 		/// <param name="gameServices">The game services.</param>
 		/// <returns>The model processing mappings.</returns>
-		static public (Type type, Delegate factory)[] GetModelProcessingMappings(GameServiceContainer gameServices)
+		public static (Type type, Delegate factory)[] GetModelProcessingMappings(GameServiceContainer gameServices)
 		{
 			var tileService = gameServices.GetService<ITileService>();
 			var uiService = gameServices.GetService<IUiService>();

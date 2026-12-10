@@ -11,22 +11,22 @@ namespace Engine.Graphics.Models
 	/// <summary>
 	/// Represents a independent graphic.
 	/// </summary>
-	sealed public class IndependentGraphic : IHaveAGraphic, IAmDrawable, ICanBeSerialized<IndependentGraphicModel>
+	public sealed class IndependentGraphic : IHaveAGraphic, IAmDrawable, ICanBeSerialized<IndependentGraphicModel>
 	{
 		/// <summary>
 		/// Gets or sets the draw layer.
 		/// </summary>
-		required public int DrawLayer { get; set; }
+		public required int DrawLayer { get; set; }
 
 		/// <summary>
 		/// Gets or sets the position.
 		/// </summary>
-		required public Position Position { get; set; }
+		public required Position Position { get; set; }
 
 		/// <summary>
 		/// Gets the graphic.
 		/// </summary>
-		required public IAmAGraphic Graphic { get; set; }
+		public required IAmAGraphic Graphic { get; set; }
 
 		/// <summary>
 		/// Draws the drawable.

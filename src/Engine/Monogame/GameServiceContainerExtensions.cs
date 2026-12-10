@@ -6,7 +6,7 @@ namespace Engine.Monogame
 	/// <summary>
 	/// Contains extensions for the game service container.
 	/// </summary>
-	static public class GameServiceContainerExtensions
+	public static class GameServiceContainerExtensions
 	{
 		/// <summary>
 		/// Gets a service which must already be registered.
@@ -15,11 +15,13 @@ namespace Engine.Monogame
 		/// <param name="gameServices">The game services.</param>
 		/// <returns>The service.</returns>
 		/// <exception cref="InvalidOperationException">Thrown when the service is not registered.</exception>
-		static public T GetRequiredService<T>(this GameServiceContainer gameServices)
+		public static T GetRequiredService<T>(this GameServiceContainer gameServices)
 			where T : class
 		{
-			return gameServices.GetService<T>()
+			var service = gameServices.GetService<T>()
 				?? throw new InvalidOperationException($"The service {typeof(T).Name} has not been registered.");
+
+			return service;
 		}
 	}
 }

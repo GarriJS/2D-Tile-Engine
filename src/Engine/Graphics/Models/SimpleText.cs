@@ -18,39 +18,39 @@ namespace Engine.Graphics.Models
 		/// <summary>
 		/// Gets or sets the max line character count.
 		/// </summary>
-		required public int? MaxLineCharacterCount { get; set; }
+		public required int? MaxLineCharacterCount { get; set; }
 
 		/// <summary>
 		/// Gets or sets the max line count.
 		/// </summary>
-		required public int? MaxLinesCount { get; set; }
+		public required int? MaxLinesCount { get; set; }
 
 		/// <summary>
 		/// Gets or sets the font name.
 		/// </summary>
-		required public string FontName { get; set; }
+		public required string FontName { get; set; }
 
 		/// <summary>
 		/// Gets or sets the text lines.
 		/// </summary>
-		required public List<TextLine> TextLines { get; set; }
+		public required List<TextLine> TextLines { get; set; }
 
 		/// <summary>
 		/// Gets or sets the text color
 		/// </summary>
-		required public Color TextColor { get; set; }
+		public required Color TextColor { get; set; }
 
 		/// <summary>
 		/// Gets or sets the font.
 		/// </summary>
-		required public SpriteFont Font { get; set; }
+		public required SpriteFont Font { get; set; }
 
 		/// <summary>
 		/// Gets the text dimensions.
 		/// </summary>
 		/// <param name="includeFontHeightWhenEmpty">value indicating whether the font height should be returned when the text contains no lines.</param>
 		/// <returns>The text dimensions.</returns>
-		virtual public Vector2 GetTextDimensions(bool includeFontHeightWhenEmpty = false)
+		public virtual Vector2 GetTextDimensions(bool includeFontHeightWhenEmpty = false)
 		{
 			var result = Vector2.Zero;
 
@@ -80,7 +80,7 @@ namespace Engine.Graphics.Models
 		/// <param name="text">The text.</param>
 		/// <param name="includeFontHeightWhenEmpty">value indicating whether the font height should be returned when the text contains no lines.</param>
 		/// <returns>The text dimensions.</returns>
-	    public Vector2 GetTextDimensions(string text, bool includeFontHeightWhenEmpty = false)
+		public Vector2 GetTextDimensions(string text, bool includeFontHeightWhenEmpty = false)
 		{
 			var result = this.Font.MeasureString(text);
 
@@ -186,7 +186,7 @@ namespace Engine.Graphics.Models
 		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
 		/// <param name="offset">The offset.</param>
-		virtual public void Write(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Vector2 offset = default)
+		public virtual void Write(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Vector2 offset = default)
 		{
 			if (0 == this.TextLines.Count)
 				return;
@@ -205,7 +205,7 @@ namespace Engine.Graphics.Models
 		/// Converts the object to a serialization model.
 		/// </summary>
 		/// <returns>The serialization model.</returns>
-		virtual public SimpleTextModel ToModel()
+		public virtual SimpleTextModel ToModel()
 		{
 			var result = new SimpleTextModel
 			{

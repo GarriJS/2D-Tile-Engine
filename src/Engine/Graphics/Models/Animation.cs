@@ -17,32 +17,32 @@ namespace Engine.Graphics.Models
 		/// <summary>
 		/// Gets the random service.
 		/// </summary>
-		required public IRandomService RandomService { protected get; init; }
+		public required IRandomService RandomService { protected get; init; }
 
 		/// <summary>
 		/// Gets or sets the current frame index.
 		/// </summary>
-		required public int CurrentFrameIndex { get; set; }
+		public required int CurrentFrameIndex { get; set; }
 
 		/// <summary>
 		/// Gets or sets the current frame actual duration in milliseconds.
 		/// </summary>
-		required public int? CurrentFrameDuration { get; set; }
+		public required int? CurrentFrameDuration { get; set; }
 
 		/// <summary>
 		/// Gets or sets the frame min duration in milliseconds.
 		/// </summary>
-		required public int? FrameMinDuration { get; set; }
+		public required int? FrameMinDuration { get; set; }
 
 		/// <summary>
 		/// Gets or sets the frame max duration in milliseconds.
 		/// </summary>
-		required public int? FrameMaxDuration { get; set; }
+		public required int? FrameMaxDuration { get; set; }
 
 		/// <summary>
 		/// Gets or sets the current frame time in milliseconds.
 		/// </summary>
-		required public double ElaspedFrameDuration { get; set; }
+		public required double ElaspedFrameDuration { get; set; }
 
 		/// <summary>
 		/// Gets the dimensions.
@@ -57,7 +57,7 @@ namespace Engine.Graphics.Models
 		/// <summary>
 		/// Gets or sets the frames.
 		/// </summary>
-		required public IAmAImage[] Frames { get; set; } = [];
+		public required IAmAImage[] Frames { get; set; } = [];
 
 		/// <summary>
 		/// Sets the draw dimensions.
@@ -87,7 +87,7 @@ namespace Engine.Graphics.Models
 		/// Updates the updateable.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		virtual protected void UpdateFrame(GameTime gameTime)
+		protected virtual void UpdateFrame(GameTime gameTime)
 		{
 			if (this.ElaspedFrameDuration > this.CurrentFrameDuration)
 			{
@@ -112,7 +112,7 @@ namespace Engine.Graphics.Models
 		/// Converts the object to a serialization model.
 		/// </summary>
 		/// <returns>The serialization model.</returns>
-		virtual public GraphicBaseModel ToModel()
+		public virtual GraphicBaseModel ToModel()
 		{
 			var frameModels = this.Frames.Select(e => e.ToModel())
 										 .ToArray();

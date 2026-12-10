@@ -9,7 +9,7 @@ namespace Common.Controls.Cursors.Services.Contracts
 	/// Represents a cursors service.
 	/// </summary>
 	public interface ICursorService : ILoadContent
-    {
+	{
 		/// <summary>
 		/// Gets or sets the cursor state monitor.
 		/// </summary>

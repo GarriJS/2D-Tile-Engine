@@ -7,9 +7,11 @@ namespace Engine.DiskModels.Drawing
 		[JsonPropertyName("restingFrameIndex")]
 		public int RestingFrameIndex { get; set; }
 
-		override public bool Equals(object obj)
+		public override bool Equals(object obj)
 		{
-			return base.Equals(obj);
+			var result = base.Equals(obj);
+
+			return result;
 		}
 	}
 }

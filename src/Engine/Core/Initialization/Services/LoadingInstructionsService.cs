@@ -10,9 +10,9 @@ namespace Engine.Core.Initialization.Services
 	/// Represents a loading instructions service.
 	/// </summary>
 	/// <param name="loadingInstructions">The loading instructions.</param>
-	sealed public class LoadingInstructionsService(LoadingInstructions loadingInstructions) : ILoadingInstructionsService
+	public sealed class LoadingInstructionsService(LoadingInstructions loadingInstructions) : ILoadingInstructionsService
 	{
-		readonly private LoadingInstructions _loadingInstructions = loadingInstructions;
+		private readonly LoadingInstructions _loadingInstructions = loadingInstructions;
 
 		/// <summary>
 		/// Tries to get the content manager.

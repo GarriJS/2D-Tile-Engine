@@ -11,22 +11,22 @@ namespace Engine.Graphics.Models
 	/// <summary>
 	/// Represents a texture region.
 	/// </summary>
-	sealed public class TextureRegion : ICanBeSerialized<TextureRegionModel>
+	public sealed class TextureRegion : ICanBeSerialized<TextureRegionModel>
 	{
 		/// <summary>
 		/// Gets or sets the texture region type.
 		/// </summary>
-		required public TextureRegionType TextureRegionType { get; set; }
+		public required TextureRegionType TextureRegionType { get; set; }
 
 		/// <summary>
 		/// Gets or sets the texture box.
 		/// </summary>
-		required public Rectangle TextureBox { get; set; }
+		public required Rectangle TextureBox { get; set; }
 
 		/// <summary>
 		/// Gets or sets the display area.
 		/// </summary>
-		required public SubArea DisplayArea { get; set; }
+		public required SubArea DisplayArea { get; set; }
 
 		/// <summary>
 		/// Draws the texture region.
@@ -40,12 +40,15 @@ namespace Engine.Graphics.Models
 			{
 				case TextureRegionType.Tile:
 					this.DrawTiledTextureRegion(drawingService, texture, drawCoordinates);
+
 					break;
 				case TextureRegionType.Fill:
 					this.DrawFilledTextureRegion(drawingService, texture, drawCoordinates);
+
 					break;
 				default:
 					drawingService.Draw(texture, drawCoordinates, this.TextureBox, Color.White);
+
 					break;
 			}
 		}

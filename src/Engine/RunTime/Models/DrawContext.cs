@@ -9,7 +9,7 @@ namespace Engine.RunTime.Models
 	/// <param name="drawingService">The drawing service.</param>
 	/// <param name="writingService">The writing service.</param>
 	/// <param name="graphicsDeviceService">The graphics device service.</param>
-	sealed public class DrawContext(IDrawingService drawingService, IWritingService writingService, IGraphicsDeviceService graphicsDeviceService)
+	public sealed class DrawContext(IDrawingService drawingService, IWritingService writingService, IGraphicsDeviceService graphicsDeviceService)
 	{
 		/// <summary>
 		/// Gets the drawing service.

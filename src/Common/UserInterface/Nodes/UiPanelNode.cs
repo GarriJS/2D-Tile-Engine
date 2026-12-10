@@ -13,9 +13,9 @@ namespace Common.UserInterface.Nodes
 	/// </summary>
 	public class UiPanelNode : UiNode
 	{
-		readonly private List<UiNode> _children = [];
+		private readonly List<UiNode> _children = [];
 
-		override public IReadOnlyList<UiNode> Children => this._children;
+		public override IReadOnlyList<UiNode> Children => this._children;
 
 		/// <summary>
 		/// Gets or sets the direction.
@@ -67,7 +67,7 @@ namespace Common.UserInterface.Nodes
 		/// </summary>
 		public float MaxScrollOffset => Math.Max(0, this.ContentHeight - this.Bounds.Deflate(this.Padding).Height);
 
-		override public bool BlocksPointer => base.BlocksPointer || this.Scrollable;
+		public override bool BlocksPointer => base.BlocksPointer || this.Scrollable;
 
 		private bool IsRow => UiDirection.Row == this.Direction;
 
@@ -135,17 +135,19 @@ namespace Common.UserInterface.Nodes
 			this.Invalidate();
 		}
 
-		override public UiNode HitTest(Vector2 point)
+		public override UiNode HitTest(Vector2 point)
 		{
 			// Content scrolled out of view cannot be reached.
 			if ((true == this.Scrollable) &&
 				(false == this.Bounds.Contains(point)))
 				return null;
 
-			return base.HitTest(point);
+			var result = base.HitTest(point);
+
+			return result;
 		}
 
-		override protected UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer)
+		protected override UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer)
 		{
 			var innerWidth = Math.Max(0, available.Width - this.Padding.Horizontal);
 			var innerHeight = Math.Max(0, available.Height - this.Padding.Vertical);
@@ -186,7 +188,7 @@ namespace Common.UserInterface.Nodes
 			return new UiSize(width, height);
 		}
 
-		override protected void ArrangeContent()
+		protected override void ArrangeContent()
 		{
 			var inner = this.Bounds.Deflate(this.Padding);
 			var lines = this.SplitIntoLines(inner.Width);
@@ -281,9 +283,14 @@ namespace Common.UserInterface.Nodes
 			}
 		}
 
-		static private bool IsScrollingPanel(UiNode node) => node is UiPanelNode { Scrollable: true };
+		private static bool IsScrollingPanel(UiNode node) => node is UiPanelNode { Scrollable: true };
 
-		private IEnumerable<UiNode> VisibleChildren() => this._children.Where(e => e.Visible);
+		private IEnumerable<UiNode> VisibleChildren()
+		{
+			var result = this._children.Where(e => e.Visible);
+
+			return result;
+		}
 
 		private List<List<UiNode>> SplitIntoLines(float innerWidth)
 		{
@@ -322,14 +329,19 @@ namespace Common.UserInterface.Nodes
 
 		private float LineMainSize(List<UiNode> line)
 		{
-			return line.Sum(e => this.MainSize(e) + this.MainMargin(e)) + (this.Gap * Math.Max(0, line.Count - 1));
+			var maxGapCount = Math.Max(0, line.Count - 1);
+			var result = line.Sum(e => this.MainSize(e) + this.MainMargin(e)) + (this.Gap * maxGapCount);
+
+			return result;
 		}
 
 		private float LineCrossSize(List<UiNode> line)
 		{
-			return line.Max(e => this.IsRow
+			var result = line.Max(e => this.IsRow
 				? e.DesiredSize.Height + e.Margin.Vertical
 				: e.DesiredSize.Width + e.Margin.Horizontal);
+
+			return result;
 		}
 	}
 }

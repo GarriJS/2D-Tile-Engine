@@ -6,12 +6,12 @@ namespace Engine.Core.Files.Services
 	/// <summary>
 	/// Represents a JSON service.
 	/// </summary>
-	sealed public class JsonService : IJsonService
+	public sealed class JsonService : IJsonService
 	{
 		/// <summary>
 		/// The current directory.
 		/// </summary>
-		readonly private string _currentDirectory = Directory.GetCurrentDirectory();
+		private readonly string _currentDirectory = Directory.GetCurrentDirectory();
 
 		/// <summary>
 		/// Gets the JSON file stream.

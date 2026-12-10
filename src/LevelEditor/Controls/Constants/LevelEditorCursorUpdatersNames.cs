@@ -8,6 +8,6 @@
 		/// <summary>
 		/// Gets or sets the spritesheet button cursor updater name.
 		/// </summary>
-		static public string SpritesheetButtonCursorUpdater { get; } = "SPRITESHEET_BUTTON_CURSOR_UPDATER";
+		public static string SpritesheetButtonCursorUpdater { get; } = "SPRITESHEET_BUTTON_CURSOR_UPDATER";
 	}
 }

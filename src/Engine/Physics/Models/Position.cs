@@ -7,12 +7,12 @@ namespace Engine.Physics.Models
 	/// <summary>
 	/// Represents a position.
 	/// </summary>
-	sealed public class Position : ICanBeSerialized<PositionModel>
+	public sealed class Position : ICanBeSerialized<PositionModel>
 	{
 		/// <summary>
 		/// Gets or sets the coordinates.
 		/// </summary>
-		required public Vector2 Coordinates { get; set; }
+		public required Vector2 Coordinates { get; set; }
 
 		/// <summary>
 		/// Get the position as a point.

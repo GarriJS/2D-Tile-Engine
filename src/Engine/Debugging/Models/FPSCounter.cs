@@ -10,12 +10,12 @@ namespace Engine.Debugging.Models
 	/// <summary>
 	/// Represents a FPS counter.
 	/// </summary>
-	sealed internal class FpsCounter : IAmDebugDrawable
+	internal sealed class FpsCounter : IAmDebugDrawable
 	{
 		/// <summary>
 		/// Gets or sets the draw layer.
 		/// </summary>
-		required public int DrawLayer { get; set; }
+		public required int DrawLayer { get; set; }
 
 		/// <summary>
 		/// Gets or sets the FPS text.
@@ -25,17 +25,17 @@ namespace Engine.Debugging.Models
 		/// <summary>
 		/// Gets or sets the last frame time.
 		/// </summary>
-		required public double? LastFrameTime { get; set; }
+		public required double? LastFrameTime { get; set; }
 
 		/// <summary>
 		/// Gets or sets the position.
 		/// </summary>
-		required public Position Position { get; set; }
+		public required Position Position { get; set; }
 
 		/// <summary>
 		/// Gets or sets the font.
 		/// </summary>
-		required public SpriteFont Font { get; set; }
+		public required SpriteFont Font { get; set; }
 
 		/// <summary>
 		/// Draws the debug drawable.

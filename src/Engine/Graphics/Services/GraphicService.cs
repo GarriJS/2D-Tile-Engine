@@ -15,10 +15,10 @@ namespace Engine.Graphics.Services
 	/// </summary>
 	/// <param name="areaService">The area service.</param>
 	/// <param name="modelProcessingService">The model processing service.</param>
-	sealed public class GraphicService(IAreaService areaService, IModelProcessingService modelProcessingService) : IGraphicService
+	public sealed class GraphicService(IAreaService areaService, IModelProcessingService modelProcessingService) : IGraphicService
 	{
-		readonly private IAreaService _areaService = areaService;
-		readonly private IModelProcessingService _modelProcessingService = modelProcessingService;
+		private readonly IAreaService _areaService = areaService;
+		private readonly IModelProcessingService _modelProcessingService = modelProcessingService;
 
 		/// <summary>
 		/// Gets the graphic from the model.

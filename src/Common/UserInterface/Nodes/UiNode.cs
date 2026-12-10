@@ -12,9 +12,9 @@ namespace Common.UserInterface.Nodes
 	/// The base of everything in the user interface. Layout assigns each node its <see cref="Bounds"/>,
 	/// which drawing, hit testing and scrolling all share.
 	/// </summary>
-	abstract public class UiNode
+	public abstract class UiNode
 	{
-		static readonly private IReadOnlyList<UiNode> NoChildren = [];
+		private static readonly IReadOnlyList<UiNode> NoChildren = [];
 
 		private UiLength _width;
 		private UiLength _height;
@@ -96,7 +96,7 @@ namespace Common.UserInterface.Nodes
 		/// </summary>
 		public UiNode Parent { get; internal set; }
 
-		virtual public IReadOnlyList<UiNode> Children => NoChildren;
+		public virtual IReadOnlyList<UiNode> Children => NoChildren;
 
 		/// <summary>
 		/// The size the node asked for, without its margin.
@@ -111,12 +111,12 @@ namespace Common.UserInterface.Nodes
 		/// <summary>
 		/// Whether clicking the node does something.
 		/// </summary>
-		virtual public bool IsInteractive => this.ClickedHandlerCount > 0;
+		public virtual bool IsInteractive => this.ClickedHandlerCount > 0;
 
 		/// <summary>
 		/// Whether the pointer stops at this node. Nodes with nothing to show or do let it pass through.
 		/// </summary>
-		virtual public bool BlocksPointer => (this.Background is not null) || (this.Tooltip is not null) || this.IsInteractive;
+		public virtual bool BlocksPointer => (this.Background is not null) || (this.Tooltip is not null) || this.IsInteractive;
 
 		private int ClickedHandlerCount => this._clicked?.GetInvocationList().Length ?? 0;
 
@@ -188,7 +188,7 @@ namespace Common.UserInterface.Nodes
 		/// <summary>
 		/// Gets the topmost node under the point which blocks the pointer.
 		/// </summary>
-		virtual public UiNode HitTest(Vector2 point)
+		public virtual UiNode HitTest(Vector2 point)
 		{
 			if (false == this.Visible)
 				return null;
@@ -224,15 +224,25 @@ namespace Common.UserInterface.Nodes
 			return null;
 		}
 
-		virtual protected void OnClick() { }
+		protected virtual void OnClick() { }
 
-		virtual protected UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer) => default;
+		protected virtual UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer) => default;
 
-		virtual protected void ArrangeContent() { }
+		protected virtual void ArrangeContent() { }
 
-		internal float ClampWidth(float width) => Clamp(width, this.MinWidth, this.MaxWidth);
+		internal float ClampWidth(float width)
+		{
+			var result = Clamp(width, this.MinWidth, this.MaxWidth);
 
-		internal float ClampHeight(float height) => Clamp(height, this.MinHeight, this.MaxHeight);
+			return result;
+		}
+
+		internal float ClampHeight(float height)
+		{
+			var result = Clamp(height, this.MinHeight, this.MaxHeight);
+
+			return result;
+		}
 
 		/// <summary>
 		/// Changes a value which affects layout.
@@ -246,7 +256,7 @@ namespace Common.UserInterface.Nodes
 			this.Invalidate();
 		}
 
-		static private float? Resolve(UiLength length, float available)
+		private static float? Resolve(UiLength length, float available)
 		{
 			return length.Kind switch
 			{
@@ -256,7 +266,7 @@ namespace Common.UserInterface.Nodes
 			};
 		}
 
-		static private float Clamp(float value, float? min, float? max)
+		private static float Clamp(float value, float? min, float? max)
 		{
 			if (max.HasValue)
 				value = Math.Min(value, max.Value);
@@ -264,7 +274,9 @@ namespace Common.UserInterface.Nodes
 			if (min.HasValue)
 				value = Math.Max(value, min.Value);
 
-			return Math.Max(0, value);
+			var result = Math.Max(0, value);
+
+			return result;
 		}
 	}
 }

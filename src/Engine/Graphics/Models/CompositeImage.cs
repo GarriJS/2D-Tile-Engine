@@ -12,12 +12,12 @@ namespace Engine.Graphics.Models
 	/// <summary>
 	/// Represents a composite image.
 	/// </summary>
-	sealed public class CompositeImage : IAmAImage
+	public sealed class CompositeImage : IAmAImage
 	{
 		/// <summary>
 		/// Gets or sets the texture name.
 		/// </summary>
-		required public string TextureName { get; set; }
+		public required string TextureName { get; set; }
 
 		/// <summary>
 		/// Gets the dimensions.
@@ -31,13 +31,13 @@ namespace Engine.Graphics.Models
 		/// <summary>
 		/// Gets or sets the texture.
 		/// </summary>
-		required public Texture2D Texture { get; set; }
+		public required Texture2D Texture { get; set; }
 
 		/// <summary>
 		/// Gets or sets the texture regions.
 		/// </summary>
 		/// <remarks>Each row must be the same width, and each column must be the same height.</remarks>
-		required public TextureRegion[][] TextureRegions { get; set; }
+		public required TextureRegion[][] TextureRegions { get; set; }
 
 		/// <summary>
 		/// Sets the draw dimensions.

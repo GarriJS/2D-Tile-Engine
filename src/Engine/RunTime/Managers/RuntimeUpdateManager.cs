@@ -13,12 +13,12 @@ namespace Engine.RunTime.Managers
 	/// Initializes a new instance of the run time update manager.
 	/// </remarks>
 	/// <param name="game">The game.</param>
-	sealed public class RuntimeUpdateManager(Game game) : GameComponent(game), IRuntimeUpdateService
+	public sealed class RuntimeUpdateManager(Game game) : GameComponent(game), IRuntimeUpdateService
 	{
 		/// <summary>
 		/// The run time collection.
 		/// </summary>
-		readonly public RunTimeCollection<IAmUpdateable> _runTimeCollection = new()
+		public readonly RunTimeCollection<IAmUpdateable> _runTimeCollection = new()
 		{
 			CurrentKey = null,
 			KeyFunction = updateable => updateable.UpdateOrder
@@ -27,7 +27,7 @@ namespace Engine.RunTime.Managers
 		/// <summary>
 		/// Initializes the runtime update manager.
 		/// </summary>
-		override public void Initialize()
+		public override void Initialize()
 		{
 			this.UpdateOrder = ManagerOrderConstants.UpdateManagerUpdateOrder;
 			base.Initialize();
@@ -67,7 +67,7 @@ namespace Engine.RunTime.Managers
 		/// Updates the active updateables.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		override public void Update(GameTime gameTime)
+		public override void Update(GameTime gameTime)
 		{
 			foreach (var kvp in this._runTimeCollection._activeModels)
 			{

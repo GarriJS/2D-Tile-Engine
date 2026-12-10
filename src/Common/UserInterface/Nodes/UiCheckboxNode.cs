@@ -8,7 +8,7 @@ namespace Common.UserInterface.Nodes
 	/// <summary>
 	/// A box which toggles when clicked.
 	/// </summary>
-	sealed public class UiCheckboxNode : UiNode
+	public sealed class UiCheckboxNode : UiNode
 	{
 		/// <summary>
 		/// The size used when none is given.
@@ -30,19 +30,19 @@ namespace Common.UserInterface.Nodes
 		/// </summary>
 		public ImageBaseModel UncheckedImage { get; init; }
 
-		override public bool IsInteractive => true;
+		public override bool IsInteractive => true;
 
 		/// <summary>
 		/// Occurs after a click has toggled the box.
 		/// </summary>
 		public event Action<UiCheckboxNode> CheckedChanged;
 
-		override protected void OnClick()
+		protected override void OnClick()
 		{
 			this.IsChecked = false == this.IsChecked;
 			this.CheckedChanged?.Invoke(this);
 		}
 
-		override protected UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer) => new(DefaultSize, DefaultSize);
+		protected override UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer) => new(DefaultSize, DefaultSize);
 	}
 }

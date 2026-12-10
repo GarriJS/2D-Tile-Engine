@@ -20,20 +20,20 @@ namespace Common.UserInterface.Services
 	/// <summary>
 	/// Owns the user interface screen, and runs and draws it.
 	/// </summary>
-	sealed public class UiService : IUiService
+	public sealed class UiService : IUiService
 	{
 		/// <summary>
 		/// How far one notch of the scroll wheel moves a panel, in pixels.
 		/// </summary>
 		private const float ScrollNotchPixels = 40;
 
-		readonly private GameServiceContainer _gameServices;
-		readonly private IGraphicsDeviceService _graphicsDeviceService;
-		readonly private IControlService _controlService;
-		readonly private IRuntimeOverlaidDrawService _runtimeOverlaidDrawService;
-		readonly private UiTextMeasurer _textMeasurer;
-		readonly private UiNodeBuilder _nodeBuilder;
-		readonly private UiRenderer _renderer;
+		private readonly GameServiceContainer _gameServices;
+		private readonly IGraphicsDeviceService _graphicsDeviceService;
+		private readonly IControlService _controlService;
+		private readonly IRuntimeOverlaidDrawService _runtimeOverlaidDrawService;
+		private readonly UiTextMeasurer _textMeasurer;
+		private readonly UiNodeBuilder _nodeBuilder;
+		private readonly UiRenderer _renderer;
 
 		/// <summary>
 		/// Initializes the user interface service.
@@ -135,9 +135,15 @@ namespace Common.UserInterface.Services
 				return false;
 
 			if (node.Parent is UiPanelNode parent)
-				return parent.Remove(node);
+			{
+				var removedFromParent = parent.Remove(node);
 
-			return this.Screen.Remove(node);
+				return removedFromParent;
+			}
+
+			var result = this.Screen.Remove(node);
+
+			return result;
 		}
 
 		/// <summary>
@@ -145,7 +151,12 @@ namespace Common.UserInterface.Services
 		/// </summary>
 		/// <param name="point">The point.</param>
 		/// <returns>A value indicating whether the user interface claims the point.</returns>
-		public bool ClaimsPointer(Vector2 point) => this.Screen.ClaimsPointer(point);
+		public bool ClaimsPointer(Vector2 point)
+		{
+			var result = this.Screen.ClaimsPointer(point);
+
+			return result;
+		}
 
 		/// <summary>
 		/// Lays out the screen and processes the pointer. Call once a frame.
@@ -182,12 +193,15 @@ namespace Common.UserInterface.Services
 			this._controlService.SetControlContext(new UiTextInputControlContext(this._gameServices, textInput));
 		}
 
-		static private Action<UiNode> FindClickHandler(IFunctionService functionService, string clickEventName)
+		private static Action<UiNode> FindClickHandler(IFunctionService functionService, string clickEventName)
 		{
-			return true == functionService.TryGetFunction<Action<UiNode>>(clickEventName, out var handler) ? handler : null;
+			var found = functionService.TryGetFunction<Action<UiNode>>(clickEventName, out var handler);
+			var result = true == found ? handler : null;
+
+			return result;
 		}
 
-		static private IEnumerable<UiNode> Descendants(UiNode node)
+		private static IEnumerable<UiNode> Descendants(UiNode node)
 		{
 			yield return node;
 

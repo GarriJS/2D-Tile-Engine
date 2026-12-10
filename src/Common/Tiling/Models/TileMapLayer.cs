@@ -11,17 +11,17 @@ namespace Common.Tiling.Models
 	/// <summary>
 	/// Represents a tile map layer.
 	/// </summary>
-	sealed public class TileMapLayer: IAmSubDrawable, ICanBeSerialized<TileMapLayerModel>
+	public sealed class TileMapLayer: IAmSubDrawable, ICanBeSerialized<TileMapLayerModel>
 	{
 		/// <summary>
 		/// Gets or sets the layer.
 		/// </summary>
-		required public int Layer { get; set; }
+		public required int Layer { get; set; }
 
 		/// <summary>
 		/// The tiles.
 		/// </summary>
-		readonly public Dictionary<(int row, int col), Tile> _tiles = [];
+		public readonly Dictionary<(int row, int col), Tile> _tiles = [];
 
 		/// <summary>
 		/// Adds the tile.

@@ -10,7 +10,7 @@ namespace Engine.DiskModels
 	/// <summary>
 	/// Represents a disk model type resolver.
 	/// </summary>
-	sealed public class DiskModelTypeResolver : DefaultJsonTypeInfoResolver
+	public sealed class DiskModelTypeResolver : DefaultJsonTypeInfoResolver
 	{
 		/// <summary>
 		/// The type discriminator name.
@@ -20,7 +20,7 @@ namespace Engine.DiskModels
 		/// <summary>
 		/// The type map.
 		/// </summary>
-		readonly private Dictionary<string, Type> _typeMap = [];
+		private readonly Dictionary<string, Type> _typeMap = [];
 
 		/// <summary>
 		/// Registers the assembly base disk models.
@@ -52,7 +52,7 @@ namespace Engine.DiskModels
 		/// <param name="type">The type.</param>
 		/// <param name="options">The options.</param>
 		/// <returns>The JSON type info.</returns>
-		override public JsonTypeInfo GetTypeInfo(Type type, JsonSerializerOptions options)
+		public override JsonTypeInfo GetTypeInfo(Type type, JsonSerializerOptions options)
 		{
 			var info = base.GetTypeInfo(type, options);
 

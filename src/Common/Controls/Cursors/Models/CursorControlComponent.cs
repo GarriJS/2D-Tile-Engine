@@ -21,9 +21,9 @@ namespace Common.Controls.Cursors.Models
 	/// Initializes a cursor control Block.
 	/// </remarks>
 	/// <param name="gameServices">The game services.</param>
-	sealed public class CursorControlComponent(GameServiceContainer gameServices) : IAmACursorControlContextComponent
+	public sealed class CursorControlComponent(GameServiceContainer gameServices) : IAmACursorControlContextComponent
 	{
-		readonly private GameServiceContainer _gameServices = gameServices;
+		private readonly GameServiceContainer _gameServices = gameServices;
 
 		/// <summary>
 		/// Gets or sets a value indicating whether hover cursors are active.
@@ -33,7 +33,7 @@ namespace Common.Controls.Cursors.Models
 		/// <summary>
 		/// Gets or sets the cursor position.
 		/// </summary>
-		required public Position CursorPosition { get; set; }
+		public required Position CursorPosition { get; set; }
 
 		/// <summary>
 		/// Gets or sets the primary cursor.
@@ -48,12 +48,12 @@ namespace Common.Controls.Cursors.Models
 		/// <summary>
 		/// Gets or sets the secondary cursors.
 		/// </summary>
-		readonly public List<Cursor> _secondaryCursors = [];
+		public readonly List<Cursor> _secondaryCursors = [];
 
 		/// <summary>
 		/// Gets or sets the secondary cursors.
 		/// </summary>
-		readonly public List<Cursor> _secondaryHoverCursors = [];
+		public readonly List<Cursor> _secondaryHoverCursors = [];
 
 		/// <summary>
 		/// Consumes the control state.

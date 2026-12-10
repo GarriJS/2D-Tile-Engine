@@ -5,7 +5,7 @@ namespace Common.UserInterface.Models
 	/// <summary>
 	/// The saved form of a checkbox.
 	/// </summary>
-	sealed public class CheckboxNodeModel : UiNodeModel
+	public sealed class CheckboxNodeModel : UiNodeModel
 	{
 		/// <summary>
 		/// Gets or sets the is checked.

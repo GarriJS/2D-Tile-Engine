@@ -7,12 +7,12 @@ namespace Engine.Core.Initialization.Services
 	/// <summary>
 	/// Represents a function service.
 	/// </summary>
-	sealed public class FunctionService : IFunctionService
+	public sealed class FunctionService : IFunctionService
 	{
 		/// <summary>
 		/// Gets the functions.
 		/// </summary>
-		readonly private Dictionary<string, Delegate> Functions = [];
+		private readonly Dictionary<string, Delegate> Functions = [];
 
 		/// <summary>
 		/// Tries to add the function.

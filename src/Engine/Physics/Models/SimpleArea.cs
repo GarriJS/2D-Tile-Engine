@@ -17,17 +17,17 @@ namespace Engine.Physics.Models
 		/// <summary>
 		/// Get or sets the width.
 		/// </summary>
-		required public float Width { get; set; }
+		public required float Width { get; set; }
 
 		/// <summary>
 		/// Gets or sets the height.
 		/// </summary>
-		required public float Height { get; set; }
+		public required float Height { get; set; }
 
 		/// <summary>
 		/// Gets or sets the position.
 		/// </summary>
-		required public Position Position { get; set; }
+		public required Position Position { get; set; }
 
 		/// <summary>
 		/// The area to its dimensions.
@@ -37,7 +37,7 @@ namespace Engine.Physics.Models
 		/// <summary>
 		/// The area to a rectangle.
 		/// </summary>
-		virtual public Rectangle ToRectangle { get => new() { X = (int)this.Position.X, Y = (int)this.Position.Y, Width = (int)this.Width, Height = (int)this.Height }; }
+		public virtual Rectangle ToRectangle { get => new() { X = (int)this.Position.X, Y = (int)this.Position.Y, Width = (int)this.Width, Height = (int)this.Height }; }
 
 		/// <summary>
 		/// The area to a sub area.
@@ -49,7 +49,7 @@ namespace Engine.Physics.Models
 		/// </summary>
 		/// <param name="coordinate">The coordinate.</param>
 		/// <returns>A value indicating whether the area contains the coordinate.</returns>
-		virtual public bool Contains(Vector2 coordinate)
+		public virtual bool Contains(Vector2 coordinate)
 		{ 
 			var result = this.Position.X <= coordinate.X &&
 						 this.Position.X + this.Width >= coordinate.X &&
@@ -66,7 +66,7 @@ namespace Engine.Physics.Models
 		/// <param name="drawContext">The draw context.</param>
 		/// <param name="color">The color.</param>
 		/// <param name="offset">The offset.</param>
-		virtual public void Draw(GameTime gameTime, DrawContext drawContext, Color color, Vector2 offset = default)
+		public virtual void Draw(GameTime gameTime, DrawContext drawContext, Color color, Vector2 offset = default)
 		{
 			var thisRectangle = new Rectangle
 			{
@@ -86,7 +86,7 @@ namespace Engine.Physics.Models
 		/// Converts the object to a serialization model.
 		/// </summary>
 		/// <returns>The serialization model.</returns>
-		virtual public AreaModel ToModel()
+		public virtual AreaModel ToModel()
 		{ 
 			var positionModel = this.Position.ToModel();
 			var result = new AreaModel

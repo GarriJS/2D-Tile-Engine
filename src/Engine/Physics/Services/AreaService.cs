@@ -16,9 +16,9 @@ namespace Engine.Physics.Services
 	/// Initializes a new instance of the animation service.
 	/// </remarks>
 	/// <param name="positionService">The position service.</param>
-	sealed public class AreaService(IPositionService positionService) : IAreaService
+	public sealed class AreaService(IPositionService positionService) : IAreaService
 	{
-		readonly private IPositionService _positionService = positionService;
+		private readonly IPositionService _positionService = positionService;
 
 		/// <summary>
 		/// Gets the area from the model.
