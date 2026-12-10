@@ -22,12 +22,16 @@ namespace LevelEditor.Scenes.Services
 	/// Initializes a new instance of the cursor interaction scene service.
 	/// </remarks>
 	/// <param name="sceneEditService">The scene edit service.</param>
+	/// <param name="tileMapStorageService">The tile map storage service.</param>
+	/// <param name="sceneEditorPanelService">The scene editor panel service.</param>
 	/// <param name="tileService">The tile service.</param>
 	/// <param name="uiService">The ui service.</param>
 	/// <param name="jsonService">The json service.</param>
-	public class SceneCursorInteractionService(ISceneEditService sceneEditService, ITileService tileService, IUiService uiService, IJsonService jsonService) : ISceneCursorInteractionService
+	public class SceneCursorInteractionService(ISceneEditService sceneEditService, ITileMapStorageService tileMapStorageService, ISceneEditorPanelService sceneEditorPanelService, ITileService tileService, IUiService uiService, IJsonService jsonService) : ISceneCursorInteractionService
 	{
 		private readonly ISceneEditService _sceneEditService = sceneEditService;
+		private readonly ITileMapStorageService _tileMapStorageService = tileMapStorageService;
+		private readonly ISceneEditorPanelService _sceneEditorPanelService = sceneEditorPanelService;
 		private readonly ITileService _tileService = tileService;
 		private readonly IUiService _uiService = uiService;
 		private readonly IJsonService _jsonService = jsonService;
@@ -71,7 +75,7 @@ namespace LevelEditor.Scenes.Services
 		/// <param name="node">The clicked node.</param>
 		public void ProcessLoadSceneButtonClickEvent(UiNode node)
 		{
-			var tileMapModel = this._sceneEditService.LoadTileMapModel(node.Id);
+			var tileMapModel = this._tileMapStorageService.LoadTileMapModel(node.Id);
 			if (tileMapModel is null)
 				return;
 
@@ -116,7 +120,7 @@ namespace LevelEditor.Scenes.Services
 			// Ask once before replacing a different level. File names are not case sensitive.
 			if ((false == string.Equals(name, currentScene.SavedTileMapName, StringComparison.OrdinalIgnoreCase)) &&
 				(false == string.Equals(name, this._pendingOverwriteName, StringComparison.OrdinalIgnoreCase)) &&
-				(true == this._sceneEditService.SavedTileMapExists(name)))
+				(true == this._tileMapStorageService.SavedTileMapExists(name)))
 			{
 				this.ReopenSaveSceneModal("Overwrite map?", typedName);
 				this._pendingOverwriteName = name;
@@ -129,7 +133,9 @@ namespace LevelEditor.Scenes.Services
 			currentScene.SceneName = name;
 			currentScene.TileMap.TileMapName = name;
 
-			if (false == this._sceneEditService.SaveScene(currentScene))
+			var tileMapModel = currentScene.TileMap.ToModel();
+
+			if (false == this._tileMapStorageService.SaveTileMap(tileMapModel))
 			{
 				currentScene.SceneName = priorSceneName;
 				currentScene.TileMap.TileMapName = priorTileMapName;
@@ -141,7 +147,7 @@ namespace LevelEditor.Scenes.Services
 			currentScene.SavedTileMapName = name;
 			this._pendingOverwriteName = null;
 			this.CloseModal();
-			this._sceneEditService.RefreshSavedLevelsPanel();
+			this._sceneEditorPanelService.RefreshSavedLevelsPanel();
 		}
 
 		/// <summary>

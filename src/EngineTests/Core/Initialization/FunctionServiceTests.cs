@@ -1,0 +1,89 @@
+﻿using Engine.Core.Initialization.Services;
+
+namespace EngineTests.Core.Initialization
+{
+	public class FunctionServiceTests
+	{
+		[Fact]
+		public void TryAddFunction_ReturnsTrue_ForANewName()
+		{
+			var service = new FunctionService();
+
+			Assert.True(service.TryAddFunction("Greet", () => "hi"));
+		}
+
+		[Fact]
+		public void TryAddFunction_ReturnsFalse_AndKeepsTheFirstFunction_ForADuplicateName()
+		{
+			var service = new FunctionService();
+			Func<string> first = () => "first";
+			Func<string> second = () => "second";
+			_ = service.TryAddFunction("Greet", first);
+
+			var added = service.TryAddFunction("Greet", second);
+
+			Assert.False(added);
+			_ = service.TryGetFunction("Greet", out Func<string>? stored);
+			Assert.Same(first, stored);
+		}
+
+		[Fact]
+		public void TryGetFunction_ReturnsTheStoredDelegate()
+		{
+			var service = new FunctionService();
+			Func<int, int> double_ = e => e * 2;
+			_ = service.TryAddFunction("Double", double_);
+
+			var found = service.TryGetFunction("Double", out var function);
+
+			Assert.True(found);
+			Assert.Equal(6, function.DynamicInvoke(3));
+		}
+
+		[Fact]
+		public void TryGetFunction_ReturnsFalse_ForAnUnknownName()
+		{
+			var service = new FunctionService();
+
+			Assert.False(service.TryGetFunction("Missing", out Delegate? _));
+		}
+
+		[Fact]
+		public void TryGetFunctionOfT_ReturnsTheTypedDelegate()
+		{
+			var service = new FunctionService();
+			Func<int, int> triple = e => e * 3;
+			_ = service.TryAddFunction("Triple", triple);
+
+			var found = service.TryGetFunction("Triple", out Func<int, int>? typed);
+
+			Assert.True(found);
+			Assert.Equal(9, typed!(3));
+		}
+
+		[Fact]
+		public void TryGetFunctionOfT_ReturnsFalse_WhenTheDelegateHasADifferentType()
+		{
+			var service = new FunctionService();
+			_ = service.TryAddFunction("Triple", (Func<int, int>)(e => e * 3));
+
+			var found = service.TryGetFunction("Triple", out Func<string>? typed);
+
+			Assert.False(found);
+			Assert.Null(typed);
+		}
+
+		[Theory]
+		[InlineData(null)]
+		[InlineData("")]
+		public void TryGetFunctionOfT_ReturnsFalse_ForAMissingName(string? name)
+		{
+			var service = new FunctionService();
+
+			var found = service.TryGetFunction(name!, out Func<int>? typed);
+
+			Assert.False(found);
+			Assert.Null(typed);
+		}
+	}
+}

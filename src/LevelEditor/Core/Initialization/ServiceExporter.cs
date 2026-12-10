@@ -46,14 +46,18 @@ namespace LevelEditor.Core.Initialization
 			// Built in dependency order
 			var editorState = new EditorState();
 			var spritesheetButtonService = new SpritesheetButtonService(cursorService, tileService, controlService, editorState, textureService);
-			var sceneEditService = new SceneEditService(game.Services, areaService, jsonService, runtimeDrawService, spritesheetButtonService, uiService, controlService, graphicsDeviceService, diskModelTypeResolver, editorState, cursorService);
-			var sceneCursorInteractionService = new SceneCursorInteractionService(sceneEditService, tileService, uiService, jsonService);
+			var tileMapStorageService = new TileMapStorageService(jsonService, diskModelTypeResolver);
+			var sceneEditorPanelService = new SceneEditorPanelService(uiService, tileMapStorageService, spritesheetButtonService);
+			var sceneEditService = new SceneEditService(game.Services, areaService, runtimeDrawService, sceneEditorPanelService, controlService, graphicsDeviceService, editorState, cursorService);
+			var sceneCursorInteractionService = new SceneCursorInteractionService(sceneEditService, tileMapStorageService, sceneEditorPanelService, tileService, uiService, jsonService);
 
 			// Registration order decides the order of configuration and content loading
 			return
 			[
 				(typeof(EditorState), editorState),
 				(typeof(ISpritesheetButtonService), spritesheetButtonService),
+				(typeof(ITileMapStorageService), tileMapStorageService),
+				(typeof(ISceneEditorPanelService), sceneEditorPanelService),
 				(typeof(ISceneEditService), sceneEditService),
 				(typeof(ISceneCursorInteractionService), sceneCursorInteractionService),
 			];

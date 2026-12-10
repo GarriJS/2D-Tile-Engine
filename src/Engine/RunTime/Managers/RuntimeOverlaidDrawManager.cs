@@ -24,7 +24,7 @@ namespace Engine.RunTime.Managers
 		/// <summary>
 		/// The run time collection.
 		/// </summary>
-		public readonly RunTimeCollection<IAmDrawable> _runTimeCollection = new()
+		internal readonly RunTimeCollection<IAmDrawable> RunTimeCollection = new()
 		{
 			CurrentKey = null,
 			KeyFunction = drawable => drawable.DrawLayer
@@ -46,7 +46,7 @@ namespace Engine.RunTime.Managers
 		/// <param name="drawable">The drawable.</param>
 		public void AddDrawable(IAmDrawable drawable)
 		{
-			this._runTimeCollection.AddModel(drawable);
+			this.RunTimeCollection.AddModel(drawable);
 
 			if (drawable is IAmPreRenderable subRender)
 			{
@@ -61,7 +61,7 @@ namespace Engine.RunTime.Managers
 		/// <param name="drawable">The drawable.</param>
 		public void RemoveDrawable(IAmDrawable drawable)
 		{
-			this._runTimeCollection.RemoveModel(drawable);
+			this.RunTimeCollection.RemoveModel(drawable);
 
 			if (drawable is IAmPreRenderable subRender)
 			{
@@ -91,25 +91,11 @@ namespace Engine.RunTime.Managers
 			var drawContext = this.Game.Services.GetService<DrawContext>();
 			drawContext.DrawingService.BeginDraw();
 
-			foreach (var kvp in this._runTimeCollection._activeModels)
-			{
-				this._runTimeCollection.CurrentKey = kvp.Key;
-
-				foreach (var drawable in kvp.Value)
-				{
-					if (true == this._runTimeCollection._pendingRemovals.Contains(drawable))
-						continue;
-
-					drawable.Draw(gameTime, drawContext);
-				}
-
-				this._runTimeCollection.ResolvePendingModels();
-				this._runTimeCollection.CurrentKey = null;
-			}
+			this.RunTimeCollection.ForEachActive(drawable => drawable.Draw(gameTime, drawContext));
 
 			base.Draw(gameTime);
 			drawContext.DrawingService.EndDraw();
-			this._runTimeCollection.ResolvePendingLists();
+			this.RunTimeCollection.ResolvePendingLists();
 		}
 	}
 }

@@ -18,7 +18,7 @@ namespace Engine.Debugging.Models
 		/// <summary>
 		/// The run time collection.
 		/// </summary>
-		public readonly RunTimeCollection<IAmDebugDrawable> RunTimeCollection = new()
+		private readonly RunTimeCollection<IAmDebugDrawable> _runTimeCollection = new()
 		{
 			CurrentKey = null,
 			KeyFunction = drawable => drawable.DrawLayer
@@ -30,7 +30,7 @@ namespace Engine.Debugging.Models
 		/// <param name="drawable">The drawable.</param>
 		public void AddDrawable(IAmDebugDrawable drawable)
 		{
-			this.RunTimeCollection.AddModel(drawable);
+			this._runTimeCollection.AddModel(drawable);
 		}
 
 		/// <summary>
@@ -39,7 +39,7 @@ namespace Engine.Debugging.Models
 		/// <param name="drawable">The drawable.</param>
 		public void RemoveDrawable(IAmDebugDrawable drawable)
 		{
-			this.RunTimeCollection.RemoveModel(drawable);
+			this._runTimeCollection.RemoveModel(drawable);
 		}
 
 		/// <summary>
@@ -61,23 +61,9 @@ namespace Engine.Debugging.Models
 		/// <param name="drawContext">The draw context.</param>
 		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
-			foreach (var kvp in this.RunTimeCollection._activeModels)
-			{
-				this.RunTimeCollection.CurrentKey = kvp.Key;
+			this._runTimeCollection.ForEachActive(drawable => drawable.DrawDebug(gameTime, drawContext));
 
-				foreach (var drawable in kvp.Value)
-				{
-					if (true == this.RunTimeCollection._pendingRemovals.Contains(drawable))
-						continue;
-
-					drawable.DrawDebug(gameTime, drawContext);
-				}
-
-				this.RunTimeCollection.ResolvePendingModels();
-				this.RunTimeCollection.CurrentKey = null;
-			}
-
-			this.RunTimeCollection.ResolvePendingLists();
+			this._runTimeCollection.ResolvePendingLists();
 		}
 	}
 }

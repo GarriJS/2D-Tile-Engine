@@ -18,7 +18,7 @@ namespace Engine.RunTime.Managers
 		/// <summary>
 		/// The run time collection.
 		/// </summary>
-		public readonly RunTimeCollection<IAmUpdateable> _runTimeCollection = new()
+		internal readonly RunTimeCollection<IAmUpdateable> RunTimeCollection = new()
 		{
 			CurrentKey = null,
 			KeyFunction = updateable => updateable.UpdateOrder
@@ -39,7 +39,7 @@ namespace Engine.RunTime.Managers
 		/// <param name="updateable">The updateable.</param>
 		public void AddUpdateable(IAmUpdateable updateable)
 		{
-			this._runTimeCollection.AddModel(updateable);
+			this.RunTimeCollection.AddModel(updateable);
 		}
 
 		/// <summary>
@@ -48,7 +48,7 @@ namespace Engine.RunTime.Managers
 		/// <param name="updateable">The updateable.</param>
 		public void RemoveUpdateable(IAmUpdateable updateable)
 		{
-			this._runTimeCollection.RemoveModel(updateable);
+			this.RunTimeCollection.RemoveModel(updateable);
 		}
 
 		/// <summary>
@@ -69,24 +69,10 @@ namespace Engine.RunTime.Managers
 		/// <param name="gameTime">The game time.</param>
 		public override void Update(GameTime gameTime)
 		{
-			foreach (var kvp in this._runTimeCollection._activeModels)
-			{
-				this._runTimeCollection.CurrentKey = kvp.Key;
-
-				foreach (var updateable in kvp.Value)
-				{
-					if (true == this._runTimeCollection._pendingRemovals.Contains(updateable))
-						continue;
-
-					updateable.Update(gameTime);
-				}
-
-				this._runTimeCollection.ResolvePendingModels();
-				this._runTimeCollection.CurrentKey = null;
-			}
+			this.RunTimeCollection.ForEachActive(updateable => updateable.Update(gameTime));
 
 			base.Update(gameTime);
-			this._runTimeCollection.ResolvePendingLists();
+			this.RunTimeCollection.ResolvePendingLists();
 		}
 	}
 }

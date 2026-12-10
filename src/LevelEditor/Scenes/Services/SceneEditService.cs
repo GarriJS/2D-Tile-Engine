@@ -1,37 +1,19 @@
-﻿using BaseContent.BaseContentConstants.Images;
-using Common.Controls.Cursors.Constants;
+﻿using Common.Controls.Cursors.Constants;
 using Common.Controls.Cursors.Services.Contracts;
 using Common.DiskModels.Tiling;
-using Common.DiskModels.Tiling.Options;
 using Common.Scenes.Models;
-using Common.UserInterface.Enums;
-using Common.UserInterface.Layout;
-using Common.UserInterface.Models;
-using Common.UserInterface.Services.Contracts;
 using Common.Tiling.Models;
 using Engine.Controls.Services.Contracts;
-using Engine.Core.Files.Services.Contracts;
-using Engine.DiskModels;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
 using Engine.Graphics.Enum;
 using Engine.Physics.Services.Contracts;
 using Engine.RunTime.Services.Contracts;
 using LevelEditor.Controls.Contexts;
-using LevelEditor.Core.Constants;
-using LevelEditor.LevelEditorContent;
-using LevelEditor.LevelEditorContent.Images.Manifests;
 using LevelEditor.Scenes.Models;
 using LevelEditor.Scenes.Services.Contracts;
-using LevelEditor.Spritesheets.Services;
-using LevelEditor.Spritesheets.Services.Contracts;
-using LevelEditor.UserInterface;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
-using System.Diagnostics;
-using System.IO;
-using System.Text.Json;
 
 namespace LevelEditor.Scenes.Services
 {
@@ -43,38 +25,22 @@ namespace LevelEditor.Scenes.Services
 	/// </remarks>
 	/// <param name="gameServices">The game services.</param>
 	/// <param name="areaService">The area service.</param>
-	/// <param name="jsonService">The json service.</param>
 	/// <param name="runtimeDrawService">The runtime draw service.</param>
-	/// <param name="spritesheetButtonService">The spritesheet button service.</param>
-	/// <param name="uiService">The ui service.</param>
+	/// <param name="sceneEditorPanelService">The scene editor panel service.</param>
 	/// <param name="controlService">The control service.</param>
 	/// <param name="graphicsDeviceService">The graphics device service.</param>
-	/// <param name="diskModelTypeResolver">The disk model type resolver.</param>
 	/// <param name="editorState">The editor state.</param>
 	/// <param name="cursorService">The cursor service.</param>
-	public class SceneEditService(GameServiceContainer gameServices, IAreaService areaService, IJsonService jsonService, IRuntimeDrawService runtimeDrawService, ISpritesheetButtonService spritesheetButtonService, IUiService uiService, IControlService controlService, IGraphicsDeviceService graphicsDeviceService, DiskModelTypeResolver diskModelTypeResolver, EditorState editorState, ICursorService cursorService) : ISceneEditService
+	public sealed class SceneEditService(GameServiceContainer gameServices, IAreaService areaService, IRuntimeDrawService runtimeDrawService, ISceneEditorPanelService sceneEditorPanelService, IControlService controlService, IGraphicsDeviceService graphicsDeviceService, EditorState editorState, ICursorService cursorService) : ISceneEditService
 	{
 		private readonly GameServiceContainer _gameServices = gameServices;
 		private readonly IAreaService _areaService = areaService;
-		private readonly IJsonService _jsonService = jsonService;
 		private readonly IRuntimeDrawService _runtimeDrawService = runtimeDrawService;
-		private readonly ISpritesheetButtonService _spritesheetButtonService = spritesheetButtonService;
-		private readonly IUiService _uiService = uiService;
+		private readonly ISceneEditorPanelService _sceneEditorPanelService = sceneEditorPanelService;
 		private readonly IControlService _controlService = controlService;
 		private readonly IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
-		private readonly JsonSerializerOptions _tileMapOptions = TilingOptions.CreateTileMapOptions(diskModelTypeResolver);
 		private readonly EditorState _editorState = editorState;
 		private readonly ICursorService _cursorService = cursorService;
-
-		/// <summary>
-		/// The tile grid panel name.
-		/// </summary>
-		private const string TileGridPanelName = "Tile Grid User Interface Panel";
-
-		/// <summary>
-		/// The saved levels panel name.
-		/// </summary>
-		public const string SavedLevelsPanelName = "Saved Levels Panel";
 
 		/// <summary>
 		/// Gets the current scene.
@@ -92,96 +58,6 @@ namespace LevelEditor.Scenes.Services
 		public void LoadContent()
 		{
 			this.AddTileComponent = new AddTileComponent(this._gameServices);
-		}
-
-		/// <summary>
-		/// Gets the tile grid panel.
-		/// </summary>
-		/// <returns>The panel model.</returns>
-		public PanelNodeModel GetTileGridPanelModel()
-		{
-			var toggleButton = LevelEditorUiFactory.Button("Toggle Tile Grid Button", DarkBlueButtonsManifest.UnpressedTabButton, DarkBlueButtonsManifest.PressedTabButton, UiEventName.ToggleTileGridClick);
-
-			var frame = LevelEditorUiFactory.Frame(
-				TileGridPanelName,
-				UiAnchor.BottomRight,
-				LevelEditorUiFactory.Card(
-					"Toggle Tile Grid Row",
-					UiDirection.Row,
-					16,
-					new UiEdges(16, 8, 8, 8),
-					LevelEditorUiFactory.Label("Create Element Label", "Toggle Tile Grid"),
-					toggleButton));
-
-			return frame;
-		}
-
-		/// <summary>
-		/// Gets the saved levels panel, listing the tile maps currently on disk.
-		/// </summary>
-		/// <returns>The panel model.</returns>
-		public PanelNodeModel GetSavedLevelsPanelModel()
-		{
-			var header = LevelEditorUiFactory.Row(
-				"Levels Header",
-				UiJustify.Center,
-				0,
-				LevelEditorUiFactory.Label("Saved Levels Element", "Saved Levels"));
-			var savedTileMapButtons = this.GetSavedTileMapButtons();
-			var list = new PanelNodeModel
-			{
-				Id = "Saved Levels List",
-				Direction = UiDirection.Column,
-				Gap = 6,
-				Align = UiAlign.Center,
-				Scrollable = true,
-				Children = savedTileMapButtons
-			};
-			var card = LevelEditorUiFactory.Card("Saved Levels Card", UiDirection.Column, 12, new UiEdges(16, 14, 16, 14), header, list);
-
-			// The list scrolls when there are more levels than fit.
-			var frame = LevelEditorUiFactory.Frame(SavedLevelsPanelName, UiAnchor.BottomLeft, card);
-			frame.MaxHeight = 400;
-
-			return frame;
-		}
-
-		/// <summary>
-		/// Rebuilds the saved levels panel.
-		/// </summary>
-		public void RefreshSavedLevelsPanel()
-		{
-			_ = this._uiService.Remove(SavedLevelsPanelName);
-			_ = this._uiService.AddPanel(this.GetSavedLevelsPanelModel());
-		}
-
-		/// <summary>
-		/// Determines whether a tile map has been saved under the name.
-		/// </summary>
-		/// <param name="tileMapName">The tile map name.</param>
-		/// <returns>A value indicating whether the tile map exists.</returns>
-		public bool SavedTileMapExists(string tileMapName)
-		{
-			var filePath = this._jsonService.GetJsonFilePath(ContentManagerParams.ContentManagerName, "TileMaps", tileMapName);
-
-			var result = File.Exists(filePath);
-
-			return result;
-		}
-
-		/// <summary>
-		/// Gets a button for each saved tile map.
-		/// </summary>
-		/// <returns>The buttons.</returns>
-		private UiNodeModel[] GetSavedTileMapButtons()
-		{
-			var savedTileMapNames = this.GetSavedTileMapNames();
-			var buttons = new UiNodeModel[savedTileMapNames.Length];
-
-			for (var i = 0; i < savedTileMapNames.Length; i++)
-				buttons[i] = LevelEditorUiFactory.TextButton(savedTileMapNames[i], savedTileMapNames[i], UiEventName.LoadSceneClick, 200, 48);
-
-			return buttons;
 		}
 
 		/// <summary>
@@ -236,38 +112,6 @@ namespace LevelEditor.Scenes.Services
 		}
 
 		/// <summary>
-		/// Saves the scene.
-		/// </summary>
-		/// <param name="scene">The scene.</param>
-		/// <returns>A value indicating whether the scene was saved or not.</returns>
-		public bool SaveScene(Scene scene)
-		{
-			var tileMapName = scene?.TileMap?.TileMapName;
-
-			if (false == this._jsonService.IsValidFileName(tileMapName))
-			{
-				Debug.WriteLine($"Saving failed, invalid tile map name: '{tileMapName}'");
-
-				return false;
-			}
-
-			try
-			{
-				var filePath = this._jsonService.GetJsonFilePath(ContentManagerParams.ContentManagerName, "TileMaps", tileMapName, createDirectoryIfDoesNotExist: true);
-				var serializer = new ModelSerializer<TileMapModel>();
-				serializer.Serialize(filePath, scene.TileMap.ToModel(), this._tileMapOptions);
-			}
-			catch (Exception ex)
-			{
-				Debug.WriteLine($"Saving failed for '{tileMapName}': {ex.Message}");
-
-				return false;
-			}
-
-			return true;
-		}
-
-		/// <summary>
 		/// Restores the scene editing controls.
 		/// </summary>
 		public void RestoreSceneEditControls()
@@ -284,8 +128,7 @@ namespace LevelEditor.Scenes.Services
 				return;
 
 			this._runtimeDrawService.RemoveDrawable(this.CurrentScene.TileMap);
-			_ = this._uiService.Remove(SpritesheetButtonService.SpritesheetPanelName);
-			_ = this._uiService.Remove(TileGridPanelName);
+			this._sceneEditorPanelService.HideSceneEditPanels();
 
 			if (true == this.AddTileComponent.BackgroundGraphicActive)
 				this.AddTileComponent.ToggleBackgroundGraphic();
@@ -306,8 +149,7 @@ namespace LevelEditor.Scenes.Services
 		/// <param name="scene"></param>
 		public void SetCurrentScene(Scene scene)
 		{
-			_ = this._uiService.AddPanel(this._spritesheetButtonService.GetSpritesheetPanelModel("dark_grass_simplified"));
-			_ = this._uiService.AddPanel(this.GetTileGridPanelModel());
+			this._sceneEditorPanelService.ShowSceneEditPanels();
 			this._controlService.SetControlContext(new SceneEditControlContext(this._gameServices));
 			if (this.CurrentScene?.TileMap is not null)
 				this._runtimeDrawService.RemoveDrawable(this.CurrentScene.TileMap);
@@ -339,31 +181,6 @@ namespace LevelEditor.Scenes.Services
 				this.AddTileComponent.ToggleBackgroundGraphic();
 
 			this.CurrentScene = scene;
-		}
-
-		/// <summary>
-		/// Loads the tile map model.
-		/// </summary>
-		/// <param name="tileMapName">The tile map name.</param>
-		/// <returns>The tile map model.</returns>
-		public TileMapModel LoadTileMapModel(string tileMapName)
-		{
-			var serializer = new ModelSerializer<TileMapModel>();
-			using var tileMapStream = this._jsonService.GetJsonFileStream(ContentManagerParams.ContentManagerName, "TileMaps", tileMapName);
-			var tileMapModel = serializer.Deserialize(tileMapStream, this._tileMapOptions);
-
-			return tileMapModel;
-		}
-
-		/// <summary>
-		/// Gets the saved tile map names.
-		/// </summary>
-		/// <returns></returns>
-		private string[] GetSavedTileMapNames()
-		{
-			var result = this._jsonService.GetJsonFileNames(ContentManagerParams.ContentManagerName, "TileMaps");
-
-			return result;
 		}
 	}
 }

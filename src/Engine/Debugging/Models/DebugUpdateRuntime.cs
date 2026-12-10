@@ -18,7 +18,7 @@ namespace Engine.Debugging.Models
 		/// <summary>
 		/// Gets the run time collection.
 		/// </summary>
-		public readonly RunTimeCollection<IAmDebugUpdateable> RunTimeCollection = new()
+		private readonly RunTimeCollection<IAmDebugUpdateable> _runTimeCollection = new()
 		{
 			CurrentKey = null,
 			KeyFunction = updateable => updateable.UpdateOrder
@@ -30,7 +30,7 @@ namespace Engine.Debugging.Models
 		/// <param name="updateable">The updateable.</param>
 		public void AddUpdateable(IAmDebugUpdateable updateable)
 		{
-			this.RunTimeCollection.AddModel(updateable);
+			this._runTimeCollection.AddModel(updateable);
 		}
 
 		/// <summary>
@@ -39,7 +39,7 @@ namespace Engine.Debugging.Models
 		/// <param name="updateable">The updateable.</param>
 		public void RemoveUpdateable(IAmDebugUpdateable updateable)
 		{
-			this.RunTimeCollection.RemoveModel(updateable);
+			this._runTimeCollection.RemoveModel(updateable);
 		}
 
 		/// <summary>
@@ -60,23 +60,9 @@ namespace Engine.Debugging.Models
 		/// <param name="gameTime">The game time.</param>
 		public void Update(GameTime gameTime)
 		{
-			foreach (var kvp in this.RunTimeCollection._activeModels)
-			{
-				this.RunTimeCollection.CurrentKey = kvp.Key;
+			this._runTimeCollection.ForEachActive(updateable => updateable.UpdateDebug(gameTime));
 
-				foreach (var updateable in kvp.Value)
-				{
-					if (true == this.RunTimeCollection._pendingRemovals.Contains(updateable))
-						continue;
-
-					updateable.UpdateDebug(gameTime);
-				}
-
-				this.RunTimeCollection.ResolvePendingModels();
-				this.RunTimeCollection.CurrentKey = null;
-			}
-
-			this.RunTimeCollection.ResolvePendingLists();
+			this._runTimeCollection.ResolvePendingLists();
 		}
 	}
 }

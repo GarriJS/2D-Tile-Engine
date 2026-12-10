@@ -87,7 +87,7 @@ namespace LevelEditor.Core.Initialization
 		/// <returns>The user interface models.</returns>
 		public static IList<object> GetInitialUiModels(GameServiceContainer gameServices)
 		{
-			var sceneEditService = gameServices.GetService<ISceneEditService>();
+			var sceneEditorPanelService = gameServices.GetService<ISceneEditorPanelService>();
 			var title = LevelEditorUiFactory.Frame(
 				"Level Editor Label Panel",
 				UiAnchor.TopRight,
@@ -113,7 +113,7 @@ namespace LevelEditor.Core.Initialization
 					LevelEditorUiFactory.LabeledButtonRow("Unload Level Row", "Unload Level Label", "Unload Level",
 						LevelEditorUiFactory.Button("Unload Level Button", DarkBlueButtonsManifest.UnpressedMinusButton, DarkBlueButtonsManifest.PressedMinusButton, UiEventName.UnloadSceneClick))));
 
-			var savedLevelsPanel = sceneEditService.GetSavedLevelsPanelModel();
+			var savedLevelsPanel = sceneEditorPanelService.GetSavedLevelsPanelModel();
 
 			return [title, savedLevelsPanel, menu];
 		}

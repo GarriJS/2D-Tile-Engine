@@ -1,0 +1,126 @@
+﻿using Engine.DiskModels.Physics;
+using Engine.DiskModels.Physics.Contracts;
+using Engine.Physics.Models;
+using Engine.Physics.Services;
+using Microsoft.Xna.Framework;
+
+namespace EngineTests.Physics
+{
+	public class AreaServiceTests
+	{
+		private static AreaService CreateService()
+		{
+			var result = new AreaService(new PositionService());
+
+			return result;
+		}
+
+		private static PositionModel CreatePositionModel()
+		{
+			var result = new PositionModel { X = 7, Y = 9 };
+
+			return result;
+		}
+
+		[Fact]
+		public void GetAreaFromModel_ReturnsASimpleArea_ForAnAreaModel()
+		{
+			var model = new AreaModel { Width = 30, Height = 40, Position = CreatePositionModel() };
+
+			var result = CreateService().GetAreaFromModel(model);
+
+			var area = Assert.IsType<SimpleArea>(result);
+			Assert.Equal((30f, 40f), (area.Width, area.Height));
+			Assert.Equal(new Vector2(7, 9), area.Position.Coordinates);
+		}
+
+		[Fact]
+		public void GetAreaFromModel_ReturnsAnOffsetArea_ForAnOffsetAreaModel()
+		{
+			var model = new OffsetAreaModel { Width = 30, Height = 40, HorizontalOffset = 2, VerticalOffset = 3, Position = CreatePositionModel() };
+
+			var result = CreateService().GetAreaFromModel(model);
+
+			var area = Assert.IsType<OffsetArea>(result);
+			Assert.Equal((30f, 40f, 2f, 3f), (area.Width, area.Height, area.HorizontalOffset, area.VerticalOffset));
+		}
+
+		[Fact]
+		public void GetAreaFromModel_ReturnsAnAreaCollection_ForAnAreaCollectionModel()
+		{
+			var model = new AreaCollectionModel
+			{
+				Position = CreatePositionModel(),
+				SubAreas =
+				[
+					new OffsetSubAreaModel { Width = 1, Height = 2, HorizontalOffset = 3, VerticalOffset = 4 },
+					new OffsetSubAreaModel { Width = 5, Height = 6, HorizontalOffset = 7, VerticalOffset = 8 },
+				],
+			};
+
+			var result = CreateService().GetAreaFromModel(model);
+
+			var collection = Assert.IsType<AreaCollection>(result);
+			Assert.Equal(2, collection.SubAreas.Length);
+			Assert.Equal((5f, 6f, 7f, 8f), (collection.SubAreas[1].Width, collection.SubAreas[1].Height, collection.SubAreas[1].HorizontalOffset, collection.SubAreas[1].VerticalOffset));
+		}
+
+		[Fact]
+		public void GetAreaFromModel_ReturnsAnEmptyAreaCollection_WhenTheModelHasNoSubAreas()
+		{
+			var model = new AreaCollectionModel { Position = CreatePositionModel(), SubAreas = null! };
+
+			var result = CreateService().GetAreaFromModel(model);
+
+			var collection = Assert.IsType<AreaCollection>(result);
+			Assert.Empty(collection.SubAreas);
+		}
+
+		[Fact]
+		public void GetAreaFromModelOfT_ReturnsTheRequestedType()
+		{
+			var model = new OffsetAreaModel { Width = 1, Height = 1, Position = CreatePositionModel() };
+
+			var result = CreateService().GetAreaFromModel<OffsetArea>(model);
+
+			Assert.NotNull(result);
+		}
+
+		[Fact]
+		public void GetAreaFromModelOfT_Throws_WhenTheModelCannotBeTheRequestedType()
+		{
+			var model = new AreaModel { Width = 1, Height = 1, Position = CreatePositionModel() };
+
+			Assert.Throws<InvalidCastException>(() => CreateService().GetAreaFromModel<OffsetArea>(model));
+		}
+
+		[Fact]
+		public void GetAreaFromModelOfT_UsesTheGivenPosition_InsteadOfTheModelPosition()
+		{
+			var model = new AreaModel { Width = 1, Height = 1, Position = CreatePositionModel() };
+			var position = new Position { Coordinates = new Vector2(100, 200) };
+
+			var result = CreateService().GetAreaFromModel<SimpleArea>(model, position);
+
+			Assert.Same(position, result.Position);
+		}
+
+		[Fact]
+		public void GetSubAreaFromModel_CopiesTheSize()
+		{
+			var result = CreateService().GetSubAreaFromModel(new SubAreaModel { Width = 3, Height = 4 });
+
+			Assert.Equal((3f, 4f), (result.Width, result.Height));
+		}
+
+		[Fact]
+		public void GetOffSetSubAreaFromModel_CopiesTheSizeAndOffsets()
+		{
+			var model = new OffsetSubAreaModel { Width = 3, Height = 4, HorizontalOffset = 5, VerticalOffset = 6 };
+
+			var result = CreateService().GetOffSetSubAreaFromModel(model);
+
+			Assert.Equal((3f, 4f, 5f, 6f), (result.Width, result.Height, result.HorizontalOffset, result.VerticalOffset));
+		}
+	}
+}

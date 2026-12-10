@@ -1,6 +1,4 @@
-﻿using Common.DiskModels.Tiling;
-using Common.UserInterface.Models;
-using Common.Scenes.Models;
+﻿using Common.Scenes.Models;
 using Common.Tiling.Models;
 using Engine.Core.Contracts;
 using LevelEditor.Scenes.Models;
@@ -23,30 +21,6 @@ namespace LevelEditor.Scenes.Services.Contracts
 		public AddTileComponent AddTileComponent { get; }
 
 		/// <summary>
-		/// Gets the tile grid panel.
-		/// </summary>
-		/// <returns>The user interface zone.</returns>
-		public PanelNodeModel GetTileGridPanelModel();
-
-		/// <summary>
-		/// Gets the saved levels panel, listing the tile maps currently on disk.
-		/// </summary>
-		/// <returns>The user interface zone model.</returns>
-		public PanelNodeModel GetSavedLevelsPanelModel();
-
-		/// <summary>
-		/// Rebuilds the saved levels panel.
-		/// </summary>
-		public void RefreshSavedLevelsPanel();
-
-		/// <summary>
-		/// Determines whether a tile map has been saved under the name.
-		/// </summary>
-		/// <param name="tileMapName">The tile map name.</param>
-		/// <returns>A value indicating whether the tile map exists.</returns>
-		public bool SavedTileMapExists(string tileMapName);
-
-		/// <summary>
 		/// Creates a new scene.
 		/// </summary>
 		/// <param name="setCurrent">A value indicating whether to set the new scene as the current scene.</param>
@@ -64,13 +38,6 @@ namespace LevelEditor.Scenes.Services.Contracts
 		public Scene CreateNewScene(bool setCurrent, TileMap tileMap, string sceneName = null);
 
 		/// <summary>
-		/// Saves the scene.
-		/// </summary>
-		/// <param name="scene">The scene.</param>
-		/// <returns>A value indicating whether the scene was saved or not.</returns>
-		public bool SaveScene(Scene scene);
-
-		/// <summary>
 		/// Restores the scene editing controls.
 		/// </summary>
 		public void RestoreSceneEditControls();
@@ -85,12 +52,5 @@ namespace LevelEditor.Scenes.Services.Contracts
 		/// </summary>
 		/// <param name="scene"></param>
 		public void SetCurrentScene(Scene scene);
-
-		/// <summary>
-		/// Loads the tile map model.
-		/// </summary>
-		/// <param name="tileMapName">The tile map name.</param>
-		/// <returns>The tile map model.</returns>
-		public TileMapModel LoadTileMapModel(string tileMapName);
 	}
 }

@@ -7,7 +7,7 @@ namespace Engine.RunTime.Models
 	/// Represents a run time collection.
 	/// </summary>
 	/// <typeparam name="T">The model type.</typeparam>
-	public class RunTimeCollection<T>
+	public sealed class RunTimeCollection<T>
 	{
 		/// <summary>
 		/// Gets the current key.
@@ -17,27 +17,27 @@ namespace Engine.RunTime.Models
 		/// <summary>
 		/// Gets the active models.
 		/// </summary>
-		public readonly SortedDictionary<int, List<T>> _activeModels = [];
+		internal readonly SortedDictionary<int, List<T>> ActiveModels = [];
 
 		/// <summary>
 		/// Gets the pending list adds.
 		/// </summary>
-		public readonly SortedDictionary<int, List<T>> _pendingListAdds = [];
+		internal readonly SortedDictionary<int, List<T>> PendingListAdds = [];
 
 		/// <summary>
 		/// Gets the pending list removals.
 		/// </summary>
-		public readonly HashSet<int> _pendingListRemovals = [];
+		internal readonly HashSet<int> PendingListRemovals = [];
 
 		/// <summary>
 		/// Gets the pending adds.
 		/// </summary>
-		public readonly HashSet<T> _pendingAdds = [];
+		internal readonly HashSet<T> PendingAdds = [];
 
 		/// <summary>
 		/// Gets the pending removals.
 		/// </summary>
-		public readonly HashSet<T> _pendingRemovals = [];
+		internal readonly HashSet<T> PendingRemovals = [];
 
 		/// <summary>
 		/// Gets the key function.
@@ -50,39 +50,39 @@ namespace Engine.RunTime.Models
 		/// <param name="model">The model being added.</param>
 		public void AddModel(T model)
 		{
-			if (true == this._pendingAdds.Contains(model))
+			if (true == this.PendingAdds.Contains(model))
 				return;
 
 			var key = this.KeyFunction(model);
 
-			if (false == this._activeModels.TryGetValue(key, out var modelList))
+			if (false == this.ActiveModels.TryGetValue(key, out var modelList))
 			{
 				if (false == this.CurrentKey.HasValue)
-					this._activeModels[key] = [model];
-				else if (true == this._pendingListAdds.TryGetValue(key, out var pendingModelList))
+					this.ActiveModels[key] = [model];
+				else if (true == this.PendingListAdds.TryGetValue(key, out var pendingModelList))
 				{
 					if (false == pendingModelList.Contains(model))
 						pendingModelList.Add(model);
 				}
 				else
-					this._pendingListAdds[key] = [model];
+					this.PendingListAdds[key] = [model];
 
 				return;
 			}
 
 			if (key == this.CurrentKey)
 			{
-				if (true == this._pendingRemovals.Contains(model))
-					this._pendingRemovals.Remove(model);
+				if (true == this.PendingRemovals.Contains(model))
+					this.PendingRemovals.Remove(model);
 				else
-					this._pendingAdds.Add(model);
+					this.PendingAdds.Add(model);
 			}
 			else if (false == modelList.Contains(model))
 			{
 				modelList.Add(model);
 
-				if (true == this._pendingListRemovals.Contains(key))
-					this._pendingListRemovals.Remove(key);
+				if (true == this.PendingListRemovals.Contains(key))
+					this.PendingListRemovals.Remove(key);
 			}
 		}
 
@@ -92,28 +92,28 @@ namespace Engine.RunTime.Models
 		/// <param name="model">The model.</param>
 		public void RemoveModel(T model)
 		{
-			if (true == this._pendingRemovals.Contains(model))
+			if (true == this.PendingRemovals.Contains(model))
 				return;
 
 			var key = this.KeyFunction(model);
 
-			if (false == this._activeModels.TryGetValue(key, out var modelList))
+			if (false == this.ActiveModels.TryGetValue(key, out var modelList))
 			{
 				// The model may still be waiting for its layer to be created.
-				if ((true == this._pendingListAdds.TryGetValue(key, out var pendingModelList)) &&
+				if ((true == this.PendingListAdds.TryGetValue(key, out var pendingModelList)) &&
 					(true == pendingModelList.Remove(model)) &&
 					(0 == pendingModelList.Count))
-					this._pendingListAdds.Remove(key);
+					this.PendingListAdds.Remove(key);
 
 				return;
 			}
 
 			if (key == this.CurrentKey)
 			{
-				if (true == this._pendingAdds.Contains(model))
-					this._pendingAdds.Remove(model);
+				if (true == this.PendingAdds.Contains(model))
+					this.PendingAdds.Remove(model);
 				else
-					this._pendingRemovals.Add(model);
+					this.PendingRemovals.Add(model);
 			}
 			else if (true == modelList.Contains(model))
 			{
@@ -123,9 +123,32 @@ namespace Engine.RunTime.Models
 					return;
 
 				if (true == this.CurrentKey.HasValue)
-					this._pendingListRemovals.Add(key);
+					this.PendingListRemovals.Add(key);
 				else
-					this._activeModels.Remove(key);
+					this.ActiveModels.Remove(key);
+			}
+		}
+
+		/// <summary>
+		/// Performs the action on every active model in key order, resolving pending model changes after each key.
+		/// </summary>
+		/// <param name="action">The action to perform on each model.</param>
+		public void ForEachActive(Action<T> action)
+		{
+			foreach (var kvp in this.ActiveModels)
+			{
+				this.CurrentKey = kvp.Key;
+
+				foreach (var model in kvp.Value)
+				{
+					if (true == this.PendingRemovals.Contains(model))
+						continue;
+
+					action(model);
+				}
+
+				this.ResolvePendingModels();
+				this.CurrentKey = null;
 			}
 		}
 
@@ -135,18 +158,18 @@ namespace Engine.RunTime.Models
 		public void ResolvePendingModels()
 		{
 			if ((false == this.CurrentKey.HasValue) ||
-				(false == this._activeModels.TryGetValue(this.CurrentKey.Value, out var modelList)))
+				(false == this.ActiveModels.TryGetValue(this.CurrentKey.Value, out var modelList)))
 			{
 				this.ClearPendingModels();
 
 				return;
 			}
 
-			modelList.AddRange(this._pendingAdds);
-			modelList.RemoveAll(this._pendingRemovals.Contains);
+			modelList.AddRange(this.PendingAdds);
+			modelList.RemoveAll(this.PendingRemovals.Contains);
 
 			if (modelList.Count == 0)
-				this._pendingListRemovals.Add(this.CurrentKey.Value);
+				this.PendingListRemovals.Add(this.CurrentKey.Value);
 
 			this.ClearPendingModels();
 		}
@@ -159,11 +182,11 @@ namespace Engine.RunTime.Models
 			if (true == this.CurrentKey.HasValue)
 				this.ClearPendingLists();
 
-			foreach (var kvp in this._pendingListAdds)
-				this._activeModels[kvp.Key] = kvp.Value;
+			foreach (var kvp in this.PendingListAdds)
+				this.ActiveModels[kvp.Key] = kvp.Value;
 
-			foreach (var key in this._pendingListRemovals)
-				this._activeModels.Remove(key);
+			foreach (var key in this.PendingListRemovals)
+				this.ActiveModels.Remove(key);
 
 			this.ClearPendingLists();
 		}
@@ -173,8 +196,8 @@ namespace Engine.RunTime.Models
 		/// </summary>
 		private void ClearPendingModels()
 		{
-			this._pendingAdds.Clear();
-			this._pendingRemovals.Clear();
+			this.PendingAdds.Clear();
+			this.PendingRemovals.Clear();
 		}
 
 		/// <summary>
@@ -182,8 +205,8 @@ namespace Engine.RunTime.Models
 		/// </summary>
 		private void ClearPendingLists()
 		{
-			this._pendingListAdds.Clear();
-			this._pendingListRemovals.Clear();
+			this.PendingListAdds.Clear();
+			this.PendingListRemovals.Clear();
 		}
 	}
 }
