@@ -29,9 +29,9 @@ namespace Engine
 		internal LoadingInstructions LoadingInstructions { get; private set; }
 
 		/// <summary>
-		/// Gets or sets the initial control context type.
+		/// Gets or sets the initial control context provider.
 		/// </summary>
-		private Type InitialControlContextType { get; set; }
+		private Func<GameServiceContainer, ControlContext> InitialControlContextProvider { get; set; }
 
 		/// <summary>
 		/// Gets the external services.
@@ -71,10 +71,10 @@ namespace Engine
 		protected override void Initialize()
 		{
 			// Start services
-			_ = ServiceInitializer.StartEngineServices(this);
+			ServiceInitializer.StartEngineServices(this);
 
 			foreach (var externalServiceProvider in this.ExternalServiceProviders ?? [])
-				_ = ServiceInitializer.StartServices(this, externalServiceProvider);
+				ServiceInitializer.StartServices(this, externalServiceProvider);
 
 			this.ExternalServiceProviders.Clear();
 
@@ -138,9 +138,9 @@ namespace Engine
 			this.InitialModelsProviders.Clear();
 			var controlService = this.Services.GetService<IControlService>();
 
-			if (this.InitialControlContextType is not null)
+			if (this.InitialControlContextProvider is not null)
 			{
-				var controlContext = (ControlContext)Activator.CreateInstance(this.InitialControlContextType, this.Services);
+				var controlContext = this.InitialControlContextProvider.Invoke(this.Services);
 				controlService.SetControlContext(controlContext);
 			}
 		}

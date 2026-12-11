@@ -27,7 +27,7 @@ namespace LevelEditor.Scenes.Services
 	/// <param name="tileService">The tile service.</param>
 	/// <param name="uiService">The ui service.</param>
 	/// <param name="jsonService">The json service.</param>
-	public class SceneCursorInteractionService(ISceneEditService sceneEditService, ITileMapStorageService tileMapStorageService, ISceneEditorPanelService sceneEditorPanelService, ITileService tileService, IUiService uiService, IJsonService jsonService) : ISceneCursorInteractionService
+	public sealed class SceneCursorInteractionService(ISceneEditService sceneEditService, ITileMapStorageService tileMapStorageService, ISceneEditorPanelService sceneEditorPanelService, ITileService tileService, IUiService uiService, IJsonService jsonService) : ISceneCursorInteractionService
 	{
 		private readonly ISceneEditService _sceneEditService = sceneEditService;
 		private readonly ITileMapStorageService _tileMapStorageService = tileMapStorageService;
@@ -64,7 +64,7 @@ namespace LevelEditor.Scenes.Services
 		/// Process the create scene button click event.
 		/// </summary>
 		/// <param name="node">The clicked node.</param>
-		public void PrcoessCreateSceneButtonClickEvent(UiNode node)
+		public void ProcessCreateSceneButtonClickEvent(UiNode node)
 		{
 			_ = this._sceneEditService.CreateNewScene(setCurrent: true, node.Id);
 		}
@@ -209,16 +209,16 @@ namespace LevelEditor.Scenes.Services
 			var titleLabel = LevelEditorUiFactory.Label("Save Scene Modal Element", title);
 			var titleRow = LevelEditorUiFactory.Row("Save Scene Modal Title Row", UiJustify.Center, 0, titleLabel);
 
-			var nameInputBackground = LevelEditorUiFactory.PalletImage(PalletColors.Hex_1C121C);
-			var nameInputActiveBackground = LevelEditorUiFactory.PalletImage(PalletColors.Hex_1E6F50);
-			var inputRowBackground = LevelEditorUiFactory.PalletImage(PalletColors.Hex_1C121C);
+			var nameInputBackground = LevelEditorUiFactory.PaletteImage(PaletteColors.Hex_1C121C);
+			var nameInputActiveBackground = LevelEditorUiFactory.PaletteImage(PaletteColors.Hex_1E6F50);
+			var inputRowBackground = LevelEditorUiFactory.PaletteImage(PaletteColors.Hex_1C121C);
 			var nameInput = new TextInputNodeModel
 			{
 				Id = SaveSceneInputName,
 				Text = name,
 				MaxCharacters = 15,
 				FontName = FontNames.MonoBold,
-				TextColor = PalletColors.Hex_BF6F4A,
+				TextColor = PaletteColors.Hex_BF6F4A,
 				Background = nameInputBackground,
 				ActiveBackground = nameInputActiveBackground
 			};

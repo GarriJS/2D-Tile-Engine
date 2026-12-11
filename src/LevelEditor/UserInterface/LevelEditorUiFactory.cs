@@ -17,14 +17,14 @@ namespace LevelEditor.UserInterface
 	internal static class LevelEditorUiFactory
 	{
 		/// <summary>
-		/// Creates a solid color image from the pallet.
+		/// Creates a solid color image from the palette.
 		/// </summary>
-		/// <param name="color">The pallet color.</param>
+		/// <param name="color">The palette color.</param>
 		/// <param name="textureRegionType">The texture region type.</param>
 		/// <returns>The image model.</returns>
-		internal static SimpleImageModel PalletImage(Color color, TextureRegionType textureRegionType = TextureRegionType.Fill)
+		internal static SimpleImageModel PaletteImage(Color color, TextureRegionType textureRegionType = TextureRegionType.Fill)
 		{
-			var textureBox = PalletColorToTextureBoxHelper.GetPalletColorTextureBox(color);
+			var textureBox = PaletteColorToTextureBoxHelper.GetPaletteColorTextureBox(color);
 			var result = new SimpleImageModel
 			{
 				TextureName = "pallet",
@@ -52,7 +52,7 @@ namespace LevelEditor.UserInterface
 				Id = id,
 				Text = text,
 				FontName = FontNames.MonoBold,
-				TextColor = PalletColors.Hex_BF6F4A,
+				TextColor = PaletteColors.Hex_BF6F4A,
 				Margin = margin
 			};
 		}
@@ -136,7 +136,7 @@ namespace LevelEditor.UserInterface
 		/// <returns>The node model.</returns>
 		internal static PanelNodeModel Card(string id, UiDirection direction, float gap, UiEdges padding, params UiNodeModel[] children)
 		{
-			var background = PalletImage(PalletColors.Hex_C7CFDD);
+			var background = PaletteImage(PaletteColors.Hex_C7CFDD);
 			var result = new PanelNodeModel
 			{
 				Id = id,
@@ -160,7 +160,7 @@ namespace LevelEditor.UserInterface
 		/// <returns>The node model.</returns>
 		internal static PanelNodeModel Frame(string id, UiAnchor anchor, PanelNodeModel content)
 		{
-			var background = PalletImage(PalletColors.Hex_1C121C);
+			var background = PaletteImage(PaletteColors.Hex_1C121C);
 			var result = new PanelNodeModel
 			{
 				Id = id,

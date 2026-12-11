@@ -37,15 +37,12 @@ namespace Common.Controls.Cursors.Services
 		/// </summary>
 		public CursorControlComponent CursorControlComponent { get; set; }
 
-		/// <summary>
-		/// The cursors.
-		/// </summary>
-		public readonly Dictionary<string, Cursor> _cursors = [];
+		private readonly Dictionary<string, Cursor> _cursors = [];
 
 		/// <summary>
 		/// Gets the cursors.
 		/// </summary>
-		public Dictionary<string, Cursor> Cursors { get => this._cursors; }
+		public IReadOnlyDictionary<string, Cursor> Cursors { get => this._cursors; }
 
 		/// <summary>
 		/// Loads the content.

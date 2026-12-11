@@ -64,7 +64,7 @@ namespace EngineTests.Core.State
 			Assert.True(value);
 		}
 
-		[Fact(Skip = "Known bug: flag names are case insensitive but subscriptions are keyed case sensitively, so a differently cased change does not notify.")]
+		[Fact]
 		public void ChangeGameStateFlagState_NotifiesSubscribers_WhenTheNameUsesDifferentCasing()
 		{
 			var service = new GameStateService();
@@ -167,7 +167,7 @@ namespace EngineTests.Core.State
 		}
 
 		[Fact]
-		public void ClearSubsriptions_StopsNotifyingEverySubscriber()
+		public void ClearSubscriptions_StopsNotifyingEverySubscriber()
 		{
 			var service = new GameStateService();
 			_ = service.CreateGameStateFlag("Paused", false);
@@ -175,18 +175,18 @@ namespace EngineTests.Core.State
 			service.SubscribeToFlag("Paused", _ => count++);
 			service.SubscribeToFlag("Paused", _ => count++);
 
-			service.ClearSubsriptions("Paused");
+			service.ClearSubscriptions("Paused");
 			_ = service.ChangeGameStateFlagState("Paused", true);
 
 			Assert.Equal(0, count);
 		}
 
 		[Fact]
-		public void ClearSubsriptions_DoesNothing_ForAFlagWithoutSubscribers()
+		public void ClearSubscriptions_DoesNothing_ForAFlagWithoutSubscribers()
 		{
 			var service = new GameStateService();
 
-			var exception = Record.Exception(() => service.ClearSubsriptions("Missing"));
+			var exception = Record.Exception(() => service.ClearSubscriptions("Missing"));
 
 			Assert.Null(exception);
 		}

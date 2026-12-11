@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace Engine.DiskModels.Drawing
 {
-	public class CompositeImageModel : ImageBaseModel
+	public sealed class CompositeImageModel : ImageBaseModel
 	{
 		[JsonPropertyName("textureRegions")]
 		public TextureRegionModel[][] TextureRegions { get; set; }

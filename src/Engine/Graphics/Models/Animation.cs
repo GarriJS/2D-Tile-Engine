@@ -42,7 +42,7 @@ namespace Engine.Graphics.Models
 		/// <summary>
 		/// Gets or sets the current frame time in milliseconds.
 		/// </summary>
-		public required double ElaspedFrameDuration { get; set; }
+		public required double ElapsedFrameDuration { get; set; }
 
 		/// <summary>
 		/// Gets the dimensions.
@@ -89,7 +89,7 @@ namespace Engine.Graphics.Models
 		/// <param name="gameTime">The game time.</param>
 		protected virtual void UpdateFrame(GameTime gameTime)
 		{
-			if (this.ElaspedFrameDuration > this.CurrentFrameDuration)
+			if (this.ElapsedFrameDuration > this.CurrentFrameDuration)
 			{
 				if (this.CurrentFrameIndex < this.Frames.Length - 1)
 					this.CurrentFrameIndex++;
@@ -102,10 +102,10 @@ namespace Engine.Graphics.Models
 					this.CurrentFrameDuration = this.RandomService.GetRandomInt(this.FrameMinDuration.Value, this.FrameMaxDuration.Value);
 				}
 
-				this.ElaspedFrameDuration = 0;
+				this.ElapsedFrameDuration = 0;
 			}
 			else
-				this.ElaspedFrameDuration += gameTime.ElapsedGameTime.TotalMilliseconds;
+				this.ElapsedFrameDuration += gameTime.ElapsedGameTime.TotalMilliseconds;
 		}
 
 		/// <summary>
@@ -114,15 +114,13 @@ namespace Engine.Graphics.Models
 		/// <returns>The serialization model.</returns>
 		public virtual GraphicBaseModel ToModel()
 		{
-			var frameModels = this.Frames.Select(e => e.ToModel())
-										 .ToArray();
 			var result = new AnimationModel
 			{
 				CurrentFrameIndex = this.CurrentFrameIndex,
 				FrameDuration = this.CurrentFrameDuration,
 				FrameMinDuration = this.FrameMinDuration,
 				FrameMaxDuration = this.FrameMaxDuration,
-				//Frames = frameModels TODO
+				//TODO serialize the frames
 			};
 
 			return result;

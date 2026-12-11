@@ -14,8 +14,10 @@ namespace Common.Controls.Contexts
 	/// </summary>
 	/// <param name="gameServices">The game services.</param>
 	/// <param name="textInput">The text input receiving the typing.</param>
-	public class UiTextInputControlContext(GameServiceContainer gameServices, UiTextInputNode textInput) : ControlContext(gameServices)
+	public sealed class UiTextInputControlContext(GameServiceContainer gameServices, UiTextInputNode textInput) : ControlContext
 	{
+		//TODO inject the cursor, control and hover state services once the cursor, user interface and hover state services no longer depend on each other
+		private readonly GameServiceContainer _gameServices = gameServices;
 		private readonly UiTextInputState _state = new();
 		private ControlContext _initialControlContext;
 
@@ -33,7 +35,7 @@ namespace Common.Controls.Contexts
 			var controlService = this._gameServices.GetService<IControlService>();
 			this._initialControlContext = controlService.ControlContext;
 			this.TextInput.CaretIndex = this.TextInput.Text?.Length ?? 0;
-			this.ControlContextComponents.Add(new ExistToNextControlContextComponent
+			this.ControlContextComponents.Add(new ExitToNextControlContextComponent
 			{
 				NextControlContext = this._initialControlContext,
 				ExistFunction = this.ExitFunction,

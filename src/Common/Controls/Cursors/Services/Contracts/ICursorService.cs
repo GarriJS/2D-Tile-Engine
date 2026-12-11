@@ -18,7 +18,7 @@ namespace Common.Controls.Cursors.Services.Contracts
 		/// <summary>
 		/// Gets the cursors.
 		/// </summary>
-		public Dictionary<string, Cursor> Cursors { get; }
+		public IReadOnlyDictionary<string, Cursor> Cursors { get; }
 
 		/// <summary>
 		/// Gets the cursor from the model.

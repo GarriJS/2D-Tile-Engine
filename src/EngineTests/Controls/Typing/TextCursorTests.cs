@@ -18,7 +18,7 @@ namespace EngineTests.Controls.Typing
 			{
 				Blink = blink,
 				IsVisible = isVisible,
-				ElaspedFrameDuration = elapsed,
+				ElapsedFrameDuration = elapsed,
 				Color = Color.White,
 				Position = At(0, 0),
 				SubArea = new SubArea { Width = 2, Height = 12 },
@@ -77,7 +77,7 @@ namespace EngineTests.Controls.Typing
 			this.Draw(cursor, 500);
 
 			Assert.False(cursor.IsVisible);
-			Assert.Equal(0, cursor.ElaspedFrameDuration);
+			Assert.Equal(0, cursor.ElapsedFrameDuration);
 			this.VerifyDrawn(Times.Never());
 		}
 

@@ -34,21 +34,21 @@ namespace Engine.Core.Initialization.Services.Contracts
 		/// <summary>
 		/// Tries to invoke the model to the explicit type.
 		/// </summary>
-		/// <typeparam name="Tresult">The desired result type.</typeparam>
+		/// <typeparam name="TResult">The desired result type.</typeparam>
 		/// <param name="model">The initial model.</param>
 		/// <param name="result">The result of invoking the model..</param>
 		/// <returns>A value indicating whether the model processor was found for the provided model to the desired type.</returns>
-		public bool TryInvokeModel<Tresult>(object model, out Tresult result);
+		public bool TryInvokeModel<TResult>(object model, out TResult result);
 
 		/// <summary>
 		/// Tries to invoke the model to the explicit type or throws.
 		/// </summary>
-		/// <typeparam name="Tresult">The desired result type.</typeparam>
+		/// <typeparam name="TResult">The desired result type.</typeparam>
 		/// <param name="model">The initial model.</param>
 		/// <param name="result">The result of invoking the model..</param>
 		/// <returns>A value indicating whether the model processor was found for the provided model to the desired type.</returns>
 		/// <exception cref="Exception">Thrown when the desired result type can't be produced from the provided model.</exception>
-		public bool TryInvokeModelOrThrow<Tresult>(object model, out Tresult result);
+		public bool TryInvokeModelOrThrow<TResult>(object model, out TResult result);
 
 		/// <summary>
 		/// Gets the model processors for the given type.

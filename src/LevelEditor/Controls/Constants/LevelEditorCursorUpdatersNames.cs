@@ -3,7 +3,7 @@
 	/// <summary>
 	/// Constants for level editor cursor updater names.
 	/// </summary>
-	public class LevelEditorCursorUpdatersNames
+	public static class LevelEditorCursorUpdatersNames
 	{
 		/// <summary>
 		/// Gets or sets the spritesheet button cursor updater name.

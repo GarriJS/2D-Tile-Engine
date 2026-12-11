@@ -11,7 +11,7 @@ namespace BaseContent
 	/// Initializes a new instance of the base service provider.
 	/// </remarks>
 	/// <param name="graphicsDeviceManager">The graphics device manager.</param>
-	public class BaseServiceProvider(GraphicsDeviceManager graphicsDeviceManager) : IServiceProvider
+	public sealed class BaseServiceProvider(GraphicsDeviceManager graphicsDeviceManager) : IServiceProvider
 	{
 		private readonly IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceManager;
 

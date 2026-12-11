@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace Engine.DiskModels.Drawing
 {
-	public class IndependentGraphicModel : BaseDiskModel
+	public sealed class IndependentGraphicModel : BaseDiskModel
 	{
 		[JsonPropertyName("position")]
 		public PositionModel Position { get; set; }

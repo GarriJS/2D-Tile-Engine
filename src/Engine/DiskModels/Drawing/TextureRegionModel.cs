@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 
 namespace Engine.DiskModels.Drawing
 {
-	public class TextureRegionModel : BaseDiskModel
+	public sealed class TextureRegionModel : BaseDiskModel
 	{
 		[JsonPropertyName("textureRegionType")]
 		public TextureRegionType TextureRegionType { get; set; }

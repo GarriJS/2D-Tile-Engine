@@ -3,9 +3,9 @@
 namespace BaseContent.BaseContentConstants.Images
 {   
 	/// <summary>
-	/// Represents pallet colors additions.
+	/// Represents palette colors additions.
 	/// </summary>
-	public static class PalletColorAdditions
+	public static class PaletteColorAdditions
 	{
 		/// <summary>
 		/// Black

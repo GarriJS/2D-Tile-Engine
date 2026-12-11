@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace Engine.DiskModels.Drawing
 {
-	public class SimpleImageModel : ImageBaseModel
+	public sealed class SimpleImageModel : ImageBaseModel
 	{
 		[JsonPropertyName("textureRegion")]
 		public TextureRegionModel TextureRegion { get; set; }

@@ -22,7 +22,7 @@ namespace Engine.Core.State
 		/// <summary>
 		/// The flag listeners.
 		/// </summary>
-		private readonly Dictionary<string, List<Action<bool>>> _flagListeners = [];
+		private readonly Dictionary<string, List<Action<bool>>> _flagListeners = new(StringComparer.OrdinalIgnoreCase);
 
 		/// <summary>
 		/// Creates the game state flag.
@@ -116,7 +116,7 @@ namespace Engine.Core.State
 		/// Clears the subscriptions.
 		/// </summary>
 		/// <param name="flagName">The flag name.</param>
-		public void ClearSubsriptions(string flagName)
+		public void ClearSubscriptions(string flagName)
 		{
 			if (false == this._flagListeners.ContainsKey(flagName))
 				return;

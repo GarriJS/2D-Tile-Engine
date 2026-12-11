@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Engine.DiskModels.Drawing.Comparers
 {
-	public class ImageModelComparer : IEqualityComparer<ImageBaseModel>
+	public sealed class ImageModelComparer : IEqualityComparer<ImageBaseModel>
 	{
 		public bool Equals(ImageBaseModel a, ImageBaseModel b)
 		{

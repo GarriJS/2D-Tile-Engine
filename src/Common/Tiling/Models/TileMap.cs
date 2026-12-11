@@ -37,10 +37,12 @@ namespace Common.Tiling.Models
 		/// </summary>
 		public required IAmAArea Area { get; set; }
 
+		private readonly Dictionary<int, TileMapLayer> _tileMapLayers = [];
+
 		/// <summary>
-		/// The tile map layers.
+		/// Gets the tile map layers by layer number.
 		/// </summary>
-		public readonly Dictionary<int, TileMapLayer> _tileMapLayers = [];
+		public IReadOnlyDictionary<int, TileMapLayer> TileMapLayers => this._tileMapLayers;
 
 		/// <summary>
 		/// Adds the tile. 
@@ -62,6 +64,15 @@ namespace Common.Tiling.Models
 			};
 			tileMapLayer.AddTile(tile);
 			this._tileMapLayers[layer] = tileMapLayer;
+		}
+
+		/// <summary>
+		/// Adds a whole layer. Throws if the map already has a layer with the same number.
+		/// </summary>
+		/// <param name="tileMapLayer">The tile map layer.</param>
+		internal void AddLayer(TileMapLayer tileMapLayer)
+		{
+			this._tileMapLayers.Add(tileMapLayer.Layer, tileMapLayer);
 		}
 
 		/// <summary>

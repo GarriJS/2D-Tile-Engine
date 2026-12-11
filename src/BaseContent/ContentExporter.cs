@@ -12,13 +12,13 @@ namespace BaseContent
 	/// <remarks>
 	/// Initializes a new instance of the content exporter.
 	/// </remarks>
-	/// <param name="contentMangerName">The content manager name.</param>
-	public class ContentExporter(string contentMangerName) : IAmAContentExporter
+	/// <param name="contentManagerName">The content manager name.</param>
+	public sealed class ContentExporter(string contentManagerName) : IAmAContentExporter
 	{
 		/// <summary>
 		/// Gets or sets the content manager name.
 		/// </summary>
-		public string ContentManagerName { get; } = contentMangerName;
+		public string ContentManagerName { get; } = contentManagerName;
 
 		/// <summary>
 		/// Gets or sets the initial disc models.

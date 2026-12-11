@@ -52,7 +52,7 @@ namespace Engine.Physics.Models.SubAreas
 		}
 
 		/// <summary>
-		/// Coverts the sub area to a rectangle.
+		/// Converts the sub area to a rectangle.
 		/// </summary>
 		/// <param name="location">The location of the rectangle.</param>
 		/// <returns>The rectangle.</returns>

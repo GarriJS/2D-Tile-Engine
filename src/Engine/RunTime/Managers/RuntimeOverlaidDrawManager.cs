@@ -3,7 +3,6 @@ using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
-using System.Collections.Generic;
 
 namespace Engine.RunTime.Managers
 {
@@ -16,11 +15,6 @@ namespace Engine.RunTime.Managers
 	/// <param name="game">The game.</param>
 	public sealed class RuntimeOverlaidDrawManager(Game game) : DrawableGameComponent(game), IRuntimeOverlaidDrawService
 	{
-		/// <summary>
-		/// The sub renders.
-		/// </summary>
-		public readonly List<IAmPreRenderable> _subRenders = [];
-
 		/// <summary>
 		/// The run time collection.
 		/// </summary>
@@ -36,7 +30,7 @@ namespace Engine.RunTime.Managers
 		public override void Initialize()
 		{
 			this.UpdateOrder = ManagerOrderConstants.UnusedOrder;
-			this.DrawOrder = ManagerOrderConstants.OverlaidDrawMangerDrawOrder;
+			this.DrawOrder = ManagerOrderConstants.OverlaidDrawManagerDrawOrder;
 			base.Initialize();
 		}
 

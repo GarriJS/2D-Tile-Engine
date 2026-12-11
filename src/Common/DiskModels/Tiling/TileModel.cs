@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace Common.DiskModels.Tiling
 {
-	public class TileModel : BaseDiskModel
+	public sealed class TileModel : BaseDiskModel
 	{
 		[JsonPropertyName("row")]
 		public int Row { get; set; }

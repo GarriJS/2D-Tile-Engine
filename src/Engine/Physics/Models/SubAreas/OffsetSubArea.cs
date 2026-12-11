@@ -1,5 +1,6 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Physics;
+using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 
 namespace Engine.Physics.Models.SubAreas
@@ -7,7 +8,7 @@ namespace Engine.Physics.Models.SubAreas
 	/// <summary>
 	/// Represents a offset sub area.
 	/// </summary>
-	public class OffsetSubArea : SubArea, ICanBeSerialized<OffsetSubAreaModel>
+	public sealed class OffsetSubArea : SubArea, ICanBeSerialized<OffsetSubAreaModel>
 	{
 		/// <summary>
 		/// Gets or sets the horizontal offset.
@@ -20,7 +21,25 @@ namespace Engine.Physics.Models.SubAreas
 		public float VerticalOffset { get; set; }
 
 		/// <summary>
-		/// Coverts the offset sub area to a rectangle.
+		/// Draws the outline of the sub area, moved by its own offsets.
+		/// </summary>
+		/// <param name="gameTime">The game time.</param>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="coordinates">The coordinates.</param>
+		/// <param name="color">The color.</param>
+		/// <param name="offset">The offset.</param>
+		public override void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
+		{
+			var subAreaOffset = new Vector2
+			{
+				X = offset.X + this.HorizontalOffset,
+				Y = offset.Y + this.VerticalOffset
+			};
+			base.Draw(gameTime, drawContext, coordinates, color, subAreaOffset);
+		}
+
+		/// <summary>
+		/// Converts the offset sub area to a rectangle.
 		/// </summary>
 		/// <param name="location">The location of the rectangle.</param>
 		/// <returns>The rectangle.</returns>

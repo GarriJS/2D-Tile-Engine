@@ -15,7 +15,7 @@ namespace Engine.Graphics.Models
 		/// <summary>
 		/// Gets a value indicating whether this animation has been triggered. 
 		/// </summary>
-		public bool AnimationIsTrigged { get => this.CurrentFrameIndex != this.RestingFrameIndex; }
+		public bool AnimationIsTriggered { get => this.CurrentFrameIndex != this.RestingFrameIndex; }
 
 		/// <summary>
 		/// Gets or sets the resting frame index.
@@ -32,7 +32,7 @@ namespace Engine.Graphics.Models
 				(this.RestingFrameIndex != this.CurrentFrameIndex))
 				return;
 
-			this.ElaspedFrameDuration = 0;
+			this.ElapsedFrameDuration = 0;
 			this.CurrentFrameIndex = this.RestingFrameIndex;
 
 			if (this.CurrentFrameIndex < this.Frames.Length - 1)
@@ -46,7 +46,7 @@ namespace Engine.Graphics.Models
 		/// </summary>>
 		public void ResetTriggeredAnimation()
 		{
-			this.ElaspedFrameDuration = 0;
+			this.ElapsedFrameDuration = 0;
 			this.CurrentFrameIndex = this.RestingFrameIndex;
 		}
 
@@ -56,15 +56,15 @@ namespace Engine.Graphics.Models
 		/// <param name="gameTime">The game time.</param>
 		protected override void UpdateFrame(GameTime gameTime)
 		{
-			if ((this.ElaspedFrameDuration == 0) ||
+			if ((this.ElapsedFrameDuration == 0) ||
 				(this.CurrentFrameIndex == this.RestingFrameIndex))
 			{
-				this.ElaspedFrameDuration += gameTime.ElapsedGameTime.TotalMilliseconds;
+				this.ElapsedFrameDuration += gameTime.ElapsedGameTime.TotalMilliseconds;
 
 				return;
 			}
 
-			if (this.ElaspedFrameDuration > this.CurrentFrameDuration)
+			if (this.ElapsedFrameDuration > this.CurrentFrameDuration)
 			{
 				if (this.CurrentFrameIndex < this.Frames.Length - 1)
 					this.CurrentFrameIndex++;
@@ -77,10 +77,10 @@ namespace Engine.Graphics.Models
 					this.CurrentFrameDuration = this.RandomService.GetRandomInt(this.FrameMinDuration.Value, this.FrameMaxDuration.Value);
 				}
 
-				this.ElaspedFrameDuration = 0;
+				this.ElapsedFrameDuration = 0;
 			}
 			else
-				this.ElaspedFrameDuration += gameTime.ElapsedGameTime.TotalMilliseconds;
+				this.ElapsedFrameDuration += gameTime.ElapsedGameTime.TotalMilliseconds;
 		}
 
 		/// <summary>

@@ -9,20 +9,16 @@ namespace Engine.Controls.Models
 	/// </summary>
 	public abstract class ControlContext
 	{
-		protected readonly GameServiceContainer _gameServices;
-
 		/// <summary>
 		/// Gets or sets the control context components.
 		/// </summary>
 		public List<IAmAControlContextComponent> ControlContextComponents { get; set; } = [];
 
 		/// <summary>
-		/// Initializes the control context.
+		/// Initializes a new instance of the control context.
 		/// </summary>
-		/// <param name="gameServices">The game services.</param>
-		protected ControlContext(GameServiceContainer gameServices) 
+		protected ControlContext()
 		{
-			this._gameServices = gameServices;
 			this.Initialize();
 		}
 

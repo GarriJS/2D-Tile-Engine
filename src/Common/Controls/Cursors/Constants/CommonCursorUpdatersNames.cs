@@ -3,7 +3,7 @@
 	/// <summary>
 	/// Constants for common cursor updater names.
 	/// </summary>
-	public class CommonCursorUpdatersNames
+	public static class CommonCursorUpdatersNames
 	{
 		/// <summary>
 		/// Gets the tile grid cursor updater name.

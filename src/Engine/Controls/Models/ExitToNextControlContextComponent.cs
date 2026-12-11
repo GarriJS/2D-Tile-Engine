@@ -7,7 +7,7 @@ namespace Engine.Controls.Models
 	/// <summary>
 	/// Represents a control component for existing to the next control context.
 	/// </summary>
-	public class ExistToNextControlContextComponent : IAmAControlContextComponent
+	public sealed class ExitToNextControlContextComponent : IAmAControlContextComponent
 	{
 		/// <summary>
 		/// Gets or sets the next control context.

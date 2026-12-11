@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace Common.DiskModels.Scenes
 {
-	public class SceneModel : BaseDiskModel
+	public sealed class SceneModel : BaseDiskModel
 	{
 		[JsonPropertyName("sceneName")]
 		public string SceneName { get; set; }

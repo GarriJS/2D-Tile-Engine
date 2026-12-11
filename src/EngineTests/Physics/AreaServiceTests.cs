@@ -114,11 +114,11 @@ namespace EngineTests.Physics
 		}
 
 		[Fact]
-		public void GetOffSetSubAreaFromModel_CopiesTheSizeAndOffsets()
+		public void GetOffsetSubAreaFromModel_CopiesTheSizeAndOffsets()
 		{
 			var model = new OffsetSubAreaModel { Width = 3, Height = 4, HorizontalOffset = 5, VerticalOffset = 6 };
 
-			var result = CreateService().GetOffSetSubAreaFromModel(model);
+			var result = CreateService().GetOffsetSubAreaFromModel(model);
 
 			Assert.Equal((3f, 4f, 5f, 6f), (result.Width, result.Height, result.HorizontalOffset, result.VerticalOffset));
 		}

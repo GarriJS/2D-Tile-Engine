@@ -48,12 +48,12 @@ namespace Common.Controls.Cursors.Models
 		/// <summary>
 		/// Gets or sets the secondary cursors.
 		/// </summary>
-		public readonly List<Cursor> _secondaryCursors = [];
+		private readonly List<Cursor> _secondaryCursors = [];
 
 		/// <summary>
-		/// Gets or sets the secondary cursors.
+		/// Gets or sets the secondary hover cursors.
 		/// </summary>
-		public readonly List<Cursor> _secondaryHoverCursors = [];
+		private readonly List<Cursor> _secondaryHoverCursors = [];
 
 		/// <summary>
 		/// Consumes the control state.

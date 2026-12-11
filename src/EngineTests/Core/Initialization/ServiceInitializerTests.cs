@@ -1,0 +1,20 @@
+﻿using Engine.Core.Initialization;
+
+namespace EngineTests.Core.Initialization
+{
+	public class ServiceInitializerTests
+	{
+		[Fact]
+		public void StartServices_Throws_WhenAServiceTypeIsRegisteredTwice()
+		{
+			using var engine = new Engine.Engine();
+			var provider = new object();
+			ServiceInitializer.StartServices(engine, _ => [(typeof(object), provider)]);
+
+			var exception = Assert.Throws<InvalidOperationException>(() => ServiceInitializer.StartServices(engine, _ => [(typeof(object), provider)]));
+
+			Assert.Contains(typeof(object).ToString(), exception.Message);
+			Assert.NotNull(exception.InnerException);
+		}
+	}
+}

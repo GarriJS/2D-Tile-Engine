@@ -1,6 +1,6 @@
 ﻿namespace Engine.DiskModels.Drawing
 {
-	public class SimpleTextModel : GraphicalTextModel
+	public sealed class SimpleTextModel : GraphicalTextModel
 	{
 
 	}

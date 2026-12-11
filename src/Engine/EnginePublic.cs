@@ -49,13 +49,12 @@ namespace Engine
 		}
 
 		/// <summary>
-		/// Sets the initial control context type.
+		/// Sets the initial control context provider.
 		/// </summary>
-		/// <typeparam name="T">The control context type.</typeparam>
-		public void SetInitialControlContextType<T>() 
-			where T : ControlContext
-		{ 
-			this.InitialControlContextType = typeof(T);
+		/// <param name="initialControlContextProvider">The initial control context provider.</param>
+		public void SetInitialControlContextProvider(Func<GameServiceContainer, ControlContext> initialControlContextProvider)
+		{
+			this.InitialControlContextProvider = initialControlContextProvider;
 		}
 
 		/// <summary>

@@ -51,7 +51,7 @@ namespace Engine.Physics.Services
 					var areas = new OffsetSubArea[areaCollectionModel.SubAreas?.Length ?? 0];
 
 					for (int i = 0; i < areas.Length; i++)
-						areas[i] = this.GetOffSetSubAreaFromModel(areaCollectionModel.SubAreas[i]);
+						areas[i] = this.GetOffsetSubAreaFromModel(areaCollectionModel.SubAreas[i]);
 
 					var areaCollection = new AreaCollection
 					{
@@ -121,7 +121,7 @@ namespace Engine.Physics.Services
 		/// </summary>
 		/// <param name="offsetSubAreaModel">The off set sub area model.</param>
 		/// <returns>The offset sub area.</returns>
-		public OffsetSubArea GetOffSetSubAreaFromModel(OffsetSubAreaModel offsetSubAreaModel)
+		public OffsetSubArea GetOffsetSubAreaFromModel(OffsetSubAreaModel offsetSubAreaModel)
 		{
 			var result = new OffsetSubArea
 			{

@@ -72,6 +72,7 @@ Always qualify instance members with `this.` (fields, properties, methods): `thi
 
 - **Disk models (`DiskModels/`, types ending in `Model`) do not get XML doc comments.** Don't add them, and don't remove their attributes.
 - Every other type and member (including private fields, properties, and interface members) gets an XML doc comment, with `<summary>`, `<param>` for each parameter, and `<returns>`. Primary-constructor parameters are documented on the class.
+- **Boilerplate docs are not required.** Don't write a `<remarks>` or summary that only restates the signature (for example "Initializes a new instance of the X"). A one-line `<summary>` is enough, and the `<param>`/`<returns>` tags stay. Spend prose only on what the name and signature don't already say: the why, constraints, side effects, or ordering requirements. Injected dependency fields (see "Dependency fields") and trivial members whose name says it all may omit docs.
 - Summary phrasing: properties `Gets or sets the ...` / `Gets the ...`; methods start with a verb (`Gets`, `Sets`, `Loads`, `Determines if`); booleans return `A value indicating whether ...`; types `Represents a ...`.
 - Inline `//` comments are sparse and explain why. Existing markers: `//TODO ...`, `//LOGGING` (placeholder where logging would go).
 - No `#region`.

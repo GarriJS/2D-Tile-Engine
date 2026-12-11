@@ -136,7 +136,7 @@ namespace Common.Tiling.Services
 				if (tileMapLayer is null)
 					continue;
 
-				tileMap._tileMapLayers.Add(tileMapLayer.Layer, tileMapLayer);
+				tileMap.AddLayer(tileMapLayer);
 			}
 
 			return tileMap;
@@ -164,7 +164,7 @@ namespace Common.Tiling.Services
 				if (tile is null)
 					continue;
 
-				tileMapLayer._tiles.Add((tile.Row, tile.Column), tile);
+				tileMapLayer.AddTile(tile);
 			}
 
 			return tileMapLayer;

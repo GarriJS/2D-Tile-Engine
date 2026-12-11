@@ -18,8 +18,11 @@ namespace Engine.Controls.Managers
 	/// Initializes a new instance of the control manager.
 	/// </remarks>
 	/// <param name="game">The game.</param>
-	public sealed class ControlManager(Game game) : GameComponent(game), IControlService
+	/// <param name="actionControlService">The action control service.</param>
+	public sealed class ControlManager(Game game, IActionControlServices actionControlService) : GameComponent(game), IControlService
 	{
+		private readonly IActionControlServices _actionControlService = actionControlService;
+
 		/// <summary>
 		/// Gets or sets the action control configurations.
 		/// </summary>
@@ -45,9 +48,8 @@ namespace Engine.Controls.Managers
 		/// </summary>
 		public override void Initialize()
 		{
-			var actionControlServices = this.Game.Services.GetService<IActionControlServices>();
 			this.UpdateOrder = ManagerOrderConstants.ControlManagerUpdateOrder;
-			this.ActionControlConfigurations = actionControlServices.GetActionControls();
+			this.ActionControlConfigurations = this._actionControlService.GetActionControls();
 			this.ControlState = new ControlState
 			{
 				Direction = null,
@@ -90,7 +92,7 @@ namespace Engine.Controls.Managers
 		/// <returns>The control state.</returns>
 		private ControlState GetCurrentControlState(GameTime gameTime)
 		{
-			//TODO reduce lingQ usage 
+			//TODO reduce LINQ usage 
 			var activeKeys = Keyboard.GetState()
 									 .GetPressedKeys()
 									 .ToList();
@@ -108,7 +110,7 @@ namespace Engine.Controls.Managers
 
 				var activeActionControl = new ElapsedTimeExtender<ActionControlConfiguration>()
 				{
-					ElaspedTime = priorActiveActionControl.ElaspedTime + gameTime.ElapsedGameTime.TotalMilliseconds,
+					ElapsedTime = priorActiveActionControl.ElapsedTime + gameTime.ElapsedGameTime.TotalMilliseconds,
 					Subject = priorActiveActionControl.Subject
 				};
 				activeActionControls.Add(activeActionControl);
@@ -120,7 +122,7 @@ namespace Engine.Controls.Managers
 																	  .ToList();
 			activeActionControls.AddRange(freshActionControls.Select(e => new ElapsedTimeExtender<ActionControlConfiguration>
 			{
-				ElaspedTime = 0,
+				ElapsedTime = 0,
 				Subject = e,
 			}));
 
@@ -131,7 +133,7 @@ namespace Engine.Controls.Managers
 
 				var activeActionControl = new ElapsedTimeExtender<Keys>()
 				{
-					ElaspedTime = priorPressedKey.ElaspedTime + gameTime.ElapsedGameTime.TotalMilliseconds,
+					ElapsedTime = priorPressedKey.ElapsedTime + gameTime.ElapsedGameTime.TotalMilliseconds,
 					Subject = priorPressedKey.Subject
 				};
 				pressedKeys.Add(activeActionControl);
@@ -141,7 +143,7 @@ namespace Engine.Controls.Managers
 											 .ToList();
 			pressedKeys.AddRange(freshPressedKeys.Select(e => new ElapsedTimeExtender<Keys>
 			{
-				ElaspedTime = 0,
+				ElapsedTime = 0,
 				Subject = e
 			}));
 
@@ -199,75 +201,5 @@ namespace Engine.Controls.Managers
 
 			return result;
 		}
-
-		/// <summary>
-		/// Gets the movement direction.
-		/// </summary>
-		/// <param name="actionTypes">The action types.</param>
-		/// <returns>The movement direction.</returns>
-		//     private float? GetMovementDirection(List<int> actionTypes)
-		//     {
-		//         var upMovement = actionTypes.Contains(ActionTypes.Up);
-		//var downMovement = actionTypes.Contains(ActionTypes.Down);
-		//var leftMovement = actionTypes.Contains(ActionTypes.Left);
-		//var rightMovement = actionTypes.Contains(ActionTypes.Right);
-
-		//         if ((true == upMovement) &&
-		//             (true == downMovement))
-		//         {
-		//             upMovement = false;
-		//             downMovement = false;
-		//         }
-
-		//         if ((true == leftMovement) &&
-		//             (true == rightMovement))
-		//         {
-		//             leftMovement = false;
-		//             rightMovement = false;
-		//         }
-
-		//         if (true == upMovement)
-		//         {
-		//             if (true == leftMovement)
-		//             {
-		//                 return (float)(3 * Math.PI) / 4f;
-		//             }
-		//             else if (true == rightMovement)
-		//             {
-		//                 return (float)Math.PI / 4f;
-		//             }
-		//             else
-		//             {
-		//                 return (float)Math.PI / 2f;
-		//             }
-		//         }
-		//         else if (true == downMovement)
-		//         {
-		//             if (true == leftMovement)
-		//             {
-		//                 return (float)(5 * Math.PI) / 4f;
-		//             }
-		//             else if (true == rightMovement)
-		//             {
-		//                 return (float)(7 * Math.PI) / 4f;
-		//             }
-		//             else
-		//             {
-		//                 return (float)(3 * Math.PI) / 2f;
-		//             }
-		//         }
-		//         else if (true == leftMovement)
-		//         {
-		//             return (float)Math.PI;
-		//         }
-		//         else if (true == rightMovement)
-		//         {
-		//             return 0f;
-		//         }
-		//         else
-		//         {
-		//             return null;
-		//         }
-		//     }
 	}
 }

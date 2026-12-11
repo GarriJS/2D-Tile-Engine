@@ -49,6 +49,6 @@ namespace Engine.Core.State.Contracts
 		/// Clears the subscriptions.
 		/// </summary>
 		/// <param name="flagName">The flag name.</param>
-		public void ClearSubsriptions(string flagName);
+		public void ClearSubscriptions(string flagName);
 	}
 }

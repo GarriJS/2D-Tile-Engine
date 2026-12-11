@@ -63,7 +63,7 @@ namespace Engine.DiskModels
 				(typeof(OffsetAreaModel), areaService.GetAreaFromModel<OffsetArea>),
 				(typeof(AreaCollectionModel), areaService.GetAreaFromModel<AreaCollection>),
 				(typeof(SubAreaModel), areaService.GetSubAreaFromModel),
-				(typeof(OffsetSubAreaModel), areaService.GetOffSetSubAreaFromModel),
+				(typeof(OffsetSubAreaModel), areaService.GetOffsetSubAreaFromModel),
 				(typeof(GraphicBaseModel), graphicService.GetGraphicFromModel),
 				(typeof(TextureRegionModel), graphicService.GetTextureRegionFromModel),
 				(typeof(SimpleImageModel), imageService.GetImageFromModel<SimpleImage>),

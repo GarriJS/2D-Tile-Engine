@@ -125,7 +125,7 @@ namespace Engine.Graphics.Services
 		{
 			IAmGraphicText text = model switch
 			{
-				WritableTextModel writeableTextModel => this.GetWritableTextFromModel(writeableTextModel),
+				WritableTextModel writableTextModel => this.GetWritableTextFromModel(writableTextModel),
 				SimpleTextModel simpleTextModel => this.GetSimpleTextFromModel(simpleTextModel),
 				_ => null
 			};
@@ -213,7 +213,7 @@ namespace Engine.Graphics.Services
 				{
 					Blink = true,
 					IsVisible = true,
-					ElaspedFrameDuration = 0,
+					ElapsedFrameDuration = 0,
 					Color = Color.DarkSlateGray,
 					Position = new TextPosition
 					{

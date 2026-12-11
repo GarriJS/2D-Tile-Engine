@@ -209,7 +209,7 @@ namespace Engine.Graphics.Models
 		{
 			var result = new SimpleTextModel
 			{
-				//Text = this.Text,
+				//TODO serialize the text
 				TextColor = this.TextColor,
 				FontName = this.FontName,
 			};

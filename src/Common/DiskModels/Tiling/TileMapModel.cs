@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace Common.DiskModels.Tiling
 {
-	public class TileMapModel : BaseDiskModel
+	public sealed class TileMapModel : BaseDiskModel
 	{
 		[JsonPropertyName("tileMapName")]
 		public string TileMapName { get; set; }

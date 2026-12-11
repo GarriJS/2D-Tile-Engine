@@ -92,7 +92,7 @@ namespace EngineTests.Physics
 			drawingService.Verify(e => e.DrawRectangle(It.IsAny<Rectangle>(), Color.Green), Times.Exactly(8));
 		}
 
-		[Fact(Skip = "Known bug: OffsetSubArea does not override SubArea.Draw, so the outline ignores the sub area offsets and does not match Contains.")]
+		[Fact]
 		public void Draw_OutlinesEachSubAreaAtItsOffset()
 		{
 			var drawingService = new Mock<IDrawingService>();

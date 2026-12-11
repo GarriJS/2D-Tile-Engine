@@ -28,7 +28,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using System;
-using System.Diagnostics;
 
 namespace Engine.Core.Initialization
 {
@@ -41,12 +40,9 @@ namespace Engine.Core.Initialization
 		/// Starts the engine services.
 		/// </summary>
 		/// <param name="engine">The engine.</param>
-		/// <returns>A value indicating whether if all services were started.</returns>
-		internal static bool StartEngineServices(Engine engine)
+		internal static void StartEngineServices(Engine engine)
 		{
-			var result = StartServices(engine, GetEngineServiceContractPairs);
-
-			return result;
+			StartServices(engine, GetEngineServiceContractPairs);
 		}
 
 		/// <summary>
@@ -54,10 +50,9 @@ namespace Engine.Core.Initialization
 		/// </summary>
 		/// <param name="engine">The engine.</param>
 		/// <param name="serviceProvider">The service provider.</param>
-		/// <returns>A value indicating whether if all services were started.</returns>
-		internal static bool StartServices(Engine engine, Func<Engine, (Type type, object provider)[]> serviceProvider)
+		/// <exception cref="InvalidOperationException">Thrown when a service cannot be registered.</exception>
+		internal static void StartServices(Engine engine, Func<Engine, (Type type, object provider)[]> serviceProvider)
 		{
-			var success = true;
 			var serviceContractPairs = serviceProvider?.Invoke(engine);
 
 			foreach (var (type, provider) in serviceContractPairs ?? [])
@@ -80,12 +75,9 @@ namespace Engine.Core.Initialization
 				}
 				catch (Exception ex)
 				{
-					Debug.WriteLine($"Service initialization failed for {type}: {ex.Message}");
-					success = false;
+					throw new InvalidOperationException($"Service initialization failed for {type}: {ex.Message}", ex);
 				}
 			}
-
-			return success;
 		}
 
 		/// <summary>
@@ -103,18 +95,18 @@ namespace Engine.Core.Initialization
 			var runtimeUpdateService = new RuntimeUpdateManager(engine);
 			var runtimeDrawService = new RuntimeDrawManager(engine);
 			var runtimeOverlaidDrawService = new RuntimeOverlaidDrawManager(engine);
-			var controlService = new ControlManager(engine);
 			var loadingInstructionsService = new LoadingInstructionsService(engine.LoadingInstructions);
+			var jsonService = new JsonService();
+			var actionControlService = new ActionControlService(jsonService, loadingInstructionsService);
+			var controlService = new ControlManager(engine, actionControlService);
 			var modelProcessingService = new ModelProcessingService();
 			var functionService = new FunctionService();
-			var jsonService = new JsonService();
 			var gameStateService = new GameStateService();
 			var fontService = new FontService(loadingInstructionsService);
 			var positionService = new PositionService();
 			var randomService = new RandomService();
 			var debugService = new DebugService(runtimeDrawService, runtimeOverlaidDrawService, runtimeUpdateService, gameStateService, fontService, positionService);
 			var textureService = new TextureService(graphicsDeviceService, loadingInstructionsService);
-			var actionControlService = new ActionControlService(jsonService, loadingInstructionsService);
 			var drawingService = new DrawingService(graphicsDeviceService);
 			var writingService = new WritingService(drawingService, fontService);
 			var drawContext = new DrawContext(drawingService, writingService, graphicsDeviceService);

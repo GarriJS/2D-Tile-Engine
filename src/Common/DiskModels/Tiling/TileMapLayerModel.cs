@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Common.DiskModels.Tiling
 {
-	public class TileMapLayerModel : BaseDiskModel
+	public sealed class TileMapLayerModel : BaseDiskModel
 	{
 		[JsonPropertyName("layer")]
 		public int Layer { get; set; }

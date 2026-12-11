@@ -3,10 +3,12 @@ using Common.Controls.Cursors.Services.Contracts;
 using Common.DiskModels.Tiling;
 using Common.Scenes.Models;
 using Common.Tiling.Models;
+using Common.Tiling.Services.Contracts;
 using Engine.Controls.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
 using Engine.Graphics.Enum;
+using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Services.Contracts;
 using Engine.RunTime.Services.Contracts;
 using LevelEditor.Controls.Contexts;
@@ -23,7 +25,6 @@ namespace LevelEditor.Scenes.Services
 	/// <remarks>
 	/// Initializes a new instance of the scene edit service.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
 	/// <param name="areaService">The area service.</param>
 	/// <param name="runtimeDrawService">The runtime draw service.</param>
 	/// <param name="sceneEditorPanelService">The scene editor panel service.</param>
@@ -31,9 +32,12 @@ namespace LevelEditor.Scenes.Services
 	/// <param name="graphicsDeviceService">The graphics device service.</param>
 	/// <param name="editorState">The editor state.</param>
 	/// <param name="cursorService">The cursor service.</param>
-	public sealed class SceneEditService(GameServiceContainer gameServices, IAreaService areaService, IRuntimeDrawService runtimeDrawService, ISceneEditorPanelService sceneEditorPanelService, IControlService controlService, IGraphicsDeviceService graphicsDeviceService, EditorState editorState, ICursorService cursorService) : ISceneEditService
+	/// <param name="hoverStateService">The hover state service.</param>
+	/// <param name="tileService">The tile service.</param>
+	/// <param name="independentGraphicService">The independent graphic service.</param>
+	/// <param name="runtimeOverlaidDrawService">The runtime overlaid draw service.</param>
+	public sealed class SceneEditService(IAreaService areaService, IRuntimeDrawService runtimeDrawService, ISceneEditorPanelService sceneEditorPanelService, IControlService controlService, IGraphicsDeviceService graphicsDeviceService, EditorState editorState, ICursorService cursorService, IHoverStateService hoverStateService, ITileService tileService, IIndependentGraphicService independentGraphicService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService) : ISceneEditService
 	{
-		private readonly GameServiceContainer _gameServices = gameServices;
 		private readonly IAreaService _areaService = areaService;
 		private readonly IRuntimeDrawService _runtimeDrawService = runtimeDrawService;
 		private readonly ISceneEditorPanelService _sceneEditorPanelService = sceneEditorPanelService;
@@ -41,6 +45,10 @@ namespace LevelEditor.Scenes.Services
 		private readonly IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
 		private readonly EditorState _editorState = editorState;
 		private readonly ICursorService _cursorService = cursorService;
+		private readonly IHoverStateService _hoverStateService = hoverStateService;
+		private readonly ITileService _tileService = tileService;
+		private readonly IIndependentGraphicService _independentGraphicService = independentGraphicService;
+		private readonly IRuntimeOverlaidDrawService _runtimeOverlaidDrawService = runtimeOverlaidDrawService;
 
 		/// <summary>
 		/// Gets the current scene.
@@ -57,7 +65,7 @@ namespace LevelEditor.Scenes.Services
 		/// </summary>
 		public void LoadContent()
 		{
-			this.AddTileComponent = new AddTileComponent(this._gameServices);
+			this.AddTileComponent = new AddTileComponent(this, this._editorState, this._cursorService, this._tileService, this._hoverStateService, this._independentGraphicService, this._runtimeOverlaidDrawService);
 		}
 
 		/// <summary>
@@ -116,7 +124,8 @@ namespace LevelEditor.Scenes.Services
 		/// </summary>
 		public void RestoreSceneEditControls()
 		{
-			this._controlService.SetControlContext(new SceneEditControlContext(this._gameServices));
+			var sceneEditControlContext = new SceneEditControlContext(this._cursorService, this._hoverStateService, this.AddTileComponent);
+			this._controlService.SetControlContext(sceneEditControlContext);
 		}
 
 		/// <summary>
@@ -139,7 +148,8 @@ namespace LevelEditor.Scenes.Services
 				this._cursorService.CursorControlComponent.SetPrimaryCursor(basicCursor, maintainHoverState: true);
 
 			this._cursorService.CursorControlComponent.ClearSecondaryCursors();
-			this._controlService.SetControlContext(new LevelEditorStartControlContext(this._gameServices));
+			var startControlContext = new LevelEditorStartControlContext(this._cursorService, this._hoverStateService);
+			this._controlService.SetControlContext(startControlContext);
 			this.CurrentScene = null;
 		}
 
@@ -150,7 +160,9 @@ namespace LevelEditor.Scenes.Services
 		public void SetCurrentScene(Scene scene)
 		{
 			this._sceneEditorPanelService.ShowSceneEditPanels();
-			this._controlService.SetControlContext(new SceneEditControlContext(this._gameServices));
+			var sceneEditControlContext = new SceneEditControlContext(this._cursorService, this._hoverStateService, this.AddTileComponent);
+			this._controlService.SetControlContext(sceneEditControlContext);
+
 			if (this.CurrentScene?.TileMap is not null)
 				this._runtimeDrawService.RemoveDrawable(this.CurrentScene.TileMap);
 

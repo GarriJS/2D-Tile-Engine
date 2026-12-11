@@ -24,7 +24,7 @@ namespace EngineTests.Graphics
 				CurrentFrameDuration = 100,
 				FrameMinDuration = null,
 				FrameMaxDuration = null,
-				ElaspedFrameDuration = 0,
+				ElapsedFrameDuration = 0,
 				Frames = frames,
 				RestingFrameIndex = restingFrameIndex,
 			};
@@ -38,11 +38,11 @@ namespace EngineTests.Graphics
 		}
 
 		[Fact]
-		public void AnimationIsTrigged_IsFalse_WhileShowingTheRestingFrame()
+		public void AnimationIsTriggered_IsFalse_WhileShowingTheRestingFrame()
 		{
 			var animation = CreateAnimation(3);
 
-			Assert.False(animation.AnimationIsTrigged);
+			Assert.False(animation.AnimationIsTriggered);
 		}
 
 		[Fact]
@@ -53,7 +53,7 @@ namespace EngineTests.Graphics
 			animation.TriggerAnimation();
 
 			Assert.Equal(1, animation.CurrentFrameIndex);
-			Assert.True(animation.AnimationIsTrigged);
+			Assert.True(animation.AnimationIsTriggered);
 		}
 
 		[Fact]
@@ -71,12 +71,12 @@ namespace EngineTests.Graphics
 		{
 			var animation = CreateAnimation(4);
 			animation.TriggerAnimation();
-			animation.ElaspedFrameDuration = 50;
+			animation.ElapsedFrameDuration = 50;
 
 			animation.TriggerAnimation();
 
 			Assert.Equal(1, animation.CurrentFrameIndex);
-			Assert.Equal(50, animation.ElaspedFrameDuration);
+			Assert.Equal(50, animation.ElapsedFrameDuration);
 		}
 
 		[Fact]
@@ -84,12 +84,12 @@ namespace EngineTests.Graphics
 		{
 			var animation = CreateAnimation(4);
 			animation.CurrentFrameIndex = 2;
-			animation.ElaspedFrameDuration = 50;
+			animation.ElapsedFrameDuration = 50;
 
 			animation.TriggerAnimation(allowReset: true);
 
 			Assert.Equal(1, animation.CurrentFrameIndex);
-			Assert.Equal(0, animation.ElaspedFrameDuration);
+			Assert.Equal(0, animation.ElapsedFrameDuration);
 		}
 
 		[Fact]
@@ -97,13 +97,13 @@ namespace EngineTests.Graphics
 		{
 			var animation = CreateAnimation(3);
 			animation.TriggerAnimation();
-			animation.ElaspedFrameDuration = 50;
+			animation.ElapsedFrameDuration = 50;
 
 			animation.ResetTriggeredAnimation();
 
 			Assert.Equal(0, animation.CurrentFrameIndex);
-			Assert.Equal(0, animation.ElaspedFrameDuration);
-			Assert.False(animation.AnimationIsTrigged);
+			Assert.Equal(0, animation.ElapsedFrameDuration);
+			Assert.False(animation.AnimationIsTriggered);
 		}
 
 		[Fact]
@@ -133,7 +133,7 @@ namespace EngineTests.Graphics
 			}
 
 			Assert.Equal([1, 2, 0], visitedFrames);
-			Assert.False(animation.AnimationIsTrigged);
+			Assert.False(animation.AnimationIsTriggered);
 		}
 
 		[Fact]

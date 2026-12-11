@@ -3,9 +3,9 @@
 namespace BaseContent.BaseContentConstants.Images
 {
 	/// <summary>
-	/// Represents pallet colors.
+	/// Represents palette colors.
 	/// </summary>
-	public static class PalletColors
+	public static class PaletteColors
 	{
 		/// <summary>
 		/// Hot pink

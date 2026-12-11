@@ -1,9 +1,13 @@
 ﻿using Common.Controls.Cursors.Models;
+using Common.Controls.Cursors.Services.Contracts;
 using Common.UserInterface.Enums;
 using Common.UserInterface.Layout;
 using Common.UserInterface.Models;
 using Common.UserInterface.Nodes;
+using Engine.Controls.Models;
+using Engine.Core.Initialization.Services.Contracts;
 using LevelEditor.Controls.Constants;
+using LevelEditor.Controls.Contexts;
 using LevelEditor.Core.Constants;
 using LevelEditor.LevelEditorContent.Images.Manifests;
 using LevelEditor.Scenes.Services.Contracts;
@@ -12,6 +16,7 @@ using LevelEditor.UserInterface;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace LevelEditor.Core.Initialization
 {
@@ -70,7 +75,7 @@ namespace LevelEditor.Core.Initialization
 				[UiEventName.UnloadSceneClick] = sceneCursorInteractionService.ProcessUnloadSceneButtonClickEvent,
 				[UiEventName.CloseSaveSceneModalClick] = sceneCursorInteractionService.ProcessCloseSaveSceneModalClickEvent,
 				[UiEventName.SpritesheetButtonClick] = spritesheetButtonService.SpritesheetButtonClickEventProcessor,
-				[UiEventName.CreateSceneClick] = sceneCursorInteractionService.PrcoessCreateSceneButtonClickEvent,
+				[UiEventName.CreateSceneClick] = sceneCursorInteractionService.ProcessCreateSceneButtonClickEvent,
 				[UiEventName.OpenSaveSceneModalClick] = sceneCursorInteractionService.ProcessOpenSaveSceneModalClickEvent,
 				[UiEventName.ToggleTileGridClick] = sceneCursorInteractionService.ProcessToggleTileGridClickEvent,
 				[UiEventName.LoadSceneClick] = sceneCursorInteractionService.ProcessLoadSceneButtonClickEvent,
@@ -81,12 +86,50 @@ namespace LevelEditor.Core.Initialization
 		}
 
 		/// <summary>
+		/// Verifies that every name in <see cref="UiEventName"/> has a click handler. Some user interface is only
+		/// built when first opened, so without this a missing handler would not show until then.
+		/// </summary>
+		/// <param name="functionService">The function service.</param>
+		/// <exception cref="InvalidOperationException">Thrown when any click event name has no handler.</exception>
+		public static void VerifyClickHandlers(IFunctionService functionService)
+		{
+			var eventNames = typeof(UiEventName).GetProperties()
+												.Select(e => (string)e.GetValue(null))
+												.ToArray();
+			var missingNames = eventNames.Where(e => false == functionService.TryGetFunction<Action<UiNode>>(e, out _))
+										 .ToArray();
+
+			if (0 == missingNames.Length)
+				return;
+
+			var missing = string.Join(", ", missingNames);
+
+			throw new InvalidOperationException($"No click handler is registered for: {missing}.");
+		}
+
+		/// <summary>
+		/// Gets the initial control context.
+		/// </summary>
+		/// <param name="gameServices">The game services.</param>
+		/// <returns>The control context.</returns>
+		public static ControlContext GetInitialControlContext(GameServiceContainer gameServices)
+		{
+			var cursorService = gameServices.GetService<ICursorService>();
+			var hoverStateService = gameServices.GetService<IHoverStateService>();
+			var result = new LevelEditorStartControlContext(cursorService, hoverStateService);
+
+			return result;
+		}
+
+		/// <summary>
 		/// Gets the initial user interface models.
 		/// </summary>
 		/// <param name="gameServices">The game services.</param>
 		/// <returns>The user interface models.</returns>
 		public static IList<object> GetInitialUiModels(GameServiceContainer gameServices)
 		{
+			var functionService = gameServices.GetService<IFunctionService>();
+			VerifyClickHandlers(functionService);
 			var sceneEditorPanelService = gameServices.GetService<ISceneEditorPanelService>();
 			var title = LevelEditorUiFactory.Frame(
 				"Level Editor Label Panel",

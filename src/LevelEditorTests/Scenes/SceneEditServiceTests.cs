@@ -1,8 +1,10 @@
 ﻿using Common.Controls.Cursors.Services.Contracts;
 using Common.Tiling.Models;
+using Common.Tiling.Services.Contracts;
 using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
 using Engine.DiskModels.Physics.Contracts;
+using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Models.Contracts;
 using Engine.Physics.Services.Contracts;
 using Engine.RunTime.Models.Contracts;
@@ -24,10 +26,14 @@ namespace LevelEditorTests.Scenes
 		private readonly Mock<IControlService> _controlService = new();
 		private readonly Mock<IGraphicsDeviceService> _graphicsDeviceService = new();
 		private readonly Mock<ICursorService> _cursorService = new();
+		private readonly Mock<IHoverStateService> _hoverStateService = new();
+		private readonly Mock<ITileService> _tileService = new();
+		private readonly Mock<IIndependentGraphicService> _independentGraphicService = new();
+		private readonly Mock<IRuntimeOverlaidDrawService> _runtimeOverlaidDrawService = new();
 
 		private SceneEditService CreateService()
 		{
-			var result = new SceneEditService(new GameServiceContainer(), this._areaService.Object, this._runtimeDrawService.Object, this._sceneEditorPanelService.Object, this._controlService.Object, this._graphicsDeviceService.Object, new EditorState(), this._cursorService.Object);
+			var result = new SceneEditService(this._areaService.Object, this._runtimeDrawService.Object, this._sceneEditorPanelService.Object, this._controlService.Object, this._graphicsDeviceService.Object, new EditorState(), this._cursorService.Object, this._hoverStateService.Object, this._tileService.Object, this._independentGraphicService.Object, this._runtimeOverlaidDrawService.Object);
 
 			return result;
 		}

@@ -11,16 +11,19 @@ namespace LevelEditor.Controls.Contexts
 	/// <remarks>
 	/// Initializes the level editor start control context.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	public class LevelEditorStartControlContext(GameServiceContainer gameServices) : ControlContext(gameServices)
+	/// <param name="cursorService">The cursor service.</param>
+	/// <param name="hoverStateService">The hover state service.</param>
+	public sealed class LevelEditorStartControlContext(ICursorService cursorService, IHoverStateService hoverStateService) : ControlContext
 	{
+		private readonly ICursorService _cursorService = cursorService;
+		private readonly IHoverStateService _hoverStateService = hoverStateService;
+
 		/// <summary>
 		/// Initializes the control context.
 		/// </summary>
 		public override void Initialize()
 		{
-			var cursorService = this._gameServices.GetService<ICursorService>();
-			this.ControlContextComponents.Add(cursorService.CursorControlComponent);
+			this.ControlContextComponents.Add(this._cursorService.CursorControlComponent);
 		}
 
 		/// <summary>
@@ -32,8 +35,7 @@ namespace LevelEditor.Controls.Contexts
 		/// <param name="priorControlState">The prior control state.</param>
 		public override void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
 		{
-			var hoverStateService = this._gameServices.GetService<IHoverStateService>();
-			var hoverState = hoverStateService.GetCursorHoverState();
+			var hoverState = this._hoverStateService.GetCursorHoverState();
 
 			foreach (var component in this.ControlContextComponents)
 			{

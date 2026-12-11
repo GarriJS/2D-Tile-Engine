@@ -1,7 +1,7 @@
 ﻿using Common.Controls.Cursors.Services.Contracts;
 using Common.Controls.Models.Contracts;
 using Engine.Controls.Models;
-using LevelEditor.Scenes.Services.Contracts;
+using LevelEditor.Scenes.Models;
 using Microsoft.Xna.Framework;
 
 namespace LevelEditor.Controls.Contexts
@@ -12,18 +12,22 @@ namespace LevelEditor.Controls.Contexts
 	/// <remarks>
 	/// Initializes the scene edit control context.
 	/// </remarks>
-	/// <param name="gameServices">The game services.</param>
-	public class SceneEditControlContext(GameServiceContainer gameServices) : ControlContext(gameServices)
+	/// <param name="cursorService">The cursor service.</param>
+	/// <param name="hoverStateService">The hover state service.</param>
+	/// <param name="addTileComponent">The add tile component.</param>
+	public sealed class SceneEditControlContext(ICursorService cursorService, IHoverStateService hoverStateService, AddTileComponent addTileComponent) : ControlContext
 	{
+		private readonly ICursorService _cursorService = cursorService;
+		private readonly IHoverStateService _hoverStateService = hoverStateService;
+		private readonly AddTileComponent _addTileComponent = addTileComponent;
+
 		/// <summary>
 		/// Initializes the control context.
 		/// </summary>
 		public override void Initialize()
 		{
-			var cursorService = this._gameServices.GetService<ICursorService>();
-			var sceneEditService = this._gameServices.GetService<ISceneEditService>();
-			this.ControlContextComponents.Add(cursorService.CursorControlComponent);
-			this.ControlContextComponents.Add(sceneEditService.AddTileComponent);
+			this.ControlContextComponents.Add(this._cursorService.CursorControlComponent);
+			this.ControlContextComponents.Add(this._addTileComponent);
 		}
 
 		/// <summary>
@@ -34,8 +38,7 @@ namespace LevelEditor.Controls.Contexts
 		/// <param name="priorControlState">The prior control state.</param>
 		public override void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
 		{
-			var hoverStateService = this._gameServices.GetService<IHoverStateService>();
-			var hoverState = hoverStateService.GetCursorHoverState();
+			var hoverState = this._hoverStateService.GetCursorHoverState();
 
 			foreach (var component in this.ControlContextComponents)
 			{

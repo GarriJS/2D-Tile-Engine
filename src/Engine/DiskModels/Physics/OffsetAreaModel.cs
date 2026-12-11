@@ -2,7 +2,7 @@
 
 namespace Engine.DiskModels.Physics
 {
-	public class OffsetAreaModel : AreaModel
+	public sealed class OffsetAreaModel : AreaModel
 	{
 		[JsonPropertyName("horizontalOffset")]
 		public float HorizontalOffset { get; set; }

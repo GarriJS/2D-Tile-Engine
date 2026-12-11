@@ -28,11 +28,11 @@
 		/// <summary>
 		/// Gets the draw manager draw order.
 		/// </summary>
-		public static int DrawMangerDrawOrder { get; } = 1;
+		public static int DrawManagerDrawOrder { get; } = 1;
 
 		/// <summary>
 		/// Gets the overlaid draw manager draw order.
 		/// </summary>
-		public static int OverlaidDrawMangerDrawOrder { get; } = 2;
+		public static int OverlaidDrawManagerDrawOrder { get; } = 2;
 	}
 }

@@ -23,7 +23,7 @@ namespace LevelEditor.Scenes.Services.Contracts
 		/// Process the create scene button click event.
 		/// </summary>
 		/// <param name="node">The clicked node.</param>
-		public void PrcoessCreateSceneButtonClickEvent(UiNode node);
+		public void ProcessCreateSceneButtonClickEvent(UiNode node);
 
 		/// <summary>
 		/// Process the load scene button click event.

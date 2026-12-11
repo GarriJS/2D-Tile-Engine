@@ -33,7 +33,7 @@ namespace LevelEditor.Spritesheets.Services
 	/// <param name="controlService">The control service.</param>
 	/// <param name="editorState">The editor state.</param>
 	/// <param name="textureService">The texture service.</param>
-	public class SpritesheetButtonService(ICursorService cursorService, ITileService tileService, IControlService controlService, EditorState editorState, ITextureService textureService) : ISpritesheetButtonService
+	public sealed class SpritesheetButtonService(ICursorService cursorService, ITileService tileService, IControlService controlService, EditorState editorState, ITextureService textureService) : ISpritesheetButtonService
 	{
 		private readonly ICursorService _cursorService = cursorService;
 		private readonly ITileService _tileService = tileService;

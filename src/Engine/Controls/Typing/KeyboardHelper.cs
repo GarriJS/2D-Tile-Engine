@@ -93,7 +93,7 @@ namespace Engine.Controls.Typing
 			var result = (true == freshKeys?.Contains(key)) ||
 						 (true == pressedKeys?.Any(e => (e.Subject == key) &&
 														((true == ignoreTime) ||
-														 (e.ElaspedTime > LongPressTime))));
+														 (e.ElapsedTime > LongPressTime))));
 
 			return result;
 		}
@@ -257,8 +257,6 @@ namespace Engine.Controls.Typing
 				return ' ';
 			if (key == Keys.Tab)
 				return '\t';
-			//if (key == Keys.Enter) return (char)13;
-			//if (key == Keys.Back) return (char)8;
 			if (key == Keys.Add)
 				return '+';
 			if (key == Keys.Decimal)

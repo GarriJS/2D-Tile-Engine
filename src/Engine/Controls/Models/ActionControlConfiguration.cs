@@ -6,7 +6,7 @@ namespace Engine.Controls.Models
 	/// <summary>
 	/// Represents a action control configuration.
 	/// </summary>
-	public class ActionControlConfiguration
+	public sealed class ActionControlConfiguration
 	{
 		/// <summary>
 		/// Gets or sets the action name.

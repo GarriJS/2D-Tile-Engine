@@ -84,7 +84,7 @@ namespace Engine.Controls.Models
 		public bool KeyIsActiveForGiveTime(Keys key, double time)
 		{ 
 			var result = true == this.PressedKeys?.Any(e => (e.Subject == key) &&
-															(e.ElaspedTime >= time));
+															(e.ElapsedTime >= time));
 
 			return result;
 		}
@@ -122,7 +122,7 @@ namespace Engine.Controls.Models
 		public bool ActionNameIsActiveForGiveTime(string actionName, double time)
 		{
 			var result = true == this.ActiveActionControls?.Any(e => (e.Subject.ActionName == actionName) &&
-																	 (e.ElaspedTime >= time));
+																	 (e.ElapsedTime >= time));
 
 			return result;
 		}

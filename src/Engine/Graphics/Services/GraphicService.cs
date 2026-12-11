@@ -32,7 +32,7 @@ namespace Engine.Graphics.Services
 
 			if (false == this._modelProcessingService.TryInvokeModel<IAmAGraphic>(model, out var result))
 			{
-				// LOGGIGN
+				// LOGGING
 
 				return null;
 			}

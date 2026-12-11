@@ -24,7 +24,7 @@ namespace Engine.Controls.Typing.Models
 		/// <summary>
 		/// Gets or sets the current blink time in milliseconds.
 		/// </summary>
-		public required double ElaspedFrameDuration { get; set; }
+		public required double ElapsedFrameDuration { get; set; }
 
 		/// <summary>
 		/// Gets or sets the color.
@@ -53,12 +53,12 @@ namespace Engine.Controls.Typing.Models
 		{
 			if (this.Blink)
 			{
-				this.ElaspedFrameDuration += gameTime.ElapsedGameTime.TotalMilliseconds;
+				this.ElapsedFrameDuration += gameTime.ElapsedGameTime.TotalMilliseconds;
 
-				if (this.ElaspedFrameDuration >= 500) // blink time is always 1/2 a second
+				if (this.ElapsedFrameDuration >= 500) // blink time is always 1/2 a second
 				{
 					this.IsVisible = false == this.IsVisible;
-					this.ElaspedFrameDuration = 0;
+					this.ElapsedFrameDuration = 0;
 				}
 			}
 			else if (false == this.IsVisible)

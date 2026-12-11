@@ -32,7 +32,7 @@ namespace EngineTests.Graphics
 				CurrentFrameDuration = duration,
 				FrameMinDuration = minDuration,
 				FrameMaxDuration = maxDuration,
-				ElaspedFrameDuration = 0,
+				ElapsedFrameDuration = 0,
 				Frames = frames.Select(e => e.Object).ToArray(),
 			};
 
@@ -58,7 +58,7 @@ namespace EngineTests.Graphics
 			this.Draw(animation, 60);
 
 			Assert.Equal(0, animation.CurrentFrameIndex);
-			Assert.Equal(60, animation.ElaspedFrameDuration);
+			Assert.Equal(60, animation.ElapsedFrameDuration);
 			VerifyFrameDrawn(frames[0], Times.Once());
 			VerifyFrameDrawn(frames[1], Times.Never());
 		}
@@ -74,7 +74,7 @@ namespace EngineTests.Graphics
 			this.Draw(animation, 60);
 
 			Assert.Equal(1, animation.CurrentFrameIndex);
-			Assert.Equal(0, animation.ElaspedFrameDuration);
+			Assert.Equal(0, animation.ElapsedFrameDuration);
 			VerifyFrameDrawn(frames[1], Times.Once());
 		}
 
@@ -84,7 +84,7 @@ namespace EngineTests.Graphics
 			var frames = CreateFrames(2);
 			var animation = this.CreateAnimation(frames);
 			animation.CurrentFrameIndex = 1;
-			animation.ElaspedFrameDuration = 101;
+			animation.ElapsedFrameDuration = 101;
 
 			this.Draw(animation, 16);
 
@@ -97,7 +97,7 @@ namespace EngineTests.Graphics
 			var frames = CreateFrames(2);
 			_ = this._randomService.Setup(e => e.GetRandomInt(50, 150)).Returns(75);
 			var animation = this.CreateAnimation(frames, minDuration: 50, maxDuration: 150);
-			animation.ElaspedFrameDuration = 101;
+			animation.ElapsedFrameDuration = 101;
 
 			this.Draw(animation, 16);
 
@@ -109,7 +109,7 @@ namespace EngineTests.Graphics
 		{
 			var frames = CreateFrames(2);
 			var animation = this.CreateAnimation(frames);
-			animation.ElaspedFrameDuration = 101;
+			animation.ElapsedFrameDuration = 101;
 
 			this.Draw(animation, 16);
 

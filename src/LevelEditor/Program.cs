@@ -1,6 +1,5 @@
 ﻿using Engine.DiskModels;
 using LevelEditor;
-using LevelEditor.Controls.Contexts;
 using LevelEditor.Core.Initialization;
 using System.Reflection;
 
@@ -18,7 +17,7 @@ game.DiskModelTypeResolver.RegisterAssembly(Assembly.GetAssembly(typeof(Common.D
 // Set the loading instructions
 var loadingInstructions = GameContainer.GetLoadingInstructions(game._graphics);
 game.SetLoadingInstructions(loadingInstructions);
-game.SetInitialControlContextType<LevelEditorStartControlContext>();
+game.SetInitialControlContextProvider(LevelEditorInitializer.GetInitialControlContext);
 
 // Add the external service providers, each layer after the ones it depends on
 game.AddExternalServiceProvider(Common.Core.Initialization.ServiceExporter.GetServiceContractPairs);

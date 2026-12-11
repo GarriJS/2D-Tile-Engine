@@ -109,12 +109,10 @@ namespace Engine.Graphics.Models
 		/// <returns>The serialization model.</returns>
 		public GraphicBaseModel ToModel()
 		{
-			//var textureRegions = this.TextureRegions.Select(e => e.ToModel());
-
 			var result = new CompositeImageModel
 			{
 				TextureName = this.TextureName,
-				//TextureRegions = textureRegions TODO
+				//TODO serialize the texture regions
 			};
 
 			return result;

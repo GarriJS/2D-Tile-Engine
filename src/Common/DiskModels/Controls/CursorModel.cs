@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace Common.DiskModels.Controls
 {
-	public class CursorModel : BaseDiskModel
+	public sealed class CursorModel : BaseDiskModel
 	{
 		[JsonPropertyName("cursorName")]
 		public string CursorName { get; set; }

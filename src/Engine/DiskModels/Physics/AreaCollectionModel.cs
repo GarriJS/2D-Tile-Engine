@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Engine.DiskModels.Physics
 {
-	public class AreaCollectionModel : BaseDiskModel, IAmAAreaModel
+	public sealed class AreaCollectionModel : BaseDiskModel, IAmAAreaModel
 	{
 		[JsonPropertyName("width")]
 		public float Width { get; set; }

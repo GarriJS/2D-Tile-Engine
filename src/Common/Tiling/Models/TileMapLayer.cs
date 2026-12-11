@@ -18,10 +18,12 @@ namespace Common.Tiling.Models
 		/// </summary>
 		public required int Layer { get; set; }
 
+		private readonly Dictionary<(int row, int col), Tile> _tiles = [];
+
 		/// <summary>
-		/// The tiles.
+		/// Gets the tiles by row and column.
 		/// </summary>
-		public readonly Dictionary<(int row, int col), Tile> _tiles = [];
+		public IReadOnlyDictionary<(int row, int col), Tile> Tiles => this._tiles;
 
 		/// <summary>
 		/// Adds the tile.

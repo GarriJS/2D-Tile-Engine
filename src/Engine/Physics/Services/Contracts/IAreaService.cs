@@ -38,6 +38,6 @@ namespace Engine.Physics.Services.Contracts
 		/// </summary>
 		/// <param name="offsetSubAreaModel">The off set sub area model.</param>
 		/// <returns>The offset sub area.</returns>
-		public OffsetSubArea GetOffSetSubAreaFromModel(OffsetSubAreaModel offsetSubAreaModel);
+		public OffsetSubArea GetOffsetSubAreaFromModel(OffsetSubAreaModel offsetSubAreaModel);
 	}
 }

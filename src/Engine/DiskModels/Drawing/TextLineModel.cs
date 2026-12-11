@@ -2,7 +2,7 @@
 
 namespace Engine.DiskModels.Drawing
 {
-	public class TextLineModel : BaseDiskModel
+	public sealed class TextLineModel : BaseDiskModel
 	{
 		[JsonPropertyName("isManualBreak")]
 		public bool IsManualBreak { get; set; }

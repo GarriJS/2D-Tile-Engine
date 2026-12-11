@@ -18,7 +18,7 @@ namespace EngineTests.Controls.Typing
 		public static (List<Keys> Fresh, List<ElapsedTimeExtender<Keys>> Pressed) Tap(params Keys[] keys)
 		{
 			var fresh = keys.ToList();
-			var pressed = keys.Select(e => new ElapsedTimeExtender<Keys> { ElaspedTime = 0, Subject = e })
+			var pressed = keys.Select(e => new ElapsedTimeExtender<Keys> { ElapsedTime = 0, Subject = e })
 							  .ToList();
 
 			return (fresh, pressed);
@@ -32,7 +32,7 @@ namespace EngineTests.Controls.Typing
 		/// <returns>The fresh keys and the pressed keys.</returns>
 		public static (List<Keys> Fresh, List<ElapsedTimeExtender<Keys>> Pressed) Hold(double elapsedMilliseconds, params Keys[] keys)
 		{
-			var pressed = keys.Select(e => new ElapsedTimeExtender<Keys> { ElaspedTime = elapsedMilliseconds, Subject = e })
+			var pressed = keys.Select(e => new ElapsedTimeExtender<Keys> { ElapsedTime = elapsedMilliseconds, Subject = e })
 							  .ToList();
 
 			return ([], pressed);

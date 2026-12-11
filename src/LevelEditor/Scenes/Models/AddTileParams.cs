@@ -5,7 +5,7 @@ namespace LevelEditor.Scenes.Models
 	/// <summary>
 	/// Represents a add tile parameters.
 	/// </summary>
-	public class AddTileParams
+	public sealed class AddTileParams
 	{
 		/// <summary>
 		/// Gets or sets the tile graphic.

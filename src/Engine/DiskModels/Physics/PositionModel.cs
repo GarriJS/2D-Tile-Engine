@@ -2,7 +2,7 @@
 
 namespace Engine.DiskModels.Physics
 {
-	public class PositionModel : BaseDiskModel
+	public sealed class PositionModel : BaseDiskModel
 	{
 		[JsonPropertyName("x")]
 		public float X { get; set; }

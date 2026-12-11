@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace Engine.DiskModels.Monogame.Converters
 {
-	public class RectangleJsonConverter : JsonConverter<Rectangle>
+	public sealed class RectangleJsonConverter : JsonConverter<Rectangle>
 	{
 		public override Rectangle Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 		{
