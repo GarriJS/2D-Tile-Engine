@@ -80,7 +80,22 @@ Always qualify instance members with `this.` (fields, properties, methods): `thi
 ## Control flow and expressions
 
 - **Constant on the left for boolean comparisons**: `if (false == x)`, `if (true == dict.TryGetValue(...))`, `var result = true == this.List?.Contains(key);`. Used pervasively; follow it for new `bool` checks. Null checks use `is null` / `is not null`.
-- Single-statement `if`/`foreach` bodies are **not braced** and sit on the next line, indented. Multi-line conditions wrap with each `&&`/`||` operand on its own line, parenthesized, aligned under the first.
+- Single-statement `if` and loop (`for`, `foreach`, `while`) bodies are **not braced** and sit on the next line, indented. This still applies when the condition wraps across several lines. Multi-line conditions wrap with each `&&`/`||` operand on its own line, parenthesized, aligned under the first.
+
+```csharp
+// Wrong
+if ((row is null) ||
+	(0 == row.Length))
+{
+	continue;
+}
+
+// Right
+if ((row is null) ||
+	(0 == row.Length))
+	continue;
+```
+
 - See "Returns, jumps and function calls" below for `return`/`continue`/`break` and call-placement rules.
 - `var` for locals. Use `out var`, pattern matching (`is X x`), `switch` expressions, `_ =` for discarded results, `ArgumentNullException.ThrowIfNull`.
 - Object initializers put each property on its own line, even for small ones (`new Vector2 { X = ..., Y = ... }`). Trailing commas are inconsistent; either is acceptable.
@@ -92,7 +107,7 @@ Always qualify instance members with `this.` (fields, properties, methods): `thi
 
 Never resolve a function call inside a `return` statement or inside an object creation. Resolve it into a local variable first, then use the variable.
 
-- **Returns:** `return` only returns a variable, literal, or other value that needs no call. Not `return this.GetFoo();` or `return a.Bar(b);`.
+- **Returns:** `return` only returns a variable, literal, or other value that needs no call or object creation. Not `return this.GetFoo();`, `return a.Bar(b);` or `return new SubArea { ... };`.
 - **Property accessors are exempt.** A `get`/`set` (including expression-bodied ones such as `{ get => this.Coordinates.ToPoint(); }`) may call functions directly.
 - **Object creation:** object initializers, constructor arguments and collection expressions use variables, not function calls, for their values.
 - **A `return`, `continue` or `break` is always separated from the other logic in the method by a blank line.** The only exception is when it is the sole statement in the method or block (including the body of an `if`, such as `if (x is null)` followed by `continue;`).
@@ -114,6 +129,34 @@ var tile = new Tile
 };
 
 return tile;
+```
+
+A new object is assigned to a variable before it is returned, including in early-exit guards:
+
+```csharp
+// Wrong
+if ((this.TextureRegions is null) ||
+	(0 == this.TextureRegions.Length))
+{
+	return new SubArea
+	{
+		Width = 0,
+		Height = 0,
+	};
+}
+
+// Right
+if ((this.TextureRegions is null) ||
+	(0 == this.TextureRegions.Length))
+{
+	var emptyArea = new SubArea
+	{
+		Width = 0,
+		Height = 0,
+	};
+
+	return emptyArea;
+}
 ```
 
 Compute into a local (named `result` when it is the method's value), then `return result;`.

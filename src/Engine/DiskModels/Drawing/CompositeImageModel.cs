@@ -1,6 +1,7 @@
 ﻿using Engine.DiskModels.Drawing.Abstract;
 using Engine.DiskModels.Physics;
 using Engine.Physics.Models.SubAreas;
+using System;
 using System.Text.Json.Serialization;
 
 namespace Engine.DiskModels.Drawing
@@ -82,8 +83,8 @@ namespace Engine.DiskModels.Drawing
 				return;
 			}
 
-			var topCornersWidth = this.TextureRegions[0][0].GetDimensions().Width + this.TextureRegions[0][this.TextureRegions[0].Length - 1].DisplayArea.Width;
-			var leftCornersHeight = this.TextureRegions[0][0].GetDimensions().Height + this.TextureRegions[this.TextureRegions.Length - 1][0].DisplayArea.Height;
+			var topCornersWidth = this.TextureRegions[0][0].GetDimensions().Width + this.TextureRegions[0][this.TextureRegions[0].Length - 1].GetDimensions().Width;
+			var leftCornersHeight = this.TextureRegions[0][0].GetDimensions().Height + this.TextureRegions[this.TextureRegions.Length - 1][0].GetDimensions().Height;
 			var middleSetWidth = dimensions.Width - topCornersWidth;
 			var middleSetHeight = dimensions.Height - leftCornersHeight;
 
@@ -96,6 +97,9 @@ namespace Engine.DiskModels.Drawing
 			{
 				middleSetHeight = 0;
 			}
+
+			var middleWidth = middleSetWidth / Math.Max(1, this.TextureRegions[0].Length - 2);
+			var middleHeight = middleSetHeight / Math.Max(1, this.TextureRegions.Length - 2);
 
 			for (int i = 0; i < this.TextureRegions.Length; i++)
 			{
@@ -115,25 +119,25 @@ namespace Engine.DiskModels.Drawing
 					{
 						this.TextureRegions[i][j].DisplayArea = new SubAreaModel
 						{ 
-							Width = middleSetWidth,
-							Height = leftCornersHeight
+							Width = middleWidth,
+							Height = this.TextureRegions[i][j].TextureBox.Height
 						};
 					}
 					else
 					{
-						this.TextureRegions[i][j].DisplayArea.Width = middleSetWidth;
+						this.TextureRegions[i][j].DisplayArea.Width = middleWidth;
 					}
 				}
 			}
 
-			for (int i = 1; i < this.TextureRegions[0].Length - 1; i++)
+			for (int i = 1; i < this.TextureRegions.Length - 1; i++)
 			{
 				if (this.TextureRegions[i] is null)
 				{
 					continue;
 				}
 
-				for (int j = 0; j < this.TextureRegions.Length; j++)
+				for (int j = 0; j < this.TextureRegions[i].Length; j++)
 				{
 					if (this.TextureRegions[i][j] is null)
 					{
@@ -143,13 +147,13 @@ namespace Engine.DiskModels.Drawing
 					{
 						this.TextureRegions[i][j].DisplayArea = new SubAreaModel
 						{
-							Width = topCornersWidth,
-							Height = middleSetHeight
+							Width = this.TextureRegions[i][j].TextureBox.Width,
+							Height = middleHeight
 						};
 					}
 					else
 					{
-						this.TextureRegions[i][j].DisplayArea.Height = middleSetHeight;
+						this.TextureRegions[i][j].DisplayArea.Height = middleHeight;
 					}
 				}
 			}

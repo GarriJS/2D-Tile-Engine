@@ -52,6 +52,34 @@ namespace EngineTests.RunTime
 		}
 
 		[Fact]
+		public void AddModel_DoesNotDuplicate_WhenReAddedOnTheLayerBeingIterated()
+		{
+			var collection = CreateCollectionIteratingKey(1);
+			var item = new Item { Key = 1 };
+			collection.ActiveModels[1] = [item];
+
+			collection.AddModel(item);
+			collection.ResolvePendingModels();
+
+			Assert.Equal([item], collection.ActiveModels[1]);
+		}
+
+		[Fact]
+		public void AddModel_AddsTheModel_AfterRemovingOneThatWasNotThereYet()
+		{
+			var collection = CreateCollectionIteratingKey(1);
+			var existing = new Item { Key = 1 };
+			var item = new Item { Key = 1 };
+			collection.ActiveModels[1] = [existing];
+
+			collection.RemoveModel(item);
+			collection.AddModel(item);
+			collection.ResolvePendingModels();
+
+			Assert.Equal([existing, item], collection.ActiveModels[1]);
+		}
+
+		[Fact]
 		public void ForEachActive_VisitsModelsInKeyOrder_SkippingPendingRemovals()
 		{
 			var collection = new RunTimeCollection<Item>

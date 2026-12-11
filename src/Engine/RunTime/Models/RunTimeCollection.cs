@@ -72,9 +72,9 @@ namespace Engine.RunTime.Models
 
 			if (key == this.CurrentKey)
 			{
-				if (true == this.PendingRemovals.Contains(model))
-					this.PendingRemovals.Remove(model);
-				else
+				// A pending removal is still in the list, so cancelling the removal is enough.
+				if ((false == this.PendingRemovals.Remove(model)) &&
+					(false == modelList.Contains(model)))
 					this.PendingAdds.Add(model);
 			}
 			else if (false == modelList.Contains(model))
@@ -110,9 +110,9 @@ namespace Engine.RunTime.Models
 
 			if (key == this.CurrentKey)
 			{
-				if (true == this.PendingAdds.Contains(model))
-					this.PendingAdds.Remove(model);
-				else
+				// Only listed models are marked, otherwise a later add would be mistaken for cancelling the removal.
+				if ((false == this.PendingAdds.Remove(model)) &&
+					(true == modelList.Contains(model)))
 					this.PendingRemovals.Add(model);
 			}
 			else if (true == modelList.Contains(model))

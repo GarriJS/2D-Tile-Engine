@@ -1,5 +1,6 @@
 ﻿using Engine.Controls.Typing.Models;
 using Engine.Controls.Typing.Models.Contracts;
+using Engine.DiskModels.Drawing;
 using Engine.Physics.Models;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
@@ -100,6 +101,26 @@ namespace Engine.Graphics.Models
 
 			if (true == this.TextIsBeingEdited)
 				this.DrawTextEditingState(gameTime, drawContext, coordinates, offset);
+		}
+
+		/// <summary>
+		/// Converts the object to a serialization model.
+		/// </summary>
+		/// <remarks>The cursor and highlighting are editing state, so they are not saved.</remarks>
+		/// <returns>The serialization model.</returns>
+		public override GraphicalTextModel ToModel()
+		{
+			var textLineModels = this.GetTextLineModels();
+			var result = new WritableTextModel
+			{
+				TextColor = this.TextColor,
+				FontName = this.FontName,
+				MaxLineCharacterCount = this.MaxLineCharacterCount,
+				MaxLinesCount = this.MaxLinesCount,
+				TextLines = textLineModels
+			};
+
+			return result;
 		}
 
 		/// <summary>

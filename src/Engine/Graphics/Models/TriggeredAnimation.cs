@@ -89,10 +89,7 @@ namespace Engine.Graphics.Models
 		/// <returns>The serialization model.</returns>
 		public override GraphicBaseModel ToModel()
 		{
-			var frameModels = new SimpleImageModel[this.Frames.Length];
-
-			for (int i = 0; i < this.Frames.Length; i++)
-				frameModels[i] = (SimpleImageModel)this.Frames[i].ToModel();
+			var frameModels = this.GetFrameModels();
 
 			var result = new TriggeredAnimationModel
 			{

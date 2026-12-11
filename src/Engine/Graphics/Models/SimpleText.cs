@@ -7,13 +7,14 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Engine.Graphics.Models
 {
 	/// <summary>
 	/// Represents simple text.
 	/// </summary>
-	public class SimpleText : IAmGraphicText, ICanBeSerialized<SimpleTextModel>
+	public class SimpleText : IAmGraphicText, ICanBeSerialized<GraphicalTextModel>
 	{
 		/// <summary>
 		/// Gets or sets the max line character count.
@@ -205,14 +206,29 @@ namespace Engine.Graphics.Models
 		/// Converts the object to a serialization model.
 		/// </summary>
 		/// <returns>The serialization model.</returns>
-		public virtual SimpleTextModel ToModel()
+		public virtual GraphicalTextModel ToModel()
 		{
+			var textLineModels = this.GetTextLineModels();
 			var result = new SimpleTextModel
 			{
-				//TODO serialize the text
 				TextColor = this.TextColor,
 				FontName = this.FontName,
+				MaxLineCharacterCount = this.MaxLineCharacterCount,
+				MaxLinesCount = this.MaxLinesCount,
+				TextLines = textLineModels
 			};
+
+			return result;
+		}
+
+		/// <summary>
+		/// Gets the serialization models of the text lines.
+		/// </summary>
+		/// <returns>The text line models.</returns>
+		protected TextLineModel[] GetTextLineModels()
+		{
+			var result = this.TextLines.Select(e => e.ToModel())
+									   .ToArray();
 
 			return result;
 		}

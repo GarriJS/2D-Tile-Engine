@@ -5,6 +5,7 @@ using Engine.Physics.Models.SubAreas;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 using System.Linq;
 
 namespace Engine.Graphics.Models
@@ -62,13 +63,17 @@ namespace Engine.Graphics.Models
 				middleSetHeight = 0;
 			}
 
-			for (int i = 0; i < this.TextureRegions.Length - 1; i++)
-				for (int j = 1; j < this.TextureRegions[0].Length; j++)
-					this.TextureRegions[i][j].DisplayArea.Width = middleSetWidth;
+			// Several middle columns or rows share the space left between the corners.
+			var middleWidth = middleSetWidth / Math.Max(1, this.TextureRegions[0].Length - 2);
+			var middleHeight = middleSetHeight / Math.Max(1, this.TextureRegions.Length - 2);
 
-			for (int i = 1; i < this.TextureRegions[0].Length - 1; i++)
-				for (int j = 0; j < this.TextureRegions.Length; j++)
-					this.TextureRegions[i][j].DisplayArea.Height = middleSetHeight;
+			for (int row = 0; row < this.TextureRegions.Length; row++)
+				for (int column = 1; column < this.TextureRegions[row].Length - 1; column++)
+					this.TextureRegions[row][column].DisplayArea.Width = middleWidth;
+
+			for (int row = 1; row < this.TextureRegions.Length - 1; row++)
+				for (int column = 0; column < this.TextureRegions[row].Length; column++)
+					this.TextureRegions[row][column].DisplayArea.Height = middleHeight;
 		}
 
 		/// <summary>
@@ -109,10 +114,13 @@ namespace Engine.Graphics.Models
 		/// <returns>The serialization model.</returns>
 		public GraphicBaseModel ToModel()
 		{
+			var textureRegionModels = this.TextureRegions.Select(e => e.Select(r => r.ToModel())
+																	   .ToArray())
+														 .ToArray();
 			var result = new CompositeImageModel
 			{
 				TextureName = this.TextureName,
-				//TODO serialize the texture regions
+				TextureRegions = textureRegionModels
 			};
 
 			return result;

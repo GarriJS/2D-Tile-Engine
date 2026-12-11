@@ -55,7 +55,7 @@ namespace Engine.RunTime.Managers
 		/// <param name="prerender">The prerender.</param>
 		public void AddOverlaidPrerender(IAmPreRenderable prerender)
 		{
-			this.PreRenders.Add(prerender);
+			this.OverlaidPrerenders.Add(prerender);
 		}
 
 		/// <summary>
@@ -64,7 +64,7 @@ namespace Engine.RunTime.Managers
 		/// <param name="prerender">The prerender.</param>
 		public void RemoveOverlaidPrerender(IAmPreRenderable prerender)
 		{
-			this.PreRenders.Remove(prerender);
+			this.OverlaidPrerenders.Remove(prerender);
 		}
 
 		/// <summary>

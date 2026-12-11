@@ -114,14 +114,27 @@ namespace Engine.Graphics.Models
 		/// <returns>The serialization model.</returns>
 		public virtual GraphicBaseModel ToModel()
 		{
+			var frameModels = this.GetFrameModels();
 			var result = new AnimationModel
 			{
 				CurrentFrameIndex = this.CurrentFrameIndex,
 				FrameDuration = this.CurrentFrameDuration,
 				FrameMinDuration = this.FrameMinDuration,
 				FrameMaxDuration = this.FrameMaxDuration,
-				//TODO serialize the frames
+				Frames = frameModels
 			};
+
+			return result;
+		}
+
+		/// <summary>
+		/// Gets the serialization models of the frames.
+		/// </summary>
+		/// <returns>The frame models.</returns>
+		protected ImageBaseModel[] GetFrameModels()
+		{
+			var result = this.Frames.Select(e => (ImageBaseModel)e.ToModel())
+									.ToArray();
 
 			return result;
 		}

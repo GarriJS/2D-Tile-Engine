@@ -84,14 +84,13 @@ namespace Engine.Graphics.Services
 				{
 					compositeImage.TextureRegions[i] = new TextureRegion[compositeImageModel.TextureRegions[i].Length];
 
-					for (int j = 0; j < compositeImageModel.TextureRegions.Length; j++)
+					for (int j = 0; j < compositeImageModel.TextureRegions[i].Length; j++)
 						compositeImage.TextureRegions[i][j] = this._graphicService.GetTextureRegionFromModel(compositeImageModel.TextureRegions[i][j]);
 				}
 
 				if ((compositeImage.TextureRegions is null) ||
-					(true == compositeImage.TextureRegions.Any(e => e is null || e.Length != compositeImage.TextureRegions[0].Length)) ||
-					(compositeImage.TextureRegions.Length != compositeImage.TextureRegions[0].Length))
-					throw new ArgumentException("Composite image does not have valid texture regions. Texture regions must have equal length columns and rows.");
+					(true == compositeImage.TextureRegions.Any(e => e is null || e.Length != compositeImage.TextureRegions[0].Length)))
+					throw new ArgumentException("Composite image does not have valid texture regions. Every row must have the same number of columns.");
 
 				var firstRowTotalWidth = compositeImage.TextureRegions[0].Sum(e => e.DisplayArea.Width);
 
@@ -105,7 +104,7 @@ namespace Engine.Graphics.Services
 
 				var firstColumnTotalHeight = compositeImage.TextureRegions.Sum(e => e[0].DisplayArea.Height);
 
-				for (int col = 0; col < compositeImage.TextureRegions.Length; col++)
+				for (int col = 0; col < compositeImage.TextureRegions[0].Length; col++)
 				{
 					var columnHeight = compositeImage.TextureRegions.Sum(row => row[col].DisplayArea.Height);
 

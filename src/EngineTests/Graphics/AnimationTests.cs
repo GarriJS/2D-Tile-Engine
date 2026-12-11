@@ -1,4 +1,6 @@
-﻿using Engine.Graphics.Models;
+﻿using Engine.DiskModels.Drawing;
+using Engine.DiskModels.Drawing.Abstract;
+using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Physics.Models.SubAreas;
 using Engine.RunTime.Models;
@@ -162,6 +164,36 @@ namespace EngineTests.Graphics
 
 			foreach (var frame in frames)
 				frame.Verify(e => e.SetDrawDimensions(dimensions), Times.Once);
+		}
+
+		[Theory]
+		[InlineData(false)]
+		[InlineData(true)]
+		public void ToModel_KeepsEveryFrame_IncludingCompositeImages(bool triggered)
+		{
+			var frames = CreateFrames(2);
+			var simpleImageModel = new SimpleImageModel { TextureName = "simple" };
+			var compositeImageModel = new CompositeImageModel { TextureName = "composite" };
+			frames[0].Setup(e => e.ToModel()).Returns(simpleImageModel);
+			frames[1].Setup(e => e.ToModel()).Returns(compositeImageModel);
+			var animation = this.CreateAnimation(frames);
+
+			if (true == triggered)
+				animation = new TriggeredAnimation
+				{
+					RandomService = this._randomService.Object,
+					CurrentFrameIndex = 0,
+					CurrentFrameDuration = 100,
+					FrameMinDuration = null,
+					FrameMaxDuration = null,
+					ElapsedFrameDuration = 0,
+					Frames = animation.Frames,
+					RestingFrameIndex = 0,
+				};
+
+			var result = Assert.IsAssignableFrom<AnimationModel>(animation.ToModel());
+
+			Assert.Equal<ImageBaseModel>([simpleImageModel, compositeImageModel], result.Frames, ReferenceEqualityComparer.Instance);
 		}
 
 		[Fact]
