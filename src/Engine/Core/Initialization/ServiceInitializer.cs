@@ -1,6 +1,8 @@
 ﻿using Engine.Controls.Managers;
 using Engine.Controls.Services;
 using Engine.Controls.Services.Contracts;
+using Engine.Core.Assets.Services;
+using Engine.Core.Assets.Services.Contracts;
 using Engine.Core.Contracts;
 using Engine.Core.Files.Services;
 using Engine.Core.Files.Services.Contracts;
@@ -102,6 +104,7 @@ namespace Engine.Core.Initialization
 			var modelProcessingService = new ModelProcessingService();
 			var functionService = new FunctionService();
 			var gameStateService = new GameStateService();
+			var assetService = new AssetService();
 			var fontService = new FontService(loadingInstructionsService);
 			var positionService = new PositionService();
 			var randomService = new RandomService();
@@ -129,6 +132,7 @@ namespace Engine.Core.Initialization
 				(typeof(IFunctionService), functionService),
 				(typeof(IJsonService), jsonService),
 				(typeof(IGameStateService), gameStateService),
+				(typeof(IAssetService), assetService),
 				(typeof(IDebugService), debugService),
 				(typeof(ITextureService), textureService),
 				(typeof(IActionControlServices), actionControlService),

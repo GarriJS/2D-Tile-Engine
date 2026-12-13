@@ -1,5 +1,6 @@
 ﻿using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
+using Engine.Core.Assets;
 using Engine.Core.Contracts;
 using Engine.Core.Initialization;
 using Engine.Core.Initialization.Models;
@@ -42,6 +43,11 @@ namespace Engine
 		/// Gets the external model processor map providers.
 		/// </summary>
 		private List<Func<GameServiceContainer, (Type typeIn, Delegate)[]>> ExternalModelProcessorMapProviders { get; } = [];
+
+		/// <summary>
+		/// Gets the external asset type providers.
+		/// </summary>
+		private List<Func<GameServiceContainer, Type[]>> ExternalAssetTypeProviders { get; } = [];
 
 		/// <summary>
 		/// Gets the initial models.
@@ -93,6 +99,14 @@ namespace Engine
 				ModelMapper.LoadModelProcessingMappings(this.Services, externalModelProcessorMapProvider);
 
 			this.ExternalModelProcessorMapProviders.Clear();
+
+			// Load asset types
+			AssetTypeMapper.LoadEngineAssetTypes(this.Services);
+
+			foreach (var externalAssetTypeProvider in this.ExternalAssetTypeProviders ?? [])
+				AssetTypeMapper.LoadAssetTypes(this.Services, externalAssetTypeProvider);
+
+			this.ExternalAssetTypeProviders.Clear();
 
 			// Loads the game functions
 			var functionService = this.Services.GetService<IFunctionService>();

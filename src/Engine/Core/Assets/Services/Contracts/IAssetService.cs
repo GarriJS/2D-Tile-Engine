@@ -1,0 +1,109 @@
+﻿using Engine.Core.Assets.Models;
+using System;
+using System.Collections.Generic;
+
+namespace Engine.Core.Assets.Services.Contracts
+{
+	/// <summary>
+	/// Represents a service that loads assets when something uses them and unloads them once nothing does.
+	/// </summary>
+	/// <remarks>
+	/// Assets are named within their <see cref="AssetType"/> class, and that exact class is the key they are looked up by.
+	/// Asset types are added with <see cref="AddAssetType{TAsset}"/>, which the engine does for its own types and other projects do
+	/// through the asset type providers they give the engine.
+	/// An asset stays loaded while any holder is alive, where a holder is an object that checked it out or a scope that
+	/// persists it. Holders are tracked weakly, so nothing has to give an asset back, and the service keeps its scopes
+	/// alive until they are destroyed. Unloading only happens in <see cref="Sweep"/>.
+	/// </remarks>
+	public interface IAssetService
+	{
+		/// <summary>
+		/// Gets the scopes that have been created and not destroyed.
+		/// </summary>
+		public IReadOnlyCollection<AssetScope> Scopes { get; }
+
+		/// <summary>
+		/// Adds an asset type, so assets of it can be registered.
+		/// </summary>
+		/// <param name="assetType">The asset type, which is a class deriving from <see cref="AssetType"/>.</param>
+		/// <returns>A value indicating whether the asset type was added, which it is not when it already exists.</returns>
+		/// <exception cref="ArgumentException">Thrown when the type is not an asset type.</exception>
+		public bool AddAssetType(Type assetType);
+		/// <summary>
+		/// Adds an asset type, so assets of it can be registered.
+		/// </summary>
+		/// <typeparam name="TAsset">The asset type.</typeparam>
+		/// <returns>A value indicating whether the asset type was added, which it is not when it already exists.</returns>
+		public bool AddAssetType<TAsset>() where TAsset : AssetType;
+
+		/// <summary>
+		/// Registers every asset the provider has, without loading any. Names already registered are kept.
+		/// </summary>
+		/// <typeparam name="TAsset">The asset type.</typeparam>
+		/// <param name="provider">The provider.</param>
+		/// <returns>A value indicating whether the asset type exists.</returns>
+		public bool AddProvider<TAsset>(IAssetProvider<TAsset> provider) where TAsset : AssetType;
+
+		/// <summary>
+		/// Registers a single asset without loading it, for assets no provider covers such as generated ones.
+		/// </summary>
+		/// <typeparam name="TAsset">The asset type.</typeparam>
+		/// <param name="assetName">The asset name.</param>
+		/// <param name="load">The function that loads the asset.</param>
+		/// <param name="unload">The action that unloads the asset.</param>
+		/// <returns>A value indicating whether the asset was registered, which it is not when the asset type does not exist or the name is taken.</returns>
+		public bool Register<TAsset>(string assetName, Func<TAsset> load, Action<TAsset> unload) where TAsset : AssetType;
+
+		/// <summary>
+		/// Checks the asset out for the holder, loading it if needed.
+		/// </summary>
+		/// <typeparam name="TAsset">The asset type.</typeparam>
+		/// <param name="assetName">The asset name.</param>
+		/// <param name="holder">The object using the asset. The asset stays loaded while it is alive.</param>
+		/// <param name="asset">The asset.</param>
+		/// <returns>A value indicating whether the asset is registered.</returns>
+		public bool TryCheckout<TAsset>(string assetName, object holder, out TAsset asset) where TAsset : AssetType;
+
+		/// <summary>
+		/// Creates a scope, which the service keeps alive until it is destroyed.
+		/// </summary>
+		/// <param name="scopeName">The scope name.</param>
+		/// <returns>The scope.</returns>
+		public AssetScope CreateScope(string scopeName);
+
+		/// <summary>
+		/// Destroys the scope, so it stops keeping assets loaded. Assets nothing else uses are unloaded on the next sweep.
+		/// </summary>
+		/// <param name="scope">The scope.</param>
+		public void DestroyScope(AssetScope scope);
+
+		/// <summary>
+		/// Keeps the asset loaded for the scope, loading it if needed.
+		/// </summary>
+		/// <typeparam name="TAsset">The asset type.</typeparam>
+		/// <param name="assetName">The asset name.</param>
+		/// <param name="scope">The scope.</param>
+		/// <returns>A value indicating whether the asset is registered.</returns>
+		/// <exception cref="ArgumentException">Thrown when the scope was not created by this service or has been destroyed.</exception>
+		public bool Persist<TAsset>(string assetName, AssetScope scope) where TAsset : AssetType;
+
+		/// <summary>
+		/// Determines if the asset is currently loaded.
+		/// </summary>
+		/// <typeparam name="TAsset">The asset type.</typeparam>
+		/// <param name="assetName">The asset name.</param>
+		/// <returns>A value indicating whether the asset is loaded.</returns>
+		public bool IsLoaded<TAsset>(string assetName) where TAsset : AssetType;
+
+		/// <summary>
+		/// Forgets holders that have been collected or destroyed and unloads every asset left with no holders.
+		/// </summary>
+		public void Sweep();
+
+		/// <summary>
+		/// Runs a full garbage collection so dropped holders are noticed, then sweeps.
+		/// </summary>
+		/// <remarks>This pauses the game, so call it at a transition such as a level unload, not every frame.</remarks>
+		public void CollectAndSweep();
+	}
+}

@@ -1,0 +1,55 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace Engine.Core.Assets.Models
+{
+	/// <summary>
+	/// Represents the assets of one asset type, by name.
+	/// </summary>
+	internal sealed class AssetCollection
+	{
+		/// <summary>
+		/// The entries by asset name.
+		/// </summary>
+		private readonly Dictionary<string, AssetEntry> _entries = [];
+
+		/// <summary>
+		/// Gets the entries.
+		/// </summary>
+		public IEnumerable<AssetEntry> Entries { get => this._entries.Values; }
+
+		/// <summary>
+		/// Tries to register an asset without loading it.
+		/// </summary>
+		/// <typeparam name="TAsset">The asset type.</typeparam>
+		/// <param name="assetName">The asset name.</param>
+		/// <param name="load">The function that loads the asset.</param>
+		/// <param name="unload">The action that unloads the asset.</param>
+		/// <returns>A value indicating whether the asset was registered, which it is not when the name is taken.</returns>
+		public bool TryAdd<TAsset>(string assetName, Func<TAsset> load, Action<TAsset> unload) where TAsset : AssetType
+		{
+			var entry = new AssetEntry
+			{
+				Name = assetName,
+				Load = load,
+				Unload = asset => unload((TAsset)asset),
+			};
+			var result = this._entries.TryAdd(assetName, entry);
+
+			return result;
+		}
+
+		/// <summary>
+		/// Tries to get the entry of the asset.
+		/// </summary>
+		/// <param name="assetName">The asset name.</param>
+		/// <param name="entry">The entry.</param>
+		/// <returns>A value indicating whether the asset is registered.</returns>
+		public bool TryGetEntry(string assetName, out AssetEntry entry)
+		{
+			var result = this._entries.TryGetValue(assetName, out entry);
+
+			return result;
+		}
+	}
+}

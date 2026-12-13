@@ -76,6 +76,15 @@ namespace Engine
 		}
 
 		/// <summary>
+		/// Adds the external asset type provider.
+		/// </summary>
+		/// <param name="externalAssetTypeProvider">The external asset type provider.</param>
+		public void AddAssetTypeProvider(Func<GameServiceContainer, Type[]> externalAssetTypeProvider)
+		{
+			this.ExternalAssetTypeProviders.Add(externalAssetTypeProvider);
+		}
+
+		/// <summary>
 		/// Adds the initial models.
 		/// </summary>
 		/// <param name="initialModelsProvider">The initial models provider.</param>
