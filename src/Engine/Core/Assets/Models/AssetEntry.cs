@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace Engine.Core.Assets.Models
 {
@@ -12,6 +13,12 @@ namespace Engine.Core.Assets.Models
 		/// The objects and scopes using the asset. They are weak, so an object that is collected stops counting.
 		/// </summary>
 		private readonly List<WeakReference<object>> _holders = [];
+
+		/// <summary>
+		/// The holders already in <see cref="_holders"/>, so checking out again does not track the same holder twice.
+		/// It looks holders up by reference without keeping them alive, so it stays fast with many holders.
+		/// </summary>
+		private readonly ConditionalWeakTable<object, object> _trackedHolders = new();
 
 		/// <summary>
 		/// Gets or sets the asset name.
@@ -39,14 +46,23 @@ namespace Engine.Core.Assets.Models
 		public bool IsLoaded { get => this.Asset is not null; }
 
 		/// <summary>
-		/// Checks the asset out for the holder, loading it if needed.
+		/// Gets the number of holders being tracked, including any that are gone but not yet swept.
+		/// </summary>
+		public int HolderCount { get => this._holders.Count; }
+
+		/// <summary>
+		/// Checks the asset out for the holder, loading it if needed. A holder that already has the asset is only tracked once.
 		/// </summary>
 		/// <param name="holder">The object or scope using the asset.</param>
 		/// <returns>The asset.</returns>
 		public AssetType CheckOut(object holder)
 		{
-			var holderReference = new WeakReference<object>(holder);
-			this._holders.Add(holderReference);
+			if (true == this._trackedHolders.TryAdd(holder, null))
+			{
+				var holderReference = new WeakReference<object>(holder);
+				this._holders.Add(holderReference);
+			}
+
 			var result = this.EnsureLoaded();
 
 			return result;

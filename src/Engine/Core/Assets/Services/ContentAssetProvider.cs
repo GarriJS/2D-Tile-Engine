@@ -18,9 +18,9 @@ namespace Engine.Core.Assets.Services
 	/// <param name="contentFolder">The folder the assets are in, inside each content manager.</param>
 	/// <param name="createAsset">Creates the asset from the loaded content.</param>
 	public sealed class ContentAssetProvider<TAsset, TContent>(
-		ILoadingInstructionsService loadingInstructionsService, 
-		Func<string, IList<string>> getAssetNamesForContentManager, 
-		string contentFolder, 
+		ILoadingInstructionsService loadingInstructionsService,
+		Func<string, IList<string>> getAssetNamesForContentManager,
+		string contentFolder,
 		Func<TContent, TAsset> createAsset) : IAssetProvider<TAsset> where TAsset : AssetType where TContent : class
 	{
 		private readonly ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;

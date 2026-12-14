@@ -38,8 +38,8 @@ namespace Engine.Core.Textures.Services
 		/// <returns>A value indicating whether the texture was found.</returns>
 		public bool TryCheckoutTexture(string textureName, object holder, out Texture2D texture)
 		{
-			var found = this._assetService.TryCheckout<TextureAsset>(textureName, holder, out var image);
-			texture = true == found ? image.Texture : null;
+			var found = this._assetService.TryCheckout<TextureAsset>(textureName, holder, out var textureAsset);
+			texture = true == found ? textureAsset.Texture : null;
 
 			return found;
 		}
@@ -55,86 +55,6 @@ namespace Engine.Core.Textures.Services
 			var result = $"{spritesheet}_{spritesheetBox.X}_{spritesheetBox.Y}_{spritesheetBox.Width}_{spritesheetBox.Height}";
 
 			return result;
-		}
-
-		/// <summary>
-		/// Extends the texture.
-		/// </summary>
-		/// <param name="textureData">The texture data.</param>
-		/// <param name="sourceTextureWidth">The source texture width.</param>
-		/// <param name="sourceTextureHeight">The source texture height.</param>
-		/// <param name="extendAmount">The extend amount.</param>
-		/// <returns>The extended texture.</returns>
-		public Texture2D ExtendTexture(Color[] textureData, int sourceTextureWidth, int sourceTextureHeight, int extendAmount)
-		{
-			var extendedWidth = sourceTextureWidth + (extendAmount * 2);
-			var extendedHeight = sourceTextureHeight + (extendAmount * 2);
-			var extendedTextureData = new Color[extendedWidth * extendedHeight];
-
-			for (int i = 0; i < textureData.Length; i++)
-			{
-				int originalX = i % sourceTextureWidth;
-				int originalY = i / sourceTextureWidth;
-				int x = originalX + extendAmount;
-				int y = originalY + extendAmount;
-
-				if (originalY == 0)
-				{
-					if (originalX == 0)
-						// Extend top left corner
-						for (int j = 0; j < extendAmount + 1; j++)
-							for (int k = 0; k < extendAmount + 1; k++)
-								extendedTextureData[(x - k) + ((y - j) * extendedWidth)] = textureData[i];
-					else if (originalX == sourceTextureWidth - 1)
-						// Extend top right corner
-						for (int j = 0; j < extendAmount + 1; j++)
-							for (int k = 0; k < extendAmount + 1; k++)
-								extendedTextureData[(x + k) + ((y - j) * extendedWidth)] = textureData[i];
-					else
-						// Extend top edge
-						for (int j = 0; j < extendAmount + 1; j++)
-							extendedTextureData[x + ((y - j) * extendedWidth)] = textureData[i];
-				}
-				else if (originalY == sourceTextureHeight - 1)
-				{
-					if (originalX == 0)
-						// Extend bottom left corner
-						for (int j = 0; j < extendAmount + 1; j++)
-							for (int k = 0; k < extendAmount + 1; k++)
-								extendedTextureData[(x - k) + ((y + j) * extendedWidth)] = textureData[i];
-					else if (originalX == sourceTextureWidth - 1)
-						// Extend bottom right corner
-						for (int j = 0; j < extendAmount + 1; j++)
-							for (int k = 0; k < extendAmount + 1; k++)
-								extendedTextureData[(x + k) + ((y + j) * extendedWidth)] = textureData[i];
-					else
-						// Extend bottom edge
-						for (int j = 0; j < extendAmount + 1; j++)
-							extendedTextureData[x + ((y + j) * extendedWidth)] = textureData[i];
-				}
-				else if (originalX == 0)
-				{
-					// Extend left edge
-					for (int k = 0; k < extendAmount + 1; k++)
-						extendedTextureData[(x - k) + (y * extendedWidth)] = textureData[i];
-				}
-				else if (originalX == sourceTextureWidth - 1)
-				{
-					// Extend right edge
-					for (int k = 0; k < extendAmount + 1; k++)
-						extendedTextureData[(x + k) + (y * extendedWidth)] = textureData[i];
-				}
-				else
-				{
-					// Fill the middle
-					extendedTextureData[x + (y * extendedWidth)] = textureData[i];
-				}
-			}
-
-			var extendedTexture = new Texture2D(this._graphicsDeviceService.GraphicsDevice, extendedWidth, extendedHeight);
-			extendedTexture.SetData(extendedTextureData);
-
-			return extendedTexture;
 		}
 
 		/// <summary>

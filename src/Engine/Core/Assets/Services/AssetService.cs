@@ -20,7 +20,6 @@ namespace Engine.Core.Assets.Services
 		/// </summary>
 		private readonly HashSet<AssetScope> _scopes = [];
 
-
 		/// <summary>
 		/// Gets the scopes that have been created and not destroyed.
 		/// </summary>
@@ -181,6 +180,7 @@ namespace Engine.Core.Assets.Services
 
 			return result;
 		}
+
 		/// <summary>
 		/// Determines if the asset is currently loaded.
 		/// </summary>

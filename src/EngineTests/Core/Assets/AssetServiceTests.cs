@@ -71,6 +71,7 @@ namespace EngineTests.Core.Assets
 			var scope = service.CreateScope("Dropped");
 			_ = service.Persist<FakeAsset>("grass", scope);
 		}
+
 		[Fact]
 		public void AddAssetType_ReturnsTrue_ForANewType()
 		{
@@ -117,6 +118,7 @@ namespace EngineTests.Core.Assets
 
 			Assert.Empty(result);
 		}
+
 		[Fact]
 		public void AddAssetType_ReturnsFalse_WhenTheTypeWasAlreadyAdded()
 		{
@@ -507,6 +509,7 @@ namespace EngineTests.Core.Assets
 
 			Assert.True(scope.IsDestroyed);
 		}
+
 		[Fact]
 		public void AddProvider_RegistersEveryAssetWithoutLoadingAny()
 		{
@@ -579,6 +582,7 @@ namespace EngineTests.Core.Assets
 			Assert.Equal(["grass"], images.Loaded);
 			Assert.Empty(tilesets.Loaded);
 		}
+
 		[Fact]
 		public void CustomAssetType_CanBeAdded_AndItsAssetsCheckedOut()
 		{

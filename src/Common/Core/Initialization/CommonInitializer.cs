@@ -25,8 +25,9 @@ namespace Common.Core.Initialization
 		public static AssetRegistration[] GetAssetRegistrations(GameServiceContainer gameServices)
 		{
 			var loadingInstructionsService = gameServices.GetService<ILoadingInstructionsService>();
-			var tilesetProvider = new ContentAssetProvider<TextureAsset, Texture2D>(loadingInstructionsService, loadingInstructionsService.GetTileSetNamesForContentManager, "TileSets", texture => new TextureAsset { Texture = texture });
+
 			// Tile sets are textures too, so a texture name can refer to either.
+			var tilesetProvider = new ContentAssetProvider<TextureAsset, Texture2D>(loadingInstructionsService, loadingInstructionsService.GetTileSetNamesForContentManager, "TileSets", texture => new TextureAsset { Texture = texture });
 			AssetRegistration[] result =
 			[
 				AssetRegistration.For(tilesetProvider),
@@ -34,6 +35,7 @@ namespace Common.Core.Initialization
 
 			return result;
 		}
+
 		/// <summary>
 		/// Gets the function providers. 
 		/// </summary>

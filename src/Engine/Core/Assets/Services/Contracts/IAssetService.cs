@@ -86,6 +86,7 @@ namespace Engine.Core.Assets.Services.Contracts
 		/// <typeparam name="TAsset">The asset type.</typeparam>
 		/// <returns>The asset names, which are none when the asset type has not been added.</returns>
 		public IReadOnlyCollection<string> GetAssetNames<TAsset>() where TAsset : AssetType;
+
 		/// <summary>
 		/// Determines if the asset is currently loaded.
 		/// </summary>

@@ -32,7 +32,7 @@ namespace EngineTests.Graphics
 			areaService.Setup(e => e.GetSubAreaFromModel(It.IsAny<SubAreaModel>()))
 					   .Returns((SubAreaModel e) => new SubArea { Width = e.Width, Height = e.Height });
 			var graphicService = new GraphicService(areaService.Object, new Mock<IModelProcessingService>().Object);
-			var result = new ImageService(textureService.Object, graphicService, new Mock<IGraphicsDeviceService>().Object);
+			var result = new ImageService(textureService.Object, graphicService);
 
 			return result;
 		}

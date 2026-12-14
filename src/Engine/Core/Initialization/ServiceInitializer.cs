@@ -115,7 +115,7 @@ namespace Engine.Core.Initialization
 			var drawContext = new DrawContext(drawingService, writingService, graphicsDeviceService);
 			var areaService = new AreaService(positionService);
 			var graphicService = new GraphicService(areaService, modelProcessingService);
-			var imageService = new ImageService(textureService, graphicService, graphicsDeviceService);
+			var imageService = new ImageService(textureService, graphicService);
 			var animationService = new AnimationService(imageService, randomService);
 			var independentGraphicService = new IndependentGraphicService(positionService, animationService, imageService);
 			var graphicTextService = new GraphicTextService(fontService);

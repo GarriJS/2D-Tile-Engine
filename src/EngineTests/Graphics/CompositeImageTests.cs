@@ -42,7 +42,7 @@ namespace EngineTests.Graphics
 			areaService.Setup(e => e.GetSubAreaFromModel(It.IsAny<SubAreaModel>()))
 					   .Returns((SubAreaModel e) => new SubArea { Width = e.Width, Height = e.Height });
 			var graphicService = new GraphicService(areaService.Object, new Mock<IModelProcessingService>().Object);
-			var imageService = new ImageService(new Mock<ITextureService>().Object, graphicService, new Mock<IGraphicsDeviceService>().Object);
+			var imageService = new ImageService(new Mock<ITextureService>().Object, graphicService);
 			var result = imageService.GetImageFromModel<CompositeImage>(model);
 
 			return result;

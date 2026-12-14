@@ -1,13 +1,9 @@
-﻿using Engine.Core.Constants;
-using Engine.Core.Textures.Services.Contracts;
+﻿using Engine.Core.Textures.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
-using Engine.Graphics.Enum;
 using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
-using Engine.Physics.Models.SubAreas;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Linq;
@@ -17,17 +13,12 @@ namespace Engine.Graphics.Services
 	/// <summary>
 	/// Represents a image service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes the image service.
-	/// </remarks>
 	/// <param name="textureService">The texture service.</param>
 	/// <param name="graphicService">The graphic service.</param>
-	/// <param name="graphicsDeviceService">The graphics device service.</param>
-	public sealed class ImageService(ITextureService textureService, IGraphicService graphicService, IGraphicsDeviceService graphicsDeviceService) : IImageService
+	public sealed class ImageService(ITextureService textureService, IGraphicService graphicService) : IImageService
 	{
 		private readonly ITextureService _textureService = textureService;
 		private readonly IGraphicService _graphicService = graphicService;
-		private readonly IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
 
 		/// <summary>
 		/// Gets the image from the model.
@@ -116,120 +107,6 @@ namespace Engine.Graphics.Services
 			}
 
 			return (T)image;
-		}
-
-		/// <summary>
-		/// Gets the image.
-		/// </summary>
-		/// <param name="textureName">The texture name.</param>
-		/// <param name="width">The width.</param>
-		/// <param name="height">The height.</param>
-		/// <returns>The image.</returns>
-		public SimpleImage GetImage(string textureName, int width, int height)
-		{
-			if (true == string.IsNullOrEmpty(textureName))
-				return null;
-
-			var result = new SimpleImage
-			{
-				TextureName = textureName,
-				TextureRegion = new TextureRegion
-				{ 
-					TextureRegionType = TextureRegionType.Simple,
-					TextureBox = new Rectangle
-					{
-						X = TextureConstants.TEXTURE_EXTENSION_AMOUNT,
-						Y = TextureConstants.TEXTURE_EXTENSION_AMOUNT,
-						Width = width,
-						Height = height
-					},
-					DisplayArea = new SubArea
-					{
-						Width = TextureConstants.TEXTURE_EXTENSION_AMOUNT,
-						Height = TextureConstants.TEXTURE_EXTENSION_AMOUNT
-					}
-				},
-				Texture = null
-			};
-
-			// The image is what uses the texture, so it is the holder that keeps the texture loaded.
-			result.Texture = this.GetTexture(textureName, result);
-
-			return result;
-		}
-
-		/// <summary>
-		/// Combines the image textures into one texture.
-		/// </summary>
-		/// <param name="images">The image.</param>
-		/// <returns>The combined texture.</returns>
-		public Texture2D CombineImageTextures(SimpleImage[][] images)
-		{
-			if ((images is null) ||
-				(0 == images.Length) ||
-				(true == images.Any(e => e is null || 0 == e.Length)) ||
-				(false == images.All(e => e.Length == images[0].Length)))
-				return null;
-
-			var graphicsDevice = this._graphicsDeviceService.GraphicsDevice;
-			var totalWidth = 0;
-			var totalHeight = 0;
-
-			for (int c = 0; c < images[0].Length; c++)
-				totalWidth += images[0][c].TextureRegion.TextureBox.Width;
-
-			for (int r = 0; r < images.Length; r++)
-				totalHeight += images[r][0].TextureRegion.TextureBox.Height;
-
-			var renderTarget = new RenderTarget2D(graphicsDevice, totalWidth, totalHeight);
-			var spriteBatch = new SpriteBatch(graphicsDevice);
-			graphicsDevice.SetRenderTarget(renderTarget);
-			graphicsDevice.Clear(Color.Transparent);
-			spriteBatch.Begin(samplerState: SamplerState.PointClamp);
-			var verticalOffset = 0;
-
-			for (int r = 0; r < images.Length; r++)
-			{
-				int horizontalOffset = 0;
-
-				for (int c = 0; c < images[0].Length; c++)
-				{
-					var img = images[r][c];
-
-					if (img?.Texture == null)
-					{
-						horizontalOffset += img?.TextureRegion.TextureBox.Width ?? 0;
-
-						continue;
-					}
-
-					var destinationRectangle = new Rectangle
-					{
-						X = horizontalOffset,
-						Y = verticalOffset,
-						Width = img.TextureRegion.TextureBox.Width,
-						Height = img.TextureRegion.TextureBox.Height
-					};
-					spriteBatch.Draw(
-						img.Texture,
-						destinationRectangle,
-						img.TextureRegion.TextureBox,
-						Color.White
-					);
-					horizontalOffset += img.TextureRegion.TextureBox.Width;
-				}
-
-				verticalOffset += images[r][0].TextureRegion.TextureBox.Height;
-			}
-
-			spriteBatch.End();
-			graphicsDevice.SetRenderTarget(null);
-			var data = new Color[renderTarget.Width * renderTarget.Height];
-			renderTarget.GetData(data);
-			renderTarget.Dispose();
-			var finalTexture = this._textureService.ExtendTexture(data, totalWidth, totalHeight, TextureConstants.TEXTURE_EXTENSION_AMOUNT);
-
-			return finalTexture;
 		}
 
 		/// <summary>
