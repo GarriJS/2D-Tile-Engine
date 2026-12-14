@@ -29,12 +29,9 @@ namespace Engine.Core.Initialization.Services
 		/// <summary>
 		/// Processes the initial models.
 		/// </summary>
-		/// <param name="initialModelsProvider">The initial models provider.</param>
-		/// <param name="gameService">The game services.</param>
-		public void ProcessInitialModels(Func<GameServiceContainer, IList<object>> initialModelsProvider, GameServiceContainer gameService)
+		/// <param name="initialModels">The initial models.</param>
+		public void ProcessInitialModels(IList<object> initialModels)
 		{
-			var initialModels = initialModelsProvider?.Invoke(gameService);
-
 			foreach (var model in initialModels ?? [])
 			{
 				if (model is null)

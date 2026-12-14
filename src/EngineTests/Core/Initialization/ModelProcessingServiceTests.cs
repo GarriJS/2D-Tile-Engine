@@ -131,31 +131,18 @@ namespace EngineTests.Core.Initialization
 			var processed = new List<int>();
 			var service = new ModelProcessingService();
 			service.AddModelProcessor(typeof(Input), (Input e) => { processed.Add(e.Value); return e; });
-			var gameServices = new GameServiceContainer();
 
-			service.ProcessInitialModels(_ => [new Input(1), null!, new Unmapped(), new Input(2)], gameServices);
+			service.ProcessInitialModels([new Input(1), null!, new Unmapped(), new Input(2)]);
 
 			Assert.Equal([1, 2], processed);
 		}
 
 		[Fact]
-		public void ProcessInitialModels_PassesTheGameServicesToTheProvider()
-		{
-			var service = CreateService();
-			var gameServices = new GameServiceContainer();
-			GameServiceContainer? received = null;
-
-			service.ProcessInitialModels(e => { received = e; return []; }, gameServices);
-
-			Assert.Same(gameServices, received);
-		}
-
-		[Fact]
-		public void ProcessInitialModels_DoesNothing_WhenThereIsNoProvider()
+		public void ProcessInitialModels_DoesNothing_WhenThereAreNoModels()
 		{
 			var service = CreateService();
 
-			var exception = Record.Exception(() => service.ProcessInitialModels(null!, new GameServiceContainer()));
+			var exception = Record.Exception(() => service.ProcessInitialModels(null!));
 
 			Assert.Null(exception);
 		}

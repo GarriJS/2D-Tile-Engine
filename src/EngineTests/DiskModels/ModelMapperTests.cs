@@ -37,7 +37,7 @@ namespace EngineTests.DiskModels
 		{
 			var gameServices = CreateGameServices(out var modelProcessingService);
 
-			ModelMapper.LoadModelProcessingMappings(gameServices, _ =>
+			ModelMapper.LoadModelProcessingMappings(gameServices,
 			[
 				(typeof(PositionModel), (Func<PositionModel, string>)(e => $"{e.X},{e.Y}")),
 				(typeof(SubAreaModel), (Func<SubAreaModel, float>)(e => e.Width)),
@@ -47,17 +47,6 @@ namespace EngineTests.DiskModels
 			Assert.Equal("1,2", position);
 			Assert.True(modelProcessingService.TryInvokeModel<float>(new SubAreaModel { Width = 8 }, out var width));
 			Assert.Equal(8f, width);
-		}
-
-		[Fact]
-		public void LoadModelProcessingMappings_PassesTheGameServicesToTheProvider()
-		{
-			var gameServices = CreateGameServices(out _);
-			GameServiceContainer? received = null;
-
-			ModelMapper.LoadModelProcessingMappings(gameServices, e => { received = e; return []; });
-
-			Assert.Same(gameServices, received);
 		}
 
 		[Theory]

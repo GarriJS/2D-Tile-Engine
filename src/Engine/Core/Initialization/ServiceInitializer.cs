@@ -44,19 +44,19 @@ namespace Engine.Core.Initialization
 		/// <param name="engine">The engine.</param>
 		internal static void StartEngineServices(Engine engine)
 		{
-			StartServices(engine, GetEngineServiceContractPairs);
+			var serviceContractPairs = GetEngineServiceContractPairs(engine);
+
+			StartServices(engine, serviceContractPairs);
 		}
 
 		/// <summary>
-		/// Starts the engine services.
+		/// Starts the services, registering each with the engine and with the lifecycle it takes part in.
 		/// </summary>
 		/// <param name="engine">The engine.</param>
-		/// <param name="serviceProvider">The service provider.</param>
+		/// <param name="serviceContractPairs">The service contract pairs.</param>
 		/// <exception cref="InvalidOperationException">Thrown when a service cannot be registered.</exception>
-		internal static void StartServices(Engine engine, Func<Engine, (Type type, object provider)[]> serviceProvider)
+		internal static void StartServices(Engine engine, (Type type, object provider)[] serviceContractPairs)
 		{
-			var serviceContractPairs = serviceProvider?.Invoke(engine);
-
 			foreach (var (type, provider) in serviceContractPairs ?? [])
 			{
 				try

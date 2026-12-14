@@ -24,21 +24,22 @@ namespace Engine.DiskModels
 		/// <param name="gameServices">The game services.</param>
 		internal static void LoadEngineModelProcessingMappings(GameServiceContainer gameServices)
 		{
-			LoadModelProcessingMappings(gameServices, GetModelProcessingMappings);
+			var modelProcessingMappings = GetModelProcessingMappings(gameServices);
+
+			LoadModelProcessingMappings(gameServices, modelProcessingMappings);
 		}
 
 		/// <summary>
 		/// Loads the model processing mappings.
 		/// </summary>
 		/// <param name="gameServices">The game services.</param>
-		internal static void LoadModelProcessingMappings(GameServiceContainer gameServices, Func<GameServiceContainer, (Type typeIn, Delegate)[]> modelProcessorMapProvider)
+		/// <param name="modelProcessingMappings">The model processing mappings.</param>
+		internal static void LoadModelProcessingMappings(GameServiceContainer gameServices, (Type type, Delegate processor)[] modelProcessingMappings)
 		{
-			var modelProcessingMappings = modelProcessorMapProvider.Invoke(gameServices);
-
 			var modelProcessingService = gameServices.GetService<IModelProcessingService>();
 
-			foreach (var (typeIn, processor) in modelProcessingMappings)
-				modelProcessingService.AddModelProcessor(typeIn, processor);
+			foreach (var (type, processor) in modelProcessingMappings ?? [])
+				modelProcessingService.AddModelProcessor(type, processor);
 		}
 
 		/// <summary>

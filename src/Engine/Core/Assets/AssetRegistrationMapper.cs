@@ -20,17 +20,18 @@ namespace Engine.Core.Assets
 		/// <param name="gameServices">The game services.</param>
 		internal static void LoadEngineAssetRegistrations(GameServiceContainer gameServices)
 		{
-			LoadAssetRegistrations(gameServices, GetAssetRegistrations);
+			var assetRegistrations = GetAssetRegistrations(gameServices);
+
+			LoadAssetRegistrations(gameServices, assetRegistrations);
 		}
 
 		/// <summary>
 		/// Loads the asset registrations, so assets of the types can be used. A type that was already added is skipped.
 		/// </summary>
 		/// <param name="gameServices">The game services.</param>
-		/// <param name="assetRegistrationProvider">The provider of the asset registrations.</param>
-		internal static void LoadAssetRegistrations(GameServiceContainer gameServices, Func<GameServiceContainer, AssetRegistration[]> assetRegistrationProvider)
+		/// <param name="assetRegistrations">The asset registrations.</param>
+		internal static void LoadAssetRegistrations(GameServiceContainer gameServices, AssetRegistration[] assetRegistrations)
 		{
-			var assetRegistrations = assetRegistrationProvider.Invoke(gameServices);
 			var assetService = gameServices.GetService<IAssetService>();
 
 			foreach (var assetRegistration in assetRegistrations ?? [])

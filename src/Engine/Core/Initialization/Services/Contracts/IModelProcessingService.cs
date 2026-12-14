@@ -19,9 +19,8 @@ namespace Engine.Core.Initialization.Services.Contracts
 		/// <summary>
 		/// Processes the initial models.
 		/// </summary>
-		/// <param name="initialModelsProvider">The initial models provider.</param>
-		/// <param name="gameService">The game services.</param>
-		public void ProcessInitialModels(Func<GameServiceContainer, IList<object>> initialModelsProvider, GameServiceContainer gameService);
+		/// <param name="initialModels">The initial models.</param>
+		public void ProcessInitialModels(IList<object> initialModels);
 
 		/// <summary>
 		/// Tries to invokes the model.

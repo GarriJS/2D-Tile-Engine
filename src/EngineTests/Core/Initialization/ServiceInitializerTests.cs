@@ -9,9 +9,9 @@ namespace EngineTests.Core.Initialization
 		{
 			using var engine = new Engine.Engine();
 			var provider = new object();
-			ServiceInitializer.StartServices(engine, _ => [(typeof(object), provider)]);
+			ServiceInitializer.StartServices(engine, [(typeof(object), provider)]);
 
-			var exception = Assert.Throws<InvalidOperationException>(() => ServiceInitializer.StartServices(engine, _ => [(typeof(object), provider)]));
+			var exception = Assert.Throws<InvalidOperationException>(() => ServiceInitializer.StartServices(engine, [(typeof(object), provider)]));
 
 			Assert.Contains(typeof(object).ToString(), exception.Message);
 			Assert.NotNull(exception.InnerException);

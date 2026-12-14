@@ -45,24 +45,13 @@ namespace EngineTests.Core.Assets
 		}
 
 		[Fact]
-		public void LoadAssetRegistrations_AppliesEveryRegistrationTheProviderReturns()
+		public void LoadAssetRegistrations_AppliesEveryRegistration()
 		{
 			var gameServices = CreateGameServices(out var assetService);
 
-			AssetRegistrationMapper.LoadAssetRegistrations(gameServices, _ => [AssetRegistration.For<CustomAsset>()]);
+			AssetRegistrationMapper.LoadAssetRegistrations(gameServices, [AssetRegistration.For<CustomAsset>()]);
 
 			Assert.False(assetService.AddAssetType<CustomAsset>());
-		}
-
-		[Fact]
-		public void LoadAssetRegistrations_PassesTheGameServicesToTheProvider()
-		{
-			var gameServices = CreateGameServices(out _);
-			GameServiceContainer? received = null;
-
-			AssetRegistrationMapper.LoadAssetRegistrations(gameServices, e => { received = e; return []; });
-
-			Assert.Same(gameServices, received);
 		}
 
 		[Fact]
@@ -71,7 +60,7 @@ namespace EngineTests.Core.Assets
 			var gameServices = CreateGameServices(out var assetService);
 			_ = assetService.AddAssetType<CustomAsset>();
 
-			var exception = Record.Exception(() => AssetRegistrationMapper.LoadAssetRegistrations(gameServices, _ => [AssetRegistration.For<CustomAsset>()]));
+			var exception = Record.Exception(() => AssetRegistrationMapper.LoadAssetRegistrations(gameServices, [AssetRegistration.For<CustomAsset>()]));
 
 			Assert.Null(exception);
 		}
