@@ -15,12 +15,13 @@ namespace Engine.Core.Textures.Services.Contracts
 		public Texture2D DebugTexture { get; }
 
 		/// <summary>
-		/// Tries to get the texture.
+		/// Checks the texture out for the holder.
 		/// </summary>
 		/// <param name="textureName">The texture name.</param>
+		/// <param name="holder">The object using the texture. The texture stays loaded while it is alive.</param>
 		/// <param name="texture">The texture.</param>
 		/// <returns>A value indicating whether the texture was found.</returns>
-		public bool TryGetTexture(string textureName, out Texture2D texture);
+		public bool TryCheckoutTexture(string textureName, object holder, out Texture2D texture);
 
 		/// <summary>
 		/// Gets the texture name.

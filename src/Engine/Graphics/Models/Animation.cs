@@ -138,14 +138,5 @@ namespace Engine.Graphics.Models
 
 			return result;
 		}
-
-		/// <summary>
-		/// Disposes of the draw data texture.
-		/// </summary>
-		public void Dispose()
-		{
-			foreach (var frame in this.Frames ?? [])
-				frame?.Dispose();
-		}
 	}
 }

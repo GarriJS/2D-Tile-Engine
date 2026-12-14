@@ -49,34 +49,36 @@ namespace Engine.Graphics.Services
 		/// <returns>The image.</returns>
 		public T GetImageFromModel<T>(ImageBaseModel model) where T : IAmAImage
 		{
-			if (false == this._textureService.TryGetTexture(model.TextureName, out var texture))
-				texture = this._textureService.DebugTexture;
-
 			//TODO switch around so we can set the actual texture region value here
 			IAmAImage image = model switch
 			{
 				CompositeImageModel => new CompositeImage
 				{
 					TextureName = model.TextureName,
-					Texture = texture,
+					Texture = null,
 					TextureRegions = []
 				},
 				_ => new SimpleImage
 				{
 					TextureName = model.TextureName,
-					Texture = texture,
+					Texture = null,
 					TextureRegion = null
 				}
 			};
 
+			// The image is what uses the texture, so it is the holder that keeps the texture loaded.
+			var texture = this.GetTexture(model.TextureName, image);
+
 			if (image is SimpleImage simpleImage)
 			{
+				simpleImage.Texture = texture;
 				var simpleImageModel = model as SimpleImageModel;
 				simpleImage.TextureRegion = this._graphicService.GetTextureRegionFromModel(simpleImageModel.TextureRegion);
 			}
 
 			if (image is CompositeImage compositeImage)
 			{
+				compositeImage.Texture = texture;
 				var compositeImageModel = model as CompositeImageModel;
 				compositeImage.TextureRegions = new TextureRegion[compositeImageModel.TextureRegions.Length][];
 
@@ -128,9 +130,6 @@ namespace Engine.Graphics.Services
 			if (true == string.IsNullOrEmpty(textureName))
 				return null;
 
-			if (false == this._textureService.TryGetTexture(textureName, out var texture))
-				texture = this._textureService.DebugTexture;
-
 			var result = new SimpleImage
 			{
 				TextureName = textureName,
@@ -150,8 +149,11 @@ namespace Engine.Graphics.Services
 						Height = TextureConstants.TEXTURE_EXTENSION_AMOUNT
 					}
 				},
-				Texture = texture
+				Texture = null
 			};
+
+			// The image is what uses the texture, so it is the holder that keeps the texture loaded.
+			result.Texture = this.GetTexture(textureName, result);
 
 			return result;
 		}
@@ -228,6 +230,20 @@ namespace Engine.Graphics.Services
 			var finalTexture = this._textureService.ExtendTexture(data, totalWidth, totalHeight, TextureConstants.TEXTURE_EXTENSION_AMOUNT);
 
 			return finalTexture;
+		}
+
+		/// <summary>
+		/// Gets the texture for the holder, which is the debug texture when the texture does not exist.
+		/// </summary>
+		/// <param name="textureName">The texture name.</param>
+		/// <param name="holder">The image using the texture.</param>
+		/// <returns>The texture.</returns>
+		private Texture2D GetTexture(string textureName, object holder)
+		{
+			if (false == this._textureService.TryCheckoutTexture(textureName, holder, out var texture))
+				texture = this._textureService.DebugTexture;
+
+			return texture;
 		}
 	}
 }

@@ -65,13 +65,5 @@ namespace Common.Controls.Cursors.Models
 		{
 			this.CursorUpdater?.Invoke(this, gameTime);
 		}
-
-		/// <summary>
-		/// Disposes of the draw data texture.
-		/// </summary>
-		public void Dispose()
-		{
-			this.Graphic.Dispose();
-		}
 	}
 }

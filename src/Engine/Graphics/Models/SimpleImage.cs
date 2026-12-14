@@ -71,13 +71,5 @@ namespace Engine.Graphics.Models
 
 			return result;
 		}
-
-		/// <summary>
-		/// Disposes of the draw data texture.
-		/// </summary>
-		public void Dispose()
-		{
-			this.Texture?.Dispose();
-		}
 	}
 }

@@ -1,4 +1,5 @@
 ﻿using Engine.Controls.Models;
+using Engine.Core.Assets.Models;
 using Engine.Core.Initialization.Models;
 using Engine.DiskModels;
 using Microsoft.Xna.Framework;
@@ -76,12 +77,12 @@ namespace Engine
 		}
 
 		/// <summary>
-		/// Adds the external asset type provider.
+		/// Adds the external asset registration provider.
 		/// </summary>
-		/// <param name="externalAssetTypeProvider">The external asset type provider.</param>
-		public void AddAssetTypeProvider(Func<GameServiceContainer, Type[]> externalAssetTypeProvider)
+		/// <param name="externalAssetRegistrationProvider">The external asset registration provider.</param>
+		public void AddAssetRegistrationProvider(Func<GameServiceContainer, AssetRegistration[]> externalAssetRegistrationProvider)
 		{
-			this.ExternalAssetTypeProviders.Add(externalAssetTypeProvider);
+			this.ExternalAssetRegistrationProviders.Add(externalAssetRegistrationProvider);
 		}
 
 		/// <summary>

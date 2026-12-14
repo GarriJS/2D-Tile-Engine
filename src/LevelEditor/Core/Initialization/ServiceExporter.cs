@@ -2,6 +2,7 @@
 using Common.Tiling.Services.Contracts;
 using Common.UserInterface.Services.Contracts;
 using Engine.Controls.Services.Contracts;
+using Engine.Core.Assets.Services.Contracts;
 using Engine.Core.Files.Services.Contracts;
 using Engine.Core.Textures.Services.Contracts;
 using Engine.DiskModels;
@@ -46,13 +47,14 @@ namespace LevelEditor.Core.Initialization
 			var tileService = game.Services.GetRequiredService<ITileService>();
 			var uiService = game.Services.GetRequiredService<IUiService>();
 			var diskModelTypeResolver = game.Services.GetRequiredService<DiskModelTypeResolver>();
+			var assetService = game.Services.GetRequiredService<IAssetService>();
 
 			// Built in dependency order
 			var editorState = new EditorState();
 			var spritesheetButtonService = new SpritesheetButtonService(cursorService, tileService, controlService, editorState, textureService);
 			var tileMapStorageService = new TileMapStorageService(jsonService, diskModelTypeResolver);
 			var sceneEditorPanelService = new SceneEditorPanelService(uiService, tileMapStorageService, spritesheetButtonService);
-			var sceneEditService = new SceneEditService(areaService, runtimeDrawService, sceneEditorPanelService, controlService, graphicsDeviceService, editorState, cursorService, hoverStateService, tileService, independentGraphicService, runtimeOverlaidDrawService);
+			var sceneEditService = new SceneEditService(areaService, runtimeDrawService, sceneEditorPanelService, controlService, graphicsDeviceService, editorState, cursorService, hoverStateService, tileService, independentGraphicService, runtimeOverlaidDrawService, assetService);
 			var sceneCursorInteractionService = new SceneCursorInteractionService(sceneEditService, tileMapStorageService, sceneEditorPanelService, tileService, uiService, jsonService);
 
 			// Registration order decides the order of configuration and content loading

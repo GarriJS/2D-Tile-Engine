@@ -5,6 +5,7 @@ using Common.Scenes.Models;
 using Common.Tiling.Models;
 using Common.Tiling.Services.Contracts;
 using Engine.Controls.Services.Contracts;
+using Engine.Core.Assets.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
 using Engine.Graphics.Enum;
@@ -36,7 +37,8 @@ namespace LevelEditor.Scenes.Services
 	/// <param name="tileService">The tile service.</param>
 	/// <param name="independentGraphicService">The independent graphic service.</param>
 	/// <param name="runtimeOverlaidDrawService">The runtime overlaid draw service.</param>
-	public sealed class SceneEditService(IAreaService areaService, IRuntimeDrawService runtimeDrawService, ISceneEditorPanelService sceneEditorPanelService, IControlService controlService, IGraphicsDeviceService graphicsDeviceService, EditorState editorState, ICursorService cursorService, IHoverStateService hoverStateService, ITileService tileService, IIndependentGraphicService independentGraphicService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService) : ISceneEditService
+	/// <param name="assetService">The asset service.</param>
+	public sealed class SceneEditService(IAreaService areaService, IRuntimeDrawService runtimeDrawService, ISceneEditorPanelService sceneEditorPanelService, IControlService controlService, IGraphicsDeviceService graphicsDeviceService, EditorState editorState, ICursorService cursorService, IHoverStateService hoverStateService, ITileService tileService, IIndependentGraphicService independentGraphicService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService, IAssetService assetService) : ISceneEditService
 	{
 		private readonly IAreaService _areaService = areaService;
 		private readonly IRuntimeDrawService _runtimeDrawService = runtimeDrawService;
@@ -49,6 +51,7 @@ namespace LevelEditor.Scenes.Services
 		private readonly ITileService _tileService = tileService;
 		private readonly IIndependentGraphicService _independentGraphicService = independentGraphicService;
 		private readonly IRuntimeOverlaidDrawService _runtimeOverlaidDrawService = runtimeOverlaidDrawService;
+		private readonly IAssetService _assetService = assetService;
 
 		/// <summary>
 		/// Gets the current scene.
@@ -136,6 +139,18 @@ namespace LevelEditor.Scenes.Services
 			if (this.CurrentScene is null)
 				return;
 
+			this.RemoveCurrentScene();
+
+			// Nothing refers to the scene any more, so its textures can be unloaded. This is a separate call from the removal so
+			// that nothing left over from it still refers to the scene.
+			this._assetService.CollectAndSweep();
+		}
+
+		/// <summary>
+		/// Removes the current scene along with its editing user interface.
+		/// </summary>
+		private void RemoveCurrentScene()
+		{
 			this._runtimeDrawService.RemoveDrawable(this.CurrentScene.TileMap);
 			this._sceneEditorPanelService.HideSceneEditPanels();
 

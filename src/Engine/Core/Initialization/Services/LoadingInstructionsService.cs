@@ -46,8 +46,8 @@ namespace Engine.Core.Initialization.Services
 		public IList<string> GetControlNamesForContentManager(string contentManagerName)
 		{
 			var controlList = this._loadingInstructions?.ControlLinkages?.Where(e => e.ContentManagerName == contentManagerName)?
-																   .Select(e => e.ContentName)?
-																   .ToList();
+																         .Select(e => e.ContentName)?
+																         .ToList();
 
 			return controlList ?? [];
 		}
@@ -60,8 +60,8 @@ namespace Engine.Core.Initialization.Services
 		public IList<string> GetFontNamesForContentManager(string contentManagerName)
 		{
 			var fontList = this._loadingInstructions?.FontLinkages?.Where(e => e.ContentManagerName == contentManagerName)?
-															 .Select(e => e.ContentName)?
-															 .ToList();
+																   .Select(e => e.ContentName)?
+															       .ToList();
 
 			return fontList ?? [];
 		}
@@ -74,8 +74,8 @@ namespace Engine.Core.Initialization.Services
 		public IList<string> GetTileSetNamesForContentManager(string contentManagerName)
 		{
 			var contentList = this._loadingInstructions?.TilesetLinkages?.Where(e => e.ContentManagerName == contentManagerName)?
-																   .Select(e => e.ContentName)?
-																   .ToList();
+																         .Select(e => e.ContentName)?
+																	     .ToList();
 			
 			return contentList ?? [];	
 		}
@@ -88,8 +88,8 @@ namespace Engine.Core.Initialization.Services
 		public IList<string> GetImageNamesForContentManager(string contentManagerName)
 		{
 			var contentList = this._loadingInstructions?.ImageLinkages?.Where(e => e.ContentManagerName == contentManagerName)?
-																 .Select(e => e.ContentName)?
-																 .ToList();
+																       .Select(e => e.ContentName)?
+																       .ToList();
 
 			return contentList ?? [];
 		}

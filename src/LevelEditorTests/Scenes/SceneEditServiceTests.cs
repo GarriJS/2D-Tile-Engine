@@ -3,6 +3,7 @@ using Common.Tiling.Models;
 using Common.Tiling.Services.Contracts;
 using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
+using Engine.Core.Assets.Services.Contracts;
 using Engine.DiskModels.Physics.Contracts;
 using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Models.Contracts;
@@ -30,10 +31,11 @@ namespace LevelEditorTests.Scenes
 		private readonly Mock<ITileService> _tileService = new();
 		private readonly Mock<IIndependentGraphicService> _independentGraphicService = new();
 		private readonly Mock<IRuntimeOverlaidDrawService> _runtimeOverlaidDrawService = new();
+		private readonly Mock<IAssetService> _assetService = new();
 
 		private SceneEditService CreateService()
 		{
-			var result = new SceneEditService(this._areaService.Object, this._runtimeDrawService.Object, this._sceneEditorPanelService.Object, this._controlService.Object, this._graphicsDeviceService.Object, new EditorState(), this._cursorService.Object, this._hoverStateService.Object, this._tileService.Object, this._independentGraphicService.Object, this._runtimeOverlaidDrawService.Object);
+			var result = new SceneEditService(this._areaService.Object, this._runtimeDrawService.Object, this._sceneEditorPanelService.Object, this._controlService.Object, this._graphicsDeviceService.Object, new EditorState(), this._cursorService.Object, this._hoverStateService.Object, this._tileService.Object, this._independentGraphicService.Object, this._runtimeOverlaidDrawService.Object, this._assetService.Object);
 
 			return result;
 		}
@@ -80,6 +82,7 @@ namespace LevelEditorTests.Scenes
 			this._sceneEditorPanelService.Verify(e => e.HideSceneEditPanels(), Times.Never);
 			this._runtimeDrawService.Verify(e => e.RemoveDrawable(It.IsAny<IAmDrawable>()), Times.Never);
 			this._controlService.Verify(e => e.SetControlContext(It.IsAny<ControlContext>()), Times.Never);
+			this._assetService.Verify(e => e.CollectAndSweep(), Times.Never);
 		}
 	}
 }

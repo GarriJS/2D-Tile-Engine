@@ -26,6 +26,9 @@ game.AddExternalServiceProvider(ServiceExporter.GetServiceContractPairs);
 // Add the external model processor mappings
 game.AddModelProcessingMapProvider(Common.DiskModels.ModelProcessorExporter.GetModelProcessingMappings);
 
+// Add the asset registration providers
+game.AddAssetRegistrationProvider(Common.Core.Initialization.CommonInitializer.GetAssetRegistrations);
+
 // Add the initial models
 game.AddInitialModelsProvider(LevelEditorInitializer.GetInitialUiModels);
 

@@ -2,14 +2,13 @@
 using Engine.DiskModels.Drawing.Abstract;
 using Engine.Physics.Models.SubAreas;
 using Engine.RunTime.Models.Contracts;
-using System;
 
 namespace Engine.Graphics.Models.Contracts
 {
 	/// <summary>
 	/// Represent something that is a graphic.
 	/// </summary>
-	public interface IAmAGraphic : IAmSubDrawable, ICanBeSerialized<GraphicBaseModel>, IDisposable
+	public interface IAmAGraphic : IAmSubDrawable, ICanBeSerialized<GraphicBaseModel>
 	{
 		/// <summary>
 		/// Gets the dimensions.

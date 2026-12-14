@@ -39,14 +39,6 @@ namespace Engine.Graphics.Models
 		}
 
 		/// <summary>
-		/// Disposes of the draw data texture.
-		/// </summary>
-		public void Dispose()
-		{
-			this.Graphic?.Dispose();
-		}
-
-		/// <summary>
 		/// Converts the object to a serialization model.
 		/// </summary>
 		/// <returns>The serialization model.</returns>

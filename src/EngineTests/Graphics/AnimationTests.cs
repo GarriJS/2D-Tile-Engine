@@ -195,17 +195,5 @@ namespace EngineTests.Graphics
 
 			Assert.Equal<ImageBaseModel>([simpleImageModel, compositeImageModel], result.Frames, ReferenceEqualityComparer.Instance);
 		}
-
-		[Fact]
-		public void Dispose_DisposesEveryFrame()
-		{
-			var frames = CreateFrames(3);
-			var animation = this.CreateAnimation(frames);
-
-			animation.Dispose();
-
-			foreach (var frame in frames)
-				frame.Verify(e => e.Dispose(), Times.Once);
-		}
 	}
 }

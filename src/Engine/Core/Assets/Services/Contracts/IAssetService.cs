@@ -10,7 +10,7 @@ namespace Engine.Core.Assets.Services.Contracts
 	/// <remarks>
 	/// Assets are named within their <see cref="AssetType"/> class, and that exact class is the key they are looked up by.
 	/// Asset types are added with <see cref="AddAssetType{TAsset}"/>, which the engine does for its own types and other projects do
-	/// through the asset type providers they give the engine.
+	/// through the asset registrations they give the engine.
 	/// An asset stays loaded while any holder is alive, where a holder is an object that checked it out or a scope that
 	/// persists it. Holders are tracked weakly, so nothing has to give an asset back, and the service keeps its scopes
 	/// alive until they are destroyed. Unloading only happens in <see cref="Sweep"/>.
@@ -22,13 +22,6 @@ namespace Engine.Core.Assets.Services.Contracts
 		/// </summary>
 		public IReadOnlyCollection<AssetScope> Scopes { get; }
 
-		/// <summary>
-		/// Adds an asset type, so assets of it can be registered.
-		/// </summary>
-		/// <param name="assetType">The asset type, which is a class deriving from <see cref="AssetType"/>.</param>
-		/// <returns>A value indicating whether the asset type was added, which it is not when it already exists.</returns>
-		/// <exception cref="ArgumentException">Thrown when the type is not an asset type.</exception>
-		public bool AddAssetType(Type assetType);
 		/// <summary>
 		/// Adds an asset type, so assets of it can be registered.
 		/// </summary>
@@ -87,6 +80,12 @@ namespace Engine.Core.Assets.Services.Contracts
 		/// <exception cref="ArgumentException">Thrown when the scope was not created by this service or has been destroyed.</exception>
 		public bool Persist<TAsset>(string assetName, AssetScope scope) where TAsset : AssetType;
 
+		/// <summary>
+		/// Gets the names of the assets registered under the asset type.
+		/// </summary>
+		/// <typeparam name="TAsset">The asset type.</typeparam>
+		/// <returns>The asset names, which are none when the asset type has not been added.</returns>
+		public IReadOnlyCollection<string> GetAssetNames<TAsset>() where TAsset : AssetType;
 		/// <summary>
 		/// Determines if the asset is currently loaded.
 		/// </summary>

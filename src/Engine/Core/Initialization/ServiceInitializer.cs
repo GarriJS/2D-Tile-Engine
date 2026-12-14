@@ -105,11 +105,11 @@ namespace Engine.Core.Initialization
 			var functionService = new FunctionService();
 			var gameStateService = new GameStateService();
 			var assetService = new AssetService();
-			var fontService = new FontService(loadingInstructionsService);
+			var fontService = new FontService(assetService);
 			var positionService = new PositionService();
 			var randomService = new RandomService();
 			var debugService = new DebugService(runtimeDrawService, runtimeOverlaidDrawService, runtimeUpdateService, gameStateService, fontService, positionService);
-			var textureService = new TextureService(graphicsDeviceService, loadingInstructionsService);
+			var textureService = new TextureService(graphicsDeviceService, assetService);
 			var drawingService = new DrawingService(graphicsDeviceService);
 			var writingService = new WritingService(drawingService, fontService);
 			var drawContext = new DrawContext(drawingService, writingService, graphicsDeviceService);

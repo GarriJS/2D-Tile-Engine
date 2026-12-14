@@ -86,7 +86,15 @@ namespace Engine.Core.Assets.Services
 					continue;
 
 				foreach (var assetName in this._getAssetNamesForContentManager(contentManagerName))
-					_ = sources.TryAdd(assetName, (contentManager, $@"{contentManagerName}\{this._contentFolder}\{assetName}"));
+				{
+					// The content manager keeps assets under a forward slash path and unloads by that exact path, so a backslash path would load but never unload.
+					var contentPath = $"{contentManagerName}/{this._contentFolder}/{assetName}";
+
+					if (false == sources.TryAdd(assetName, (contentManager, contentPath)))
+					{
+						// LOGGING
+					}
+				}
 			}
 
 			this._sources = sources;

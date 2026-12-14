@@ -33,26 +33,8 @@ namespace Engine.Core.Assets.Services
 		/// <returns>A value indicating whether the asset type was added, which it is not when it already exists.</returns>
 		public bool AddAssetType<TAsset>() where TAsset : AssetType
 		{
-			var result = this.AddAssetType(typeof(TAsset));
-
-			return result;
-		}
-
-		/// <summary>
-		/// Adds an asset type, so assets of it can be registered.
-		/// </summary>
-		/// <param name="assetType">The asset type, which is a class deriving from <see cref="AssetType"/>.</param>
-		/// <returns>A value indicating whether the asset type was added, which it is not when it already exists.</returns>
-		/// <exception cref="ArgumentException">Thrown when the type is not an asset type.</exception>
-		public bool AddAssetType(Type assetType)
-		{
-			ArgumentNullException.ThrowIfNull(assetType);
-
-			if (false == typeof(AssetType).IsAssignableFrom(assetType))
-				throw new ArgumentException($"{assetType.Name} is not an asset type, as it does not derive from {nameof(AssetType)}.", nameof(assetType));
-
 			var collection = new AssetCollection();
-			var result = this._collections.TryAdd(assetType, collection);
+			var result = this._collections.TryAdd(typeof(TAsset), collection);
 
 			return result;
 		}
@@ -73,7 +55,11 @@ namespace Engine.Core.Assets.Services
 			foreach (var assetName in provider.GetAssetNames())
 			{
 				var name = assetName;
-				_ = collection.TryAdd(name, () => provider.Load(name), asset => provider.Unload(name, asset));
+
+				if (false == collection.TryAdd(name, () => provider.Load(name), asset => provider.Unload(name, asset)))
+				{
+					// LOGGING
+				}
 			}
 
 			return true;
@@ -181,6 +167,20 @@ namespace Engine.Core.Assets.Services
 			return true;
 		}
 
+		/// <summary>
+		/// Gets the names of the assets registered under the asset type.
+		/// </summary>
+		/// <typeparam name="TAsset">The asset type.</typeparam>
+		/// <returns>The asset names, which are none when the asset type has not been added.</returns>
+		public IReadOnlyCollection<string> GetAssetNames<TAsset>() where TAsset : AssetType
+		{
+			var result = new List<string>();
+
+			if (true == this._collections.TryGetValue(typeof(TAsset), out var collection))
+				result.AddRange(collection.Names);
+
+			return result;
+		}
 		/// <summary>
 		/// Determines if the asset is currently loaded.
 		/// </summary>

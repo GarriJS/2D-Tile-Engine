@@ -13,7 +13,7 @@ namespace EngineTests.Core.Assets
 
 		private sealed class DerivedFakeAsset : FakeAsset;
 
-		private sealed class TilesetAsset : AssetType;
+		private sealed class SheetAsset : AssetType;
 
 		private sealed class OtherAsset : AssetType;
 
@@ -82,23 +82,40 @@ namespace EngineTests.Core.Assets
 		}
 
 		[Fact]
-		public void AddAssetType_AcceptsTheTypeAsAValue_AndAllowsRegisteringAssets()
+		public void GetAssetNames_ReturnsTheNamesRegisteredUnderTheType()
 		{
-			var service = new AssetService();
+			var (service, _) = CreateService("grass");
+			_ = service.Register("stone", () => new FakeAsset(), _ => { });
+			_ = service.AddAssetType<OtherAsset>();
+			_ = service.Register("moss", () => new OtherAsset(), _ => { });
 
-			var added = service.AddAssetType(typeof(FakeAsset));
-			var registered = service.Register("grass", () => new FakeAsset(), _ => { });
+			var result = service.GetAssetNames<FakeAsset>();
 
-			Assert.True(added);
-			Assert.True(registered);
+			Assert.Equal(["grass", "stone"], result.OrderBy(e => e));
 		}
 
 		[Fact]
-		public void AddAssetType_Throws_WhenTheTypeIsNotAnAssetType()
+		public void GetAssetNames_IncludesTheAssetsOfAProvider_WithoutLoadingThem()
+		{
+			var service = new AssetService();
+			_ = service.AddAssetType<FakeAsset>();
+			var provider = new FakeProvider("grass", "stone");
+			_ = service.AddProvider(provider);
+
+			var result = service.GetAssetNames<FakeAsset>();
+
+			Assert.Equal(["grass", "stone"], result.OrderBy(e => e));
+			Assert.Empty(provider.Loaded);
+		}
+
+		[Fact]
+		public void GetAssetNames_ReturnsNothing_ForATypeThatWasNotAdded()
 		{
 			var service = new AssetService();
 
-			Assert.Throws<ArgumentException>(() => service.AddAssetType(typeof(string)));
+			var result = service.GetAssetNames<FakeAsset>();
+
+			Assert.Empty(result);
 		}
 		[Fact]
 		public void AddAssetType_ReturnsFalse_WhenTheTypeWasAlreadyAdded()
@@ -179,12 +196,12 @@ namespace EngineTests.Core.Assets
 		public void TryCheckout_KeepsTwoTypesWithTheSameNameApart()
 		{
 			var (service, _) = CreateService();
-			_ = service.AddAssetType<TilesetAsset>();
-			_ = service.Register("grass", () => new TilesetAsset(), _ => { });
+			_ = service.AddAssetType<SheetAsset>();
+			_ = service.Register("grass", () => new SheetAsset(), _ => { });
 			var holder = new object();
 
 			_ = service.TryCheckout<FakeAsset>("grass", holder, out var fake);
-			_ = service.TryCheckout<TilesetAsset>("grass", holder, out var tileset);
+			_ = service.TryCheckout<SheetAsset>("grass", holder, out var tileset);
 
 			Assert.NotNull(fake);
 			Assert.NotNull(tileset);
@@ -318,16 +335,16 @@ namespace EngineTests.Core.Assets
 		public void CollectAndSweep_OnlyUnloadsTheAssetOfTheTypeThatWasDropped()
 		{
 			var (service, _) = CreateService();
-			_ = service.AddAssetType<TilesetAsset>();
-			_ = service.Register("grass", () => new TilesetAsset(), _ => { });
+			_ = service.AddAssetType<SheetAsset>();
+			_ = service.Register("grass", () => new SheetAsset(), _ => { });
 			var holder = new object();
-			_ = service.TryCheckout<TilesetAsset>("grass", holder, out _);
+			_ = service.TryCheckout<SheetAsset>("grass", holder, out _);
 			CheckoutAndDrop<FakeAsset>(service, "grass");
 
 			service.CollectAndSweep();
 
 			Assert.False(service.IsLoaded<FakeAsset>("grass"));
-			Assert.True(service.IsLoaded<TilesetAsset>("grass"));
+			Assert.True(service.IsLoaded<SheetAsset>("grass"));
 			GC.KeepAlive(holder);
 		}
 
@@ -545,6 +562,23 @@ namespace EngineTests.Core.Assets
 			GC.KeepAlive(holder);
 		}
 
+		[Fact]
+		public void AddProvider_RegistersTheAssetsOfASecondProvider_UnderTheSameType()
+		{
+			var service = new AssetService();
+			_ = service.AddAssetType<FakeAsset>();
+			var images = new FakeProvider("hero", "grass");
+			var tilesets = new FakeProvider("grass", "stone");
+
+			_ = service.AddProvider(images);
+			_ = service.AddProvider(tilesets);
+			CheckoutAndDrop<FakeAsset>(service, "grass");
+			service.CollectAndSweep();
+
+			Assert.Equal(["grass", "hero", "stone"], service.GetAssetNames<FakeAsset>().OrderBy(e => e));
+			Assert.Equal(["grass"], images.Loaded);
+			Assert.Empty(tilesets.Loaded);
+		}
 		[Fact]
 		public void CustomAssetType_CanBeAdded_AndItsAssetsCheckedOut()
 		{

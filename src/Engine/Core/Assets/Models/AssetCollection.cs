@@ -14,6 +14,11 @@ namespace Engine.Core.Assets.Models
 		private readonly Dictionary<string, AssetEntry> _entries = [];
 
 		/// <summary>
+		/// Gets the asset names.
+		/// </summary>
+		public IReadOnlyCollection<string> Names { get => this._entries.Keys; }
+
+		/// <summary>
 		/// Gets the entries.
 		/// </summary>
 		public IEnumerable<AssetEntry> Entries { get => this._entries.Values; }

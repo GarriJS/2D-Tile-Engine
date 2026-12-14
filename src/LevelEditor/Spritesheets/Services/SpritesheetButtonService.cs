@@ -168,7 +168,10 @@ namespace LevelEditor.Spritesheets.Services
 				return null;
 			}
 
-			if (false == this._textureService.TryGetTexture(spritesheetName, out var texture))
+			// Only the size is read, so nothing needs to keep the spritesheet loaded afterwards.
+			var textureReader = new object();
+
+			if (false == this._textureService.TryCheckoutTexture(spritesheetName, textureReader, out var texture))
 			{
 				return null;
 			}
@@ -199,11 +202,6 @@ namespace LevelEditor.Spritesheets.Services
 						}
 					};
 					var textureName = this._textureService.GetTextureName(imageModel.TextureName, imageModel.TextureRegion.TextureBox);
-
-					if (false == this._textureService.TryGetTexture(textureName, out var buttonTexture))
-					{
-						continue;
-					}
 
 					var buttonWidth = UiLength.Pixels(spriteDimensions.X);
 					var buttonHeight = UiLength.Pixels(spriteDimensions.Y);

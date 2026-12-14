@@ -1,17 +1,18 @@
-﻿using Engine.Core.Fonts.Services.Contracts;
-using Engine.Core.Initialization.Services.Contracts;
+﻿using Engine.Core.Assets.Models.BuiltIn;
+using Engine.Core.Assets.Services.Contracts;
+using Engine.Core.Fonts.Services.Contracts;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 
 namespace Engine.Core.Fonts.Services
 {
-	/// <summary>s
+	/// <summary>
 	/// Represents a font service.
 	/// </summary>
-	/// <param name="loadingInstructionsService">The loading instructions service.</param>
-	public sealed class FontService(ILoadingInstructionsService loadingInstructionsService) : IFontService
+	/// <param name="assetService">The asset service.</param>
+	public sealed class FontService(IAssetService assetService) : IFontService
 	{
-		private readonly ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
+		private readonly IAssetService _assetService = assetService;
 
 		/// <summary>
 		/// The sprite fonts.
@@ -27,7 +28,7 @@ namespace Engine.Core.Fonts.Services
 		/// Gets or sets the debug sprite font.
 		/// </summary>
 		public SpriteFont DebugSpriteFont { get; set; }
-		
+
 		/// <summary>
 		/// Configures the service.
 		/// </summary>
@@ -38,24 +39,17 @@ namespace Engine.Core.Fonts.Services
 		}
 
 		/// <summary>
-		/// Loads the font content.
+		/// Loads every sprite font, as the service uses all of them for as long as it lives.
 		/// </summary>
 		public void LoadContent()
 		{
-			var contentManagerNames = this._loadingInstructionsService.GetContentManagerNames();
-
-			foreach (var contentManagerName in contentManagerNames)
+			foreach (var fontName in this._assetService.GetAssetNames<SpriteFontAsset>())
 			{
-				if (false == this._loadingInstructionsService.TryGetContentManager(contentManagerName, out var contentManager))
+				if (false == this._assetService.TryCheckout<SpriteFontAsset>(fontName, this, out var fontAsset))
+					//LOGGING font is registered by name but could not be checked out
 					continue;
 
-				var managerFontNames = this._loadingInstructionsService.GetFontNamesForContentManager(contentManagerName);
-
-				foreach (var managerFontName in managerFontNames)
-				{
-					var font = contentManager.Load<SpriteFont>($@"{contentManagerName}\Fonts\{managerFontName}");
-					this._spriteFonts.Add(managerFontName, font);
-				}
+				this._spriteFonts[fontName] = fontAsset.SpriteFont;
 			}
 
 			this.SetDebugSpriteFont(this.DebugSpriteFontName);
@@ -80,7 +74,7 @@ namespace Engine.Core.Fonts.Services
 		/// </summary>
 		/// <param name="spriteFontName">The sprite font name.</param>
 		public void SetDebugSpriteFont(string spriteFontName)
-		{ 
+		{
 			this.DebugSpriteFont = this.GetSpriteFont(spriteFontName);
 		}
 	}
