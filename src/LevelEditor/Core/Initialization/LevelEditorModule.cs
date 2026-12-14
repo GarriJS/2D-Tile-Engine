@@ -7,6 +7,7 @@ using Common.UserInterface.Nodes;
 using Common.UserInterface.Services.Contracts;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Assets.Services.Contracts;
+using Engine.Core.Files.Services;
 using Engine.Core.Files.Services.Contracts;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.Modules.Contracts;
@@ -31,6 +32,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 
 namespace LevelEditor.Core.Initialization
@@ -66,7 +68,10 @@ namespace LevelEditor.Core.Initialization
 			// Built in dependency order
 			var editorState = new EditorState();
 			var spritesheetButtonService = new SpritesheetButtonService(cursorService, tileService, controlService, editorState, textureService);
-			var tileMapStorageService = new TileMapStorageService(jsonService, diskModelTypeResolver);
+			var levelDirectoryService = new LevelDirectoryService(AppContext.BaseDirectory, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Game", "Levels"));
+			var levelsDirectory = levelDirectoryService.GetLevelsDirectory();
+			var levelJsonService = new JsonService(levelsDirectory);
+			var tileMapStorageService = new TileMapStorageService(levelJsonService, diskModelTypeResolver);
 			var sceneEditorPanelService = new SceneEditorPanelService(uiService, tileMapStorageService, spritesheetButtonService);
 			var sceneEditService = new SceneEditService(areaService, runtimeDrawService, sceneEditorPanelService, controlService, graphicsDeviceService, editorState, cursorService, hoverStateService, tileService, independentGraphicService, runtimeOverlaidDrawService, assetService);
 			var sceneCursorInteractionService = new SceneCursorInteractionService(sceneEditService, tileMapStorageService, sceneEditorPanelService, tileService, uiService, jsonService);
@@ -74,6 +79,7 @@ namespace LevelEditor.Core.Initialization
 			// Registration order decides the order of configuration and content loading
 			(Type type, object provider)[] result =
 			[
+				(typeof(ILevelDirectoryService), levelDirectoryService),
 				(typeof(EditorState), editorState),
 				(typeof(ISpritesheetButtonService), spritesheetButtonService),
 				(typeof(ITileMapStorageService), tileMapStorageService),

@@ -1,0 +1,941 @@
+{
+  "tileMapName": "Test TileMap",
+  "tileMapLayers": [
+    {
+      "layer": 1,
+      "tiles": [
+        {
+          "row": 11,
+          "column": -2,
+          "graphicId": 1
+        },
+        {
+          "row": -5,
+          "column": -11,
+          "graphicId": 1
+        },
+        {
+          "row": -5,
+          "column": -10,
+          "graphicId": 1
+        },
+        {
+          "row": 7,
+          "column": 12,
+          "graphicId": 1
+        },
+        {
+          "row": 10,
+          "column": 12,
+          "graphicId": 1
+        },
+        {
+          "row": 14,
+          "column": 12,
+          "graphicId": 1
+        },
+        {
+          "row": 16,
+          "column": 12,
+          "graphicId": 1
+        },
+        {
+          "row": 17,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 13,
+          "column": 12,
+          "graphicId": 2
+        },
+        {
+          "row": 11,
+          "column": 12,
+          "graphicId": 2
+        },
+        {
+          "row": 9,
+          "column": 12,
+          "graphicId": 2
+        },
+        {
+          "row": 8,
+          "column": 12,
+          "graphicId": 2
+        },
+        {
+          "row": -5,
+          "column": -13,
+          "graphicId": 1
+        },
+        {
+          "row": -5,
+          "column": -12,
+          "graphicId": 1
+        },
+        {
+          "row": 10,
+          "column": 50,
+          "graphicId": 1
+        },
+        {
+          "row": 0,
+          "column": 12,
+          "graphicId": 1
+        },
+        {
+          "row": 1,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 3,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 6,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 7,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 8,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 9,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 9,
+          "column": 14,
+          "graphicId": 2
+        },
+        {
+          "row": 11,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 12,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 13,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 14,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 10,
+          "column": 13,
+          "graphicId": 2
+        },
+        {
+          "row": 35,
+          "column": 23,
+          "graphicId": 1
+        },
+        {
+          "row": 34,
+          "column": 31,
+          "graphicId": 1
+        },
+        {
+          "row": 18,
+          "column": 18,
+          "graphicId": 1
+        },
+        {
+          "row": 14,
+          "column": 11,
+          "graphicId": 1
+        },
+        {
+          "row": 15,
+          "column": 11,
+          "graphicId": 1
+        },
+        {
+          "row": 17,
+          "column": 11,
+          "graphicId": 1
+        },
+        {
+          "row": 15,
+          "column": 10,
+          "graphicId": 1
+        },
+        {
+          "row": 13,
+          "column": 10,
+          "graphicId": 2
+        },
+        {
+          "row": 12,
+          "column": 10,
+          "graphicId": 2
+        },
+        {
+          "row": 11,
+          "column": 10,
+          "graphicId": 2
+        },
+        {
+          "row": 9,
+          "column": 10,
+          "graphicId": 2
+        },
+        {
+          "row": 7,
+          "column": 10,
+          "graphicId": 1
+        },
+        {
+          "row": 6,
+          "column": 10,
+          "graphicId": 1
+        },
+        {
+          "row": 5,
+          "column": 10,
+          "graphicId": 1
+        },
+        {
+          "row": 4,
+          "column": 10,
+          "graphicId": 1
+        },
+        {
+          "row": 1,
+          "column": 10,
+          "graphicId": 1
+        },
+        {
+          "row": 0,
+          "column": 10,
+          "graphicId": 1
+        },
+        {
+          "row": -1,
+          "column": 10,
+          "graphicId": 1
+        },
+        {
+          "row": -2,
+          "column": 10,
+          "graphicId": 1
+        },
+        {
+          "row": -3,
+          "column": 10,
+          "graphicId": 1
+        },
+        {
+          "row": -4,
+          "column": 10,
+          "graphicId": 1
+        },
+        {
+          "row": -5,
+          "column": 10,
+          "graphicId": 1
+        },
+        {
+          "row": 2,
+          "column": 11,
+          "graphicId": 1
+        },
+        {
+          "row": 3,
+          "column": 11,
+          "graphicId": 1
+        },
+        {
+          "row": 1,
+          "column": 11,
+          "graphicId": 1
+        },
+        {
+          "row": 34,
+          "column": 24,
+          "graphicId": 1
+        },
+        {
+          "row": 11,
+          "column": 15,
+          "graphicId": 2
+        },
+        {
+          "row": 8,
+          "column": 7,
+          "graphicId": 1
+        },
+        {
+          "row": -8,
+          "column": 4,
+          "graphicId": 1
+        },
+        {
+          "row": -5,
+          "column": -2,
+          "graphicId": 1
+        },
+        {
+          "row": -9,
+          "column": 6,
+          "graphicId": 1
+        },
+        {
+          "row": -9,
+          "column": 5,
+          "graphicId": 1
+        },
+        {
+          "row": -9,
+          "column": 2,
+          "graphicId": 1
+        },
+        {
+          "row": -9,
+          "column": 0,
+          "graphicId": 1
+        },
+        {
+          "row": -9,
+          "column": -3,
+          "graphicId": 1
+        },
+        {
+          "row": -9,
+          "column": -4,
+          "graphicId": 1
+        },
+        {
+          "row": -9,
+          "column": -5,
+          "graphicId": 1
+        },
+        {
+          "row": 6,
+          "column": 15,
+          "graphicId": 1
+        },
+        {
+          "row": 27,
+          "column": -9,
+          "graphicId": 1
+        },
+        {
+          "row": 28,
+          "column": -9,
+          "graphicId": 1
+        },
+        {
+          "row": 14,
+          "column": 24,
+          "graphicId": 1
+        },
+        {
+          "row": -9,
+          "column": -10,
+          "graphicId": 1
+        },
+        {
+          "row": -9,
+          "column": -9,
+          "graphicId": 1
+        },
+        {
+          "row": -1,
+          "column": 0,
+          "graphicId": 1
+        },
+        {
+          "row": -8,
+          "column": 3,
+          "graphicId": 1
+        },
+        {
+          "row": 35,
+          "column": 31,
+          "graphicId": 1
+        },
+        {
+          "row": -1,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 0,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 2,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 8,
+          "column": 14,
+          "graphicId": 2
+        },
+        {
+          "row": 13,
+          "column": 14,
+          "graphicId": 1
+        },
+        {
+          "row": 18,
+          "column": 15,
+          "graphicId": 1
+        },
+        {
+          "row": 19,
+          "column": 15,
+          "graphicId": 1
+        },
+        {
+          "row": 19,
+          "column": 16,
+          "graphicId": 1
+        },
+        {
+          "row": 35,
+          "column": 32,
+          "graphicId": 1
+        },
+        {
+          "row": -1,
+          "column": 45,
+          "graphicId": 1
+        },
+        {
+          "row": 0,
+          "column": 46,
+          "graphicId": 1
+        },
+        {
+          "row": 2,
+          "column": 46,
+          "graphicId": 1
+        },
+        {
+          "row": 1,
+          "column": 46,
+          "graphicId": 1
+        },
+        {
+          "row": 34,
+          "column": 32,
+          "graphicId": 1
+        },
+        {
+          "row": 35,
+          "column": 24,
+          "graphicId": 1
+        },
+        {
+          "row": 6,
+          "column": 44,
+          "graphicId": 1
+        },
+        {
+          "row": 5,
+          "column": 44,
+          "graphicId": 1
+        },
+        {
+          "row": 4,
+          "column": 44,
+          "graphicId": 1
+        },
+        {
+          "row": 1,
+          "column": 43,
+          "graphicId": 1
+        },
+        {
+          "row": 0,
+          "column": 43,
+          "graphicId": 1
+        },
+        {
+          "row": 3,
+          "column": 44,
+          "graphicId": 1
+        },
+        {
+          "row": 6,
+          "column": 45,
+          "graphicId": 1
+        },
+        {
+          "row": 5,
+          "column": 45,
+          "graphicId": 1
+        },
+        {
+          "row": 18,
+          "column": 12,
+          "graphicId": 1
+        },
+        {
+          "row": 17,
+          "column": 12,
+          "graphicId": 1
+        },
+        {
+          "row": 15,
+          "column": 12,
+          "graphicId": 1
+        },
+        {
+          "row": 12,
+          "column": 12,
+          "graphicId": 2
+        },
+        {
+          "row": 15,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 16,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 6,
+          "column": 11,
+          "graphicId": 1
+        },
+        {
+          "row": 5,
+          "column": 11,
+          "graphicId": 1
+        },
+        {
+          "row": 4,
+          "column": 11,
+          "graphicId": 1
+        },
+        {
+          "row": -5,
+          "column": -6,
+          "graphicId": 1
+        },
+        {
+          "row": 10,
+          "column": 1,
+          "graphicId": 1
+        },
+        {
+          "row": 13,
+          "column": -1,
+          "graphicId": 1
+        },
+        {
+          "row": 13,
+          "column": -6,
+          "graphicId": 1
+        },
+        {
+          "row": -9,
+          "column": 1,
+          "graphicId": 1
+        },
+        {
+          "row": 32,
+          "column": 20,
+          "graphicId": 1
+        },
+        {
+          "row": -9,
+          "column": -7,
+          "graphicId": 1
+        },
+        {
+          "row": 16,
+          "column": 10,
+          "graphicId": 1
+        },
+        {
+          "row": 1,
+          "column": 12,
+          "graphicId": 1
+        },
+        {
+          "row": 2,
+          "column": 12,
+          "graphicId": 1
+        },
+        {
+          "row": 3,
+          "column": 12,
+          "graphicId": 1
+        },
+        {
+          "row": 4,
+          "column": 12,
+          "graphicId": 1
+        },
+        {
+          "row": 6,
+          "column": 12,
+          "graphicId": 1
+        },
+        {
+          "row": 5,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 4,
+          "column": 13,
+          "graphicId": 1
+        },
+        {
+          "row": 10,
+          "column": 5,
+          "graphicId": 1
+        },
+        {
+          "row": 24,
+          "column": -2,
+          "graphicId": 1
+        },
+        {
+          "row": 24,
+          "column": -1,
+          "graphicId": 1
+        },
+        {
+          "row": 24,
+          "column": 0,
+          "graphicId": 1
+        },
+        {
+          "row": 24,
+          "column": 1,
+          "graphicId": 1
+        },
+        {
+          "row": 24,
+          "column": 2,
+          "graphicId": 1
+        },
+        {
+          "row": 24,
+          "column": -3,
+          "graphicId": 1
+        },
+        {
+          "row": 24,
+          "column": -5,
+          "graphicId": 1
+        },
+        {
+          "row": 24,
+          "column": -6,
+          "graphicId": 1
+        },
+        {
+          "row": 23,
+          "column": -4,
+          "graphicId": 1
+        },
+        {
+          "row": 5,
+          "column": 12,
+          "graphicId": 1
+        },
+        {
+          "row": 13,
+          "column": -5,
+          "graphicId": 1
+        },
+        {
+          "row": -7,
+          "column": 2,
+          "graphicId": 1
+        },
+        {
+          "row": 11,
+          "column": 14,
+          "graphicId": 2
+        },
+        {
+          "row": 11,
+          "column": 16,
+          "graphicId": 2
+        },
+        {
+          "row": 10,
+          "column": 16,
+          "graphicId": 2
+        },
+        {
+          "row": 9,
+          "column": 16,
+          "graphicId": 2
+        },
+        {
+          "row": 8,
+          "column": 16,
+          "graphicId": 2
+        },
+        {
+          "row": 7,
+          "column": 15,
+          "graphicId": 2
+        },
+        {
+          "row": 8,
+          "column": 15,
+          "graphicId": 2
+        },
+        {
+          "row": 10,
+          "column": 15,
+          "graphicId": 2
+        },
+        {
+          "row": 9,
+          "column": 15,
+          "graphicId": 2
+        },
+        {
+          "row": 7,
+          "column": 14,
+          "graphicId": 2
+        },
+        {
+          "row": 10,
+          "column": 14,
+          "graphicId": 2
+        },
+        {
+          "row": 7,
+          "column": 11,
+          "graphicId": 2
+        },
+        {
+          "row": 8,
+          "column": 11,
+          "graphicId": 2
+        },
+        {
+          "row": 9,
+          "column": 11,
+          "graphicId": 2
+        },
+        {
+          "row": 8,
+          "column": 10,
+          "graphicId": 2
+        },
+        {
+          "row": 11,
+          "column": 11,
+          "graphicId": 2
+        },
+        {
+          "row": 10,
+          "column": 11,
+          "graphicId": 2
+        },
+        {
+          "row": 10,
+          "column": 10,
+          "graphicId": 2
+        },
+        {
+          "row": 12,
+          "column": 11,
+          "graphicId": 2
+        },
+        {
+          "row": 13,
+          "column": 11,
+          "graphicId": 2
+        },
+        {
+          "row": 12,
+          "column": 9,
+          "graphicId": 2
+        },
+        {
+          "row": 11,
+          "column": 9,
+          "graphicId": 2
+        },
+        {
+          "row": 10,
+          "column": 9,
+          "graphicId": 2
+        },
+        {
+          "row": 9,
+          "column": 9,
+          "graphicId": 2
+        },
+        {
+          "row": 8,
+          "column": 9,
+          "graphicId": 2
+        },
+        {
+          "row": 7,
+          "column": 9,
+          "graphicId": 2
+        },
+        {
+          "row": 6,
+          "column": 9,
+          "graphicId": 2
+        },
+        {
+          "row": 8,
+          "column": 8,
+          "graphicId": 2
+        },
+        {
+          "row": 9,
+          "column": 8,
+          "graphicId": 2
+        },
+        {
+          "row": 10,
+          "column": 8,
+          "graphicId": 2
+        },
+        {
+          "row": 11,
+          "column": 8,
+          "graphicId": 2
+        },
+        {
+          "row": 6,
+          "column": 14,
+          "graphicId": 2
+        },
+        {
+          "row": 12,
+          "column": 14,
+          "graphicId": 2
+        },
+        {
+          "row": 12,
+          "column": 15,
+          "graphicId": 2
+        },
+        {
+          "row": 12,
+          "column": 16,
+          "graphicId": 2
+        },
+        {
+          "row": 12,
+          "column": 17,
+          "graphicId": 2
+        },
+        {
+          "row": 11,
+          "column": 17,
+          "graphicId": 2
+        },
+        {
+          "row": 10,
+          "column": 17,
+          "graphicId": 2
+        },
+        {
+          "row": 9,
+          "column": 17,
+          "graphicId": 2
+        },
+        {
+          "row": 8,
+          "column": 17,
+          "graphicId": 2
+        },
+        {
+          "row": 7,
+          "column": 17,
+          "graphicId": 2
+        },
+        {
+          "row": 7,
+          "column": 16,
+          "graphicId": 2
+        },
+        {
+          "row": 6,
+          "column": 16,
+          "graphicId": 2
+        },
+        {
+          "row": 5,
+          "column": 15,
+          "graphicId": 2
+        },
+        {
+          "row": 5,
+          "column": 14,
+          "graphicId": 2
+        }
+      ]
+    }
+  ],
+  "graphics": {
+    "1": {
+      "Type": "SimpleImageModel",
+      "textureRegion": {
+        "textureRegionType": 0,
+        "textureBox": {
+          "x": 192,
+          "y": 0,
+          "width": 32,
+          "height": 32
+        },
+        "displayArea": {
+          "width": 32,
+          "height": 32
+        }
+      },
+      "textureName": "dark_grass_simplified"
+    },
+    "2": {
+      "Type": "SimpleImageModel",
+      "textureRegion": {
+        "textureRegionType": 0,
+        "textureBox": {
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 32
+        },
+        "displayArea": {
+          "width": 32,
+          "height": 32
+        }
+      },
+      "textureName": "dark_grass_simplified"
+    }
+  }
+}

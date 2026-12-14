@@ -39,6 +39,9 @@ namespace Engine.DiskModels
 		/// <summary>
 		/// Serializes the data to the file path.
 		/// </summary>
+		/// <remarks>
+		/// The data is written to a temporary file next to the target and then moved over it, so a failure while serializing leaves any existing file untouched.
+		/// </remarks>
 		/// <param name="filePath">The JSON file path.</param>
 		/// <param name="data">The data to serialize.</param>
 		/// <param name="options">The options.</param>
@@ -49,8 +52,22 @@ namespace Engine.DiskModels
 			if (false == Directory.Exists(folder))
 				Directory.CreateDirectory(folder);
 
-			using var stream = File.Create(filePath);
-			JsonSerializer.Serialize(stream, data, options);
+			var temporaryFilePath = $"{filePath}.tmp";
+
+			try
+			{
+				using (var stream = File.Create(temporaryFilePath))
+					JsonSerializer.Serialize(stream, data, options);
+
+				File.Move(temporaryFilePath, filePath, overwrite: true);
+			}
+			catch
+			{
+				if (true == File.Exists(temporaryFilePath))
+					File.Delete(temporaryFilePath);
+
+				throw;
+			}
 		}
 	}
 }

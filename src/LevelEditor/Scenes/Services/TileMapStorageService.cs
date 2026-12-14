@@ -90,14 +90,31 @@ namespace LevelEditor.Scenes.Services
 		/// Loads the tile map model.
 		/// </summary>
 		/// <param name="tileMapName">The tile map name.</param>
-		/// <returns>The tile map model.</returns>
+		/// <returns>The tile map model, or null when the file is missing or cannot be read.</returns>
 		public TileMapModel LoadTileMapModel(string tileMapName)
 		{
-			var serializer = new ModelSerializer<TileMapModel>();
-			using var tileMapStream = this._jsonService.GetJsonFileStream(ContentManagerParams.ContentManagerName, TileMapFolderName, tileMapName);
-			var tileMapModel = serializer.Deserialize(tileMapStream, this._tileMapOptions);
+			try
+			{
+				var serializer = new ModelSerializer<TileMapModel>();
+				using var tileMapStream = this._jsonService.GetJsonFileStream(ContentManagerParams.ContentManagerName, TileMapFolderName, tileMapName);
 
-			return tileMapModel;
+				if (tileMapStream is null)
+				{
+					Debug.WriteLine($"Loading failed, no saved tile map named '{tileMapName}'");
+
+					return null;
+				}
+
+				var tileMapModel = serializer.Deserialize(tileMapStream, this._tileMapOptions);
+
+				return tileMapModel;
+			}
+			catch (Exception ex)
+			{
+				Debug.WriteLine($"Loading failed for '{tileMapName}': {ex.Message}");
+
+				return null;
+			}
 		}
 	}
 }

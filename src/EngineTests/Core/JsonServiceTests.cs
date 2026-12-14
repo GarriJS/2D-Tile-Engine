@@ -83,6 +83,16 @@ namespace EngineTests.Core
 		}
 
 		[Fact]
+		public void GetJsonFilePath_UsesTheRootDirectory_WhenOneIsGiven()
+		{
+			var rootDirectory = Path.Combine(Path.GetTempPath(), $"JsonServiceRoot_{Guid.NewGuid():N}");
+
+			var result = new JsonService(rootDirectory).GetJsonFilePath(this._contentManagerName, "Maps", "Level 1");
+
+			Assert.Equal(Path.Combine(rootDirectory, this._contentManagerName, "Maps", "Level 1.json"), result);
+		}
+
+		[Fact]
 		public void GetJsonFileNames_ReturnsEmpty_WhenTheFolderDoesNotExist()
 		{
 			var result = new JsonService().GetJsonFileNames(this._contentManagerName, "Maps");

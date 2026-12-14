@@ -1,4 +1,5 @@
 ﻿using Engine.Core.Files.Services.Contracts;
+using System;
 using System.IO;
 
 namespace Engine.Core.Files.Services
@@ -9,9 +10,27 @@ namespace Engine.Core.Files.Services
 	public sealed class JsonService : IJsonService
 	{
 		/// <summary>
-		/// The current directory.
+		/// The directory the content folders are created in.
 		/// </summary>
-		private readonly string _currentDirectory = Directory.GetCurrentDirectory();
+		private readonly string _rootDirectory;
+
+		/// <summary>
+		/// Initializes a new instance of the JSON service rooted at the current directory.
+		/// </summary>
+		public JsonService() : this(Directory.GetCurrentDirectory())
+		{
+		}
+
+		/// <summary>
+		/// Initializes a new instance of the JSON service.
+		/// </summary>
+		/// <param name="rootDirectory">The directory the content folders are created in.</param>
+		public JsonService(string rootDirectory)
+		{
+			ArgumentNullException.ThrowIfNull(rootDirectory);
+
+			this._rootDirectory = rootDirectory;
+		}
 
 		/// <summary>
 		/// Gets the JSON file stream.
@@ -42,7 +61,7 @@ namespace Engine.Core.Files.Services
 		/// <returns>The JSON file path.</returns>
 		public string GetJsonFilePath(string contentManagerName, string folderName, string fileName, bool createDirectoryIfDoesNotExist = false)
 		{
-			var folderPath = Path.Combine(this._currentDirectory, contentManagerName, folderName);
+			var folderPath = Path.Combine(this._rootDirectory, contentManagerName, folderName);
 
 			if ((true == createDirectoryIfDoesNotExist) &&
 				(false == Directory.Exists(folderPath)))
@@ -75,7 +94,7 @@ namespace Engine.Core.Files.Services
 		/// <returns>The JSON file names.</returns>
 		public string[] GetJsonFileNames(string contentManagerName, string folderName)
 		{
-			var folderPath = Path.Combine(this._currentDirectory, contentManagerName, folderName);
+			var folderPath = Path.Combine(this._rootDirectory, contentManagerName, folderName);
 
 			if (false == Directory.Exists(folderPath))
 				return [];

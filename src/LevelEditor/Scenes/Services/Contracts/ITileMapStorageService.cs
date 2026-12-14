@@ -31,7 +31,7 @@ namespace LevelEditor.Scenes.Services.Contracts
 		/// Loads the tile map model.
 		/// </summary>
 		/// <param name="tileMapName">The tile map name.</param>
-		/// <returns>The tile map model.</returns>
+		/// <returns>The tile map model, or null when the file is missing or cannot be read.</returns>
 		public TileMapModel LoadTileMapModel(string tileMapName);
 	}
 }

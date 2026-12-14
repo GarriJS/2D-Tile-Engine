@@ -101,6 +101,28 @@ namespace LevelEditorTests.Scenes
 		}
 
 		[Fact]
+		public void LoadTileMapModel_ReturnsNull_WhenTheFileIsMissing()
+		{
+			var service = this.CreateService();
+
+			var loaded = service.LoadTileMapModel("Missing");
+
+			Assert.Null(loaded);
+		}
+
+		[Fact]
+		public void LoadTileMapModel_ReturnsNull_WhenTheFileIsCorrupt()
+		{
+			var service = this.CreateService();
+			var filePath = new TemporaryDirectoryJsonService(this._rootDirectory).GetJsonFilePath(ContentManagerParams.ContentManagerName, "TileMaps", "Corrupt", createDirectoryIfDoesNotExist: true);
+			File.WriteAllText(filePath, "{ this is not json");
+
+			var loaded = service.LoadTileMapModel("Corrupt");
+
+			Assert.Null(loaded);
+		}
+
+		[Fact]
 		public void SavedTileMapExists_ReflectsWhatHasBeenSaved()
 		{
 			var service = this.CreateService();

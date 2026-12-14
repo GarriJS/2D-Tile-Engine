@@ -1,0 +1,124 @@
+{
+  "tileMapName": "Really Long Nam",
+  "tileMapLayers": [
+    {
+      "layer": 1,
+      "tiles": [
+        {
+          "row": 8,
+          "column": 18,
+          "graphicId": 1
+        },
+        {
+          "row": 8,
+          "column": 17,
+          "graphicId": 1
+        },
+        {
+          "row": 9,
+          "column": 17,
+          "graphicId": 1
+        },
+        {
+          "row": 9,
+          "column": 16,
+          "graphicId": 1
+        },
+        {
+          "row": 10,
+          "column": 16,
+          "graphicId": 1
+        },
+        {
+          "row": 10,
+          "column": 17,
+          "graphicId": 1
+        },
+        {
+          "row": 11,
+          "column": 17,
+          "graphicId": 1
+        },
+        {
+          "row": 10,
+          "column": 18,
+          "graphicId": 1
+        },
+        {
+          "row": 9,
+          "column": 18,
+          "graphicId": 1
+        },
+        {
+          "row": 11,
+          "column": 18,
+          "graphicId": 1
+        },
+        {
+          "row": 11,
+          "column": 19,
+          "graphicId": 1
+        },
+        {
+          "row": 10,
+          "column": 19,
+          "graphicId": 1
+        },
+        {
+          "row": 10,
+          "column": 20,
+          "graphicId": 1
+        },
+        {
+          "row": 9,
+          "column": 20,
+          "graphicId": 1
+        },
+        {
+          "row": 9,
+          "column": 19,
+          "graphicId": 1
+        },
+        {
+          "row": 8,
+          "column": 16,
+          "graphicId": 1
+        },
+        {
+          "row": 7,
+          "column": 16,
+          "graphicId": 1
+        },
+        {
+          "row": 10,
+          "column": 21,
+          "graphicId": 1
+        },
+        {
+          "row": 11,
+          "column": 22,
+          "graphicId": 1
+        }
+      ]
+    }
+  ],
+  "graphics": {
+    "1": {
+      "Type": "SimpleImageModel",
+      "textureRegion": {
+        "textureRegionType": 0,
+        "textureBox": {
+          "x": 32,
+          "y": 0,
+          "width": 32,
+          "height": 32
+        },
+        "displayArea": {
+          "width": 32,
+          "height": 32
+        }
+      },
+      "textureName": "dark_grass_simplified"
+    }
+  }
+}

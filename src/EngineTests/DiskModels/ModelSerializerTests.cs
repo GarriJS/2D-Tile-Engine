@@ -1,5 +1,7 @@
 ﻿using Engine.DiskModels;
 using Engine.DiskModels.Physics;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace EngineTests.DiskModels
 {
@@ -46,6 +48,53 @@ namespace EngineTests.DiskModels
 			serializer.Serialize(path, new PositionModel { X = 2, Y = 2 });
 
 			Assert.Equal(2f, serializer.Deserialize(path).X);
+		}
+
+		[Fact]
+		public void Serialize_KeepsTheExistingFile_WhenSerializingFails()
+		{
+			var serializer = new ModelSerializer<PositionModel>();
+			var path = Path.Combine(this._directory, "position.json");
+			serializer.Serialize(path, new PositionModel { X = 1, Y = 1 });
+			var options = new JsonSerializerOptions
+			{
+				Converters = { new ThrowingConverter() },
+			};
+
+			Assert.Throws<InvalidOperationException>(() => serializer.Serialize(path, new PositionModel { X = 2, Y = 2 }, options));
+
+			Assert.Equal(1f, serializer.Deserialize(path).X);
+			Assert.Empty(Directory.GetFiles(this._directory, "*.tmp"));
+		}
+
+		[Fact]
+		public void Serialize_LeavesNoFile_WhenSerializingFailsForANewFile()
+		{
+			var serializer = new ModelSerializer<PositionModel>();
+			var path = Path.Combine(this._directory, "position.json");
+			var options = new JsonSerializerOptions
+			{
+				Converters = { new ThrowingConverter() },
+			};
+
+			Assert.Throws<InvalidOperationException>(() => serializer.Serialize(path, new PositionModel { X = 2, Y = 2 }, options));
+
+			Assert.Empty(Directory.GetFiles(this._directory));
+		}
+
+		private sealed class ThrowingConverter : JsonConverter<PositionModel>
+		{
+			public override PositionModel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+			{
+				throw new NotSupportedException();
+			}
+
+			public override void Write(Utf8JsonWriter writer, PositionModel value, JsonSerializerOptions options)
+			{
+				writer.WriteStartObject();
+
+				throw new InvalidOperationException("serialization failed");
+			}
 		}
 
 		[Fact]
