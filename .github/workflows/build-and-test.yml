@@ -1,0 +1,49 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    # Windows, like the development machine, which is the only place the project is built and tested. The tests also open
+    # SDL windows, which needs a desktop session.
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The projects target .NET 8, so its runtime runs the tests. They are built with the .NET 10 SDK, as on the
+      # development machine.
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      # The MonoGame content builder runs as a local dotnet tool. Restore every tool manifest before building, so the
+      # content compiles whichever project builds first.
+      - name: Restore content tools
+        shell: pwsh
+        run: |
+          foreach ($folder in 'src/BaseContent', 'src/Engine', 'src/LevelEditor') {
+            Push-Location $folder
+            dotnet tool restore
+            Pop-Location
+          }
+
+      - name: Build
+        run: dotnet build src/Game.sln
+
+      # The suite has crashed the test host only in some runs before, so it runs more than once.
+      - name: Test
+        shell: pwsh
+        run: |
+          foreach ($run in 1..3) {
+            Write-Host "Test run $run of 3"
+            dotnet test src/Game.sln --no-build
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }

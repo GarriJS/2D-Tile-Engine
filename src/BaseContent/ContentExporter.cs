@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -13,7 +14,7 @@ namespace BaseContent
 	public sealed class ContentExporter(string contentManagerName) : IAmAContentExporter
 	{
 		/// <summary>
-		/// Gets or sets the content manager name.
+		/// Gets the content manager name, which is also the name of the content's folder.
 		/// </summary>
 		public string ContentManagerName { get; } = contentManagerName;
 
@@ -23,98 +24,83 @@ namespace BaseContent
 		public List<object> InitialDiscModels { get; set; }
 
 		/// <summary>
-		/// Gets the control names.
+		/// Gets the names of the controls files.
 		/// </summary>
 		/// <returns>The control names.</returns>
 		public List<string> GetControlNames()
 		{
-			var controlPath = $@"{Directory.GetCurrentDirectory()}\{this.ContentManagerName}\Controls";
+			var result = this.GetFileNames("Controls");
 
-			if (false == Directory.Exists(controlPath))
-			{
-				return [];
-			}
-
-			var controlPaths = Directory.GetFiles(controlPath);
-			var controlName = controlPaths?.Select(Path.GetFileNameWithoutExtension)?
-										   .ToList();
-
-			return controlName ?? [];
+			return result;
 		}
 
 		/// <summary>
-		/// Get the font names.
+		/// Gets the names of the fonts.
 		/// </summary>
-		/// <returns>The list of font names.</returns>
+		/// <returns>The font names.</returns>
 		public List<string> GetFontNames()
 		{
-			var fontPath = $@"{Directory.GetCurrentDirectory()}\{this.ContentManagerName}\Fonts";
+			var result = this.GetFileNames("Fonts");
 
-			if (false == Directory.Exists(fontPath))
-			{
-				return [];
-			}
-
-			var fontPaths = Directory.GetFiles(fontPath);
-			var fontNames = fontPaths?.Select(Path.GetFileNameWithoutExtension)?
-									  .ToList();
-
-			return fontNames ?? [];
+			return result;
 		}
 
 		/// <summary>
-		/// Gets the tile set names.
+		/// Gets the names of the images.
 		/// </summary>
-		/// <returns>A list of tile set names.</returns>
+		/// <returns>The image names.</returns>
 		public List<string> GetImageNames()
 		{
-			var imagePath = $@"{Directory.GetCurrentDirectory()}\{this.ContentManagerName}\Images";
+			var result = this.GetFileNames("Images");
 
-			if (false == Directory.Exists(imagePath))
-			{
-				return [];
-			}
-
-			var imagePaths = Directory.GetFiles(imagePath);
-			var imageNames = imagePaths?.Select(e => Path.GetFileNameWithoutExtension(e))?
-										.ToList();
-
-			return imageNames ?? [];
+			return result;
 		}
 
 		/// <summary>
-		/// Gets the tile set names.
+		/// Gets the names of the tile sets.
 		/// </summary>
-		/// <returns>A list of tile set names.</returns>
+		/// <returns>The tile set names.</returns>
 		public List<string> GetTilesetNames()
 		{
-			var tileSetPath = $@"{Directory.GetCurrentDirectory()}\{this.ContentManagerName}\TileSets";
+			var result = this.GetFileNames("Tilesets");
 
-			if (false == Directory.Exists(tileSetPath))
-			{
-				return [];
-			}
-
-			var tileSetPaths = Directory.GetFiles(tileSetPath);
-			var tileSetNames = tileSetPaths?.Select(e => Path.GetFileNameWithoutExtension(e))?
-											.ToList();
-
-			return tileSetNames ?? [];
+			return result;
 		}
 
 		/// <summary>
-		/// Initializes the content manager.
+		/// Creates the content manager, which loads the compiled content from the program's folder.
 		/// </summary>
 		/// <param name="graphicsDeviceManager">The graphics device manager.</param>
 		/// <returns>The content manager.</returns>
 		public ContentManager InitializeContentManager(GraphicsDeviceManager graphicsDeviceManager)
 		{
 			var serviceProvider = new BaseServiceProvider(graphicsDeviceManager);
-
-			var contentDirectory = Directory.GetCurrentDirectory();
-			var contentManager = new ContentManager(serviceProvider, contentDirectory);
+			var contentManager = new ContentManager(serviceProvider, AppContext.BaseDirectory);
 
 			return contentManager;
+		}
+
+		/// <summary>
+		/// Gets the names, without extensions, of the files in one of this content's folders.
+		/// </summary>
+		/// <remarks>
+		/// The folders are found from the program's folder, where the build puts the compiled content, so the content is found
+		/// whatever the working directory is.
+		/// </remarks>
+		/// <param name="folderName">The folder inside the content, such as Fonts.</param>
+		/// <returns>The file names, which are none when the folder does not exist.</returns>
+		private List<string> GetFileNames(string folderName)
+		{
+			var folderPath = Path.Combine(AppContext.BaseDirectory, this.ContentManagerName, folderName);
+
+			if (false == Directory.Exists(folderPath))
+				return [];
+
+			var filePaths = Directory.GetFiles(folderPath);
+			var result = filePaths.Select(Path.GetFileNameWithoutExtension)
+								  .ToList();
+
+			return result;
 		}
 	}
 }
