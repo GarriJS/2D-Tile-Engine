@@ -15,9 +15,9 @@ namespace Engine.Core.Files.Services
 		private readonly string _rootDirectory;
 
 		/// <summary>
-		/// Initializes a new instance of the JSON service rooted at the current directory.
+		/// Creates a JSON service rooted at the application directory, which holds the content whatever the working directory is.
 		/// </summary>
-		public JsonService() : this(Directory.GetCurrentDirectory())
+		public JsonService() : this(AppContext.BaseDirectory)
 		{
 		}
 

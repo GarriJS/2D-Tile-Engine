@@ -73,6 +73,26 @@ namespace EngineTests.Physics
 
 			var collection = Assert.IsType<AreaCollection>(result);
 			Assert.Empty(collection.SubAreas);
+			Assert.Equal((0f, 0f), (collection.Width, collection.Height));
+		}
+
+		[Fact]
+		public void GetAreaFromModel_SizesAnAreaCollection_ToReachTheFurthestEdgeOfItsSubAreas()
+		{
+			var model = new AreaCollectionModel
+			{
+				Position = CreatePositionModel(),
+				SubAreas =
+				[
+					new OffsetSubAreaModel { Width = 1, Height = 20, HorizontalOffset = 3, VerticalOffset = 4 },
+					new OffsetSubAreaModel { Width = 5, Height = 6, HorizontalOffset = 7, VerticalOffset = 8 },
+				],
+			};
+
+			var result = CreateService().GetAreaFromModel(model);
+
+			var collection = Assert.IsType<AreaCollection>(result);
+			Assert.Equal((12f, 24f), (collection.Width, collection.Height));
 		}
 
 		[Fact]

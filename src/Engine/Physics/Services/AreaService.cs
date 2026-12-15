@@ -42,12 +42,18 @@ namespace Engine.Physics.Services
 			{
 				case AreaCollectionModel areaCollectionModel:
 
-					var width = 0f; // TODO calculate width and length
+					var width = 0f;
 					var height = 0f;
 					var areas = new OffsetSubArea[areaCollectionModel.SubAreas?.Length ?? 0];
 
+					// The collection reaches from its position to the furthest right and bottom edges of its sub areas.
 					for (var i = 0; i < areas.Length; i++)
-						areas[i] = this.GetOffsetSubAreaFromModel(areaCollectionModel.SubAreas[i]);
+					{
+						var area = this.GetOffsetSubAreaFromModel(areaCollectionModel.SubAreas[i]);
+						width = Math.Max(width, area.HorizontalOffset + area.Width);
+						height = Math.Max(height, area.VerticalOffset + area.Height);
+						areas[i] = area;
+					}
 
 					var areaCollection = new AreaCollection
 					{

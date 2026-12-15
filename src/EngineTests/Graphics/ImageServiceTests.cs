@@ -98,6 +98,54 @@ namespace EngineTests.Graphics
 			Assert.Same(result, Assert.Single(holders));
 		}
 
+		public static TheoryData<string> InvalidCompositeRegionCases()
+		{
+			var result = new TheoryData<string>
+			{
+				"null",
+				"no rows",
+				"empty row",
+				"null row",
+				"null region",
+			};
+
+			return result;
+		}
+
+		private static TextureRegionModel[][] CreateInvalidCompositeRegions(string invalidCase)
+		{
+			var region = new TextureRegionModel { TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(0, 0, 10, 10) };
+			TextureRegionModel[][] result = invalidCase switch
+			{
+				"null" => null!,
+				"no rows" => [],
+				"empty row" => [[region], []],
+				"null row" => [[region], null!],
+				"null region" => [[region, null!]],
+				_ => throw new ArgumentOutOfRangeException(nameof(invalidCase)),
+			};
+
+			return result;
+		}
+
+		[Theory]
+		[MemberData(nameof(InvalidCompositeRegionCases))]
+		public void GetImageFromModel_ThrowsAClearError_BeforeCheckingOutTheTexture_WhenCompositeRegionsAreInvalid(string invalidCase)
+		{
+			var holders = new List<object>();
+			var imageService = CreateImageService(CreateTextureService(CreateTexture(), holders));
+			var model = new CompositeImageModel
+			{
+				TextureName = "hero",
+				TextureRegions = CreateInvalidCompositeRegions(invalidCase),
+			};
+
+			var exception = Assert.Throws<ArgumentException>(() => imageService.GetImageFromModel<CompositeImage>(model));
+
+			Assert.Contains("Composite image does not have valid texture regions", exception.Message);
+			Assert.Empty(holders);
+		}
+
 		[Fact]
 		public void GetImageFromModel_UsesTheDebugTexture_WhenTheTextureIsNotFound()
 		{

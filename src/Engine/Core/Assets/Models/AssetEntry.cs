@@ -10,6 +10,17 @@ namespace Engine.Core.Assets.Models
 	internal sealed class AssetEntry
 	{
 		/// <summary>
+		/// The fewest holders at which checking out forgets the holders that are gone.
+		/// </summary>
+		private const int MinimumPruneThreshold = 64;
+
+		/// <summary>
+		/// The number of holders at which the next new holder first forgets the holders that are gone. It is set to twice the
+		/// holders left after each pass, so passes get rarer as more holders stay alive and the cost per checkout stays small.
+		/// </summary>
+		private int _pruneThreshold = MinimumPruneThreshold;
+
+		/// <summary>
 		/// The objects and scopes using the asset. They are weak, so an object that is collected stops counting.
 		/// </summary>
 		private readonly List<WeakReference<object>> _holders = [];
@@ -53,12 +64,19 @@ namespace Engine.Core.Assets.Models
 		/// <summary>
 		/// Checks the asset out for the holder, loading it if needed. A holder that already has the asset is only tracked once.
 		/// </summary>
+		/// <remarks>
+		/// Holders that are gone are also forgotten here from time to time, not only on a sweep, so the holder list cannot grow
+		/// without limit when many short-lived objects use the asset between sweeps.
+		/// </remarks>
 		/// <param name="holder">The object or scope using the asset.</param>
 		/// <returns>The asset.</returns>
 		public AssetType CheckOut(object holder)
 		{
 			if (true == this._trackedHolders.TryAdd(holder, null))
 			{
+				if (this._pruneThreshold <= this._holders.Count)
+					this.ForgetGoneHolders();
+
 				var holderReference = new WeakReference<object>(holder);
 				this._holders.Add(holderReference);
 			}
@@ -76,13 +94,22 @@ namespace Engine.Core.Assets.Models
 			if (false == this.IsLoaded)
 				return;
 
-			_ = this._holders.RemoveAll(IsGone);
+			this.ForgetGoneHolders();
 
 			if (0 < this._holders.Count)
 				return;
 
 			this.Unload(this.Asset);
 			this.Asset = null;
+		}
+
+		/// <summary>
+		/// Forgets holders that have been collected or destroyed, and sets when checking out should next do so.
+		/// </summary>
+		private void ForgetGoneHolders()
+		{
+			_ = this._holders.RemoveAll(IsGone);
+			this._pruneThreshold = Math.Max(MinimumPruneThreshold, this._holders.Count * 2);
 		}
 
 		/// <summary>

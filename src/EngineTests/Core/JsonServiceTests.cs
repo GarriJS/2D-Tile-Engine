@@ -8,7 +8,7 @@ namespace EngineTests.Core
 
 		public void Dispose()
 		{
-			var directory = Path.Combine(Directory.GetCurrentDirectory(), this._contentManagerName);
+			var directory = Path.Combine(AppContext.BaseDirectory, this._contentManagerName);
 
 			if (true == Directory.Exists(directory))
 				Directory.Delete(directory, recursive: true);
@@ -41,8 +41,28 @@ namespace EngineTests.Core
 		{
 			var result = new JsonService().GetJsonFilePath(this._contentManagerName, "Maps", "Level 1");
 
-			var expected = Path.Combine(Directory.GetCurrentDirectory(), this._contentManagerName, "Maps", "Level 1.json");
+			var expected = Path.Combine(AppContext.BaseDirectory, this._contentManagerName, "Maps", "Level 1.json");
 			Assert.Equal(expected, result);
+		}
+
+		[Fact]
+		public void GetJsonFilePath_UsesTheApplicationDirectory_WhenTheWorkingDirectoryIsElsewhere()
+		{
+			var workingDirectory = Directory.GetCurrentDirectory();
+			var otherDirectory = Path.GetTempPath();
+			Directory.SetCurrentDirectory(otherDirectory);
+
+			try
+			{
+				var result = new JsonService().GetJsonFilePath(this._contentManagerName, "Maps", "Level 1");
+
+				var expected = Path.Combine(AppContext.BaseDirectory, this._contentManagerName, "Maps", "Level 1.json");
+				Assert.Equal(expected, result);
+			}
+			finally
+			{
+				Directory.SetCurrentDirectory(workingDirectory);
+			}
 		}
 
 		[Fact]
@@ -50,7 +70,7 @@ namespace EngineTests.Core
 		{
 			_ = new JsonService().GetJsonFilePath(this._contentManagerName, "Maps", "Level 1");
 
-			Assert.False(Directory.Exists(Path.Combine(Directory.GetCurrentDirectory(), this._contentManagerName)));
+			Assert.False(Directory.Exists(Path.Combine(AppContext.BaseDirectory, this._contentManagerName)));
 		}
 
 		[Fact]

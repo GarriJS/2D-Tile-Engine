@@ -1,4 +1,5 @@
 ﻿using Engine.Core.Assets.Models;
+using System.Runtime.CompilerServices;
 
 namespace EngineTests.Core.Assets
 {
@@ -16,6 +17,48 @@ namespace EngineTests.Core.Assets
 			};
 
 			return entry;
+		}
+
+		[MethodImpl(MethodImplOptions.NoInlining)]
+		private static void CheckOutAndDrop(AssetEntry entry, int holderCount)
+		{
+			for (var i = 0; i < holderCount; i++)
+				_ = entry.CheckOut(new object());
+		}
+
+		[Fact]
+		public void CheckOut_ForgetsCollectedHolders_WithoutASweep()
+		{
+			var entry = CreateEntry();
+			CheckOutAndDrop(entry, 1000);
+			GC.Collect();
+			GC.WaitForPendingFinalizers();
+
+			CheckOutAndDrop(entry, 1000);
+
+			// Without pruning on checkout this would be 2000, as nothing sweeps the first 1000.
+			Assert.InRange(entry.HolderCount, 0, 1000);
+		}
+
+		[Fact]
+		public void CheckOut_KeepsLiveHolders_WhenItForgetsCollectedOnes()
+		{
+			var entry = CreateEntry();
+			var liveHolders = new List<object>();
+
+			for (var i = 0; i < 300; i++)
+			{
+				var holder = new object();
+				liveHolders.Add(holder);
+				_ = entry.CheckOut(holder);
+			}
+
+			GC.Collect();
+			entry.UnloadIfUnused();
+
+			Assert.Equal(300, entry.HolderCount);
+			Assert.True(entry.IsLoaded);
+			GC.KeepAlive(liveHolders);
 		}
 
 		[Fact]

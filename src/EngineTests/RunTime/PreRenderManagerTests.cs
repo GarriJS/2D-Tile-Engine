@@ -31,5 +31,29 @@ namespace EngineTests.RunTime
 			Assert.Empty(manager.OverlaidPrerenders);
 			Assert.Equal([prerender], manager.PreRenders);
 		}
+
+		[Fact]
+		public void AddPrerender_IgnoresThePrerender_WhenItIsAlreadyAdded()
+		{
+			var manager = new PreRenderManager(this.CreateGame());
+			var prerender = new Mock<IAmPreRenderable>().Object;
+
+			manager.AddPrerender(prerender);
+			manager.AddPrerender(prerender);
+
+			Assert.Equal([prerender], manager.PreRenders);
+		}
+
+		[Fact]
+		public void AddOverlaidPrerender_IgnoresThePrerender_WhenItIsAlreadyAdded()
+		{
+			var manager = new PreRenderManager(this.CreateGame());
+			var prerender = new Mock<IAmPreRenderable>().Object;
+
+			manager.AddOverlaidPrerender(prerender);
+			manager.AddOverlaidPrerender(prerender);
+
+			Assert.Equal([prerender], manager.OverlaidPrerenders);
+		}
 	}
 }

@@ -42,11 +42,14 @@ namespace Engine.RunTime.Managers
 		}
 
 		/// <summary>
-		/// Adds the prerender.
+		/// Adds the prerender, unless it is already added, so a single removal always removes it.
 		/// </summary>
 		/// <param name="prerender">The prerender.</param>
 		public void AddPrerender(IAmPreRenderable prerender)
 		{
+			if (true == this._preRenders.Contains(prerender))
+				return;
+
 			this._preRenders.Add(prerender);
 		}
 
@@ -60,11 +63,14 @@ namespace Engine.RunTime.Managers
 		}
 
 		/// <summary>
-		/// Adds the overlaid prerender.
+		/// Adds the overlaid prerender, unless it is already added, so a single removal always removes it.
 		/// </summary>
 		/// <param name="prerender">The prerender.</param>
 		public void AddOverlaidPrerender(IAmPreRenderable prerender)
 		{
+			if (true == this._overlaidPrerenders.Contains(prerender))
+				return;
+
 			this._overlaidPrerenders.Add(prerender);
 		}
 

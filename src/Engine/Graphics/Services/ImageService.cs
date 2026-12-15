@@ -38,8 +38,15 @@ namespace Engine.Graphics.Services
 		/// <typeparam name="T">The type of image.</typeparam>
 		/// <param name="model">The model.</param>
 		/// <returns>The image.</returns>
+		/// <exception cref="ArgumentException">Thrown when a composite image model does not have valid texture regions.</exception>
 		public T GetImageFromModel<T>(ImageBaseModel model) where T : IAmAImage
 		{
+			ArgumentNullException.ThrowIfNull(model);
+
+			// Checked before anything is built, so an invalid model never checks out its texture.
+			if (model is CompositeImageModel compositeModel)
+				ValidateCompositeImageModel(compositeModel);
+
 			//TODO switch around so we can set the actual texture region value here
 			IAmAImage image = model switch
 			{
@@ -81,8 +88,7 @@ namespace Engine.Graphics.Services
 						compositeImage.TextureRegions[i][j] = this._graphicService.GetTextureRegionFromModel(compositeImageModel.TextureRegions[i][j]);
 				}
 
-				if ((compositeImage.TextureRegions is null) ||
-					(true == compositeImage.TextureRegions.Any(e => e is null || e.Length != compositeImage.TextureRegions[0].Length)))
+				if (true == compositeImage.TextureRegions.Any(e => e.Length != compositeImage.TextureRegions[0].Length))
 					throw new ArgumentException("Composite image does not have valid texture regions. Every row must have the same number of columns.");
 
 				var firstRowTotalWidth = compositeImage.TextureRegions[0].Sum(e => e.DisplayArea.Width);
@@ -107,6 +113,25 @@ namespace Engine.Graphics.Services
 			}
 
 			return (T)image;
+		}
+
+		/// <summary>
+		/// Checks that the composite image model has at least one row, and that every row has at least one texture region and no
+		/// missing ones.
+		/// </summary>
+		/// <param name="model">The composite image model.</param>
+		/// <exception cref="ArgumentException">Thrown when the texture regions are missing or a row is empty.</exception>
+		private static void ValidateCompositeImageModel(CompositeImageModel model)
+		{
+			if ((model.TextureRegions is null) ||
+				(0 == model.TextureRegions.Length))
+				throw new ArgumentException("Composite image does not have valid texture regions. It needs at least one row.", nameof(model));
+
+			if (true == model.TextureRegions.Any(e => (e is null) || (0 == e.Length)))
+				throw new ArgumentException("Composite image does not have valid texture regions. Every row needs at least one texture region.", nameof(model));
+
+			if (true == model.TextureRegions.Any(e => e.Any(r => r is null)))
+				throw new ArgumentException("Composite image does not have valid texture regions. A texture region is missing.", nameof(model));
 		}
 
 		/// <summary>

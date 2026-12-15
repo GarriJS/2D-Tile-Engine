@@ -200,6 +200,23 @@ namespace EngineTests.RunTime
 		}
 
 		[Fact]
+		public void RemoveDrawable_RemovesThePrerender_WhenTheDrawableWasAddedTwice()
+		{
+			var game = this.CreateGame();
+			var preRenderManager = new PreRenderManager(game);
+			game.Services.AddService(typeof(IPreRenderService), preRenderManager);
+			var manager = this.CreateManager(game);
+			var drawableMock = new Mock<IAmDrawable>();
+			_ = drawableMock.As<IAmPreRenderable>();
+
+			manager.AddDrawable(drawableMock.Object);
+			manager.AddDrawable(drawableMock.Object);
+			manager.RemoveDrawable(drawableMock.Object);
+
+			Assert.Empty(preRenderManager.PreRenders);
+		}
+
+		[Fact]
 		public void Draw_ShouldCallDrawingServiceAndEachDrawable()
 		{
 			var game = this.CreateGame();

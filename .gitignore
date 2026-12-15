@@ -362,5 +362,5 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 
-# Local Claude review
-CLAUDE_REVIEW.md
+# Local Claude reviews
+CLAUDE_REVIEW*.md
