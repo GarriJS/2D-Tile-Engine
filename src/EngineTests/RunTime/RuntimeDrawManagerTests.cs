@@ -7,7 +7,8 @@ using Moq;
 
 namespace EngineTests.RunTime
 {
-	public class RuntimeDrawManagerTests : GameTestBase
+	[Collection(GameCollection.Name)]
+	public class RuntimeDrawManagerTests(GameFixture gameFixture) : GameTestBase(gameFixture)
 	{
 		private sealed class TestDrawable(string name, int drawLayer, List<string> drawn, Action? onDraw = null) : IAmDrawable
 		{
@@ -38,7 +39,7 @@ namespace EngineTests.RunTime
 		{
 			drawContext ??= new DrawContext(new Mock<IDrawingService>().Object, null!, null!);
 			preRenderService ??= new Mock<IPreRenderService>().Object;
-			var manager = new RuntimeDrawManager(this.CreateGame(), preRenderService, drawContext);
+			var manager = new RuntimeDrawManager(this.Game, preRenderService, drawContext);
 			manager.Initialize();
 
 			return manager;
@@ -124,7 +125,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void RemoveDrawable_RemovesThePrerender_WhenTheDrawableWasAddedTwice()
 		{
-			var preRenderManager = new PreRenderManager(this.CreateGame(), new DrawContext(new Mock<IDrawingService>().Object, null!, null!));
+			var preRenderManager = new PreRenderManager(this.Game, new DrawContext(new Mock<IDrawingService>().Object, null!, null!));
 			var manager = this.CreateManager(preRenderService: preRenderManager);
 			var drawableMock = new Mock<IAmDrawable>();
 			_ = drawableMock.As<IAmPreRenderable>();

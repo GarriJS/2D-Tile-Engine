@@ -5,7 +5,8 @@ using Moq;
 
 namespace EngineTests.RunTime
 {
-	public class RuntimeUpdateManagerTests : GameTestBase
+	[Collection(GameCollection.Name)]
+	public class RuntimeUpdateManagerTests(GameFixture gameFixture) : GameTestBase(gameFixture)
 	{
 		private sealed class TestUpdateable(string name, int updateOrder, List<string> updated, Action? onUpdate = null) : IAmUpdateable
 		{
@@ -32,10 +33,9 @@ namespace EngineTests.RunTime
 			}
 		}
 
-		private RuntimeUpdateManager CreateManager(Game? game = null)
+		private RuntimeUpdateManager CreateManager()
 		{
-			game ??= this.CreateGame();
-			var manager = new RuntimeUpdateManager(game);
+			var manager = new RuntimeUpdateManager(this.Game);
 			manager.Initialize();
 
 			return manager;
@@ -121,8 +121,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void Update_ShouldCallUpdateable()
 		{
-			var game = this.CreateGame();
-			var manager = this.CreateManager(game);
+			var manager = this.CreateManager();
 
 			var updateableMock = new Mock<IAmUpdateable>();
 			updateableMock.SetupGet(d => d.UpdateOrder).Returns(1);
@@ -136,9 +135,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void Update_ShouldInvokeEachUpdateableExactlyOncePerFrame()
 		{
-			var game = this.CreateGame();
-
-			var manager = this.CreateManager(game);
+			var manager = this.CreateManager();
 
 			var updateableMocks = new List<Mock<IAmUpdateable>>();
 
@@ -160,9 +157,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void Update_ShouldDeferNewOrderUntilNextFrame_WhenAddedMidFrame()
 		{
-			var game = this.CreateGame();
-
-			var manager = this.CreateManager(game);
+			var manager = this.CreateManager();
 
 			var newUpdateableMock = new Mock<IAmUpdateable>();
 			newUpdateableMock.SetupGet(d => d.UpdateOrder).Returns(2);
@@ -181,8 +176,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void Update_ShouldRespectOrderOrdering_WhenUpdating()
 		{
-			var game = this.CreateGame();
-			var manager = this.CreateManager(game);
+			var manager = this.CreateManager();
 
 			var callOrder = new List<int>();
 

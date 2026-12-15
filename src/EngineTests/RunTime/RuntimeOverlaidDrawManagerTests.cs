@@ -7,7 +7,8 @@ using Moq;
 
 namespace EngineTests.RunTime
 {
-	public class RuntimeOverlaidDrawManagerTests : GameTestBase
+	[Collection(GameCollection.Name)]
+	public class RuntimeOverlaidDrawManagerTests(GameFixture gameFixture) : GameTestBase(gameFixture)
 	{
 		private sealed class TestDrawable(string name, int drawLayer, List<string> drawn, Action? onDraw = null) : IAmDrawable
 		{
@@ -38,7 +39,7 @@ namespace EngineTests.RunTime
 		{
 			drawContext ??= new DrawContext(new Mock<IDrawingService>().Object, null!, null!);
 			preRenderService ??= new Mock<IPreRenderService>().Object;
-			var manager = new RuntimeOverlaidDrawManager(this.CreateGame(), preRenderService, drawContext);
+			var manager = new RuntimeOverlaidDrawManager(this.Game, preRenderService, drawContext);
 			manager.Initialize();
 
 			return manager;

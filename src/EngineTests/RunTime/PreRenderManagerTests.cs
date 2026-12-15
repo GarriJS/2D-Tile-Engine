@@ -6,12 +6,13 @@ using Moq;
 
 namespace EngineTests.RunTime
 {
-	public class PreRenderManagerTests : GameTestBase
+	[Collection(GameCollection.Name)]
+	public class PreRenderManagerTests(GameFixture gameFixture) : GameTestBase(gameFixture)
 	{
 		private PreRenderManager CreateManager()
 		{
 			var drawContext = new DrawContext(new Mock<IDrawingService>().Object, null!, null!);
-			var manager = new PreRenderManager(this.CreateGame(), drawContext);
+			var manager = new PreRenderManager(this.Game, drawContext);
 
 			return manager;
 		}

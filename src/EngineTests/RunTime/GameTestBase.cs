@@ -3,26 +3,12 @@
 namespace EngineTests.RunTime
 {
 	/// <summary>
-	/// Disposes the games a test creates, so their native resources are not left to the finalizer.
+	/// Gives tests the game shared through <see cref="GameFixture"/>. Derived classes must be in the
+	/// <see cref="GameCollection"/> collection, so xunit can pass the fixture in.
 	/// </summary>
-	public abstract class GameTestBase : IDisposable
+	/// <param name="gameFixture">The fixture holding the shared game.</param>
+	public abstract class GameTestBase(GameFixture gameFixture)
 	{
-		private readonly List<Game> _games = [];
-
-		protected Game CreateGame()
-		{
-			var game = new Game();
-			this._games.Add(game);
-
-			return game;
-		}
-
-		public void Dispose()
-		{
-			foreach (var game in this._games)
-				game.Dispose();
-
-			GC.SuppressFinalize(this);
-		}
+		protected Game Game { get; } = gameFixture.Game;
 	}
 }
