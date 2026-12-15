@@ -1,6 +1,7 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.Textures.Services.Contracts;
 using Engine.DiskModels.Drawing;
+using Engine.DiskModels.Drawing.Abstract;
 using Engine.DiskModels.Physics;
 using Engine.Graphics.Enum;
 using Engine.Graphics.Models;
@@ -144,6 +145,113 @@ namespace EngineTests.Graphics
 
 			Assert.Contains("Composite image does not have valid texture regions", exception.Message);
 			Assert.Empty(holders);
+		}
+
+		private sealed class UnknownImageModel : ImageBaseModel
+		{
+			public override SubArea GetDimensions() => new() { Width = 0, Height = 0 };
+
+			public override void SetDrawDimensions(SubAreaModel dimensions) { }
+		}
+
+		private static TextureRegionModel CreateRegion(int width, int height)
+		{
+			var result = new TextureRegionModel
+			{
+				TextureRegionType = TextureRegionType.Fill,
+				TextureBox = new Rectangle(0, 0, width, height),
+			};
+
+			return result;
+		}
+
+		public static TheoryData<string> MismatchedCompositeRegionCases()
+		{
+			var result = new TheoryData<string>
+			{
+				"column counts",
+				"row widths",
+				"column heights",
+			};
+
+			return result;
+		}
+
+		private static TextureRegionModel[][] CreateMismatchedCompositeRegions(string mismatchedCase)
+		{
+			TextureRegionModel[][] result = mismatchedCase switch
+			{
+				"column counts" => [[CreateRegion(10, 10)], [CreateRegion(10, 10), CreateRegion(10, 10)]],
+				"row widths" => [[CreateRegion(10, 10), CreateRegion(10, 10)], [CreateRegion(10, 10), CreateRegion(20, 10)]],
+				"column heights" => [[CreateRegion(10, 10), CreateRegion(10, 10)], [CreateRegion(10, 10), CreateRegion(10, 20)]],
+				_ => throw new ArgumentOutOfRangeException(nameof(mismatchedCase)),
+			};
+
+			return result;
+		}
+
+		[Theory]
+		[MemberData(nameof(MismatchedCompositeRegionCases))]
+		public void GetImageFromModel_ThrowsBeforeCheckingOutTheTexture_WhenCompositeRegionsDoNotLineUp(string mismatchedCase)
+		{
+			var holders = new List<object>();
+			var imageService = CreateImageService(CreateTextureService(CreateTexture(), holders));
+			var model = new CompositeImageModel
+			{
+				TextureName = "hero",
+				TextureRegions = CreateMismatchedCompositeRegions(mismatchedCase),
+			};
+
+			var exception = Assert.Throws<ArgumentException>(() => imageService.GetImageFromModel<CompositeImage>(model));
+
+			Assert.Contains("Composite image does not have valid texture regions", exception.Message);
+			Assert.Empty(holders);
+		}
+
+		[Fact]
+		public void GetImageFromModel_ThrowsBeforeCheckingOutTheTexture_WhenASimpleImageHasNoTextureRegion()
+		{
+			var holders = new List<object>();
+			var imageService = CreateImageService(CreateTextureService(CreateTexture(), holders));
+			var model = new SimpleImageModel
+			{
+				TextureName = "hero",
+				TextureRegion = null!,
+			};
+
+			var exception = Assert.Throws<ArgumentException>(() => imageService.GetImageFromModel<SimpleImage>(model));
+
+			Assert.Contains("texture region", exception.Message);
+			Assert.Empty(holders);
+		}
+
+		[Fact]
+		public void GetImageFromModel_ThrowsNamingTheModelType_ForAnImageModelItCannotBuild()
+		{
+			var holders = new List<object>();
+			var imageService = CreateImageService(CreateTextureService(CreateTexture(), holders));
+			var model = new UnknownImageModel { TextureName = "hero" };
+
+			var exception = Assert.Throws<ArgumentException>(() => imageService.GetImageFromModel(model));
+
+			Assert.Contains(nameof(UnknownImageModel), exception.Message);
+			Assert.Empty(holders);
+		}
+
+		[Fact]
+		public void GetImageFromModel_BuildsTheTextureRegions_OfASimpleImage()
+		{
+			var imageService = CreateImageService(CreateTextureService(CreateTexture(), []));
+			var model = new SimpleImageModel
+			{
+				TextureName = "hero",
+				TextureRegion = CreateRegion(16, 24),
+			};
+
+			var result = imageService.GetImageFromModel<SimpleImage>(model);
+
+			Assert.Equal(new Rectangle(0, 0, 16, 24), result.TextureRegion.TextureBox);
+			Assert.Equal((16f, 24f), (result.Dimensions.Width, result.Dimensions.Height));
 		}
 
 		[Fact]

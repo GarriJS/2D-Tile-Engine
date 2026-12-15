@@ -38,81 +38,119 @@ namespace Engine.Graphics.Services
 		/// <typeparam name="T">The type of image.</typeparam>
 		/// <param name="model">The model.</param>
 		/// <returns>The image.</returns>
-		/// <exception cref="ArgumentException">Thrown when a composite image model does not have valid texture regions.</exception>
+		/// <exception cref="ArgumentException">
+		/// Thrown when the model is not a kind of image the service can build, a simple image has no texture region, or a
+		/// composite image does not have valid texture regions.
+		/// </exception>
 		public T GetImageFromModel<T>(ImageBaseModel model) where T : IAmAImage
 		{
 			ArgumentNullException.ThrowIfNull(model);
 
-			// Checked before anything is built, so an invalid model never checks out its texture.
-			if (model is CompositeImageModel compositeModel)
-				ValidateCompositeImageModel(compositeModel);
+			IAmAImage image;
 
-			//TODO switch around so we can set the actual texture region value here
-			IAmAImage image = model switch
+			if (model is SimpleImageModel simpleImageModel)
+				image = this.CreateSimpleImage(simpleImageModel);
+			else if (model is CompositeImageModel compositeImageModel)
+				image = this.CreateCompositeImage(compositeImageModel);
+			else
 			{
-				CompositeImageModel => new CompositeImage
-				{
-					TextureName = model.TextureName,
-					Texture = null,
-					TextureRegions = []
-				},
-				_ => new SimpleImage
-				{
-					TextureName = model.TextureName,
-					Texture = null,
-					TextureRegion = null
-				}
+				var modelTypeName = model.GetType().Name;
+
+				throw new ArgumentException($"No image can be built from a {modelTypeName}.", nameof(model));
+			}
+
+			var result = (T)image;
+
+			return result;
+		}
+
+		/// <summary>
+		/// Creates a simple image with its texture region, then checks its texture out.
+		/// </summary>
+		/// <param name="model">The simple image model.</param>
+		/// <returns>The simple image.</returns>
+		/// <exception cref="ArgumentException">Thrown when the model has no texture region.</exception>
+		private SimpleImage CreateSimpleImage(SimpleImageModel model)
+		{
+			if (model.TextureRegion is null)
+				throw new ArgumentException("Simple image does not have a texture region.", nameof(model));
+
+			var textureRegion = this._graphicService.GetTextureRegionFromModel(model.TextureRegion);
+			var image = new SimpleImage
+			{
+				TextureName = model.TextureName,
+				Texture = null,
+				TextureRegion = textureRegion,
 			};
 
-			// The image is what uses the texture, so it is the holder that keeps the texture loaded.
-			var texture = this.GetTexture(model.TextureName, image);
+			// The image is the holder that keeps its texture loaded, so the texture can only be checked out once it exists.
+			image.Texture = this.GetTexture(model.TextureName, image);
 
-			if (image is SimpleImage simpleImage)
+			return image;
+		}
+
+		/// <summary>
+		/// Creates a composite image with its texture regions, checks they line up, then checks its texture out.
+		/// </summary>
+		/// <param name="model">The composite image model.</param>
+		/// <returns>The composite image.</returns>
+		/// <exception cref="ArgumentException">Thrown when the texture regions are missing or do not line up.</exception>
+		private CompositeImage CreateCompositeImage(CompositeImageModel model)
+		{
+			ValidateCompositeImageModel(model);
+
+			var textureRegions = new TextureRegion[model.TextureRegions.Length][];
+
+			for (var row = 0; row < model.TextureRegions.Length; row++)
 			{
-				simpleImage.Texture = texture;
-				var simpleImageModel = model as SimpleImageModel;
-				simpleImage.TextureRegion = this._graphicService.GetTextureRegionFromModel(simpleImageModel.TextureRegion);
+				textureRegions[row] = new TextureRegion[model.TextureRegions[row].Length];
+
+				for (var column = 0; column < model.TextureRegions[row].Length; column++)
+					textureRegions[row][column] = this._graphicService.GetTextureRegionFromModel(model.TextureRegions[row][column]);
 			}
 
-			if (image is CompositeImage compositeImage)
+			ValidateCompositeImageLayout(textureRegions);
+
+			var image = new CompositeImage
 			{
-				compositeImage.Texture = texture;
-				var compositeImageModel = model as CompositeImageModel;
-				compositeImage.TextureRegions = new TextureRegion[compositeImageModel.TextureRegions.Length][];
+				TextureName = model.TextureName,
+				Texture = null,
+				TextureRegions = textureRegions,
+			};
 
-				for (var i = 0; i < compositeImageModel.TextureRegions.Length; i++)
-				{
-					compositeImage.TextureRegions[i] = new TextureRegion[compositeImageModel.TextureRegions[i].Length];
+			// The image is the holder that keeps its texture loaded, so the texture can only be checked out once it exists.
+			image.Texture = this.GetTexture(model.TextureName, image);
 
-					for (var j = 0; j < compositeImageModel.TextureRegions[i].Length; j++)
-						compositeImage.TextureRegions[i][j] = this._graphicService.GetTextureRegionFromModel(compositeImageModel.TextureRegions[i][j]);
-				}
+			return image;
+		}
 
-				if (true == compositeImage.TextureRegions.Any(e => e.Length != compositeImage.TextureRegions[0].Length))
-					throw new ArgumentException("Composite image does not have valid texture regions. Every row must have the same number of columns.");
+		/// <summary>
+		/// Checks that the texture regions form a grid: every row has the same number of columns, every row is the same
+		/// width, and every column is the same height.
+		/// </summary>
+		/// <param name="textureRegions">The texture regions, by row and then column.</param>
+		/// <exception cref="ArgumentException">Thrown when the texture regions do not form a grid.</exception>
+		private static void ValidateCompositeImageLayout(TextureRegion[][] textureRegions)
+		{
+			var columnCount = textureRegions[0].Length;
 
-				var firstRowTotalWidth = compositeImage.TextureRegions[0].Sum(e => e.DisplayArea.Width);
+			if (true == textureRegions.Any(e => e.Length != columnCount))
+				throw new ArgumentException("Composite image does not have valid texture regions. Every row must have the same number of columns.", nameof(textureRegions));
 
-				foreach (var textureRegionRow in compositeImage.TextureRegions)
-				{
-					var rowWidth = textureRegionRow.Sum(e => e.DisplayArea.Width);
+			var firstRowWidth = textureRegions[0].Sum(e => e.DisplayArea.Width);
 
-					if (firstRowTotalWidth != rowWidth)
-						throw new ArgumentException("Composite image does not have valid texture regions. Row widths are not equal.");
-				}
+			if (true == textureRegions.Any(e => firstRowWidth != e.Sum(r => r.DisplayArea.Width)))
+				throw new ArgumentException("Composite image does not have valid texture regions. Row widths are not equal.", nameof(textureRegions));
 
-				var firstColumnTotalHeight = compositeImage.TextureRegions.Sum(e => e[0].DisplayArea.Height);
+			var firstColumnHeight = textureRegions.Sum(e => e[0].DisplayArea.Height);
 
-				for (var col = 0; col < compositeImage.TextureRegions[0].Length; col++)
-				{
-					var columnHeight = compositeImage.TextureRegions.Sum(row => row[col].DisplayArea.Height);
+			for (var column = 1; column < columnCount; column++)
+			{
+				var columnHeight = textureRegions.Sum(e => e[column].DisplayArea.Height);
 
-					if (firstColumnTotalHeight != columnHeight)
-						throw new ArgumentException("Composite image does not have valid texture regions. Column heights are not equal.");
-				}
+				if (firstColumnHeight != columnHeight)
+					throw new ArgumentException("Composite image does not have valid texture regions. Column heights are not equal.", nameof(textureRegions));
 			}
-
-			return (T)image;
 		}
 
 		/// <summary>

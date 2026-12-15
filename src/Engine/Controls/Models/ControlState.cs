@@ -2,7 +2,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Engine.Controls.Models
 {
@@ -70,7 +69,7 @@ namespace Engine.Controls.Models
 		/// <returns>A value indicating whether the key is active.</returns>
 		public bool KeyIsActive(Keys key)
 		{
-			var result = true == this.PressedKeys?.Any(e => e.Subject == key);
+			var result = this.KeyIsActiveForGiveTime(key, 0);
 
 			return result;
 		}
@@ -83,10 +82,15 @@ namespace Engine.Controls.Models
 		/// <returns>A value indicating whether the key has been active for the given amount of time.</returns>
 		public bool KeyIsActiveForGiveTime(Keys key, double time)
 		{
-			var result = true == this.PressedKeys?.Any(e => (e.Subject == key) &&
-															(e.ElapsedTime >= time));
+			if (this.PressedKeys is null)
+				return false;
 
-			return result;
+			foreach (var pressedKey in this.PressedKeys)
+				if ((pressedKey.Subject == key) &&
+					(pressedKey.ElapsedTime >= time))
+					return true;
+
+			return false;
 		}
 
 		/// <summary>
@@ -96,9 +100,14 @@ namespace Engine.Controls.Models
 		/// <returns>A value indicating whether the action name is fresh.</returns>
 		public bool ActionNameIsFresh(string actionName)
 		{
-			var result = true == this.FreshActionControls?.Any(e => e.ActionName == actionName);
+			if (this.FreshActionControls is null)
+				return false;
 
-			return result;
+			foreach (var freshActionControl in this.FreshActionControls)
+				if (freshActionControl.ActionName == actionName)
+					return true;
+
+			return false;
 		}
 
 		/// <summary>
@@ -108,7 +117,7 @@ namespace Engine.Controls.Models
 		/// <returns>A value indicating whether the action name is active.</returns>
 		public bool ActionNameIsActive(string actionName)
 		{
-			var result = true == this.ActiveActionControls?.Any(e => e.Subject.ActionName == actionName);
+			var result = this.ActionNameIsActiveForGiveTime(actionName, 0);
 
 			return result;
 		}
@@ -121,10 +130,15 @@ namespace Engine.Controls.Models
 		/// <returns>A value indicating whether the action name has been active for the given amount of time.</returns>
 		public bool ActionNameIsActiveForGiveTime(string actionName, double time)
 		{
-			var result = true == this.ActiveActionControls?.Any(e => (e.Subject.ActionName == actionName) &&
-																	 (e.ElapsedTime >= time));
+			if (this.ActiveActionControls is null)
+				return false;
 
-			return result;
+			foreach (var activeActionControl in this.ActiveActionControls)
+				if ((activeActionControl.Subject.ActionName == actionName) &&
+					(activeActionControl.ElapsedTime >= time))
+					return true;
+
+			return false;
 		}
 	}
 }

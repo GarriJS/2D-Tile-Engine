@@ -7,7 +7,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Engine.Controls.Managers
 {
@@ -19,6 +18,11 @@ namespace Engine.Controls.Managers
 	public sealed class ControlManager(Game game, IActionControlService actionControlService) : GameComponent(game), IControlService
 	{
 		private readonly IActionControlService _actionControlService = actionControlService;
+
+		/// <summary>
+		/// The keys held this frame. It is kept between frames and only grows, so reading the keyboard allocates nothing.
+		/// </summary>
+		private Keys[] _pressedKeysBuffer = [];
 
 		/// <summary>
 		/// Gets or sets the action control configurations.
@@ -89,60 +93,105 @@ namespace Engine.Controls.Managers
 		/// <returns>The control state.</returns>
 		private ControlState GetCurrentControlState(GameTime gameTime)
 		{
-			//TODO reduce LINQ usage
-			var activeKeys = Keyboard.GetState()
-									 .GetPressedKeys()
-									 .ToList();
-			var mouseState = Mouse.GetState();
-			var pressedMouseButtons = GetPressedMouseButtons(mouseState);
-			var mouseVerticalScrollDelta = GetMouseVerticalScrollDelta(mouseState, this.PriorControlState.MouseState);
-			var activeActionControls = new List<ElapsedTimeExtender<ActionControlConfiguration>>();
-			var pressedKeys = new List<ElapsedTimeExtender<Keys>>();
+			var keyboardState = Keyboard.GetState();
+			var pressedKeyCount = keyboardState.GetPressedKeyCount();
 
-			foreach (var priorActiveActionControl in this.PriorControlState.ActiveActionControls)
+			if (this._pressedKeysBuffer.Length < pressedKeyCount)
+				this._pressedKeysBuffer = new Keys[pressedKeyCount];
+
+			keyboardState.GetPressedKeys(this._pressedKeysBuffer);
+
+			var activeKeys = new ReadOnlySpan<Keys>(this._pressedKeysBuffer, 0, pressedKeyCount);
+			var mouseState = Mouse.GetState();
+			var result = CreateControlState(this.PriorControlState, activeKeys, mouseState, this.ActionControlConfigurations, gameTime.ElapsedGameTime.TotalMilliseconds);
+
+			return result;
+		}
+
+		/// <summary>
+		/// Creates the control state for this frame from the keys and mouse buttons held now and the state of the frame before.
+		/// </summary>
+		/// <remarks>
+		/// Allocates only the new state and its lists, which are kept as the prior state of the next frame and so cannot be reused.
+		/// </remarks>
+		/// <param name="priorControlState">The control state of the frame before.</param>
+		/// <param name="activeKeys">The keys held now.</param>
+		/// <param name="mouseState">The mouse state now.</param>
+		/// <param name="actionControlConfigurations">The action controls that can be triggered.</param>
+		/// <param name="elapsedMilliseconds">The time since the frame before, in milliseconds.</param>
+		/// <returns>The control state.</returns>
+		internal static ControlState CreateControlState(ControlState priorControlState, ReadOnlySpan<Keys> activeKeys, MouseState mouseState, List<ActionControlConfiguration> actionControlConfigurations, double elapsedMilliseconds)
+		{
+			var mouseVerticalScrollDelta = GetMouseVerticalScrollDelta(mouseState, priorControlState.MouseState);
+			var activeActionControls = new List<ElapsedTimeExtender<ActionControlConfiguration>>(priorControlState.ActiveActionControls.Count);
+			var freshActionControls = new List<ActionControlConfiguration>();
+			var pressedKeys = new List<ElapsedTimeExtender<Keys>>(activeKeys.Length);
+			var freshPressedKeys = new List<Keys>();
+
+			// Actions still triggered keep their time and come first.
+			foreach (var priorActiveActionControl in priorControlState.ActiveActionControls)
 			{
-				if ((false == activeKeys.Any(k => true == priorActiveActionControl.Subject.ControlKeys?.Contains(k))) &&
-					(false == pressedMouseButtons.Any(m => true == priorActiveActionControl.Subject.ControlMouseButtons?.Contains(m))))
+				if (false == IsTriggered(priorActiveActionControl.Subject, activeKeys, mouseState))
 					continue;
 
-				var activeActionControl = new ElapsedTimeExtender<ActionControlConfiguration>()
+				var activeActionControl = new ElapsedTimeExtender<ActionControlConfiguration>
 				{
-					ElapsedTime = priorActiveActionControl.ElapsedTime + gameTime.ElapsedGameTime.TotalMilliseconds,
+					ElapsedTime = priorActiveActionControl.ElapsedTime + elapsedMilliseconds,
 					Subject = priorActiveActionControl.Subject
 				};
 				activeActionControls.Add(activeActionControl);
 			}
 
-			var freshActionControls = this.ActionControlConfigurations.Where(e => (false == activeActionControls.Any(a => a.Subject == e)) &&
-																				  ((true == activeKeys.Any(k => true == e.ControlKeys?.Contains(k))) ||
-																				   (true == pressedMouseButtons.Any(m => true == e.ControlMouseButtons?.Contains(m)))))
-																	  .ToList();
-			activeActionControls.AddRange(freshActionControls.Select(e => new ElapsedTimeExtender<ActionControlConfiguration>
+			foreach (var actionControlConfiguration in actionControlConfigurations)
 			{
-				ElapsedTime = 0,
-				Subject = e,
-			}));
-
-			foreach (var priorPressedKey in this.PriorControlState.PressedKeys)
-			{
-				if (false == activeKeys.Contains(priorPressedKey.Subject))
+				if ((true == IsActive(activeActionControls, actionControlConfiguration)) ||
+					(false == IsTriggered(actionControlConfiguration, activeKeys, mouseState)))
 					continue;
 
-				var activeActionControl = new ElapsedTimeExtender<Keys>()
-				{
-					ElapsedTime = priorPressedKey.ElapsedTime + gameTime.ElapsedGameTime.TotalMilliseconds,
-					Subject = priorPressedKey.Subject
-				};
-				pressedKeys.Add(activeActionControl);
+				freshActionControls.Add(actionControlConfiguration);
 			}
 
-			var freshPressedKeys = activeKeys.Where(e => false == pressedKeys.Any(k => k.Subject == e))
-											 .ToList();
-			pressedKeys.AddRange(freshPressedKeys.Select(e => new ElapsedTimeExtender<Keys>
+			foreach (var freshActionControl in freshActionControls)
 			{
-				ElapsedTime = 0,
-				Subject = e
-			}));
+				var activeActionControl = new ElapsedTimeExtender<ActionControlConfiguration>
+				{
+					ElapsedTime = 0,
+					Subject = freshActionControl,
+				};
+				activeActionControls.Add(activeActionControl);
+			}
+
+			// Keys still held keep their time and come first.
+			foreach (var priorPressedKey in priorControlState.PressedKeys)
+			{
+				if (false == Contains(activeKeys, priorPressedKey.Subject))
+					continue;
+
+				var pressedKey = new ElapsedTimeExtender<Keys>
+				{
+					ElapsedTime = priorPressedKey.ElapsedTime + elapsedMilliseconds,
+					Subject = priorPressedKey.Subject
+				};
+				pressedKeys.Add(pressedKey);
+			}
+
+			foreach (var activeKey in activeKeys)
+			{
+				if (true == IsHeld(pressedKeys, activeKey))
+					continue;
+
+				freshPressedKeys.Add(activeKey);
+			}
+
+			foreach (var freshPressedKey in freshPressedKeys)
+			{
+				var pressedKey = new ElapsedTimeExtender<Keys>
+				{
+					ElapsedTime = 0,
+					Subject = freshPressedKey
+				};
+				pressedKeys.Add(pressedKey);
+			}
 
 			var result = new ControlState
 			{
@@ -159,30 +208,92 @@ namespace Engine.Controls.Managers
 		}
 
 		/// <summary>
-		/// Gets the pressed mouse buttons.
+		/// Determines if any of the action control's keys or mouse buttons is held.
+		/// </summary>
+		/// <param name="actionControlConfiguration">The action control.</param>
+		/// <param name="activeKeys">The keys held now.</param>
+		/// <param name="mouseState">The mouse state now.</param>
+		/// <returns>A value indicating whether the action control is triggered.</returns>
+		private static bool IsTriggered(ActionControlConfiguration actionControlConfiguration, ReadOnlySpan<Keys> activeKeys, MouseState mouseState)
+		{
+			if (actionControlConfiguration.ControlKeys is not null)
+				foreach (var controlKey in actionControlConfiguration.ControlKeys)
+					if (true == Contains(activeKeys, controlKey))
+						return true;
+
+			if (actionControlConfiguration.ControlMouseButtons is not null)
+				foreach (var controlMouseButton in actionControlConfiguration.ControlMouseButtons)
+					if (true == IsPressed(mouseState, controlMouseButton))
+						return true;
+
+			return false;
+		}
+
+		/// <summary>
+		/// Determines if the action control is already in the list.
+		/// </summary>
+		/// <param name="activeActionControls">The active action controls.</param>
+		/// <param name="actionControlConfiguration">The action control.</param>
+		/// <returns>A value indicating whether the action control is in the list.</returns>
+		private static bool IsActive(List<ElapsedTimeExtender<ActionControlConfiguration>> activeActionControls, ActionControlConfiguration actionControlConfiguration)
+		{
+			foreach (var activeActionControl in activeActionControls)
+				if (activeActionControl.Subject == actionControlConfiguration)
+					return true;
+
+			return false;
+		}
+
+		/// <summary>
+		/// Determines if the key is already in the list of held keys.
+		/// </summary>
+		/// <param name="pressedKeys">The held keys.</param>
+		/// <param name="key">The key.</param>
+		/// <returns>A value indicating whether the key is in the list.</returns>
+		private static bool IsHeld(List<ElapsedTimeExtender<Keys>> pressedKeys, Keys key)
+		{
+			foreach (var pressedKey in pressedKeys)
+				if (pressedKey.Subject == key)
+					return true;
+
+			return false;
+		}
+
+		/// <summary>
+		/// Determines if the key is among the keys.
+		/// </summary>
+		/// <param name="keys">The keys.</param>
+		/// <param name="key">The key.</param>
+		/// <returns>A value indicating whether the key is among the keys.</returns>
+		private static bool Contains(ReadOnlySpan<Keys> keys, Keys key)
+		{
+			foreach (var candidate in keys)
+				if (candidate == key)
+					return true;
+
+			return false;
+		}
+
+		/// <summary>
+		/// Determines if the mouse button is pressed.
 		/// </summary>
 		/// <param name="mouseState">The mouse state.</param>
-		/// <returns>The mouse buttons.</returns>
-		private static MouseButtonTypes[] GetPressedMouseButtons(MouseState mouseState)
+		/// <param name="mouseButton">The mouse button.</param>
+		/// <returns>A value indicating whether the mouse button is pressed.</returns>
+		private static bool IsPressed(MouseState mouseState, MouseButtonTypes mouseButton)
 		{
-			var activeMouseButtons = new List<MouseButtonTypes>(5);
+			var buttonState = mouseButton switch
+			{
+				MouseButtonTypes.LeftButton => mouseState.LeftButton,
+				MouseButtonTypes.RightButton => mouseState.RightButton,
+				MouseButtonTypes.MiddleButton => mouseState.MiddleButton,
+				MouseButtonTypes.XButton1 => mouseState.XButton1,
+				MouseButtonTypes.XButton2 => mouseState.XButton2,
+				_ => ButtonState.Released,
+			};
+			var result = ButtonState.Pressed == buttonState;
 
-			if (ButtonState.Pressed == mouseState.LeftButton)
-				activeMouseButtons.Add(MouseButtonTypes.LeftButton);
-
-			if (ButtonState.Pressed == mouseState.RightButton)
-				activeMouseButtons.Add(MouseButtonTypes.RightButton);
-
-			if (ButtonState.Pressed == mouseState.MiddleButton)
-				activeMouseButtons.Add(MouseButtonTypes.MiddleButton);
-
-			if (ButtonState.Pressed == mouseState.XButton1)
-				activeMouseButtons.Add(MouseButtonTypes.XButton1);
-
-			if (ButtonState.Pressed == mouseState.XButton2)
-				activeMouseButtons.Add(MouseButtonTypes.XButton2);
-
-			return [.. activeMouseButtons];
+			return result;
 		}
 
 		/// <summary>
