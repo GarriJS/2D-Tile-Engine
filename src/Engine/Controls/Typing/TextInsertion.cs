@@ -15,7 +15,8 @@ namespace Engine.Controls.Typing
 		/// </summary>
 		/// <remarks>
 		/// With a line limit, a new line is only added while there are fewer lines than the limit, or when a line after the
-		/// cursor's line is empty. That empty line is kept, so in that case the text ends up one line over the limit.
+		/// cursor's line is empty. In that case the lines in between shift down and the first empty line is used up, so the
+		/// text stays within the limit.
 		/// </remarks>
 		/// <param name="textLines">The text lines.</param>
 		/// <param name="textEditState">The text edit state.</param>
@@ -55,6 +56,10 @@ namespace Engine.Controls.Typing
 				textLines.Insert(textCursorPosition.Line + 1, newTextLine);
 				textCursorPosition.Line++;
 				textCursorPosition.Index = 0;
+
+				// The new line is only allowed over the limit because a later empty line can take its place.
+				if (textLines.Count > textEditState.MaxLinesCount)
+					RemoveFirstEmptyLineAfter(textLines, textCursorPosition.Line);
 			}
 
 			var textHighlightingState = textEditState.TextHighlightingState with
@@ -205,22 +210,30 @@ namespace Engine.Controls.Typing
 		}
 
 		/// <summary>
-		/// Inserts the text at the start of the line, adding the line if needed, and pushes what no longer fits onto the next.
+		/// Inserts the text pushed off the line before at the start of the line, and pushes what no longer fits onto the next.
 		/// </summary>
+		/// <remarks>
+		/// Pushed text stays in its paragraph. When the line it is pushed off ends with a manual break, or is the last line, a new
+		/// line is added for it. The new line takes over the manual break, and the line before becomes soft-broken.
+		/// </remarks>
 		/// <param name="textLines">The text lines.</param>
 		/// <param name="maxLineCharacterCount">The most characters a line can hold.</param>
 		/// <param name="lineNumber">The line to insert at.</param>
 		/// <param name="newText">The text to insert.</param>
 		private static void AddTextToLineStart(List<TextLine> textLines, int maxLineCharacterCount, int lineNumber, string newText)
 		{
-			if (textLines.Count - 1 < lineNumber)
+			var lineBefore = textLines[lineNumber - 1];
+
+			if ((true == lineBefore.IsManualBreak) ||
+				(textLines.Count - 1 < lineNumber))
 			{
 				var emptyTextLine = new TextLine
 				{
-					IsManualBreak = false,
+					IsManualBreak = lineBefore.IsManualBreak,
 					Text = string.Empty
 				};
-				textLines.Add(emptyTextLine);
+				textLines.Insert(lineNumber, emptyTextLine);
+				lineBefore.IsManualBreak = false;
 			}
 
 			var line = textLines[lineNumber];
@@ -257,6 +270,24 @@ namespace Engine.Controls.Typing
 					return true;
 
 			return false;
+		}
+
+		/// <summary>
+		/// Removes the first empty line after the given one, if there is one.
+		/// </summary>
+		/// <param name="textLines">The text lines.</param>
+		/// <param name="lineNumber">The line to look after.</param>
+		private static void RemoveFirstEmptyLineAfter(List<TextLine> textLines, int lineNumber)
+		{
+			for (var i = lineNumber + 1; i < textLines.Count; i++)
+			{
+				if (false == string.IsNullOrEmpty(textLines[i].Text))
+					continue;
+
+				textLines.RemoveAt(i);
+
+				return;
+			}
 		}
 
 		/// <summary>

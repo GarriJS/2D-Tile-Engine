@@ -579,35 +579,86 @@ namespace EngineTests.Controls.Typing
 			Assert.Equal((0, 2), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
 		}
 
-		/// <summary>
-		/// Pins how backspace behaves today when joining the lines would overflow the limit: it also deletes the last character
-		/// of the previous line, then wraps what is left. Whether it should is an open question.
-		/// </summary>
 		[Fact]
-		public void ModifyTextLines_AlsoDeletesTheLastCharacterOfTheLineAbove_OnBackspace_WhenJoiningWouldOverflow()
+		public void ModifyTextLines_RemovesTheManualBreakOnly_OnBackspace_WrappingWhatNoLongerFits()
 		{
 			var editor = CreateEditor("abc", "de");
 			var (fresh, pressed) = Tap(Keys.Back);
 
 			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(1, 0), fresh, pressed);
 
+			// The two paragraphs are now one, wrapped over two lines.
+			Assert.Equal(["abc", "de"], GetTexts(editor));
+			Assert.Equal([false, true], editor.TextLines.Select(e => e.IsManualBreak));
+			Assert.Equal((0, 3), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		[Fact]
+		public void ModifyTextLines_DeletesTheLastCharacterOfASoftWrappedLineAbove_OnBackspace()
+		{
+			var editor = new TextEditor
+			{
+				TextLines =
+				[
+					new TextLine { IsManualBreak = false, Text = "abc" },
+					new TextLine { IsManualBreak = true, Text = "de" },
+				],
+			};
+			var (fresh, pressed) = Tap(Keys.Back);
+
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(1, 0), fresh, pressed);
+
 			Assert.Equal(["abd", "e"], GetTexts(editor));
+			Assert.Equal([false, true], editor.TextLines.Select(e => e.IsManualBreak));
 			Assert.Equal((0, 2), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
 		}
 
-		/// <summary>
-		/// Pins how enter behaves today at the line limit when a later line is empty: it still splits the line, but keeps the
-		/// empty line, so the text ends up one line over the limit. Whether it should remove the empty line is an open question.
-		/// </summary>
 		[Fact]
-		public void ModifyTextLines_SplitsTheLineOnEnter_AtTheLineLimit_WhenALaterLineIsEmpty()
+		public void ModifyTextLines_KeepsOverflowInItsParagraph_WhenTypingInAFullLineEndedByEnter()
+		{
+			var editor = CreateEditor("abc", "xy");
+			var (fresh, pressed) = Tap(Keys.D);
+
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(0, 1), fresh, pressed);
+
+			Assert.Equal(["adb", "c", "xy"], GetTexts(editor));
+			Assert.Equal([false, true, true], editor.TextLines.Select(e => e.IsManualBreak));
+			Assert.Equal((0, 2), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		[Fact]
+		public void ModifyTextLines_SplitsTheLineOnEnter_AtTheLineLimit_UsingUpALaterEmptyLine()
 		{
 			var editor = CreateEditor("ab", "");
 			var (fresh, pressed) = Tap(Keys.Enter);
 
 			var result = editor.ModifyTextLines(CreateConstraints(maxLinesCount: 2), At(0, 1), fresh, pressed);
 
-			Assert.Equal(["a", "b", ""], GetTexts(editor));
+			Assert.Equal(["a", "b"], GetTexts(editor));
+			Assert.Equal((1, 0), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		[Fact]
+		public void ModifyTextLines_ShiftsLinesDownOnEnter_OnlyAsFarAsTheFirstEmptyLine()
+		{
+			var editor = CreateEditor("ab", "", "cd", "");
+			var (fresh, pressed) = Tap(Keys.Enter);
+
+			var result = editor.ModifyTextLines(CreateConstraints(maxLinesCount: 4), At(0, 1), fresh, pressed);
+
+			Assert.Equal(["a", "b", "cd", ""], GetTexts(editor));
+			Assert.Equal((1, 0), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		[Fact]
+		public void ModifyTextLines_KeepsTheNewEmptyLine_OnEnterAtTheEndOfALine_AtTheLineLimit()
+		{
+			var editor = CreateEditor("ab", "", "cd");
+			var (fresh, pressed) = Tap(Keys.Enter);
+
+			var result = editor.ModifyTextLines(CreateConstraints(maxLinesCount: 3), At(0, 2), fresh, pressed);
+
+			Assert.Equal(["ab", "", "cd"], GetTexts(editor));
 			Assert.Equal((1, 0), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
 		}
 

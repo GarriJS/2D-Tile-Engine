@@ -80,8 +80,9 @@ namespace Engine.Controls.Typing
 		/// Deletes the character before the position, or joins its line onto the line above when it is at the start of a line.
 		/// </summary>
 		/// <remarks>
-		/// When joining would overflow the line limit, the last character of the line above is deleted too, and what does not
-		/// fit is wrapped onto the next line.
+		/// At the start of a line, what is deleted depends on how the line above ends. A manual break is removed, so the lines
+		/// join and what no longer fits wraps onto the next line. A soft break is not a character, so the last character of the
+		/// line above is deleted instead. Either way the joined line keeps the break of the line that was joined onto it.
 		/// </remarks>
 		/// <param name="textLines">The text lines.</param>
 		/// <param name="textEditState">The text edit state.</param>
@@ -100,13 +101,15 @@ namespace Engine.Controls.Typing
 			if (0 == position.Line)
 				return position;
 
-			var lineText = textLines[position.Line].Text;
+			var line = textLines[position.Line];
+			var lineText = line.Text;
 			var lineAbove = textLines[position.Line - 1];
 
-			if ((false == string.IsNullOrEmpty(lineText)) &&
-				(textEditState.MaxLineCharacterCount < lineText.Length + lineAbove.Text.Length))
+			if ((false == lineAbove.IsManualBreak) &&
+				(0 < lineAbove.Text.Length))
 				lineAbove.Text = lineAbove.Text[..^1];
 
+			lineAbove.IsManualBreak = line.IsManualBreak;
 			textLines.RemoveAt(position.Line);
 			position.Line--;
 			position.Index = lineAbove.Text.Length;
