@@ -20,7 +20,6 @@ namespace Engine.Debugging.Models
 		/// </summary>
 		private readonly RunTimeCollection<IAmDebugDrawable> _runTimeCollection = new()
 		{
-			CurrentKey = null,
 			KeyFunction = drawable => drawable.DrawLayer
 		};
 
@@ -62,8 +61,6 @@ namespace Engine.Debugging.Models
 		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
 			this._runTimeCollection.ForEachActive(drawable => drawable.DrawDebug(gameTime, drawContext));
-
-			this._runTimeCollection.ResolvePendingLists();
 		}
 	}
 }

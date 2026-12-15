@@ -20,9 +20,8 @@ namespace Engine.RunTime.Managers
 		/// <summary>
 		/// The run time collection.
 		/// </summary>
-		internal readonly RunTimeCollection<IAmDrawable> RunTimeCollection = new()
+		private readonly RunTimeCollection<IAmDrawable> _runTimeCollection = new()
 		{
-			CurrentKey = null,
 			KeyFunction = drawable => drawable.DrawLayer
 		};
 
@@ -42,7 +41,7 @@ namespace Engine.RunTime.Managers
 		/// <param name="drawable">The drawable.</param>
 		public void AddDrawable(IAmDrawable drawable)
 		{
-			this.RunTimeCollection.AddModel(drawable);
+			this._runTimeCollection.AddModel(drawable);
 
 			if (drawable is IAmPreRenderable subRender)
 				this._preRenderService.AddOverlaidPrerender(subRender);
@@ -54,7 +53,7 @@ namespace Engine.RunTime.Managers
 		/// <param name="drawable">The drawable.</param>
 		public void RemoveDrawable(IAmDrawable drawable)
 		{
-			this.RunTimeCollection.RemoveModel(drawable);
+			this._runTimeCollection.RemoveModel(drawable);
 
 			if (drawable is IAmPreRenderable subRender)
 				this._preRenderService.RemoveOverlaidPrerender(subRender);
@@ -80,11 +79,10 @@ namespace Engine.RunTime.Managers
 		{
 			this._drawContext.DrawingService.BeginDraw();
 
-			this.RunTimeCollection.ForEachActive(drawable => drawable.Draw(gameTime, this._drawContext));
+			this._runTimeCollection.ForEachActive(drawable => drawable.Draw(gameTime, this._drawContext));
 
 			base.Draw(gameTime);
 			this._drawContext.DrawingService.EndDraw();
-			this.RunTimeCollection.ResolvePendingLists();
 		}
 	}
 }

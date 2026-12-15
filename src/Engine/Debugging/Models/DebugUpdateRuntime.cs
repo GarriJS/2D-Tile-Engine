@@ -20,7 +20,6 @@ namespace Engine.Debugging.Models
 		/// </summary>
 		private readonly RunTimeCollection<IAmDebugUpdateable> _runTimeCollection = new()
 		{
-			CurrentKey = null,
 			KeyFunction = updateable => updateable.UpdateOrder
 		};
 
@@ -61,8 +60,6 @@ namespace Engine.Debugging.Models
 		public void Update(GameTime gameTime)
 		{
 			this._runTimeCollection.ForEachActive(updateable => updateable.UpdateDebug(gameTime));
-
-			this._runTimeCollection.ResolvePendingLists();
 		}
 	}
 }

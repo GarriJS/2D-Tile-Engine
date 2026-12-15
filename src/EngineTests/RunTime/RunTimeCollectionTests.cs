@@ -4,108 +4,348 @@ namespace EngineTests.RunTime
 {
 	public class RunTimeCollectionTests
 	{
-		private sealed class Item
+		private sealed class Item(string name, int key)
 		{
-			public int Key { get; init; }
+			public string Name { get; } = name;
+
+			public int Key { get; set; } = key;
+
+			public override string ToString() => this.Name;
 		}
 
-		private static RunTimeCollection<Item> CreateCollectionIteratingKey(int currentKey)
+		private static RunTimeCollection<Item> CreateCollection(params Item[] items)
 		{
-			return new RunTimeCollection<Item>
+			var result = new RunTimeCollection<Item>
 			{
-				CurrentKey = currentKey,
 				KeyFunction = item => item.Key
 			};
+
+			foreach (var item in items)
+				result.AddModel(item);
+
+			return result;
 		}
 
-		[Fact]
-		public void RemoveModel_ShouldCancelPendingListAdd_WhenLayerDoesNotExistYet()
+		/// <summary>
+		/// Visits the collection once and returns what was visited, running the step on each item first.
+		/// </summary>
+		private static List<Item> Visit(RunTimeCollection<Item> collection, Action<Item>? step = null)
 		{
-			var collection = CreateCollectionIteratingKey(1);
-			var item = new Item { Key = 2 };
-
-			collection.AddModel(item);
-			collection.RemoveModel(item);
-
-			Assert.False(collection.PendingListAdds.ContainsKey(2));
-
-			collection.CurrentKey = null;
-			collection.ResolvePendingLists();
-
-			Assert.False(collection.ActiveModels.ContainsKey(2));
-		}
-
-		[Fact]
-		public void RemoveModel_ShouldKeepOtherPendingModels_WhenLayerDoesNotExistYet()
-		{
-			var collection = CreateCollectionIteratingKey(1);
-			var removed = new Item { Key = 2 };
-			var kept = new Item { Key = 2 };
-
-			collection.AddModel(removed);
-			collection.AddModel(kept);
-			collection.RemoveModel(removed);
-			collection.CurrentKey = null;
-			collection.ResolvePendingLists();
-
-			Assert.Equal([kept], collection.ActiveModels[2]);
-		}
-
-		[Fact]
-		public void AddModel_DoesNotDuplicate_WhenReAddedOnTheLayerBeingIterated()
-		{
-			var collection = CreateCollectionIteratingKey(1);
-			var item = new Item { Key = 1 };
-			collection.ActiveModels[1] = [item];
-
-			collection.AddModel(item);
-			collection.ResolvePendingModels();
-
-			Assert.Equal([item], collection.ActiveModels[1]);
-		}
-
-		[Fact]
-		public void AddModel_AddsTheModel_AfterRemovingOneThatWasNotThereYet()
-		{
-			var collection = CreateCollectionIteratingKey(1);
-			var existing = new Item { Key = 1 };
-			var item = new Item { Key = 1 };
-			collection.ActiveModels[1] = [existing];
-
-			collection.RemoveModel(item);
-			collection.AddModel(item);
-			collection.ResolvePendingModels();
-
-			Assert.Equal([existing, item], collection.ActiveModels[1]);
-		}
-
-		[Fact]
-		public void ForEachActive_VisitsModelsInKeyOrder_SkippingPendingRemovals()
-		{
-			var collection = new RunTimeCollection<Item>
-			{
-				CurrentKey = null,
-				KeyFunction = item => item.Key
-			};
-			var first = new Item { Key = 1 };
-			var second = new Item { Key = 2 };
-			var removedDuringVisit = new Item { Key = 2 };
-			collection.AddModel(second);
-			collection.AddModel(removedDuringVisit);
-			collection.AddModel(first);
 			var visited = new List<Item>();
-
 			collection.ForEachActive(item =>
 			{
 				visited.Add(item);
-
-				if (item == second)
-					collection.RemoveModel(removedDuringVisit);
+				step?.Invoke(item);
 			});
 
+			return visited;
+		}
+
+		[Fact]
+		public void ForEachActive_VisitsModelsInKeyOrder()
+		{
+			var first = new Item("first", 1);
+			var second = new Item("second", 2);
+			var collection = CreateCollection(second, first);
+
+			var visited = Visit(collection);
+
 			Assert.Equal([first, second], visited);
-			Assert.Null(collection.CurrentKey);
-			Assert.Equal([second], collection.ActiveModels[2]);
+		}
+
+		[Fact]
+		public void ForEachActive_VisitsModelsOfOneKeyInTheOrderTheyWereAdded()
+		{
+			var a = new Item("a", 1);
+			var b = new Item("b", 1);
+			var collection = CreateCollection(b, a);
+
+			var visited = Visit(collection);
+
+			Assert.Equal([b, a], visited);
+		}
+
+		[Fact]
+		public void AddModel_IgnoresAModelThatIsAlreadyAdded()
+		{
+			var item = new Item("item", 1);
+			var collection = CreateCollection(item, item);
+
+			var visited = Visit(collection);
+
+			Assert.Equal([item], visited);
+		}
+
+		[Fact]
+		public void RemoveModel_StopsTheModelBeingVisited()
+		{
+			var kept = new Item("kept", 1);
+			var removed = new Item("removed", 1);
+			var collection = CreateCollection(kept, removed);
+
+			collection.RemoveModel(removed);
+
+			Assert.Equal([kept], Visit(collection));
+		}
+
+		[Fact]
+		public void RemoveModel_IgnoresAModelThatWasNeverAdded()
+		{
+			var item = new Item("item", 1);
+			var collection = CreateCollection(item);
+
+			collection.RemoveModel(new Item("stranger", 1));
+			collection.RemoveModel(new Item("stranger on another key", 2));
+
+			Assert.Equal([item], Visit(collection));
+		}
+
+		[Fact]
+		public void AddModel_DuringAVisit_OnTheKeyBeingVisited_IsVisitedFromTheNextVisit()
+		{
+			var adder = new Item("adder", 1);
+			var added = new Item("added", 1);
+			var collection = CreateCollection(adder);
+
+			var firstVisit = Visit(collection, e => collection.AddModel(added));
+
+			Assert.Equal([adder], firstVisit);
+			Assert.Equal([adder, added], Visit(collection));
+		}
+
+		[Fact]
+		public void AddModel_DuringAVisit_OnANewKey_IsVisitedFromTheNextVisit()
+		{
+			var adder = new Item("adder", 1);
+			var added = new Item("added", 2);
+			var collection = CreateCollection(adder);
+
+			var firstVisit = Visit(collection, e => collection.AddModel(added));
+
+			Assert.Equal([adder], firstVisit);
+			Assert.Equal([adder, added], Visit(collection));
+		}
+
+		[Fact]
+		public void AddModel_DuringAVisit_OnAnExistingKeyNotReachedYet_IsVisitedInTheSameVisit()
+		{
+			var adder = new Item("adder", 1);
+			var later = new Item("later", 2);
+			var added = new Item("added", 2);
+			var collection = CreateCollection(adder, later);
+
+			var visited = Visit(collection, e =>
+			{
+				if (e == adder)
+					collection.AddModel(added);
+			});
+
+			Assert.Equal([adder, later, added], visited);
+		}
+
+		[Fact]
+		public void AddModel_DuringAVisit_DoesNotDuplicate_WhenTheModelIsAlreadyOnTheKeyBeingVisited()
+		{
+			var item = new Item("item", 1);
+			var collection = CreateCollection(item);
+
+			_ = Visit(collection, e => collection.AddModel(item));
+
+			Assert.Equal([item], Visit(collection));
+		}
+
+		[Fact]
+		public void AddModel_DuringAVisit_AddsTheModel_AfterRemovingItWhenItWasNotThereYet()
+		{
+			var existing = new Item("existing", 1);
+			var item = new Item("item", 1);
+			var collection = CreateCollection(existing);
+
+			_ = Visit(collection, e =>
+			{
+				collection.RemoveModel(item);
+				collection.AddModel(item);
+			});
+
+			Assert.Equal([existing, item], Visit(collection));
+		}
+
+		[Fact]
+		public void RemoveModel_DuringAVisit_SkipsAModelOfTheSameKeyNotVisitedYet()
+		{
+			var remover = new Item("remover", 1);
+			var removed = new Item("removed", 1);
+			var collection = CreateCollection(remover, removed);
+
+			var firstVisit = Visit(collection, e =>
+			{
+				if (e == remover)
+					collection.RemoveModel(removed);
+			});
+
+			Assert.Equal([remover], firstVisit);
+			Assert.Equal([remover], Visit(collection));
+		}
+
+		[Fact]
+		public void RemoveModel_DuringAVisit_SkipsAModelOfAKeyNotReachedYet()
+		{
+			var remover = new Item("remover", 1);
+			var removed = new Item("removed", 2);
+			var collection = CreateCollection(remover, removed);
+
+			var firstVisit = Visit(collection, e =>
+			{
+				if (e == remover)
+					collection.RemoveModel(removed);
+			});
+
+			Assert.Equal([remover], firstVisit);
+			Assert.Equal([remover], Visit(collection));
+		}
+
+		[Fact]
+		public void RemoveModel_DuringAVisit_ThenAddModel_KeepsTheModel()
+		{
+			var item = new Item("item", 1);
+			var collection = CreateCollection(item);
+
+			_ = Visit(collection, e =>
+			{
+				collection.RemoveModel(item);
+				collection.AddModel(item);
+			});
+
+			Assert.Equal([item], Visit(collection));
+		}
+
+		[Fact]
+		public void RemoveModel_DuringAVisit_CancelsAnAddToANewKey()
+		{
+			var adder = new Item("adder", 1);
+			var item = new Item("item", 2);
+			var collection = CreateCollection(adder);
+
+			_ = Visit(collection, e =>
+			{
+				collection.AddModel(item);
+				collection.RemoveModel(item);
+			});
+
+			Assert.Equal([adder], Visit(collection));
+		}
+
+		[Fact]
+		public void RemoveModel_DuringAVisit_KeepsOtherModelsWaitingForANewKey()
+		{
+			var adder = new Item("adder", 1);
+			var removed = new Item("removed", 2);
+			var kept = new Item("kept", 2);
+			var collection = CreateCollection(adder);
+
+			_ = Visit(collection, e =>
+			{
+				collection.AddModel(removed);
+				collection.AddModel(kept);
+				collection.RemoveModel(removed);
+			});
+
+			Assert.Equal([adder, kept], Visit(collection));
+		}
+
+		[Fact]
+		public void RemoveModel_DuringAVisit_OfTheLastModelOfAKey_StillLetsTheKeyBeUsedAgain()
+		{
+			var item = new Item("item", 1);
+			var collection = CreateCollection(item);
+
+			_ = Visit(collection, e => collection.RemoveModel(item));
+
+			Assert.Empty(Visit(collection));
+
+			collection.AddModel(item);
+
+			Assert.Equal([item], Visit(collection));
+		}
+
+		[Fact]
+		public void RemoveModel_DuringAVisit_OfTheLastModelOfAKey_ThenAddingToIt_KeepsTheKey()
+		{
+			var remover = new Item("remover", 1);
+			var item = new Item("item", 2);
+			var replacement = new Item("replacement", 2);
+			var collection = CreateCollection(remover, item);
+
+			_ = Visit(collection, e =>
+			{
+				if (e != remover)
+					return;
+
+				collection.RemoveModel(item);
+				collection.AddModel(replacement);
+			});
+
+			Assert.Equal([remover, replacement], Visit(collection));
+		}
+
+		[Fact]
+		public void MovingAModelToAnotherKey_DuringAVisit_TakesEffectFromTheNextVisit()
+		{
+			var mover = new Item("mover", 1);
+			var other = new Item("other", 2);
+			var collection = CreateCollection(mover, other);
+
+			var firstVisit = Visit(collection, e =>
+			{
+				if (e != mover)
+					return;
+
+				collection.RemoveModel(mover);
+				mover.Key = 3;
+				collection.AddModel(mover);
+			});
+
+			Assert.Equal([mover, other], firstVisit);
+			Assert.Equal([other, mover], Visit(collection));
+		}
+
+		[Fact]
+		public void ForEachActive_Throws_WhenCalledFromInsideItsOwnVisit()
+		{
+			var collection = CreateCollection(new Item("item", 1));
+
+			var exception = Assert.Throws<InvalidOperationException>(() => Visit(collection, e => Visit(collection)));
+
+			Assert.Contains("already being visited", exception.Message);
+		}
+
+		[Fact]
+		public void ForEachActive_FinishesItsBookkeeping_WhenTheActionThrows()
+		{
+			var thrower = new Item("thrower", 1);
+			var addedBeforeThrow = new Item("added before the throw", 1);
+			var collection = CreateCollection(thrower);
+
+			_ = Assert.Throws<InvalidOperationException>(() => Visit(collection, e =>
+			{
+				collection.AddModel(addedBeforeThrow);
+
+				throw new InvalidOperationException("Boom");
+			}));
+
+			// The visit is over, so a new key is added straight away rather than waiting for a visit that never ends.
+			var addedAfterThrow = new Item("added after the throw", 2);
+			collection.AddModel(addedAfterThrow);
+
+			Assert.Equal([thrower, addedBeforeThrow, addedAfterThrow], Visit(collection));
+		}
+
+		[Fact]
+		public void ForEachActive_Throws_WhenThereIsNoAction()
+		{
+			var collection = CreateCollection();
+
+			Assert.Throws<ArgumentNullException>(() => collection.ForEachActive(null!));
 		}
 	}
 }

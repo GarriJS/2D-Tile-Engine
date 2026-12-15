@@ -4,209 +4,211 @@ using System.Collections.Generic;
 namespace Engine.RunTime.Models
 {
 	/// <summary>
-	/// Represents a run time collection.
+	/// Represents models grouped by a key, such as a draw layer or update order, and visited in key order.
 	/// </summary>
+	/// <remarks>
+	/// Models can be added and removed while the collection is being visited, for example by the models themselves. Changes to
+	/// the key being visited wait until that key is done, and new keys wait until the whole visit is done, so a visit never
+	/// sees a list change under it. A model added during a visit is visited from the next one, unless it joins a key the
+	/// visit has not reached yet.
+	/// </remarks>
 	/// <typeparam name="T">The model type.</typeparam>
 	public sealed class RunTimeCollection<T>
 	{
 		/// <summary>
-		/// Gets the current key.
+		/// The models of each key, in key order.
 		/// </summary>
-		public required int? CurrentKey { get; set; }
+		private readonly SortedDictionary<int, List<T>> _activeModels = [];
 
 		/// <summary>
-		/// Gets the active models.
+		/// The models waiting for their key to be created once the visit is done.
 		/// </summary>
-		internal readonly SortedDictionary<int, List<T>> ActiveModels = [];
+		private readonly SortedDictionary<int, List<T>> _pendingListAdds = [];
 
 		/// <summary>
-		/// Gets the pending list adds.
+		/// The keys to remove once the visit is done, because their last model was removed.
 		/// </summary>
-		internal readonly SortedDictionary<int, List<T>> PendingListAdds = [];
+		private readonly HashSet<int> _pendingListRemovals = [];
 
 		/// <summary>
-		/// Gets the pending list removals.
+		/// The models to add to the key being visited once it is done.
 		/// </summary>
-		internal readonly HashSet<int> PendingListRemovals = [];
+		private readonly HashSet<T> _pendingAdds = [];
 
 		/// <summary>
-		/// Gets the pending adds.
+		/// The models to remove from the key being visited once it is done. They are skipped until then.
 		/// </summary>
-		internal readonly HashSet<T> PendingAdds = [];
+		private readonly HashSet<T> _pendingRemovals = [];
 
 		/// <summary>
-		/// Gets the pending removals.
+		/// The key being visited, or null when no visit is under way.
 		/// </summary>
-		internal readonly HashSet<T> PendingRemovals = [];
+		private int? _currentKey;
 
 		/// <summary>
-		/// Gets the key function.
+		/// Gets the function that gives the key of a model.
 		/// </summary>
 		public required Func<T, int> KeyFunction { get; init; }
 
 		/// <summary>
-		/// Adds the model to the runtime collection.
+		/// Adds the model under its key. A model that is already added is ignored.
 		/// </summary>
 		/// <param name="model">The model being added.</param>
 		public void AddModel(T model)
 		{
-			if (true == this.PendingAdds.Contains(model))
+			if (true == this._pendingAdds.Contains(model))
 				return;
 
 			var key = this.KeyFunction(model);
 
-			if (false == this.ActiveModels.TryGetValue(key, out var modelList))
+			if (false == this._activeModels.TryGetValue(key, out var modelList))
 			{
-				if (false == this.CurrentKey.HasValue)
-					this.ActiveModels[key] = [model];
-				else if (true == this.PendingListAdds.TryGetValue(key, out var pendingModelList))
+				if (false == this._currentKey.HasValue)
+					this._activeModels[key] = [model];
+				else if (true == this._pendingListAdds.TryGetValue(key, out var pendingModelList))
 				{
 					if (false == pendingModelList.Contains(model))
 						pendingModelList.Add(model);
 				}
 				else
-					this.PendingListAdds[key] = [model];
+					this._pendingListAdds[key] = [model];
 
 				return;
 			}
 
-			if (key == this.CurrentKey)
+			if (key == this._currentKey)
 			{
 				// A pending removal is still in the list, so cancelling the removal is enough.
-				if ((false == this.PendingRemovals.Remove(model)) &&
+				if ((false == this._pendingRemovals.Remove(model)) &&
 					(false == modelList.Contains(model)))
-					this.PendingAdds.Add(model);
+					this._pendingAdds.Add(model);
 			}
 			else if (false == modelList.Contains(model))
 			{
 				modelList.Add(model);
-
-				if (true == this.PendingListRemovals.Contains(key))
-					this.PendingListRemovals.Remove(key);
+				_ = this._pendingListRemovals.Remove(key);
 			}
 		}
 
 		/// <summary>
-		/// Removes the model.
+		/// Removes the model from its key. A model that is not added is ignored.
 		/// </summary>
 		/// <param name="model">The model.</param>
 		public void RemoveModel(T model)
 		{
-			if (true == this.PendingRemovals.Contains(model))
+			if (true == this._pendingRemovals.Contains(model))
 				return;
 
 			var key = this.KeyFunction(model);
 
-			if (false == this.ActiveModels.TryGetValue(key, out var modelList))
+			if (false == this._activeModels.TryGetValue(key, out var modelList))
 			{
-				// The model may still be waiting for its layer to be created.
-				if ((true == this.PendingListAdds.TryGetValue(key, out var pendingModelList)) &&
+				// The model may still be waiting for its key to be created.
+				if ((true == this._pendingListAdds.TryGetValue(key, out var pendingModelList)) &&
 					(true == pendingModelList.Remove(model)) &&
 					(0 == pendingModelList.Count))
-					this.PendingListAdds.Remove(key);
+					this._pendingListAdds.Remove(key);
 
 				return;
 			}
 
-			if (key == this.CurrentKey)
+			if (key == this._currentKey)
 			{
 				// Only listed models are marked, otherwise a later add would be mistaken for cancelling the removal.
-				if ((false == this.PendingAdds.Remove(model)) &&
+				if ((false == this._pendingAdds.Remove(model)) &&
 					(true == modelList.Contains(model)))
-					this.PendingRemovals.Add(model);
+					this._pendingRemovals.Add(model);
 			}
-			else if (true == modelList.Contains(model))
+			else if (true == modelList.Remove(model))
 			{
-				modelList.Remove(model);
-
 				if (0 < modelList.Count)
 					return;
 
-				if (true == this.CurrentKey.HasValue)
-					this.PendingListRemovals.Add(key);
+				if (true == this._currentKey.HasValue)
+					this._pendingListRemovals.Add(key);
 				else
-					this.ActiveModels.Remove(key);
+					this._activeModels.Remove(key);
 			}
 		}
 
 		/// <summary>
-		/// Performs the action on every active model in key order, resolving pending model changes after each key.
+		/// Performs the action on every model in key order, then applies the changes made while visiting.
 		/// </summary>
+		/// <remarks>
+		/// The changes are applied even when the action throws, so the collection is never left mid-visit.
+		/// </remarks>
 		/// <param name="action">The action to perform on each model.</param>
+		/// <exception cref="InvalidOperationException">Thrown when called from inside a visit of the same collection.</exception>
 		public void ForEachActive(Action<T> action)
 		{
-			foreach (var kvp in this.ActiveModels)
-			{
-				this.CurrentKey = kvp.Key;
+			ArgumentNullException.ThrowIfNull(action);
 
-				foreach (var model in kvp.Value)
+			if (true == this._currentKey.HasValue)
+				throw new InvalidOperationException("The collection is already being visited, so it cannot be visited again from inside the visit.");
+
+			try
+			{
+				foreach (var kvp in this._activeModels)
 				{
-					if (true == this.PendingRemovals.Contains(model))
-						continue;
+					this._currentKey = kvp.Key;
 
-					action(model);
+					foreach (var model in kvp.Value)
+					{
+						if (true == this._pendingRemovals.Contains(model))
+							continue;
+
+						action(model);
+					}
+
+					this.ResolvePendingModels();
 				}
-
-				this.ResolvePendingModels();
-				this.CurrentKey = null;
 			}
-		}
-
-		/// <summary>
-		/// Resolves the pending models.
-		/// </summary>
-		public void ResolvePendingModels()
-		{
-			if ((false == this.CurrentKey.HasValue) ||
-				(false == this.ActiveModels.TryGetValue(this.CurrentKey.Value, out var modelList)))
+			finally
 			{
-				this.ClearPendingModels();
+				// After a normal visit nothing is pending here, but after a throw the interrupted key still has its changes.
+				this.ResolvePendingModels();
+				this._currentKey = null;
+				this.ResolvePendingLists();
+			}
+		}
 
-				return;
+		/// <summary>
+		/// Applies the adds and removals made to the key being visited.
+		/// </summary>
+		private void ResolvePendingModels()
+		{
+			if ((true == this._currentKey.HasValue) &&
+				(true == this._activeModels.TryGetValue(this._currentKey.Value, out var modelList)))
+			{
+				modelList.AddRange(this._pendingAdds);
+				_ = modelList.RemoveAll(this._pendingRemovals.Contains);
+
+				if (0 == modelList.Count)
+					this._pendingListRemovals.Add(this._currentKey.Value);
 			}
 
-			modelList.AddRange(this.PendingAdds);
-			modelList.RemoveAll(this.PendingRemovals.Contains);
-
-			if (modelList.Count == 0)
-				this.PendingListRemovals.Add(this.CurrentKey.Value);
-
-			this.ClearPendingModels();
+			this._pendingAdds.Clear();
+			this._pendingRemovals.Clear();
 		}
 
 		/// <summary>
-		/// /Resolves the pending lists.
+		/// Creates the keys that models were waiting for and removes the keys that lost their last model.
 		/// </summary>
-		public void ResolvePendingLists()
+		private void ResolvePendingLists()
 		{
-			if (true == this.CurrentKey.HasValue)
-				this.ClearPendingLists();
+			foreach (var kvp in this._pendingListAdds)
+				this._activeModels[kvp.Key] = kvp.Value;
 
-			foreach (var kvp in this.PendingListAdds)
-				this.ActiveModels[kvp.Key] = kvp.Value;
+			foreach (var key in this._pendingListRemovals)
+			{
+				// A key can lose its last model and gain a new one in the same visit.
+				if ((true == this._activeModels.TryGetValue(key, out var modelList)) &&
+					(0 == modelList.Count))
+					this._activeModels.Remove(key);
+			}
 
-			foreach (var key in this.PendingListRemovals)
-				this.ActiveModels.Remove(key);
-
-			this.ClearPendingLists();
-		}
-
-		/// <summary>
-		/// Clears the pending models.
-		/// </summary>
-		private void ClearPendingModels()
-		{
-			this.PendingAdds.Clear();
-			this.PendingRemovals.Clear();
-		}
-
-		/// <summary>
-		/// Clears the pending lists.
-		/// </summary>
-		private void ClearPendingLists()
-		{
-			this.PendingListAdds.Clear();
-			this.PendingListRemovals.Clear();
+			this._pendingListAdds.Clear();
+			this._pendingListRemovals.Clear();
 		}
 	}
 }

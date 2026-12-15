@@ -9,11 +9,15 @@ namespace EngineTests.RunTime
 {
 	public class RuntimeOverlaidDrawManagerTests : GameTestBase
 	{
-		private class FakeDrawable : IAmDrawable
+		private sealed class TestDrawable(string name, int drawLayer, List<string> drawn, Action? onDraw = null) : IAmDrawable
 		{
-			public int DrawLayer { get; set; }
+			public int DrawLayer { get; set; } = drawLayer;
 
-			public void Draw(GameTime gameTime, DrawContext drawContext) { }
+			public void Draw(GameTime gameTime, DrawContext drawContext)
+			{
+				drawn.Add(name);
+				onDraw?.Invoke();
+			}
 		}
 
 		private class SelfAddingDrawable(RuntimeOverlaidDrawManager manager, IAmDrawable toAdd) : IAmDrawable
@@ -41,165 +45,82 @@ namespace EngineTests.RunTime
 		}
 
 		[Fact]
-		public void AddDrawable_ShouldAddToActiveModels_WhenNoCurrentKey()
+		public void AddDrawable_DrawsTheDrawable_OnTheNextDraw()
 		{
+			var drawn = new List<string>();
 			var manager = this.CreateManager();
-			var drawable = new FakeDrawable { DrawLayer = 1 };
+			manager.AddDrawable(new TestDrawable("a", 1, drawn));
 
-			Assert.False(manager.RunTimeCollection.ActiveModels.ContainsKey(1));
+			manager.Draw(new GameTime());
 
-			manager.AddDrawable(drawable);
-
-			Assert.True(manager.RunTimeCollection.ActiveModels.ContainsKey(1));
-			Assert.Contains(drawable, manager.RunTimeCollection.ActiveModels[1]);
+			Assert.Equal(["a"], drawn);
 		}
 
 		[Fact]
-		public void AddDrawable_ShouldDeferToPendingAdds_WhenCurrentLayerIsActive()
+		public void RemoveDrawable_StopsDrawingTheDrawable()
 		{
+			var drawn = new List<string>();
 			var manager = this.CreateManager();
-			var drawable = new FakeDrawable { DrawLayer = 1 };
-			manager.AddDrawable(drawable);
-			manager.RunTimeCollection.CurrentKey = 1;
-			var newDrawable = new FakeDrawable { DrawLayer = 1 };
-			manager.AddDrawable(newDrawable);
+			var removed = new TestDrawable("removed", 1, drawn);
+			manager.AddDrawable(new TestDrawable("kept", 1, drawn));
+			manager.AddDrawable(removed);
 
-			Assert.DoesNotContain(newDrawable, manager.RunTimeCollection.ActiveModels[1]);
-			Assert.Contains(newDrawable, manager.RunTimeCollection.PendingAdds);
+			manager.RemoveDrawable(removed);
+			manager.Draw(new GameTime());
 
-			manager.RunTimeCollection.ResolvePendingModels();
-
-			Assert.Contains(newDrawable, manager.RunTimeCollection.ActiveModels[1]);
+			Assert.Equal(["kept"], drawn);
 		}
 
 		[Fact]
-		public void AddDrawable_ShouldDeferToPendingListAdds_WhenAddingNewLayerDuringActiveIterate()
+		public void RemoveDrawable_DuringADraw_SkipsADrawableNotDrawnYet()
 		{
+			var drawn = new List<string>();
 			var manager = this.CreateManager();
-			var drawable = new FakeDrawable { DrawLayer = 2 };
+			var removed = new TestDrawable("removed", 1, drawn);
+			var remover = new TestDrawable("remover", 1, drawn, () => manager.RemoveDrawable(removed));
+			manager.AddDrawable(remover);
+			manager.AddDrawable(removed);
 
-			manager.RunTimeCollection.CurrentKey = 1;
-			manager.AddDrawable(drawable);
+			manager.Draw(new GameTime());
 
-			Assert.False(manager.RunTimeCollection.ActiveModels.ContainsKey(2));
-			Assert.True(manager.RunTimeCollection.PendingListAdds.ContainsKey(2));
-			Assert.Contains(drawable, manager.RunTimeCollection.PendingListAdds[2]);
-
-			manager.RunTimeCollection.CurrentKey = null;
-			manager.RunTimeCollection.ResolvePendingLists();
-
-			Assert.True(manager.RunTimeCollection.ActiveModels.ContainsKey(2));
-			Assert.Contains(drawable, manager.RunTimeCollection.ActiveModels[2]);
+			Assert.Equal(["remover"], drawn);
 		}
 
 		[Fact]
-		public void RemoveDrawable_ShouldRemoveDrawableImmediately_WhenNoActiveIteration()
+		public void ChangeDrawableLayer_MovesTheDrawableInTheDrawOrder()
 		{
+			var drawn = new List<string>();
 			var manager = this.CreateManager();
-			var drawable1 = new FakeDrawable { DrawLayer = 1 };
-			var drawable2 = new FakeDrawable { DrawLayer = 1 };
-			manager.AddDrawable(drawable1);
-			manager.AddDrawable(drawable2);
+			var moved = new TestDrawable("moved", 1, drawn);
+			manager.AddDrawable(moved);
+			manager.AddDrawable(new TestDrawable("other", 2, drawn));
 
-			manager.RemoveDrawable(drawable1);
+			manager.ChangeDrawableLayer(3, moved);
+			manager.Draw(new GameTime());
 
-			Assert.False(true == manager.RunTimeCollection.ActiveModels[1].Contains(drawable1));
+			Assert.Equal(["other", "moved"], drawn);
+			Assert.Equal(3, moved.DrawLayer);
 		}
 
 		[Fact]
-		public void RemoveDrawable_ShouldRemoveLayerEntry_WhenLastDrawableRemoved()
+		public void ChangeDrawableLayer_DuringADraw_TakesEffectFromTheNextDraw()
 		{
+			var drawn = new List<string>();
 			var manager = this.CreateManager();
-			var drawable = new FakeDrawable { DrawLayer = 1 };
-			manager.AddDrawable(drawable);
+			TestDrawable moved = null!;
+			moved = new TestDrawable("moved", 1, drawn, () =>
+			{
+				if (1 == moved.DrawLayer)
+					manager.ChangeDrawableLayer(3, moved);
+			});
+			manager.AddDrawable(moved);
+			manager.AddDrawable(new TestDrawable("other", 2, drawn));
 
-			Assert.True(manager.RunTimeCollection.ActiveModels.ContainsKey(1));
+			manager.Draw(new GameTime());
+			manager.Draw(new GameTime());
 
-			manager.RemoveDrawable(drawable);
-
-			Assert.False(manager.RunTimeCollection.ActiveModels.ContainsKey(1));
+			Assert.Equal(["moved", "other", "other", "moved"], drawn);
 		}
-
-		[Fact]
-		public void RemoveDrawable_ShouldDeferToPendingRemovals_WhenRemovingDuringActiveIteration()
-		{
-			var manager = this.CreateManager();
-			var drawable = new FakeDrawable { DrawLayer = 1 };
-
-			manager.AddDrawable(drawable);
-			manager.RunTimeCollection.CurrentKey = 1;
-			manager.RemoveDrawable(drawable);
-
-			Assert.Contains(drawable, manager.RunTimeCollection.ActiveModels[1]);
-			Assert.Contains(drawable, manager.RunTimeCollection.PendingRemovals);
-
-			manager.RunTimeCollection.ResolvePendingModels();
-
-			Assert.DoesNotContain(drawable, manager.RunTimeCollection.ActiveModels[1]);
-		}
-
-		[Fact]
-		public void RemoveDrawable_ShouldQueueAndApplyListRemoval_WhenOutsideActiveIteration()
-		{
-			var manager = this.CreateManager();
-			var drawable = new FakeDrawable { DrawLayer = 1 };
-
-			manager.AddDrawable(drawable);
-			manager.RunTimeCollection.CurrentKey = 2;
-			manager.RemoveDrawable(drawable);
-
-			Assert.Contains(1, manager.RunTimeCollection.PendingListRemovals);
-			Assert.True(manager.RunTimeCollection.ActiveModels.ContainsKey(1));
-			Assert.Empty(manager.RunTimeCollection.ActiveModels[1]);
-
-			manager.RunTimeCollection.CurrentKey = null;
-			manager.RunTimeCollection.ResolvePendingLists();
-
-			Assert.False(manager.RunTimeCollection.ActiveModels.ContainsKey(1));
-		}
-
-		[Fact]
-		public void ChangeDrawableLayer_ShouldMoveImmediately_WhenNoActiveIteration()
-		{
-			var manager = this.CreateManager();
-			var drawable = new FakeDrawable { DrawLayer = 1 };
-			manager.AddDrawable(drawable);
-
-			Assert.True(manager.RunTimeCollection.ActiveModels.ContainsKey(1));
-			Assert.False(manager.RunTimeCollection.ActiveModels.ContainsKey(2));
-
-			manager.ChangeDrawableLayer(2, drawable);
-
-			Assert.False(manager.RunTimeCollection.ActiveModels.ContainsKey(1));
-			Assert.True(manager.RunTimeCollection.ActiveModels.ContainsKey(2));
-			Assert.Equal(2, drawable.DrawLayer);
-		}
-
-		[Fact]
-		public void ChangeDrawableLayer_ShouldDeferMove_WhenCalledDuringActiveIteration()
-		{
-			var manager = this.CreateManager();
-			var drawable = new FakeDrawable { DrawLayer = 1 };
-
-			manager.AddDrawable(drawable);
-			manager.RunTimeCollection.CurrentKey = 1;
-			manager.ChangeDrawableLayer(2, drawable);
-
-			Assert.True(manager.RunTimeCollection.PendingListAdds.ContainsKey(2));
-			Assert.Contains(drawable, manager.RunTimeCollection.PendingRemovals);
-
-			Assert.True(manager.RunTimeCollection.ActiveModels.ContainsKey(1));
-			Assert.False(manager.RunTimeCollection.ActiveModels.ContainsKey(2));
-
-			manager.RunTimeCollection.ResolvePendingModels();
-			manager.RunTimeCollection.CurrentKey = null;
-			manager.RunTimeCollection.ResolvePendingLists();
-
-			Assert.False(manager.RunTimeCollection.ActiveModels.ContainsKey(1));
-			Assert.True(manager.RunTimeCollection.ActiveModels.ContainsKey(2));
-			Assert.Equal(2, drawable.DrawLayer);
-		}
-
 		[Fact]
 		public void AddDrawable_AddsTheOverlaidPrerenderToTheGivenPreRenderService()
 		{
@@ -313,20 +234,6 @@ namespace EngineTests.RunTime
 
 			drawingServiceMock.Verify(d => d.BeginDraw(), Times.Once);
 			drawingServiceMock.Verify(d => d.EndDraw(), Times.Once);
-		}
-
-		// Behavior subject to change.
-		[Fact]
-		public void ResolvePendingLists_ShouldDiscardOperations_WhenActiveIterationInProgress()
-		{
-			var manager = this.CreateManager();
-
-			manager.RunTimeCollection.PendingListRemovals.Add(123);
-			manager.RunTimeCollection.CurrentKey = 1;
-
-			manager.RunTimeCollection.ResolvePendingLists();
-
-			Assert.Empty(manager.RunTimeCollection.PendingListRemovals);
 		}
 	}
 }
