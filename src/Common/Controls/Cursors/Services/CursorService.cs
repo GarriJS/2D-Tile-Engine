@@ -83,10 +83,10 @@ namespace Common.Controls.Cursors.Services
 
 			Action<Cursor, GameTime> cursorUpdater = null;
 
-			// A cursor may have no updater, but a name that matches none is a mistake that would otherwise go unnoticed.
-			if ((false == string.IsNullOrEmpty(cursorModel.CursorUpdaterName)) &&
-				(false == this._functionService.TryGetFunction(cursorModel.CursorUpdaterName, out cursorUpdater)))
-				throw new InvalidOperationException($"No cursor updater is registered for '{cursorModel.CursorUpdaterName}'.");
+			// A cursor may have no updater, but a name that matches none, or a function of the wrong type, is a mistake that
+			// would otherwise go unnoticed, so it throws.
+			if (false == string.IsNullOrEmpty(cursorModel.CursorUpdaterName))
+				cursorUpdater = this._functionService.GetFunction<Action<Cursor, GameTime>>(cursorModel.CursorUpdaterName);
 
 			var graphic = this._graphicService.GetGraphicFromModel(cursorModel.Graphic);
 			var cursor = new Cursor

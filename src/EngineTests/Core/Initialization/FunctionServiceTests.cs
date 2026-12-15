@@ -106,5 +106,62 @@ namespace EngineTests.Core.Initialization
 			Assert.False(found);
 			Assert.Null(typed);
 		}
+
+		[Theory]
+		[InlineData(null)]
+		[InlineData("")]
+		public void TryAddFunction_Throws_ForAMissingName(string? name)
+		{
+			var service = new FunctionService();
+
+			Assert.ThrowsAny<ArgumentException>(() => service.TryAddFunction(name!, () => "hi"));
+		}
+
+		[Fact]
+		public void TryAddFunction_Throws_ForAMissingFunction()
+		{
+			var service = new FunctionService();
+
+			Assert.Throws<ArgumentNullException>(() => service.TryAddFunction("Greet", null!));
+		}
+
+		[Fact]
+		public void GetFunction_ReturnsTheTypedFunction()
+		{
+			var service = new FunctionService();
+			Func<int, int> triple = e => e * 3;
+			service.AddFunction("Triple", triple);
+
+			var result = service.GetFunction<Func<int, int>>("Triple");
+
+			Assert.Same(triple, result);
+		}
+
+		[Theory]
+		[InlineData("Missing")]
+		[InlineData("")]
+		[InlineData(null)]
+		public void GetFunction_ThrowsNamingTheFunction_WhenNoneIsRegistered(string? name)
+		{
+			var service = new FunctionService();
+
+			var exception = Assert.Throws<InvalidOperationException>(() => service.GetFunction<Func<int>>(name!));
+
+			Assert.Contains($"'{name}'", exception.Message);
+			Assert.Contains("No function", exception.Message);
+		}
+
+		[Fact]
+		public void GetFunction_ThrowsNamingBothTypes_WhenTheFunctionHasADifferentType()
+		{
+			var service = new FunctionService();
+			service.AddFunction("Triple", (Func<int, int>)(e => e * 3));
+
+			var exception = Assert.Throws<InvalidOperationException>(() => service.GetFunction<Action<string>>("Triple"));
+
+			Assert.Contains("'Triple'", exception.Message);
+			Assert.Contains("Func<Int32, Int32>", exception.Message);
+			Assert.Contains("Action<String>", exception.Message);
+		}
 	}
 }

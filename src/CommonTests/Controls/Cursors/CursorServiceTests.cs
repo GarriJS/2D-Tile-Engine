@@ -23,5 +23,23 @@ namespace CommonTests.Controls.Cursors
 
 			Assert.Contains("MISSPELLED_UPDATER", exception.Message);
 		}
+
+		[Fact]
+		public void GetCursorFromModel_ThrowsNamingTheExpectedType_WhenTheCursorUpdaterHasTheWrongType()
+		{
+			var functionService = new FunctionService();
+			functionService.AddFunction("WRONG_UPDATER", (Action)(() => { }));
+			var service = new CursorService(new Mock<IGraphicService>().Object, functionService);
+			var cursorModel = new CursorModel
+			{
+				CursorName = "Cursor",
+				CursorUpdaterName = "WRONG_UPDATER",
+			};
+
+			var exception = Assert.Throws<InvalidOperationException>(() => service.GetCursorFromModel(cursorModel));
+
+			Assert.Contains("WRONG_UPDATER", exception.Message);
+			Assert.Contains("Action<Cursor, GameTime>", exception.Message);
+		}
 	}
 }

@@ -199,11 +199,11 @@ namespace Common.UserInterface.Services
 		/// </summary>
 		/// <param name="functionService">The function service.</param>
 		/// <param name="clickEventName">The click handler name.</param>
-		/// <returns>The handler, or nothing when none is registered.</returns>
+		/// <returns>The handler.</returns>
+		/// <exception cref="InvalidOperationException">Thrown when no handler has the name, or it is not an Action&lt;UiNode&gt;.</exception>
 		private static Action<UiNode> FindClickHandler(IFunctionService functionService, string clickEventName)
 		{
-			var found = functionService.TryGetFunction<Action<UiNode>>(clickEventName, out var handler);
-			var result = true == found ? handler : null;
+			var result = functionService.GetFunction<Action<UiNode>>(clickEventName);
 
 			return result;
 		}
