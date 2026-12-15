@@ -9,11 +9,11 @@
 		/// <summary>
 		/// Gets or sets the elapsed time.
 		/// </summary>
-		public required readonly double ElapsedTime { get; init; }
+		public readonly required double ElapsedTime { get; init; }
 
 		/// <summary>
 		/// Gets or sets the subject.
 		/// </summary>
-		public required readonly T Subject { get; init; }
+		public readonly required T Subject { get; init; }
 	}
 }

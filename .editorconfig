@@ -54,12 +54,27 @@ csharp_style_prefer_switch_expression = true:suggestion
 csharp_style_inlined_variable_declaration = true:suggestion
 
 # Naming
+dotnet_naming_style.pascal_style.capitalization = pascal_case
 dotnet_naming_symbols.interfaces.applicable_kinds = interface
 dotnet_naming_style.interface_style.required_prefix = I
 dotnet_naming_style.interface_style.capitalization = pascal_case
 dotnet_naming_rule.interfaces_start_with_i.symbols = interfaces
 dotnet_naming_rule.interfaces_start_with_i.style = interface_style
 dotnet_naming_rule.interfaces_start_with_i.severity = warning
+
+dotnet_naming_symbols.constant_fields.applicable_kinds = field
+dotnet_naming_symbols.constant_fields.applicable_accessibilities = private
+dotnet_naming_symbols.constant_fields.required_modifiers = const
+dotnet_naming_rule.constant_fields_pascal.symbols = constant_fields
+dotnet_naming_rule.constant_fields_pascal.style = pascal_style
+dotnet_naming_rule.constant_fields_pascal.severity = warning
+
+dotnet_naming_symbols.static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.static_readonly_fields.applicable_accessibilities = private
+dotnet_naming_symbols.static_readonly_fields.required_modifiers = static,readonly
+dotnet_naming_rule.static_readonly_fields_pascal.symbols = static_readonly_fields
+dotnet_naming_rule.static_readonly_fields_pascal.style = pascal_style
+dotnet_naming_rule.static_readonly_fields_pascal.severity = warning
 
 dotnet_naming_symbols.private_fields.applicable_kinds = field
 dotnet_naming_symbols.private_fields.applicable_accessibilities = private
@@ -70,7 +85,14 @@ dotnet_naming_rule.private_fields_underscore_camel.style = underscore_camel_styl
 dotnet_naming_rule.private_fields_underscore_camel.severity = warning
 
 dotnet_naming_symbols.types_and_members.applicable_kinds = class,struct,enum,property,method,event
-dotnet_naming_style.pascal_style.capitalization = pascal_case
 dotnet_naming_rule.types_and_members_pascal.symbols = types_and_members
 dotnet_naming_rule.types_and_members_pascal.style = pascal_style
 dotnet_naming_rule.types_and_members_pascal.severity = warning
+
+# Rules enforced in the build (EnforceCodeStyleInBuild). The option severities above only apply in the IDE.
+dotnet_diagnostic.IDE0009.severity = warning
+dotnet_diagnostic.IDE0036.severity = warning
+dotnet_diagnostic.IDE0040.severity = warning
+dotnet_diagnostic.IDE0065.severity = warning
+dotnet_diagnostic.IDE0161.severity = warning
+dotnet_diagnostic.IDE1006.severity = warning

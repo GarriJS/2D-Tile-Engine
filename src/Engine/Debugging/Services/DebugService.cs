@@ -1,5 +1,6 @@
 ﻿using Engine.Core.Fonts.Services.Contracts;
 using Engine.Core.State.Contracts;
+using Engine.Debugging.Constants;
 using Engine.Debugging.Models;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Physics;
@@ -12,9 +13,6 @@ namespace Engine.Debugging.Services
 	/// <summary>
 	/// Represents a debug service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a new instance of the debug service.
-	/// </remarks>
 	/// <param name="runtimeDrawService">The runtime draw service.</param>
 	/// <param name="runtimeOverlaidDrawService">The runtime overlaid draw service.</param>
 	/// <param name="runtimeUpdateService">The runtime update service.</param>
@@ -29,11 +27,6 @@ namespace Engine.Debugging.Services
 		private readonly IGameStateService _gameStateService = gameStateService;
 		private readonly IFontService _fontService = fontService;
 		private readonly IPositionService _positionService = positionService;
-
-		/// <summary>
-		/// The debug flag name. TODO find a proper place.
-		/// </summary>
-		public static readonly string DebugFlagName = "DebugModeActive";
 
 		/// <summary>
 		/// Gets or sets a value indicating whether the performance counters are active.
@@ -72,20 +65,20 @@ namespace Engine.Debugging.Services
 		{
 			this.DebugDrawRuntime = new DebugDrawRuntime
 			{
-				DrawLayer = IDebugService.DebugDrawLayer
+				DrawLayer = DebugConstants.DEBUG_DRAW_LAYER
 			};
 			this.DebugOverlaidDrawRuntime = new DebugOverlaidDrawRuntime
 			{
-				DrawLayer = IDebugService.DebugDrawLayer
+				DrawLayer = DebugConstants.DEBUG_DRAW_LAYER
 			};
 			this.DebugUpdateRuntime = new DebugUpdateRuntime
 			{
-				UpdateOrder = IDebugService.DebugUpdateOrder
+				UpdateOrder = DebugConstants.DEBUG_UPDATE_ORDER
 			};
 			this._runtimeDrawService.AddDrawable(this.DebugDrawRuntime);
 			this._runtimeOverlaidDrawService.AddDrawable(this.DebugOverlaidDrawRuntime);
 			this._runtimeUpdateService.AddUpdateable(this.DebugUpdateRuntime);
-			this._gameStateService.SubscribeToFlag(DebugFlagName, this.DebugFlagSubscription);
+			this._gameStateService.SubscribeToFlag(DebugConstants.DEBUG_FLAG_NAME, this.DebugFlagSubscription);
 		}
 
 		/// <summary>
@@ -106,7 +99,7 @@ namespace Engine.Debugging.Services
 			var fpsPosition = this._positionService.GetPositionFromModel(fpsPositionModel);
 			this.FpsCounter = new FpsCounter
 			{
-				DrawLayer = IDebugService.DebugDrawLayer,
+				DrawLayer = DebugConstants.DEBUG_DRAW_LAYER,
 				LastFrameTime = null,
 				Font = spriteFont,
 				Position = fpsPosition
@@ -119,14 +112,14 @@ namespace Engine.Debugging.Services
 			var tpsPosition = this._positionService.GetPositionFromModel(tpsPositionModel);
 			this.TpsCounter = new TpsCounter
 			{
-				DrawLayer = IDebugService.DebugDrawLayer,
-				UpdateOrder = IDebugService.DebugUpdateOrder,
+				DrawLayer = DebugConstants.DEBUG_DRAW_LAYER,
+				UpdateOrder = DebugConstants.DEBUG_UPDATE_ORDER,
 				Font = spriteFont,
 				LastTickTime = null,
 				Position = tpsPosition
 			};
 
-			if (true == this._gameStateService.CheckGameStateFlagValue(DebugService.DebugFlagName, out var debugModeActive))
+			if (true == this._gameStateService.CheckGameStateFlagValue(DebugConstants.DEBUG_FLAG_NAME, out var debugModeActive))
 				this.SetPerformanceRateCounterEnabled(debugModeActive);
 		}
 

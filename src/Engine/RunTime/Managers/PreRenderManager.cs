@@ -15,12 +15,22 @@ namespace Engine.RunTime.Managers
 		/// <summary>
 		/// The prerenders.
 		/// </summary>
-		public readonly List<IAmPreRenderable> PreRenders = [];
+		private readonly List<IAmPreRenderable> _preRenders = [];
 
 		/// <summary>
 		/// The overlaid prerenders.
 		/// </summary>
-		public readonly List<IAmPreRenderable> OverlaidPrerenders = [];
+		private readonly List<IAmPreRenderable> _overlaidPrerenders = [];
+
+		/// <summary>
+		/// Gets the prerenders.
+		/// </summary>
+		public IReadOnlyList<IAmPreRenderable> PreRenders => this._preRenders;
+
+		/// <summary>
+		/// Gets the overlaid prerenders.
+		/// </summary>
+		public IReadOnlyList<IAmPreRenderable> OverlaidPrerenders => this._overlaidPrerenders;
 
 		/// <summary>
 		/// Initializes the prerender manager.
@@ -37,7 +47,7 @@ namespace Engine.RunTime.Managers
 		/// <param name="prerender">The prerender.</param>
 		public void AddPrerender(IAmPreRenderable prerender)
 		{
-			this.PreRenders.Add(prerender);
+			this._preRenders.Add(prerender);
 		}
 
 		/// <summary>
@@ -46,7 +56,7 @@ namespace Engine.RunTime.Managers
 		/// <param name="prerender">The prerender.</param>
 		public void RemovePrerender(IAmPreRenderable prerender)
 		{
-			this.PreRenders.Remove(prerender);
+			this._preRenders.Remove(prerender);
 		}
 
 		/// <summary>
@@ -55,7 +65,7 @@ namespace Engine.RunTime.Managers
 		/// <param name="prerender">The prerender.</param>
 		public void AddOverlaidPrerender(IAmPreRenderable prerender)
 		{
-			this.OverlaidPrerenders.Add(prerender);
+			this._overlaidPrerenders.Add(prerender);
 		}
 
 		/// <summary>
@@ -64,7 +74,7 @@ namespace Engine.RunTime.Managers
 		/// <param name="prerender">The prerender.</param>
 		public void RemoveOverlaidPrerender(IAmPreRenderable prerender)
 		{
-			this.OverlaidPrerenders.Remove(prerender);
+			this._overlaidPrerenders.Remove(prerender);
 		}
 
 		/// <summary>
@@ -75,11 +85,11 @@ namespace Engine.RunTime.Managers
 		{
 			var drawContext = this.Game.Services.GetService<DrawContext>();
 
-			foreach (var subRender in this.PreRenders)
+			foreach (var subRender in this._preRenders)
 				if (true == subRender.ShouldPreRender())
 					subRender.PreRender(gameTime, drawContext);
 
-			foreach (var subRender in this.OverlaidPrerenders)
+			foreach (var subRender in this._overlaidPrerenders)
 				if (true == subRender.ShouldPreRender())
 					subRender.PreRender(gameTime, drawContext);
 

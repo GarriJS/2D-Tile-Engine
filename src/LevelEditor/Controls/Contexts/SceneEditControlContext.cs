@@ -9,9 +9,6 @@ namespace LevelEditor.Controls.Contexts
 	/// <summary>
 	/// Represents a scene edit control context.
 	/// </summary>
-	/// <remarks>
-	/// Initializes the scene edit control context.
-	/// </remarks>
 	/// <param name="cursorService">The cursor service.</param>
 	/// <param name="hoverStateService">The hover state service.</param>
 	/// <param name="addTileComponent">The add tile component.</param>

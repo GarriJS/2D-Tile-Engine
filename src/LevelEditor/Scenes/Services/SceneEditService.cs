@@ -23,9 +23,6 @@ namespace LevelEditor.Scenes.Services
 	/// <summary>
 	/// Represents a scene edit service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a new instance of the scene edit service.
-	/// </remarks>
 	/// <param name="areaService">The area service.</param>
 	/// <param name="runtimeDrawService">The runtime draw service.</param>
 	/// <param name="sceneEditorPanelService">The scene editor panel service.</param>
@@ -59,7 +56,7 @@ namespace LevelEditor.Scenes.Services
 		public Scene CurrentScene { get; private set; }
 
 		/// <summary>
-		/// Gets the add tile Block.
+		/// Gets the component that places tiles.
 		/// </summary>
 		public AddTileComponent AddTileComponent { get; private set; }
 

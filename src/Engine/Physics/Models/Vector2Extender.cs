@@ -11,11 +11,11 @@ namespace Engine.Physics.Models
 		/// <summary>
 		/// Gets or sets the vector2.
 		/// </summary>
-		public required readonly Vector2 Vector2 { get; init; }
+		public readonly required Vector2 Vector2 { get; init; }
 
 		/// <summary>
 		/// Gets or sets the subject.
 		/// </summary>
-		public required readonly T Subject { get; init; }
+		public readonly required T Subject { get; init; }
 	}
 }

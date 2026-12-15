@@ -60,6 +60,12 @@ namespace Common.UserInterface
 			clicked?.Click();
 		}
 
+		/// <summary>
+		/// Finds the first node, starting at the given one and moving up through its parents, that matches.
+		/// </summary>
+		/// <param name="node">The node to start at.</param>
+		/// <param name="predicate">The condition.</param>
+		/// <returns>The matching node, or nothing.</returns>
 		private static UiNode FindUpwards(UiNode node, System.Func<UiNode, bool> predicate)
 		{
 			while ((node is not null) && (false == predicate(node)))

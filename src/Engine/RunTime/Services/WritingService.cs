@@ -8,9 +8,6 @@ namespace Engine.RunTime.Services
 {   /// <summary>
 	/// Represents a writing service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes the writing service.
-	/// </remarks>
 	/// <param name="drawingService">The drawing service.</param>
 	/// <param name="fontService">The font service.</param>
 	public sealed class WritingService(IDrawingService drawingService, IFontService fontService) : IWritingService
@@ -41,7 +38,7 @@ namespace Engine.RunTime.Services
 		public void Draw(string fontName, string text, Vector2 position, Color color)
 		{
 			var font = this._fontService.GetSpriteFont(fontName);
-			Draw(font, text, position, color);
+			this.Draw(font, text, position, color);
 		}
 
 		/// <summary>

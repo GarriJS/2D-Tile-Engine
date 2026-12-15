@@ -14,9 +14,6 @@ namespace LevelEditor.Scenes.Services
 	/// <summary>
 	/// Represents a tile map storage service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a new instance of the tile map storage service.
-	/// </remarks>
 	/// <param name="jsonService">The json service.</param>
 	/// <param name="diskModelTypeResolver">The disk model type resolver.</param>
 	public sealed class TileMapStorageService(IJsonService jsonService, DiskModelTypeResolver diskModelTypeResolver) : ITileMapStorageService

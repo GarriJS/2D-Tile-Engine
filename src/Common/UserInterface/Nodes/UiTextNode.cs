@@ -26,6 +26,7 @@ namespace Common.UserInterface.Nodes
 		/// </summary>
 		public Color TextColor { get; init; }
 
+		/// <inheritdoc />
 		protected override UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer)
 		{
 			var size = textMeasurer.Measure(this.FontName, this.Text);

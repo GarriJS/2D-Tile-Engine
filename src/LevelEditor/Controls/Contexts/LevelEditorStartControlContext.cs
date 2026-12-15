@@ -8,9 +8,6 @@ namespace LevelEditor.Controls.Contexts
 	/// <summary>
 	/// Represents a level editor start control context.
 	/// </summary>
-	/// <remarks>
-	/// Initializes the level editor start control context.
-	/// </remarks>
 	/// <param name="cursorService">The cursor service.</param>
 	/// <param name="hoverStateService">The hover state service.</param>
 	public sealed class LevelEditorStartControlContext(ICursorService cursorService, IHoverStateService hoverStateService) : ControlContext

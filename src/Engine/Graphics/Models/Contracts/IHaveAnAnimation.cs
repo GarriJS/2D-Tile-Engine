@@ -8,7 +8,7 @@
 		/// <summary>
 		/// Gets the graphic.
 		/// </summary>
-		new public IAmAGraphic Graphic { get => this.Animation; }
+		public new IAmAGraphic Graphic { get => this.Animation; }
 
 		/// <summary>
 		/// Gets the animation.

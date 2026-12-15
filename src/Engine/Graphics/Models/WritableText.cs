@@ -79,7 +79,7 @@ namespace Engine.Graphics.Models
 
 			var textOffset = coordinates + offset;
 
-			for (int i = 0; i < this.TextLines.Count; i++)
+			for (var i = 0; i < this.TextLines.Count; i++)
 			{
 				var textLine = this.TextLines[i];
 				drawContext.WritingService.Draw(this.Font, textLine.Text, textOffset, this.TextColor);

@@ -12,9 +12,6 @@ namespace Engine.Physics.Services
 	/// <summary>
 	/// Represents a area service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a new instance of the animation service.
-	/// </remarks>
 	/// <param name="positionService">The position service.</param>
 	public sealed class AreaService(IPositionService positionService) : IAreaService
 	{
@@ -50,7 +47,7 @@ namespace Engine.Physics.Services
 					var height = 0f;
 					var areas = new OffsetSubArea[areaCollectionModel.SubAreas?.Length ?? 0];
 
-					for (int i = 0; i < areas.Length; i++)
+					for (var i = 0; i < areas.Length; i++)
 						areas[i] = this.GetOffsetSubAreaFromModel(areaCollectionModel.SubAreas[i]);
 
 					var areaCollection = new AreaCollection

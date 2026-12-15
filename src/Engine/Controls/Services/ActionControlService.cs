@@ -5,7 +5,6 @@ using Engine.Core.Files.Services.Contracts;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.DiskModels;
 using Engine.DiskModels.Controls;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
 
@@ -14,9 +13,6 @@ namespace Engine.Controls.Services
 	/// <summary>
 	/// Represents a action actionControlModel service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes the action actionControlModel service.
-	/// </remarks>
 	/// <param name="jsonService">The json service.</param>
 	/// <param name="loadingInstructionsService">The loading instructions service.</param>
 	public sealed class ActionControlService(IJsonService jsonService, ILoadingInstructionsService loadingInstructionsService) : IActionControlService
@@ -76,7 +72,7 @@ namespace Engine.Controls.Services
 			{
 				controlKeys = new Keys[actionControlModel.ControlKeys.Length];
 
-				for (int i = 0; i < actionControlModel.ControlKeys.Length; i++)
+				for (var i = 0; i < actionControlModel.ControlKeys.Length; i++)
 					controlKeys[i] = (Keys)actionControlModel.ControlKeys[i];
 			}
 
@@ -85,7 +81,7 @@ namespace Engine.Controls.Services
 			{
 				controlMouseButtons = new MouseButtonTypes[actionControlModel.ControlMouseButtons.Length];
 
-				for (int i = 0; i < actionControlModel.ControlMouseButtons.Length; i++)
+				for (var i = 0; i < actionControlModel.ControlMouseButtons.Length; i++)
 					controlMouseButtons[i] = (MouseButtonTypes)actionControlModel.ControlMouseButtons[i];
 			}
 
@@ -114,7 +110,7 @@ namespace Engine.Controls.Services
 			{
 				controlKeys = new int[actionControl.ControlKeys.Length];
 
-				for (int i = 0; i < actionControl.ControlKeys.Length; i++)
+				for (var i = 0; i < actionControl.ControlKeys.Length; i++)
 					controlKeys[i] = (int)actionControl.ControlKeys[i];
 			}
 
@@ -123,7 +119,7 @@ namespace Engine.Controls.Services
 			{
 				controlMouseButtons = new int[actionControl.ControlMouseButtons.Length];
 
-				for (int i = 0; i < actionControl.ControlMouseButtons.Length; i++)
+				for (var i = 0; i < actionControl.ControlMouseButtons.Length; i++)
 					controlMouseButtons[i] = (int)actionControl.ControlMouseButtons[i];
 			}
 

@@ -14,9 +14,6 @@ namespace Engine.Controls.Managers
 	/// <summary>
 	/// Represents a control manager.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a new instance of the control manager.
-	/// </remarks>
 	/// <param name="game">The game.</param>
 	/// <param name="actionControlService">The action control service.</param>
 	public sealed class ControlManager(Game game, IActionControlService actionControlService) : GameComponent(game), IControlService

@@ -13,8 +13,12 @@ namespace Common.UserInterface.Nodes
 	/// </summary>
 	public class UiPanelNode : UiNode
 	{
+		/// <summary>
+		/// The children in the order they were added.
+		/// </summary>
 		private readonly List<UiNode> _children = [];
 
+		/// <inheritdoc />
 		public override IReadOnlyList<UiNode> Children => this._children;
 
 		/// <summary>
@@ -67,8 +71,12 @@ namespace Common.UserInterface.Nodes
 		/// </summary>
 		public float MaxScrollOffset => Math.Max(0, this.ContentHeight - this.Bounds.Deflate(this.Padding).Height);
 
+		/// <inheritdoc />
 		public override bool BlocksPointer => base.BlocksPointer || this.Scrollable;
 
+		/// <summary>
+		/// Gets a value indicating whether the children are laid out along the horizontal axis.
+		/// </summary>
 		private bool IsRow => UiDirection.Row == this.Direction;
 
 		/// <summary>
@@ -135,6 +143,7 @@ namespace Common.UserInterface.Nodes
 			this.Invalidate();
 		}
 
+		/// <inheritdoc />
 		public override UiNode HitTest(Vector2 point)
 		{
 			// Content scrolled out of view cannot be reached.
@@ -147,6 +156,7 @@ namespace Common.UserInterface.Nodes
 			return result;
 		}
 
+		/// <inheritdoc />
 		protected override UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer)
 		{
 			var innerWidth = Math.Max(0, available.Width - this.Padding.Horizontal);
@@ -190,6 +200,7 @@ namespace Common.UserInterface.Nodes
 			return result;
 		}
 
+		/// <inheritdoc />
 		protected override void ArrangeContent()
 		{
 			var inner = this.Bounds.Deflate(this.Padding);
@@ -213,6 +224,13 @@ namespace Common.UserInterface.Nodes
 			}
 		}
 
+		/// <summary>
+		/// Places one line of children, sharing the main axis out between them according to the justification.
+		/// </summary>
+		/// <param name="line">The children on the line.</param>
+		/// <param name="inner">The area inside the padding.</param>
+		/// <param name="crossStart">The position of the line on the cross axis.</param>
+		/// <param name="lineCross">The size of the line on the cross axis.</param>
 		private void ArrangeLine(List<UiNode> line, UiRect inner, float crossStart, float lineCross)
 		{
 			var available = this.IsRow ? inner.Width : inner.Height;
@@ -285,8 +303,17 @@ namespace Common.UserInterface.Nodes
 			}
 		}
 
+		/// <summary>
+		/// Determines if the node is a panel that scrolls.
+		/// </summary>
+		/// <param name="node">The node.</param>
+		/// <returns>A value indicating whether the node is a scrolling panel.</returns>
 		private static bool IsScrollingPanel(UiNode node) => node is UiPanelNode { Scrollable: true };
 
+		/// <summary>
+		/// Gets the children that are visible.
+		/// </summary>
+		/// <returns>The visible children.</returns>
 		private IEnumerable<UiNode> VisibleChildren()
 		{
 			var result = this._children.Where(e => e.Visible);
@@ -294,6 +321,11 @@ namespace Common.UserInterface.Nodes
 			return result;
 		}
 
+		/// <summary>
+		/// Splits the visible children into lines, wrapping only when the panel is a wrapping row.
+		/// </summary>
+		/// <param name="innerWidth">The width available inside the padding.</param>
+		/// <returns>The lines of children.</returns>
 		private List<List<UiNode>> SplitIntoLines(float innerWidth)
 		{
 			var lines = new List<List<UiNode>>();
@@ -321,14 +353,39 @@ namespace Common.UserInterface.Nodes
 			return lines;
 		}
 
+		/// <summary>
+		/// Gets the desired size of the child along the main axis.
+		/// </summary>
+		/// <param name="child">The child.</param>
+		/// <returns>The size.</returns>
 		private float MainSize(UiNode child) => this.IsRow ? child.DesiredSize.Width : child.DesiredSize.Height;
 
+		/// <summary>
+		/// Gets the margin of the child along the main axis.
+		/// </summary>
+		/// <param name="child">The child.</param>
+		/// <returns>The margin.</returns>
 		private float MainMargin(UiNode child) => this.IsRow ? child.Margin.Horizontal : child.Margin.Vertical;
 
+		/// <summary>
+		/// Gets the fill weight of the child along the main axis.
+		/// </summary>
+		/// <param name="child">The child.</param>
+		/// <returns>The weight.</returns>
 		private float MainWeight(UiNode child) => this.IsRow ? child.Width.Value : child.Height.Value;
 
+		/// <summary>
+		/// Determines if the child fills the space left on the main axis.
+		/// </summary>
+		/// <param name="child">The child.</param>
+		/// <returns>A value indicating whether the child fills the main axis.</returns>
 		private bool FillsMainAxis(UiNode child) => UiLengthKind.Fill == (this.IsRow ? child.Width : child.Height).Kind;
 
+		/// <summary>
+		/// Gets the size of a line along the main axis, including margins and gaps.
+		/// </summary>
+		/// <param name="line">The children on the line.</param>
+		/// <returns>The size.</returns>
 		private float LineMainSize(List<UiNode> line)
 		{
 			var maxGapCount = Math.Max(0, line.Count - 1);
@@ -337,6 +394,11 @@ namespace Common.UserInterface.Nodes
 			return result;
 		}
 
+		/// <summary>
+		/// Gets the size of a line along the cross axis, which is that of its largest child.
+		/// </summary>
+		/// <param name="line">The children on the line.</param>
+		/// <returns>The size.</returns>
 		private float LineCrossSize(List<UiNode> line)
 		{
 			var result = line.Max(e => this.IsRow

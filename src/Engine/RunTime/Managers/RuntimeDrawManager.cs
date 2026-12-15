@@ -9,9 +9,6 @@ namespace Engine.RunTime.Managers
 	/// <summary>
 	/// Represents a runtime draw manager.
 	/// </summary>
-	/// <remarks>
-	/// Creates a new instance of the runtime draw manager.
-	/// </remarks>
 	/// <param name="game">The game.</param>
 	public sealed class RuntimeDrawManager(Game game) : DrawableGameComponent(game), IRuntimeDrawService
 	{

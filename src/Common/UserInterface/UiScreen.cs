@@ -184,6 +184,11 @@ namespace Common.UserInterface
 			return result;
 		}
 
+		/// <summary>
+		/// Adds a root node to a list, which a node can only be once.
+		/// </summary>
+		/// <param name="list">The list.</param>
+		/// <param name="node">The node.</param>
 		private void AddTo(List<UiNode> list, UiNode node)
 		{
 			ArgumentNullException.ThrowIfNull(node);
@@ -196,6 +201,11 @@ namespace Common.UserInterface
 			this.Invalidate();
 		}
 
+		/// <summary>
+		/// Measures a root node and arranges it at its anchor.
+		/// </summary>
+		/// <param name="node">The node.</param>
+		/// <param name="textMeasurer">The text measurer.</param>
 		private void Place(UiNode node, IUiTextMeasurer textMeasurer)
 		{
 			var margin = node.Margin;

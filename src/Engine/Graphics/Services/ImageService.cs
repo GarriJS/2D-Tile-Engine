@@ -73,11 +73,11 @@ namespace Engine.Graphics.Services
 				var compositeImageModel = model as CompositeImageModel;
 				compositeImage.TextureRegions = new TextureRegion[compositeImageModel.TextureRegions.Length][];
 
-				for (int i = 0; i < compositeImageModel.TextureRegions.Length; i++)
+				for (var i = 0; i < compositeImageModel.TextureRegions.Length; i++)
 				{
 					compositeImage.TextureRegions[i] = new TextureRegion[compositeImageModel.TextureRegions[i].Length];
 
-					for (int j = 0; j < compositeImageModel.TextureRegions[i].Length; j++)
+					for (var j = 0; j < compositeImageModel.TextureRegions[i].Length; j++)
 						compositeImage.TextureRegions[i][j] = this._graphicService.GetTextureRegionFromModel(compositeImageModel.TextureRegions[i][j]);
 				}
 
@@ -97,7 +97,7 @@ namespace Engine.Graphics.Services
 
 				var firstColumnTotalHeight = compositeImage.TextureRegions.Sum(e => e[0].DisplayArea.Height);
 
-				for (int col = 0; col < compositeImage.TextureRegions[0].Length; col++)
+				for (var col = 0; col < compositeImage.TextureRegions[0].Length; col++)
 				{
 					var columnHeight = compositeImage.TextureRegions.Sum(row => row[col].DisplayArea.Height);
 

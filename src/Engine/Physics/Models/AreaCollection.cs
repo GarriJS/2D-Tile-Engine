@@ -40,7 +40,7 @@ namespace Engine.Physics.Models
 		/// <returns>A value indicating whether the area contains the coordinate.</returns>
 		public bool Contains(Vector2 coordinate)
 		{
-			foreach (var area in SubAreas)
+			foreach (var area in this.SubAreas)
 			{
 				var truePosition = this.Position.Coordinates + new Vector2
 				{

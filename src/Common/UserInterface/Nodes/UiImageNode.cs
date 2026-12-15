@@ -12,6 +12,7 @@ namespace Common.UserInterface.Nodes
 		/// </summary>
 		public ImageBaseModel Image { get; init; }
 
+		/// <inheritdoc />
 		public override bool BlocksPointer => (this.Image is not null) || base.BlocksPointer;
 	}
 }

@@ -142,6 +142,12 @@ namespace Common.UserInterface
 			return node;
 		}
 
+		/// <summary>
+		/// Builds the children of a panel model and adds them to the panel.
+		/// </summary>
+		/// <param name="panel">The panel.</param>
+		/// <param name="model">The panel model.</param>
+		/// <returns>The panel.</returns>
 		private UiPanelNode AddChildren(UiPanelNode panel, PanelNodeModel model)
 		{
 			foreach (var child in model.Children ?? [])

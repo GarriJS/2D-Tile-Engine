@@ -9,9 +9,6 @@ namespace Engine.RunTime.Managers
 	/// <summary>
 	/// Represents a run time update manager.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a new instance of the run time update manager.
-	/// </remarks>
 	/// <param name="game">The game.</param>
 	public sealed class RuntimeUpdateManager(Game game) : GameComponent(game), IRuntimeUpdateService
 	{

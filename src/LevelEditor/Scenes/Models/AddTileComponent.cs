@@ -18,11 +18,8 @@ using Microsoft.Xna.Framework;
 namespace LevelEditor.Scenes.Models
 {
 	/// <summary>
-	/// Represents a add tile Block.
+	/// Represents the component that places tiles when the cursor is clicked.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a add tile control Block.
-	/// </remarks>
 	/// <param name="sceneEditService">The scene edit service.</param>
 	/// <param name="editorState">The editor state.</param>
 	/// <param name="cursorService">The cursor service.</param>

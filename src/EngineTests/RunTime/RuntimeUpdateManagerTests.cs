@@ -24,19 +24,19 @@ namespace EngineTests.RunTime
 
 			public SelfAddingUpdateable(RuntimeUpdateManager manager, IAmUpdateable toAdd)
 			{
-				Manager = manager;
-				ToAdd = toAdd;
+				this.Manager = manager;
+				this.ToAdd = toAdd;
 			}
 
 			public void Update(GameTime gt)
 			{
-				Manager.AddUpdateable(ToAdd);
+				this.Manager.AddUpdateable(this.ToAdd);
 			}
 		}
 
 		private RuntimeUpdateManager CreateManager(Game? game = null)
 		{
-			game ??= CreateGame();
+			game ??= this.CreateGame();
 			var manager = new RuntimeUpdateManager(game);
 			manager.Initialize();
 
@@ -46,7 +46,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void AddUpdateable_ShouldAddToActiveModels_WhenNoCurrentKey()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeUpdateable { UpdateOrder = 1 };
 
 			Assert.False(manager.RunTimeCollection.ActiveModels.ContainsKey(1));
@@ -60,7 +60,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void AddUpdateable_ShouldDeferToPendingAdds_WhenCurrentOrderIsActive()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeUpdateable { UpdateOrder = 1 };
 			manager.AddUpdateable(drawable);
 			manager.RunTimeCollection.CurrentKey = 1;
@@ -78,7 +78,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void AddUpdateable_ShouldDeferToPendingListAdds_WhenAddingNewOrderDuringActiveIterate()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeUpdateable { UpdateOrder = 2 };
 
 			manager.RunTimeCollection.CurrentKey = 1;
@@ -98,7 +98,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void RemoveUpdateable_ShouldRemoveUpdateableImmediately_WhenNoActiveIteration()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable1 = new FakeUpdateable { UpdateOrder = 1 };
 			var drawable2 = new FakeUpdateable { UpdateOrder = 1 };
 			manager.AddUpdateable(drawable1);
@@ -112,7 +112,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void RemoveUpdateable_ShouldRemoveOrderEntry_WhenLastUpdateableRemoved()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeUpdateable { UpdateOrder = 1 };
 			manager.AddUpdateable(drawable);
 
@@ -126,7 +126,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void RemoveUpdateable_ShouldDeferToPendingRemovals_WhenRemovingDuringActiveIteration()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeUpdateable { UpdateOrder = 1 };
 
 			manager.AddUpdateable(drawable);
@@ -144,7 +144,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void RemoveUpdateable_ShouldQueueAndApplyListRemoval_WhenOutsideActiveIteration()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeUpdateable { UpdateOrder = 1 };
 
 			manager.AddUpdateable(drawable);
@@ -164,7 +164,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void ChangeUpdateableOrder_ShouldMoveImmediately_WhenNoActiveIteration()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeUpdateable { UpdateOrder = 1 };
 			manager.AddUpdateable(drawable);
 
@@ -181,7 +181,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void ChangeUpdateableOrder_ShouldDeferMove_WhenCalledDuringActiveIteration()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeUpdateable { UpdateOrder = 1 };
 
 			manager.AddUpdateable(drawable);
@@ -206,8 +206,8 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void Update_ShouldCallUpdateable()
 		{
-			var game = CreateGame();
-			var manager = CreateManager(game);
+			var game = this.CreateGame();
+			var manager = this.CreateManager(game);
 
 			var updateableMock = new Mock<IAmUpdateable>();
 			updateableMock.SetupGet(d => d.UpdateOrder).Returns(1);
@@ -221,13 +221,13 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void Update_ShouldInvokeEachUpdateableExactlyOncePerFrame()
 		{
-			var game = CreateGame();
+			var game = this.CreateGame();
 
-			var manager = CreateManager(game);
+			var manager = this.CreateManager(game);
 
 			var updateableMocks = new List<Mock<IAmUpdateable>>();
 
-			for (int i = 0; i < 10; i++)
+			for (var i = 0; i < 10; i++)
 			{
 				var updateableMock = new Mock<IAmUpdateable>();
 				updateableMock.SetupGet(d => d.UpdateOrder).Returns(1);
@@ -245,9 +245,9 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void Update_ShouldDeferNewOrderUntilNextFrame_WhenAddedMidFrame()
 		{
-			var game = CreateGame();
+			var game = this.CreateGame();
 
-			var manager = CreateManager(game);
+			var manager = this.CreateManager(game);
 
 			var newUpdateableMock = new Mock<IAmUpdateable>();
 			newUpdateableMock.SetupGet(d => d.UpdateOrder).Returns(2);
@@ -266,8 +266,8 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void Update_ShouldRespectOrderOrdering_WhenUpdating()
 		{
-			var game = CreateGame();
-			var manager = CreateManager(game);
+			var game = this.CreateGame();
+			var manager = this.CreateManager(game);
 
 			var callOrder = new List<int>();
 
@@ -293,7 +293,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void ResolvePendingLists_ShouldDiscardOperations_WhenActiveIterationInProgress()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 
 			manager.RunTimeCollection.PendingListRemovals.Add(123);
 			manager.RunTimeCollection.CurrentKey = 1;

@@ -12,9 +12,6 @@ namespace Engine.Graphics.Services
 	/// <summary>
 	/// Represents a animation service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a new instance of the animation service.
-	/// </remarks>
 	/// <param name="imageService">The image service.</param>
 	/// <param name="randomService">The random service.</param>
 	public sealed class AnimationService(IImageService imageService, IRandomService randomService) : IAnimationService
@@ -31,7 +28,7 @@ namespace Engine.Graphics.Services
 		{
 			var frames = new IAmAImage[animationModel.Frames.Length];
 
-			for (int i = 0; i < frames.Length; i++)
+			for (var i = 0; i < frames.Length; i++)
 				frames[i] = this._imageService.GetImageFromModel(animationModel.Frames[i]);
 
 			var animation = animationModel switch

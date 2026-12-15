@@ -9,7 +9,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void AddOverlaidPrerender_AddsToTheOverlaidList_NotTheNormalList()
 		{
-			var manager = new PreRenderManager(CreateGame());
+			var manager = new PreRenderManager(this.CreateGame());
 			var prerender = new Mock<IAmPreRenderable>().Object;
 
 			manager.AddOverlaidPrerender(prerender);
@@ -21,7 +21,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void RemoveOverlaidPrerender_RemovesFromTheOverlaidListOnly()
 		{
-			var manager = new PreRenderManager(CreateGame());
+			var manager = new PreRenderManager(this.CreateGame());
 			var prerender = new Mock<IAmPreRenderable>().Object;
 			manager.AddPrerender(prerender);
 			manager.AddOverlaidPrerender(prerender);

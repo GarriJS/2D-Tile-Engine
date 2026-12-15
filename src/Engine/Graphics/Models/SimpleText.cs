@@ -104,7 +104,7 @@ namespace Engine.Graphics.Models
 		{
 			float result = 0;
 
-			for (int i = 0; i < lineNumber; i++)
+			for (var i = 0; i < lineNumber; i++)
 			{
 				var textLines = this.TextLines[i];
 				var lineDimensions = this.GetTextDimensions(textLines.Text, includeFontHeightWhenEmpty: true);

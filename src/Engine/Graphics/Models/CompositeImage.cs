@@ -67,12 +67,12 @@ namespace Engine.Graphics.Models
 			var middleWidth = middleSetWidth / Math.Max(1, this.TextureRegions[0].Length - 2);
 			var middleHeight = middleSetHeight / Math.Max(1, this.TextureRegions.Length - 2);
 
-			for (int row = 0; row < this.TextureRegions.Length; row++)
-				for (int column = 1; column < this.TextureRegions[row].Length - 1; column++)
+			for (var row = 0; row < this.TextureRegions.Length; row++)
+				for (var column = 1; column < this.TextureRegions[row].Length - 1; column++)
 					this.TextureRegions[row][column].DisplayArea.Width = middleWidth;
 
-			for (int row = 1; row < this.TextureRegions.Length - 1; row++)
-				for (int column = 0; column < this.TextureRegions[row].Length; column++)
+			for (var row = 1; row < this.TextureRegions.Length - 1; row++)
+				for (var column = 0; column < this.TextureRegions[row].Length; column++)
 					this.TextureRegions[row][column].DisplayArea.Height = middleHeight;
 		}
 

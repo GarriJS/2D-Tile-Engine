@@ -9,9 +9,6 @@ namespace Engine.RunTime.Managers
 	/// <summary>
 	/// Represents a runtime overlaid draw manager.
 	/// </summary>
-	/// <remarks>
-	/// Creates a new instance of the runtime overlaid draw manager.
-	/// </remarks>
 	/// <param name="game">The game.</param>
 	public sealed class RuntimeOverlaidDrawManager(Game game) : DrawableGameComponent(game), IRuntimeOverlaidDrawService
 	{

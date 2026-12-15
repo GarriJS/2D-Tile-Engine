@@ -7,9 +7,6 @@ namespace BaseContent
 	/// <summary>
 	/// Represents a base service provider.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a new instance of the base service provider.
-	/// </remarks>
 	/// <param name="graphicsDeviceManager">The graphics device manager.</param>
 	public sealed class BaseServiceProvider(GraphicsDeviceManager graphicsDeviceManager) : IServiceProvider
 	{

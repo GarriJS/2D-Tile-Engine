@@ -61,6 +61,12 @@ namespace Common.UserInterface.Services
 			this.DrawTooltip(drawContext);
 		}
 
+		/// <summary>
+		/// Draws a node and then its children, unless the node is hidden.
+		/// </summary>
+		/// <param name="gameTime">The game time.</param>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="node">The node.</param>
 		private void DrawNode(GameTime gameTime, DrawContext drawContext, UiNode node)
 		{
 			if (false == node.Visible)
@@ -109,6 +115,12 @@ namespace Common.UserInterface.Services
 			this.DrawChildren(gameTime, drawContext, node);
 		}
 
+		/// <summary>
+		/// Draws the children of a node, clipping them to the node when it scrolls.
+		/// </summary>
+		/// <param name="gameTime">The game time.</param>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="node">The node.</param>
 		private void DrawChildren(GameTime gameTime, DrawContext drawContext, UiNode node)
 		{
 			var clipped = node is UiPanelNode { Scrollable: true };
@@ -123,6 +135,14 @@ namespace Common.UserInterface.Services
 				this.PopClip(drawContext);
 		}
 
+		/// <summary>
+		/// Draws an image stretched to the bounds of the node.
+		/// </summary>
+		/// <param name="gameTime">The game time.</param>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="node">The node.</param>
+		/// <param name="model">The image model.</param>
+		/// <param name="color">The tint.</param>
 		private void DrawImage(GameTime gameTime, DrawContext drawContext, UiNode node, ImageBaseModel model, Color color)
 		{
 			if (model is null)
@@ -146,6 +166,15 @@ namespace Common.UserInterface.Services
 			entry.Image.Draw(gameTime, drawContext, new Vector2(node.Bounds.X, node.Bounds.Y), color);
 		}
 
+		/// <summary>
+		/// Draws text one line at a time, dimming it when disabled.
+		/// </summary>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="fontName">The font name.</param>
+		/// <param name="text">The text.</param>
+		/// <param name="position">The position of the first line.</param>
+		/// <param name="color">The color.</param>
+		/// <param name="enabled">A value indicating whether the node is enabled.</param>
 		private void DrawText(DrawContext drawContext, string fontName, string text, Vector2 position, Color color, bool enabled)
 		{
 			if (true == string.IsNullOrEmpty(text))
@@ -161,6 +190,12 @@ namespace Common.UserInterface.Services
 			}
 		}
 
+		/// <summary>
+		/// Draws the text of a text input with a blinking caret while it is active.
+		/// </summary>
+		/// <param name="gameTime">The game time.</param>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="input">The text input node.</param>
 		private void DrawTextInput(GameTime gameTime, DrawContext drawContext, UiTextInputNode input)
 		{
 			var lineHeight = this._textMeasurer.Measure(input.FontName, "A").Y;
@@ -177,6 +212,10 @@ namespace Common.UserInterface.Services
 			drawContext.DrawingService.DrawRectangle(new Rectangle((int)(position.X + caretX), (int)position.Y, 2, (int)lineHeight), input.TextColor);
 		}
 
+		/// <summary>
+		/// Draws the tooltip of the hovered node next to the pointer.
+		/// </summary>
+		/// <param name="drawContext">The draw context.</param>
 		private void DrawTooltip(DrawContext drawContext)
 		{
 			var tooltip = this._pointer.Tooltip;
@@ -193,6 +232,11 @@ namespace Common.UserInterface.Services
 			drawContext.WritingService.Draw(font, tooltip, new Vector2(area.X + padding, area.Y + padding), Color.White);
 		}
 
+		/// <summary>
+		/// Limits drawing to the bounds, within any clip already in place.
+		/// </summary>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="bounds">The bounds.</param>
 		private void PushClip(DrawContext drawContext, UiRect bounds)
 		{
 			var clip = new Rectangle((int)bounds.X, (int)bounds.Y, (int)bounds.Width, (int)bounds.Height);
@@ -204,12 +248,21 @@ namespace Common.UserInterface.Services
 			this.ApplyClip(drawContext, clip);
 		}
 
+		/// <summary>
+		/// Restores the clip that was in place before the last one was pushed.
+		/// </summary>
+		/// <param name="drawContext">The draw context.</param>
 		private void PopClip(DrawContext drawContext)
 		{
 			this._clips.Pop();
 			this.ApplyClip(drawContext, this._clips.Count > 0 ? this._clips.Peek() : null);
 		}
 
+		/// <summary>
+		/// Restarts the sprite batch with the given clip, or without one.
+		/// </summary>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="clip">The clip, or nothing to draw without one.</param>
 		private void ApplyClip(DrawContext drawContext, Rectangle? clip)
 		{
 			drawContext.DrawingService.EndDraw();

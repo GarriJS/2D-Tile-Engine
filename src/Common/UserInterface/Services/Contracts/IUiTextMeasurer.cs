@@ -7,6 +7,12 @@ namespace Common.UserInterface.Services.Contracts
 	/// </summary>
 	public interface IUiTextMeasurer
 	{
-		Vector2 Measure(string fontName, string text);
+		/// <summary>
+		/// Measures a piece of text.
+		/// </summary>
+		/// <param name="fontName">The font name.</param>
+		/// <param name="text">The text.</param>
+		/// <returns>The size of the text in pixels.</returns>
+		public Vector2 Measure(string fontName, string text);
 	}
 }

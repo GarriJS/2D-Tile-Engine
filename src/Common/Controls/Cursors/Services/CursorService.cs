@@ -18,9 +18,6 @@ namespace Common.Controls.Cursors.Services
 	/// <summary>
 	/// Represents a cursors service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes the cursor service.
-	/// </remarks>
 	/// <param name="gameServices">The game services.</param>
 	/// <param name="positionService">The position service.</param>
 	/// <param name="graphicService">The graphic service.</param>

@@ -193,6 +193,12 @@ namespace Common.UserInterface.Services
 			this._controlService.SetControlContext(new UiTextInputControlContext(this._gameServices, textInput));
 		}
 
+		/// <summary>
+		/// Finds the click handler registered under a name.
+		/// </summary>
+		/// <param name="functionService">The function service.</param>
+		/// <param name="clickEventName">The click handler name.</param>
+		/// <returns>The handler, or nothing when none is registered.</returns>
 		private static Action<UiNode> FindClickHandler(IFunctionService functionService, string clickEventName)
 		{
 			var found = functionService.TryGetFunction<Action<UiNode>>(clickEventName, out var handler);
@@ -201,6 +207,11 @@ namespace Common.UserInterface.Services
 			return result;
 		}
 
+		/// <summary>
+		/// Gets a node followed by all of its descendants.
+		/// </summary>
+		/// <param name="node">The node.</param>
+		/// <returns>The node and its descendants.</returns>
 		private static IEnumerable<UiNode> Descendants(UiNode node)
 		{
 			yield return node;

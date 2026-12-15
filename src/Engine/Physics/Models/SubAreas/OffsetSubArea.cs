@@ -66,10 +66,10 @@ namespace Engine.Physics.Models.SubAreas
 		{
 			var result = new OffsetSubAreaModel
 			{
-				Width = Width,
-				Height = Height,
-				HorizontalOffset = HorizontalOffset,
-				VerticalOffset = VerticalOffset
+				Width = this.Width,
+				Height = this.Height,
+				HorizontalOffset = this.HorizontalOffset,
+				VerticalOffset = this.VerticalOffset
 			};
 
 			return result;

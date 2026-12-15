@@ -51,10 +51,13 @@ namespace Common.UserInterface.Nodes
 		/// </summary>
 		public event Action<UiTextInputNode> Activated;
 
+		/// <inheritdoc />
 		public override bool IsInteractive => true;
 
+		/// <inheritdoc />
 		protected override void OnClick() => this.Activated?.Invoke(this);
 
+		/// <inheritdoc />
 		protected override UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer)
 		{
 			var widest = textMeasurer.Measure(this.FontName, "W");

@@ -7,9 +7,6 @@ namespace Common.Controls.Cursors.Services
 	/// <summary>
 	/// Represents a hover state service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes the hover state service.
-	/// </remarks>
 	/// <param name="cursorService">The cursor service.</param>
 	/// <param name="uiService">The ui service.</param>
 	public sealed class HoverStateService(ICursorService cursorService, IUiService uiService) : IHoverStateService

@@ -10,7 +10,7 @@ namespace Engine.RunTime.Services
 	public sealed class DrawingService : IDrawingService
 	{
 		private readonly SpriteBatch _spriteBatch;
-		readonly Texture2D _pixel;
+		private readonly Texture2D _pixel;
 
 		/// <summary>
 		/// Gets the sprite batch.

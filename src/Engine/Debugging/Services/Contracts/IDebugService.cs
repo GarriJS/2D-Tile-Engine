@@ -8,17 +8,6 @@ namespace Engine.Debugging.Services.Contracts
 	/// </summary>
 	public interface IDebugService : IDoConfiguration, IPostLoadInitialize
 	{
-		//TODO move to another file
-		/// <summary>
-		/// Gets the debug draw layer.
-		/// </summary>
-		public const int DebugDrawLayer = 999;
-
-		/// <summary>
-		/// Gets the debug update layer.
-		/// </summary>
-		public const int DebugUpdateOrder = 999;
-
 		/// <summary>
 		/// Gets or sets the debug draw runtime.
 		/// </summary>

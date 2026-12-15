@@ -25,7 +25,7 @@ namespace Engine.Physics.Models.SubAreas
 		/// <summary>
 		/// Gets the sub area as a vector.
 		/// </summary>
-		public Vector2 ToVector => new() { X = Width, Y = Height };
+		public Vector2 ToVector => new() { X = this.Width, Y = this.Height };
 
 		/// <summary>
 		/// Draws the sub drawable.
@@ -78,8 +78,8 @@ namespace Engine.Physics.Models.SubAreas
 		{
 			var result = new SubAreaModel
 			{
-				Width = Width,
-				Height = Height
+				Width = this.Width,
+				Height = this.Height
 			};
 
 			return result;

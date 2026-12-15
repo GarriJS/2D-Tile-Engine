@@ -7,7 +7,7 @@ using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.Modules.Contracts;
 using Engine.Core.State.Contracts;
-using Engine.Debugging.Services;
+using Engine.Debugging.Constants;
 using Engine.DiskModels;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -47,6 +47,7 @@ namespace Engine
 		/// </summary>
 		internal List<IPostLoadInitialize> PostLoadInitializers { get; } = [];
 
+		/// <inheritdoc />
 		protected override void Initialize()
 		{
 			this.StartServices();
@@ -66,7 +67,7 @@ namespace Engine
 
 			// Debug to be moved
 			var gameStateService = this.Services.GetService<IGameStateService>();
-			gameStateService.CreateGameStateFlag(DebugService.DebugFlagName, this.InDebugMode);
+			gameStateService.CreateGameStateFlag(DebugConstants.DEBUG_FLAG_NAME, this.InDebugMode);
 
 			// Do post initializer
 			foreach (var initializer in this.PostLoadInitializers)
@@ -74,6 +75,7 @@ namespace Engine
 		}
 
 		// Is called by base.ConfigureService in ConfigureService()
+		/// <inheritdoc />
 		protected override void LoadContent()
 		{
 			// Do any content loading
@@ -147,26 +149,28 @@ namespace Engine
 				controlService.SetControlContext(initialControlContext);
 		}
 
+		/// <inheritdoc />
 		protected override void Update(GameTime gameTime)
 		{
 			var controlService = this.Services.GetService<IControlService>();
 			var controlState = controlService.ControlState;
 
 			if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.OemTilde))
-				Exit();
+				this.Exit();
 
 			if (true == controlState.FreshPressedKeys.Any(e => e == Keys.F1))
 			{
 				var gameStateService = this.Services.GetService<IGameStateService>();
 
-				gameStateService.CheckGameStateFlagValue(DebugService.DebugFlagName, out var currentValue);
+				gameStateService.CheckGameStateFlagValue(DebugConstants.DEBUG_FLAG_NAME, out var currentValue);
 
-				gameStateService.ChangeGameStateFlagState(DebugService.DebugFlagName, false == currentValue);
+				gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, false == currentValue);
 			}
 
 			base.Update(gameTime);
 		}
 
+		/// <inheritdoc />
 		protected override void Draw(GameTime gameTime)
 		{
 			base.Draw(gameTime);

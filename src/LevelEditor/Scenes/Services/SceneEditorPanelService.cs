@@ -14,9 +14,6 @@ namespace LevelEditor.Scenes.Services
 	/// <summary>
 	/// Represents a scene editor panel service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a new instance of the scene editor panel service.
-	/// </remarks>
 	/// <param name="uiService">The ui service.</param>
 	/// <param name="tileMapStorageService">The tile map storage service.</param>
 	/// <param name="spritesheetButtonService">The spritesheet button service.</param>

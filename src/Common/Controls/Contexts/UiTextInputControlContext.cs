@@ -71,6 +71,12 @@ namespace Common.Controls.Contexts
 				this._state.Apply(this.TextInput, controlState.FreshPressedKeys, controlState.PressedKeys);
 		}
 
+		/// <summary>
+		/// Returns control to the context that was active before typing began.
+		/// </summary>
+		/// <param name="gameTime">The game time.</param>
+		/// <param name="controlState">The control state.</param>
+		/// <param name="priorControlState">The prior control state.</param>
 		private void ExitFunction(GameTime gameTime, ControlState controlState, ControlState priorControlState)
 		{
 			var controlService = this._gameServices.GetService<IControlService>();
@@ -78,6 +84,13 @@ namespace Common.Controls.Contexts
 			this.TextInput.IsActive = false;
 		}
 
+		/// <summary>
+		/// Determines if typing should stop.
+		/// </summary>
+		/// <param name="gameTime">The game time.</param>
+		/// <param name="controlState">The control state.</param>
+		/// <param name="priorControlState">The prior control state.</param>
+		/// <returns>A value indicating whether escape is pressed.</returns>
 		private bool ExitCondition(GameTime gameTime, ControlState controlState, ControlState priorControlState)
 		{
 			var result = controlState.KeyIsActive(Keys.Escape);

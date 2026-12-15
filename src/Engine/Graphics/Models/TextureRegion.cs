@@ -77,8 +77,8 @@ namespace Engine.Graphics.Models
 			var remainderX = (int)(this.DisplayArea.Width % this.TextureBox.Width);
 			var remainderY = (int)(this.DisplayArea.Height % this.TextureBox.Height);
 
-			for (int x = 0; x < horizontalRepeats; x++)
-				for (int y = 0; y < verticalRepeats; y++)
+			for (var x = 0; x < horizontalRepeats; x++)
+				for (var y = 0; y < verticalRepeats; y++)
 				{
 					var repeatOffset = new Vector2 { X = x * this.TextureBox.Width, Y = y * this.TextureBox.Height };
 					drawingService.Draw(texture, repeatOffset + drawCoordinates, this.TextureBox, Color.White);
@@ -88,7 +88,7 @@ namespace Engine.Graphics.Models
 			{
 				var remainderBox = new Rectangle { X = this.TextureBox.X, Y = this.TextureBox.Y, Width = remainderX, Height = this.TextureBox.Height };
 
-				for (int y = 0; y < verticalRepeats; y++)
+				for (var y = 0; y < verticalRepeats; y++)
 				{
 					var repeatOffset = new Vector2 { X = horizontalRepeats * this.TextureBox.Width, Y = y * this.TextureBox.Height };
 					drawingService.Draw(texture, repeatOffset + drawCoordinates, remainderBox, Color.White);
@@ -99,7 +99,7 @@ namespace Engine.Graphics.Models
 			{
 				var remainderBox = new Rectangle { X = this.TextureBox.X, Y = this.TextureBox.Y, Width = this.TextureBox.Width, Height = remainderY };
 
-				for (int x = 0; x < horizontalRepeats; x++)
+				for (var x = 0; x < horizontalRepeats; x++)
 				{
 					var repeatOffset = new Vector2 { X = x * this.TextureBox.Width, Y = verticalRepeats * this.TextureBox.Height };
 					drawingService.Draw(texture, repeatOffset + drawCoordinates, remainderBox, Color.White);

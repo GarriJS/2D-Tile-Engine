@@ -19,9 +19,6 @@ namespace Common.Tiling.Services
 	/// <summary>
 	/// Represents a tile service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes the tile service.
-	/// </remarks>
 	/// <param name="cursorService">The cursor service.</param>
 	/// <param name="areaService">The area service.</param>
 	/// <param name="graphicService">The graphic service.</param>

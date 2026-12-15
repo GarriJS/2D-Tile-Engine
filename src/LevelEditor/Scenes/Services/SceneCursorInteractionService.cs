@@ -18,9 +18,6 @@ namespace LevelEditor.Scenes.Services
 	/// <summary>
 	/// Represents cursor interaction scene service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a new instance of the cursor interaction scene service.
-	/// </remarks>
 	/// <param name="sceneEditService">The scene edit service.</param>
 	/// <param name="tileMapStorageService">The tile map storage service.</param>
 	/// <param name="sceneEditorPanelService">The scene editor panel service.</param>

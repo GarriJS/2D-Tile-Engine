@@ -102,7 +102,7 @@ namespace Engine.Core.Files.Services
 			var files = Directory.GetFiles(folderPath, "*.json");
 			var fileNames = new string[files.Length];
 
-			for (int i = 0; i < files.Length; i++)
+			for (var i = 0; i < files.Length; i++)
 				fileNames[i] = Path.GetFileNameWithoutExtension(files[i]);
 
 			return fileNames;

@@ -9,9 +9,6 @@ namespace BaseContent
 	/// <summary>
 	/// Represents a content exporter
 	/// </summary>
-	/// <remarks>
-	/// Initializes a new instance of the content exporter.
-	/// </remarks>
 	/// <param name="contentManagerName">The content manager name.</param>
 	public sealed class ContentExporter(string contentManagerName) : IAmAContentExporter
 	{
@@ -38,7 +35,7 @@ namespace BaseContent
 				return [];
 			}
 
-			string[] controlPaths = Directory.GetFiles(controlPath);
+			var controlPaths = Directory.GetFiles(controlPath);
 			var controlName = controlPaths?.Select(Path.GetFileNameWithoutExtension)?
 										   .ToList();
 
@@ -58,7 +55,7 @@ namespace BaseContent
 				return [];
 			}
 
-			string[] fontPaths = Directory.GetFiles(fontPath);
+			var fontPaths = Directory.GetFiles(fontPath);
 			var fontNames = fontPaths?.Select(Path.GetFileNameWithoutExtension)?
 									  .ToList();
 
@@ -78,7 +75,7 @@ namespace BaseContent
 				return [];
 			}
 
-			string[] imagePaths = Directory.GetFiles(imagePath);
+			var imagePaths = Directory.GetFiles(imagePath);
 			var imageNames = imagePaths?.Select(e => Path.GetFileNameWithoutExtension(e))?
 										.ToList();
 
@@ -98,7 +95,7 @@ namespace BaseContent
 				return [];
 			}
 
-			string[] tileSetPaths = Directory.GetFiles(tileSetPath);
+			var tileSetPaths = Directory.GetFiles(tileSetPath);
 			var tileSetNames = tileSetPaths?.Select(e => Path.GetFileNameWithoutExtension(e))?
 											.ToList();
 
@@ -106,7 +103,7 @@ namespace BaseContent
 		}
 
 		/// <summary>
-		///	Initializes the content manager.
+		/// Initializes the content manager.
 		/// </summary>
 		/// <param name="graphicsDeviceManager">The graphics device manager.</param>
 		/// <returns>The content manager.</returns>

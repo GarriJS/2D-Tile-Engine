@@ -23,11 +23,8 @@ using System.Linq;
 namespace LevelEditor.Spritesheets.Services
 {
 	/// <summary>
-	/// Represents a user interface service.
+	/// Represents a service that turns a click on a spritesheet button into a tile-placing cursor.
 	/// </summary>
-	/// <remarks>
-	/// Initializes the spritesheet button service.
-	/// </remarks>
 	/// <param name="cursorService">The cursor service.</param>
 	/// <param name="tileService">The tile service.</param>
 	/// <param name="controlService">The control service.</param>

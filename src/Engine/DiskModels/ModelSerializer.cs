@@ -30,7 +30,7 @@ namespace Engine.DiskModels
 		{
 			using var stream = File.OpenRead(filePath);
 			{
-				var result = Deserialize(stream, options);
+				var result = this.Deserialize(stream, options);
 
 				return result;
 			}

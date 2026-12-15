@@ -15,7 +15,7 @@ namespace Engine.Debugging.Models
 		/// <summary>
 		/// The draw offset.
 		/// </summary>
-		private readonly Vector2 Offset = new()
+		private readonly Vector2 _offset = new()
 		{
 			X = 0,
 			Y = 20
@@ -58,7 +58,7 @@ namespace Engine.Debugging.Models
 		/// <param name="drawContext">The draw context.</param>
 		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
 		{
-			drawContext.WritingService.Draw(this.Font, this.TpsText, this.Position.Coordinates + Offset, Color.MonoGameOrange);
+			drawContext.WritingService.Draw(this.Font, this.TpsText, this.Position.Coordinates + this._offset, Color.MonoGameOrange);
 		}
 
 		/// <summary>

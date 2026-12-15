@@ -1,5 +1,6 @@
 ﻿using Common.Debugging.Services.Contracts;
 using Common.UserInterface.Nodes;
+using Engine.Debugging.Constants;
 using Engine.Debugging.Services.Contracts;
 using Engine.Monogame;
 using Engine.RunTime.Models;
@@ -28,7 +29,7 @@ namespace Common.Debugging.Services
 			var bounds = new Rectangle((int)node.Bounds.X, (int)node.Bounds.Y, (int)node.Bounds.Width, (int)node.Bounds.Height);
 			var outline = bounds.GetEdgeRectangles(1).Select(e => new DrawableRectangle
 			{
-				DrawLayer = IDebugService.DebugDrawLayer,
+				DrawLayer = DebugConstants.DEBUG_DRAW_LAYER,
 				Color = Color.MonoGameOrange,
 				Rectangle = e
 			});

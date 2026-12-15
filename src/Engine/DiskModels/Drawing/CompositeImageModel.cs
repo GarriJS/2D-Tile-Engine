@@ -103,7 +103,7 @@ namespace Engine.DiskModels.Drawing
 			var middleWidth = middleSetWidth / Math.Max(1, this.TextureRegions[0].Length - 2);
 			var middleHeight = middleSetHeight / Math.Max(1, this.TextureRegions.Length - 2);
 
-			for (int i = 0; i < this.TextureRegions.Length; i++)
+			for (var i = 0; i < this.TextureRegions.Length; i++)
 			{
 				if ((this.TextureRegions[i] is null) ||
 					(3 > this.TextureRegions[i].Length))
@@ -111,7 +111,7 @@ namespace Engine.DiskModels.Drawing
 					continue;
 				}
 
-				for (int j = 1; j < this.TextureRegions[i].Length - 1; j++)
+				for (var j = 1; j < this.TextureRegions[i].Length - 1; j++)
 				{
 					if (this.TextureRegions[i][j] is null)
 					{
@@ -132,14 +132,14 @@ namespace Engine.DiskModels.Drawing
 				}
 			}
 
-			for (int i = 1; i < this.TextureRegions.Length - 1; i++)
+			for (var i = 1; i < this.TextureRegions.Length - 1; i++)
 			{
 				if (this.TextureRegions[i] is null)
 				{
 					continue;
 				}
 
-				for (int j = 0; j < this.TextureRegions[i].Length; j++)
+				for (var j = 0; j < this.TextureRegions[i].Length; j++)
 				{
 					if (this.TextureRegions[i][j] is null)
 					{

@@ -10,9 +10,6 @@ namespace Engine.Graphics.Services
 	/// <summary>
 	/// Represents a independent graphic service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes the independent graphic service.
-	/// </remarks>
 	/// <param name="positionService">The position service.</param>
 	/// <param name="animationService">The animation service.</param>
 	/// <param name="imageService">The image service.</param>

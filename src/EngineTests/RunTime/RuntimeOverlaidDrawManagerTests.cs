@@ -26,19 +26,19 @@ namespace EngineTests.RunTime
 
 			public SelfAddingDrawable(RuntimeOverlaidDrawManager manager, IAmDrawable toAdd)
 			{
-				Manager = manager;
-				ToAdd = toAdd;
+				this.Manager = manager;
+				this.ToAdd = toAdd;
 			}
 
 			public void Draw(GameTime gt, DrawContext drawContext)
 			{
-				Manager.AddDrawable(ToAdd);
+				this.Manager.AddDrawable(this.ToAdd);
 			}
 		}
 
 		private RuntimeOverlaidDrawManager CreateManager(Game? game = null)
 		{
-			game ??= CreateGame();
+			game ??= this.CreateGame();
 			var manager = new RuntimeOverlaidDrawManager(game);
 			manager.Initialize();
 
@@ -48,7 +48,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void AddDrawable_ShouldAddToActiveModels_WhenNoCurrentKey()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeDrawable { DrawLayer = 1 };
 
 			Assert.False(manager.RunTimeCollection.ActiveModels.ContainsKey(1));
@@ -62,7 +62,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void AddDrawable_ShouldDeferToPendingAdds_WhenCurrentLayerIsActive()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeDrawable { DrawLayer = 1 };
 			manager.AddDrawable(drawable);
 			manager.RunTimeCollection.CurrentKey = 1;
@@ -80,7 +80,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void AddDrawable_ShouldDeferToPendingListAdds_WhenAddingNewLayerDuringActiveIterate()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeDrawable { DrawLayer = 2 };
 
 			manager.RunTimeCollection.CurrentKey = 1;
@@ -100,7 +100,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void RemoveDrawable_ShouldRemoveDrawableImmediately_WhenNoActiveIteration()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable1 = new FakeDrawable { DrawLayer = 1 };
 			var drawable2 = new FakeDrawable { DrawLayer = 1 };
 			manager.AddDrawable(drawable1);
@@ -114,7 +114,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void RemoveDrawable_ShouldRemoveLayerEntry_WhenLastDrawableRemoved()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeDrawable { DrawLayer = 1 };
 			manager.AddDrawable(drawable);
 
@@ -128,7 +128,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void RemoveDrawable_ShouldDeferToPendingRemovals_WhenRemovingDuringActiveIteration()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeDrawable { DrawLayer = 1 };
 
 			manager.AddDrawable(drawable);
@@ -146,7 +146,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void RemoveDrawable_ShouldQueueAndApplyListRemoval_WhenOutsideActiveIteration()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeDrawable { DrawLayer = 1 };
 
 			manager.AddDrawable(drawable);
@@ -166,7 +166,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void ChangeDrawableLayer_ShouldMoveImmediately_WhenNoActiveIteration()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeDrawable { DrawLayer = 1 };
 			manager.AddDrawable(drawable);
 
@@ -183,7 +183,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void ChangeDrawableLayer_ShouldDeferMove_WhenCalledDuringActiveIteration()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 			var drawable = new FakeDrawable { DrawLayer = 1 };
 
 			manager.AddDrawable(drawable);
@@ -208,10 +208,10 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void Draw_ShouldCallDrawingServiceAndEachDrawable()
 		{
-			var game = CreateGame();
+			var game = this.CreateGame();
 			var drawingServiceMock = new Mock<IDrawingService>();
 			game.Services.AddService(typeof(DrawContext), new DrawContext(drawingServiceMock.Object, null!, null!));
-			var manager = CreateManager(game);
+			var manager = this.CreateManager(game);
 
 			var drawableMock = new Mock<IAmDrawable>();
 			drawableMock.SetupGet(d => d.DrawLayer).Returns(1);
@@ -228,15 +228,15 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void Draw_ShouldInvokeEachDrawableExactlyOncePerFrame()
 		{
-			var game = CreateGame();
+			var game = this.CreateGame();
 			var drawingServiceMock = new Mock<IDrawingService>();
 			game.Services.AddService(typeof(DrawContext), new DrawContext(drawingServiceMock.Object, null!, null!));
 
-			var manager = CreateManager(game);
+			var manager = this.CreateManager(game);
 
 			var drawableMocks = new List<Mock<IAmDrawable>>();
 
-			for (int i = 0; i < 10; i++)
+			for (var i = 0; i < 10; i++)
 			{
 				var drawableMock = new Mock<IAmDrawable>();
 				drawableMock.SetupGet(d => d.DrawLayer).Returns(1);
@@ -257,11 +257,11 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void Draw_ShouldDeferNewLayerUntilNextFrame_WhenAddedMidFrame()
 		{
-			var game = CreateGame();
+			var game = this.CreateGame();
 			var drawingServiceMock = new Mock<IDrawingService>();
 			game.Services.AddService(typeof(DrawContext), new DrawContext(drawingServiceMock.Object, null!, null!));
 
-			var manager = CreateManager(game);
+			var manager = this.CreateManager(game);
 
 			var newDrawableMock = new Mock<IAmDrawable>();
 			newDrawableMock.SetupGet(d => d.DrawLayer).Returns(2);
@@ -280,10 +280,10 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void Draw_ShouldRespectLayerOrdering_WhenDrawing()
 		{
-			var game = CreateGame();
+			var game = this.CreateGame();
 			var drawingServiceMock = new Mock<IDrawingService>();
 			game.Services.AddService(typeof(DrawContext), new DrawContext(drawingServiceMock.Object, null!, null!));
-			var manager = CreateManager(game);
+			var manager = this.CreateManager(game);
 
 			var callOrder = new List<int>();
 
@@ -308,10 +308,10 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void Draw_ShouldBeginAndEndEvenWhenNoDrawablesPresent()
 		{
-			var game = CreateGame();
+			var game = this.CreateGame();
 			var drawingServiceMock = new Mock<IDrawingService>();
 			game.Services.AddService(typeof(DrawContext), new DrawContext(drawingServiceMock.Object, null!, null!));
-			var manager = CreateManager(game);
+			var manager = this.CreateManager(game);
 
 			manager.Draw(new GameTime());
 
@@ -323,7 +323,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void ResolvePendingLists_ShouldDiscardOperations_WhenActiveIterationInProgress()
 		{
-			var manager = CreateManager();
+			var manager = this.CreateManager();
 
 			manager.RunTimeCollection.PendingListRemovals.Add(123);
 			manager.RunTimeCollection.CurrentKey = 1;

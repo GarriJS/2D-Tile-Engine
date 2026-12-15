@@ -5,8 +5,14 @@
 	/// </summary>
 	public readonly record struct UiEdges(float Left, float Top, float Right, float Bottom)
 	{
+		/// <summary>
+		/// Gets the total of the left and right edges.
+		/// </summary>
 		internal float Horizontal => this.Left + this.Right;
 
+		/// <summary>
+		/// Gets the total of the top and bottom edges.
+		/// </summary>
 		internal float Vertical => this.Top + this.Bottom;
 
 		/// <summary>

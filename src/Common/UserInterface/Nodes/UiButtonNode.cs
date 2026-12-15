@@ -12,6 +12,7 @@ namespace Common.UserInterface.Nodes
 		/// </summary>
 		public TriggeredAnimationModel ClickAnimation { get; init; }
 
+		/// <inheritdoc />
 		public override bool IsInteractive => true;
 	}
 }

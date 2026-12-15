@@ -16,7 +16,7 @@ namespace LevelEditor.Scenes.Services.Contracts
 		public Scene CurrentScene { get; }
 
 		/// <summary>
-		/// Gets the add tile Block.
+		/// Gets the component that places tiles.
 		/// </summary>
 		public AddTileComponent AddTileComponent { get; }
 

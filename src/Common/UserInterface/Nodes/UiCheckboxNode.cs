@@ -30,6 +30,7 @@ namespace Common.UserInterface.Nodes
 		/// </summary>
 		public ImageBaseModel UncheckedImage { get; init; }
 
+		/// <inheritdoc />
 		public override bool IsInteractive => true;
 
 		/// <summary>
@@ -37,12 +38,14 @@ namespace Common.UserInterface.Nodes
 		/// </summary>
 		public event Action<UiCheckboxNode> CheckedChanged;
 
+		/// <inheritdoc />
 		protected override void OnClick()
 		{
 			this.IsChecked = false == this.IsChecked;
 			this.CheckedChanged?.Invoke(this);
 		}
 
+		/// <inheritdoc />
 		protected override UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer) => new(DefaultSize, DefaultSize);
 	}
 }

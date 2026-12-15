@@ -12,7 +12,7 @@ namespace Engine.Core.Initialization.Services
 		/// <summary>
 		/// Gets the functions.
 		/// </summary>
-		private readonly Dictionary<string, Delegate> Functions = [];
+		private readonly Dictionary<string, Delegate> _functions = [];
 
 		/// <summary>
 		/// Tries to add the function.
@@ -22,7 +22,7 @@ namespace Engine.Core.Initialization.Services
 		/// <returns>A value indicating whether the function was added.</returns>
 		public bool TryAddFunction(string functionName, Delegate function)
 		{
-			var result = this.Functions.TryAdd(functionName, function);
+			var result = this._functions.TryAdd(functionName, function);
 
 			return result;
 		}
@@ -35,7 +35,7 @@ namespace Engine.Core.Initialization.Services
 		/// <returns>A value indicating whether the function was found.</returns>
 		public bool TryGetFunction(string functionName, out Delegate function)
 		{
-			var result = this.Functions.TryGetValue(functionName, out function);
+			var result = this._functions.TryGetValue(functionName, out function);
 
 			return result;
 		}
@@ -57,7 +57,7 @@ namespace Engine.Core.Initialization.Services
 				return false;
 			}
 
-			var found = this.Functions.TryGetValue(functionName, out var function);
+			var found = this._functions.TryGetValue(functionName, out var function);
 
 			if ((true == found) &&
 				(function is T))

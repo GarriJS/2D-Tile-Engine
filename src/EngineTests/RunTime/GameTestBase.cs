@@ -12,14 +12,14 @@ namespace EngineTests.RunTime
 		protected Game CreateGame()
 		{
 			var game = new Game();
-			_games.Add(game);
+			this._games.Add(game);
 
 			return game;
 		}
 
 		public void Dispose()
 		{
-			foreach (var game in _games)
+			foreach (var game in this._games)
 				game.Dispose();
 
 			GC.SuppressFinalize(this);

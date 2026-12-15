@@ -15,9 +15,6 @@ namespace Engine.Graphics.Services
 	/// <summary>
 	/// Represents a graphic text service.
 	/// </summary>
-	/// <remarks>
-	/// Initializes the graphic text service.
-	/// </remarks>
 	/// <param name="fontService">The font service.</param>
 	public sealed class GraphicTextService(IFontService fontService) : IGraphicTextService
 	{
@@ -154,7 +151,7 @@ namespace Engine.Graphics.Services
 			font ??= this._fontService.DebugSpriteFont;
 			var textLines = new List<TextLine>(model.TextLines.Length);
 
-			for (int i = 0; i < model.TextLines.Length; i++)
+			for (var i = 0; i < model.TextLines.Length; i++)
 				textLines.Add(this.GetTextLineFromModel(model.TextLines[i]));
 
 			var result = new SimpleText
@@ -185,7 +182,7 @@ namespace Engine.Graphics.Services
 			font ??= this._fontService.DebugSpriteFont;
 			var textLines = new List<TextLine>(model.TextLines.Length);
 
-			for (int i = 0; i < model.TextLines.Length; i++)
+			for (var i = 0; i < model.TextLines.Length; i++)
 				textLines.Add(this.GetTextLineFromModel(model.TextLines[i]));
 
 			var lastLineLength = textLines.LastOrDefault()?.Text.Length ?? 0;

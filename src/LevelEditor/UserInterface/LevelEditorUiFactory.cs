@@ -216,6 +216,12 @@ namespace LevelEditor.UserInterface
 			return result;
 		}
 
+		/// <summary>
+		/// Creates the animation of a button that shows the pressed frame for the length of a click.
+		/// </summary>
+		/// <param name="unpressed">The unpressed frame.</param>
+		/// <param name="pressed">The pressed frame.</param>
+		/// <returns>The animation model.</returns>
 		private static TriggeredAnimationModel ClickAnimation(ImageBaseModel unpressed, ImageBaseModel pressed)
 		{
 			var result = new TriggeredAnimationModel

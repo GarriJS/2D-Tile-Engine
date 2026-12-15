@@ -14,6 +14,9 @@ namespace Common.UserInterface.Nodes
 	/// </summary>
 	public abstract class UiNode
 	{
+		/// <summary>
+		/// The shared empty list of children.
+		/// </summary>
 		private static readonly IReadOnlyList<UiNode> NoChildren = [];
 
 		private UiLength _width;
@@ -96,6 +99,9 @@ namespace Common.UserInterface.Nodes
 		/// </summary>
 		public UiNode Parent { get; internal set; }
 
+		/// <summary>
+		/// Gets the children of the node, which is none unless a subclass has some.
+		/// </summary>
 		public virtual IReadOnlyList<UiNode> Children => NoChildren;
 
 		/// <summary>
@@ -118,6 +124,9 @@ namespace Common.UserInterface.Nodes
 		/// </summary>
 		public virtual bool BlocksPointer => (this.Background is not null) || (this.Tooltip is not null) || this.IsInteractive;
 
+		/// <summary>
+		/// Gets the number of click handlers.
+		/// </summary>
 		private int ClickedHandlerCount => this._clicked?.GetInvocationList().Length ?? 0;
 
 		private Action<UiNode> _clicked;
@@ -227,12 +236,29 @@ namespace Common.UserInterface.Nodes
 			return null;
 		}
 
+		/// <summary>
+		/// Called when the node is clicked, before the click handlers.
+		/// </summary>
 		protected virtual void OnClick() { }
 
+		/// <summary>
+		/// Measures the content of the node, which is nothing unless a subclass has some.
+		/// </summary>
+		/// <param name="available">The size available to the node.</param>
+		/// <param name="textMeasurer">The text measurer.</param>
+		/// <returns>The size the content wants.</returns>
 		protected virtual UiSize MeasureContent(UiSize available, IUiTextMeasurer textMeasurer) => default;
 
+		/// <summary>
+		/// Places the content of the node once its bounds are known.
+		/// </summary>
 		protected virtual void ArrangeContent() { }
 
+		/// <summary>
+		/// Limits a width to the minimum and maximum width of the node.
+		/// </summary>
+		/// <param name="width">The width.</param>
+		/// <returns>The limited width.</returns>
 		internal float ClampWidth(float width)
 		{
 			var result = Clamp(width, this.MinWidth, this.MaxWidth);
@@ -240,6 +266,11 @@ namespace Common.UserInterface.Nodes
 			return result;
 		}
 
+		/// <summary>
+		/// Limits a height to the minimum and maximum height of the node.
+		/// </summary>
+		/// <param name="height">The height.</param>
+		/// <returns>The limited height.</returns>
 		internal float ClampHeight(float height)
 		{
 			var result = Clamp(height, this.MinHeight, this.MaxHeight);
@@ -259,6 +290,12 @@ namespace Common.UserInterface.Nodes
 			this.Invalidate();
 		}
 
+		/// <summary>
+		/// Resolves a length to pixels.
+		/// </summary>
+		/// <param name="length">The length.</param>
+		/// <param name="available">The size available, used for percentages.</param>
+		/// <returns>The size in pixels, or nothing when the length depends on the layout.</returns>
 		private static float? Resolve(UiLength length, float available)
 		{
 			return length.Kind switch
@@ -269,6 +306,13 @@ namespace Common.UserInterface.Nodes
 			};
 		}
 
+		/// <summary>
+		/// Limits a value to an optional minimum and maximum, and never below zero.
+		/// </summary>
+		/// <param name="value">The value.</param>
+		/// <param name="min">The minimum.</param>
+		/// <param name="max">The maximum.</param>
+		/// <returns>The limited value.</returns>
 		private static float Clamp(float value, float? min, float? max)
 		{
 			if (max.HasValue)

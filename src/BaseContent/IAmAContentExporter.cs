@@ -1,5 +1,5 @@
-﻿using Microsoft.Xna.Framework.Content;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Content;
 using System.Collections.Generic;
 
 namespace BaseContent
@@ -44,7 +44,7 @@ namespace BaseContent
 		public List<string> GetTilesetNames();
 
 		/// <summary>
-		///	Initializes the content manager.
+		/// Initializes the content manager.
 		/// </summary>
 		/// <param name="graphicsDeviceManager">The graphics device manager.</param>
 		/// <returns>The content manager.</returns>

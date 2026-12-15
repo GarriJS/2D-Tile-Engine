@@ -5,7 +5,7 @@ using Common.Debugging.Services.Contracts;
 using Common.UserInterface.Services.Contracts;
 using Engine.Controls.Models;
 using Engine.Core.State.Contracts;
-using Engine.Debugging.Services;
+using Engine.Debugging.Constants;
 using Engine.Physics.Models;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
@@ -17,9 +17,6 @@ namespace Common.Controls.Cursors.Models
 	/// <summary>
 	/// Represents a cursor control Block.
 	/// </summary>
-	/// <remarks>
-	/// Initializes a cursor control Block.
-	/// </remarks>
 	/// <param name="gameServices">The game services.</param>
 	public sealed class CursorControlComponent(GameServiceContainer gameServices) : IAmACursorControlContextComponent
 	{
@@ -108,7 +105,7 @@ namespace Common.Controls.Cursors.Models
 			}
 
 			this.UpdateActiveCursors(gameTime);
-			gameStateService.CheckGameStateFlagValue(DebugService.DebugFlagName, out var isDebugMode);
+			gameStateService.CheckGameStateFlagValue(DebugConstants.DEBUG_FLAG_NAME, out var isDebugMode);
 
 			// Last, as a click may change the cursors, the screen or the control context.
 			uiService.Update(gameTime, controlState);

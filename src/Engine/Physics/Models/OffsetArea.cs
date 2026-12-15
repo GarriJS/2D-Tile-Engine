@@ -19,8 +19,8 @@ namespace Engine.Physics.Models
 		{
 			get => new()
 			{
-				X = this.Position.X + HorizontalOffset,
-				Y = this.Position.Y + VerticalOffset
+				X = this.Position.X + this.HorizontalOffset,
+				Y = this.Position.Y + this.VerticalOffset
 			};
 		}
 
@@ -46,10 +46,10 @@ namespace Engine.Physics.Models
 		/// <returns>A value indicating whether the area contains the coordinate.</returns>
 		public override bool Contains(Vector2 coordinate)
 		{
-			var result = this.Position.X + HorizontalOffset <= coordinate.X &&
-						 this.Position.X + HorizontalOffset + Width >= coordinate.X &&
-						 this.Position.Y + VerticalOffset <= coordinate.Y &&
-						 this.Position.Y + VerticalOffset + Height >= coordinate.Y;
+			var result = this.Position.X + this.HorizontalOffset <= coordinate.X &&
+						 this.Position.X + this.HorizontalOffset + this.Width >= coordinate.X &&
+						 this.Position.Y + this.VerticalOffset <= coordinate.Y &&
+						 this.Position.Y + this.VerticalOffset + this.Height >= coordinate.Y;
 
 			return result;
 		}
@@ -83,14 +83,14 @@ namespace Engine.Physics.Models
 		/// <returns>The serialization model.</returns>
 		public override OffsetAreaModel ToModel()
 		{
-			var positionModel = Position.ToModel();
+			var positionModel = this.Position.ToModel();
 			var result = new OffsetAreaModel
 			{
-				Width = Width,
-				Height = Height,
+				Width = this.Width,
+				Height = this.Height,
 				Position = positionModel,
-				HorizontalOffset = HorizontalOffset,
-				VerticalOffset = VerticalOffset
+				HorizontalOffset = this.HorizontalOffset,
+				VerticalOffset = this.VerticalOffset
 			};
 
 			return result;
