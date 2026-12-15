@@ -3,6 +3,7 @@ using Engine.Core.Assets.Models.BuiltIn;
 using Engine.Core.Assets.Services;
 using Engine.Core.Assets.Services.Contracts;
 using Engine.Core.Initialization.Services.Contracts;
+using Engine.Monogame;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -31,7 +32,7 @@ namespace Engine.Core.Assets
 		/// <param name="assetRegistrations">The asset registrations.</param>
 		internal static void LoadAssetRegistrations(GameServiceContainer gameServices, AssetRegistration[] assetRegistrations)
 		{
-			var assetService = gameServices.GetService<IAssetService>();
+			var assetService = gameServices.GetRequiredService<IAssetService>();
 
 			foreach (var assetRegistration in assetRegistrations ?? [])
 				assetRegistration.Apply(assetService);
@@ -44,7 +45,7 @@ namespace Engine.Core.Assets
 		/// <returns>The asset registrations.</returns>
 		private static AssetRegistration[] GetAssetRegistrations(GameServiceContainer gameServices)
 		{
-			var loadingInstructionsService = gameServices.GetService<ILoadingInstructionsService>();
+			var loadingInstructionsService = gameServices.GetRequiredService<ILoadingInstructionsService>();
 			var imageProvider = new ContentAssetProvider<TextureAsset, Texture2D>(loadingInstructionsService, loadingInstructionsService.GetImageNamesForContentManager, "Images", texture => new TextureAsset { Texture = texture });
 			var fontProvider = new ContentAssetProvider<SpriteFontAsset, SpriteFont>(loadingInstructionsService, loadingInstructionsService.GetFontNamesForContentManager, "Fonts", spriteFont => new SpriteFontAsset { SpriteFont = spriteFont });
 

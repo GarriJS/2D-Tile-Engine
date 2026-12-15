@@ -79,7 +79,7 @@ namespace Common.Core.Initialization
 			};
 			cursorService.CursorControlComponent = cursorControlComponent;
 
-			// Registration order decides the order of configuration and content loading
+			// Services in one layer must not depend on each other's lifecycle order (see IDoConfiguration)
 			(Type type, object provider)[] result =
 			[
 				(typeof(ICommonDebugService), commonDebugService),

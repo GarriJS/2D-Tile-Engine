@@ -10,8 +10,13 @@ namespace Engine.RunTime.Managers
 	/// Represents a runtime draw manager.
 	/// </summary>
 	/// <param name="game">The game.</param>
-	public sealed class RuntimeDrawManager(Game game) : DrawableGameComponent(game), IRuntimeDrawService
+	/// <param name="preRenderService">The pre-render service.</param>
+	/// <param name="drawContext">The draw context.</param>
+	public sealed class RuntimeDrawManager(Game game, IPreRenderService preRenderService, DrawContext drawContext) : DrawableGameComponent(game), IRuntimeDrawService
 	{
+		private readonly IPreRenderService _preRenderService = preRenderService;
+		private readonly DrawContext _drawContext = drawContext;
+
 		/// <summary>
 		/// The run time collection.
 		/// </summary>
@@ -40,10 +45,7 @@ namespace Engine.RunTime.Managers
 			this.RunTimeCollection.AddModel(drawable);
 
 			if (drawable is IAmPreRenderable subRender)
-			{
-				var preRenderService = this.Game.Services.GetService<IPreRenderService>();
-				preRenderService.AddPrerender(subRender);
-			}
+				this._preRenderService.AddPrerender(subRender);
 		}
 
 		/// <summary>
@@ -55,10 +57,7 @@ namespace Engine.RunTime.Managers
 			this.RunTimeCollection.RemoveModel(drawable);
 
 			if (drawable is IAmPreRenderable subRender)
-			{
-				var preRenderService = this.Game.Services.GetService<IPreRenderService>();
-				preRenderService.RemovePrerender(subRender);
-			}
+				this._preRenderService.RemovePrerender(subRender);
 		}
 
 		/// <summary>
@@ -79,13 +78,12 @@ namespace Engine.RunTime.Managers
 		/// <param name="gameTime">The game time.</param>
 		public override void Draw(GameTime gameTime)
 		{
-			var drawContext = this.Game.Services.GetService<DrawContext>();
-			drawContext.DrawingService.BeginDraw();
+			this._drawContext.DrawingService.BeginDraw();
 
-			this.RunTimeCollection.ForEachActive(drawable => drawable.Draw(gameTime, drawContext));
+			this.RunTimeCollection.ForEachActive(drawable => drawable.Draw(gameTime, this._drawContext));
 
 			base.Draw(gameTime);
-			drawContext.DrawingService.EndDraw();
+			this._drawContext.DrawingService.EndDraw();
 			this.RunTimeCollection.ResolvePendingLists();
 		}
 	}

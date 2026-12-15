@@ -90,5 +90,27 @@ namespace EngineTests.Core.Assets
 			Assert.Equal(["Mono"], assetService.GetAssetNames<SpriteFontAsset>());
 			Assert.False(assetService.IsLoaded<TextureAsset>("Hero"));
 		}
+
+		[Fact]
+		public void LoadAssetRegistrations_ThrowsNamingTheService_WhenTheAssetServiceIsMissing()
+		{
+			var gameServices = CreateGameServices(out _);
+			gameServices.RemoveService(typeof(IAssetService));
+
+			var exception = Assert.Throws<InvalidOperationException>(() => AssetRegistrationMapper.LoadAssetRegistrations(gameServices, []));
+
+			Assert.Contains(nameof(IAssetService), exception.Message);
+		}
+
+		[Fact]
+		public void LoadEngineAssetRegistrations_ThrowsNamingTheService_WhenTheLoadingInstructionsServiceIsMissing()
+		{
+			var gameServices = CreateGameServices(out _);
+			gameServices.RemoveService(typeof(ILoadingInstructionsService));
+
+			var exception = Assert.Throws<InvalidOperationException>(() => AssetRegistrationMapper.LoadEngineAssetRegistrations(gameServices));
+
+			Assert.Contains(nameof(ILoadingInstructionsService), exception.Message);
+		}
 	}
 }

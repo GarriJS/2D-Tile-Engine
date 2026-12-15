@@ -10,8 +10,11 @@ namespace Engine.RunTime.Managers
 	/// Represents a prerender manager.
 	/// </summary>
 	/// <param name="game">The game.</param>
-	public sealed class PreRenderManager(Game game) : DrawableGameComponent(game), IPreRenderService
+	/// <param name="drawContext">The draw context.</param>
+	public sealed class PreRenderManager(Game game, DrawContext drawContext) : DrawableGameComponent(game), IPreRenderService
 	{
+		private readonly DrawContext _drawContext = drawContext;
+
 		/// <summary>
 		/// The prerenders.
 		/// </summary>
@@ -89,15 +92,13 @@ namespace Engine.RunTime.Managers
 		/// <param name="gameTime">The game time.</param>
 		public override void Draw(GameTime gameTime)
 		{
-			var drawContext = this.Game.Services.GetService<DrawContext>();
-
 			foreach (var subRender in this._preRenders)
 				if (true == subRender.ShouldPreRender())
-					subRender.PreRender(gameTime, drawContext);
+					subRender.PreRender(gameTime, this._drawContext);
 
 			foreach (var subRender in this._overlaidPrerenders)
 				if (true == subRender.ShouldPreRender())
-					subRender.PreRender(gameTime, drawContext);
+					subRender.PreRender(gameTime, this._drawContext);
 
 			this.GraphicsDevice.Clear(Color.CornflowerBlue);
 			base.Draw(gameTime);

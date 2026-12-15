@@ -1,15 +1,25 @@
 ﻿using Engine.RunTime.Managers;
+using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
+using Engine.RunTime.Services.Contracts;
 using Moq;
 
 namespace EngineTests.RunTime
 {
 	public class PreRenderManagerTests : GameTestBase
 	{
+		private PreRenderManager CreateManager()
+		{
+			var drawContext = new DrawContext(new Mock<IDrawingService>().Object, null!, null!);
+			var manager = new PreRenderManager(this.CreateGame(), drawContext);
+
+			return manager;
+		}
+
 		[Fact]
 		public void AddOverlaidPrerender_AddsToTheOverlaidList_NotTheNormalList()
 		{
-			var manager = new PreRenderManager(this.CreateGame());
+			var manager = this.CreateManager();
 			var prerender = new Mock<IAmPreRenderable>().Object;
 
 			manager.AddOverlaidPrerender(prerender);
@@ -21,7 +31,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void RemoveOverlaidPrerender_RemovesFromTheOverlaidListOnly()
 		{
-			var manager = new PreRenderManager(this.CreateGame());
+			var manager = this.CreateManager();
 			var prerender = new Mock<IAmPreRenderable>().Object;
 			manager.AddPrerender(prerender);
 			manager.AddOverlaidPrerender(prerender);
@@ -35,7 +45,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void AddPrerender_IgnoresThePrerender_WhenItIsAlreadyAdded()
 		{
-			var manager = new PreRenderManager(this.CreateGame());
+			var manager = this.CreateManager();
 			var prerender = new Mock<IAmPreRenderable>().Object;
 
 			manager.AddPrerender(prerender);
@@ -47,7 +57,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void AddOverlaidPrerender_IgnoresThePrerender_WhenItIsAlreadyAdded()
 		{
-			var manager = new PreRenderManager(this.CreateGame());
+			var manager = this.CreateManager();
 			var prerender = new Mock<IAmPreRenderable>().Object;
 
 			manager.AddOverlaidPrerender(prerender);

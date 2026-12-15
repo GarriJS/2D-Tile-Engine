@@ -75,5 +75,16 @@ namespace EngineTests.DiskModels
 
 			Assert.NotNull(modelProcessingService.GetModelProcessorsForType(modelType));
 		}
+
+		[Fact]
+		public void LoadEngineModelProcessingMappings_ThrowsNamingTheService_WhenAServiceIsMissing()
+		{
+			var gameServices = CreateGameServices(out _);
+			gameServices.RemoveService(typeof(IAnimationService));
+
+			var exception = Assert.Throws<InvalidOperationException>(() => ModelMapper.LoadEngineModelProcessingMappings(gameServices));
+
+			Assert.Contains(nameof(IAnimationService), exception.Message);
+		}
 	}
 }

@@ -11,7 +11,8 @@ namespace Engine.Core.Modules.Contracts
 	public interface IEngineModule
 	{
 		/// <summary>
-		/// Gets the services of the module, in dependency order. The order decides configuration and content loading.
+		/// Gets the services of the module. They configure and load content after the services of earlier layers, but their
+		/// order within the module is not part of the contract (see IDoConfiguration).
 		/// </summary>
 		/// <param name="gameServices">The game services, holding everything earlier layers registered.</param>
 		/// <returns>The service contract pairs.</returns>

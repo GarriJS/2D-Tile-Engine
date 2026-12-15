@@ -9,6 +9,7 @@ using Engine.Core.Modules.Contracts;
 using Engine.Core.State.Contracts;
 using Engine.Debugging.Constants;
 using Engine.DiskModels;
+using Engine.Monogame;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
@@ -22,6 +23,26 @@ namespace Engine
 	/// </summary>
 	public sealed partial class Engine : Game
 	{
+		/// <summary>
+		/// The control service, resolved once the engine services have started.
+		/// </summary>
+		private IControlService _controlService;
+
+		/// <summary>
+		/// The function service, resolved once the engine services have started.
+		/// </summary>
+		private IFunctionService _functionService;
+
+		/// <summary>
+		/// The game state service, resolved once the engine services have started.
+		/// </summary>
+		private IGameStateService _gameStateService;
+
+		/// <summary>
+		/// The model processing service, resolved once the engine services have started.
+		/// </summary>
+		private IModelProcessingService _modelProcessingService;
+
 		/// <summary>
 		/// Gets or sets the loading instructions.
 		/// </summary>
@@ -66,8 +87,7 @@ namespace Engine
 			base.Initialize();
 
 			// Debug to be moved
-			var gameStateService = this.Services.GetService<IGameStateService>();
-			gameStateService.CreateGameStateFlag(DebugConstants.DEBUG_FLAG_NAME, this.InDebugMode);
+			_ = this._gameStateService.CreateGameStateFlag(DebugConstants.DEBUG_FLAG_NAME, this.InDebugMode);
 
 			// Do post initializer
 			foreach (var initializer in this.PostLoadInitializers)
@@ -93,6 +113,10 @@ namespace Engine
 		private void StartServices()
 		{
 			ServiceInitializer.StartEngineServices(this);
+			this._controlService = this.Services.GetRequiredService<IControlService>();
+			this._functionService = this.Services.GetRequiredService<IFunctionService>();
+			this._gameStateService = this.Services.GetRequiredService<IGameStateService>();
+			this._modelProcessingService = this.Services.GetRequiredService<IModelProcessingService>();
 
 			foreach (var module in this.Modules)
 			{
@@ -110,8 +134,6 @@ namespace Engine
 			ModelMapper.LoadEngineModelProcessingMappings(this.Services);
 			AssetRegistrationMapper.LoadEngineAssetRegistrations(this.Services);
 
-			var functionService = this.Services.GetService<IFunctionService>();
-
 			foreach (var module in this.Modules)
 			{
 				var registrations = module.GetRegistrations(this.Services);
@@ -123,7 +145,7 @@ namespace Engine
 				AssetRegistrationMapper.LoadAssetRegistrations(this.Services, registrations.AssetRegistrations);
 
 				foreach (var function in registrations.Functions)
-					functionService.AddFunction(function.Key, function.Value);
+					this._functionService.AddFunction(function.Key, function.Value);
 			}
 		}
 
@@ -133,38 +155,32 @@ namespace Engine
 		/// </summary>
 		private void StartModules()
 		{
-			var modelProcessingService = this.Services.GetService<IModelProcessingService>();
-			var controlService = this.Services.GetService<IControlService>();
 			ControlContext initialControlContext = null;
 
 			foreach (var module in this.Modules)
 			{
 				var startup = module.GetStartup(this.Services);
 
-				modelProcessingService.ProcessInitialModels(startup.InitialModels);
+				this._modelProcessingService.ProcessInitialModels(startup.InitialModels);
 				initialControlContext = startup.InitialControlContext ?? initialControlContext;
 			}
 
 			if (initialControlContext is not null)
-				controlService.SetControlContext(initialControlContext);
+				this._controlService.SetControlContext(initialControlContext);
 		}
 
 		/// <inheritdoc />
 		protected override void Update(GameTime gameTime)
 		{
-			var controlService = this.Services.GetService<IControlService>();
-			var controlState = controlService.ControlState;
+			var controlState = this._controlService.ControlState;
 
 			if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.OemTilde))
 				this.Exit();
 
 			if (true == controlState.FreshPressedKeys.Any(e => e == Keys.F1))
 			{
-				var gameStateService = this.Services.GetService<IGameStateService>();
-
-				gameStateService.CheckGameStateFlagValue(DebugConstants.DEBUG_FLAG_NAME, out var currentValue);
-
-				gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, false == currentValue);
+				_ = this._gameStateService.CheckGameStateFlagValue(DebugConstants.DEBUG_FLAG_NAME, out var currentValue);
+				_ = this._gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, false == currentValue);
 			}
 
 			base.Update(gameTime);

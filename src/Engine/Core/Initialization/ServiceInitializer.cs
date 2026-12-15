@@ -93,10 +93,15 @@ namespace Engine.Core.Initialization
 			var graphicsDeviceService = engine.Services.GetRequiredService<IGraphicsDeviceService>();
 
 			// Built in dependency order
-			var preRenderService = new PreRenderManager(engine);
+			var assetService = new AssetService();
+			var fontService = new FontService(assetService);
+			var drawingService = new DrawingService(graphicsDeviceService);
+			var writingService = new WritingService(drawingService, fontService);
+			var drawContext = new DrawContext(drawingService, writingService, graphicsDeviceService);
+			var preRenderService = new PreRenderManager(engine, drawContext);
 			var runtimeUpdateService = new RuntimeUpdateManager(engine);
-			var runtimeDrawService = new RuntimeDrawManager(engine);
-			var runtimeOverlaidDrawService = new RuntimeOverlaidDrawManager(engine);
+			var runtimeDrawService = new RuntimeDrawManager(engine, preRenderService, drawContext);
+			var runtimeOverlaidDrawService = new RuntimeOverlaidDrawManager(engine, preRenderService, drawContext);
 			var loadingInstructionsService = new LoadingInstructionsService(engine.LoadingInstructions);
 			var jsonService = new JsonService();
 			var actionControlService = new ActionControlService(jsonService, loadingInstructionsService);
@@ -104,15 +109,10 @@ namespace Engine.Core.Initialization
 			var modelProcessingService = new ModelProcessingService();
 			var functionService = new FunctionService();
 			var gameStateService = new GameStateService();
-			var assetService = new AssetService();
-			var fontService = new FontService(assetService);
 			var positionService = new PositionService();
 			var randomService = new RandomService();
 			var debugService = new DebugService(runtimeDrawService, runtimeOverlaidDrawService, runtimeUpdateService, gameStateService, fontService, positionService);
 			var textureService = new TextureService(graphicsDeviceService, assetService);
-			var drawingService = new DrawingService(graphicsDeviceService);
-			var writingService = new WritingService(drawingService, fontService);
-			var drawContext = new DrawContext(drawingService, writingService, graphicsDeviceService);
 			var areaService = new AreaService(positionService);
 			var graphicService = new GraphicService(areaService, modelProcessingService);
 			var imageService = new ImageService(textureService, graphicService);
@@ -120,7 +120,7 @@ namespace Engine.Core.Initialization
 			var independentGraphicService = new IndependentGraphicService(positionService, animationService, imageService);
 			var graphicTextService = new GraphicTextService(fontService);
 
-			// Registration order decides the order of configuration and content loading
+			// Services in one layer must not depend on each other's lifecycle order (see IDoConfiguration)
 			(Type type, object provider)[] pairs =
 			[
 				(typeof(ContentManager), engine.Content),

@@ -6,6 +6,7 @@ using Engine.DiskModels.Drawing.Abstract;
 using Engine.DiskModels.Physics;
 using Engine.Graphics.Models;
 using Engine.Graphics.Services.Contracts;
+using Engine.Monogame;
 using Engine.Physics.Models;
 using Engine.Physics.Services.Contracts;
 using Microsoft.Xna.Framework;
@@ -36,7 +37,7 @@ namespace Engine.DiskModels
 		/// <param name="modelProcessingMappings">The model processing mappings.</param>
 		internal static void LoadModelProcessingMappings(GameServiceContainer gameServices, (Type type, Delegate processor)[] modelProcessingMappings)
 		{
-			var modelProcessingService = gameServices.GetService<IModelProcessingService>();
+			var modelProcessingService = gameServices.GetRequiredService<IModelProcessingService>();
 
 			foreach (var (type, processor) in modelProcessingMappings ?? [])
 				modelProcessingService.AddModelProcessor(type, processor);
@@ -49,14 +50,14 @@ namespace Engine.DiskModels
 		/// <returns>The model processing mappings.</returns>
 		private static (Type type, Delegate factory)[] GetModelProcessingMappings(GameServiceContainer gameServices)
 		{
-			var positionService = gameServices.GetService<IPositionService>();
-			var areaService = gameServices.GetService<IAreaService>();
-			var graphicService = gameServices.GetService<IGraphicService>();
-			var imageService = gameServices.GetService<IImageService>();
-			var independentGraphicService = gameServices.GetService<IIndependentGraphicService>();
-			var graphicTextService = gameServices.GetService<IGraphicTextService>();
-			var animationService = gameServices.GetService<IAnimationService>();
-			var actionControlService = gameServices.GetService<IActionControlService>();
+			var positionService = gameServices.GetRequiredService<IPositionService>();
+			var areaService = gameServices.GetRequiredService<IAreaService>();
+			var graphicService = gameServices.GetRequiredService<IGraphicService>();
+			var imageService = gameServices.GetRequiredService<IImageService>();
+			var independentGraphicService = gameServices.GetRequiredService<IIndependentGraphicService>();
+			var graphicTextService = gameServices.GetRequiredService<IGraphicTextService>();
+			var animationService = gameServices.GetRequiredService<IAnimationService>();
+			var actionControlService = gameServices.GetRequiredService<IActionControlService>();
 			(Type type, Delegate factory)[] pairs =
 			[
 				(typeof(PositionModel), positionService.GetPositionFromModel),

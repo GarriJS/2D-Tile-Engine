@@ -1,12 +1,20 @@
 ﻿namespace Engine.Core.Contracts
 {
 	/// <summary>
-	/// Represents something that need configuration.
+	/// Represents a service that needs configuring before registrations and content load.
 	/// </summary>
+	/// <remarks>
+	/// The engine starts in phases: every service is created, then configured, then module registrations load, then content
+	/// loads, then each module starts, then post load initialization runs. Each phase finishes for every service before the
+	/// next begins, and within a phase the engine goes layer by layer, engine services first, then each module in the order
+	/// it was added. A service may rely on earlier phases being finished for every service, and on earlier layers having
+	/// finished this phase, but not on another service of its own layer having finished it. Order within a layer is not part
+	/// of the contract.
+	/// </remarks>
 	public interface IDoConfiguration
 	{
 		/// <summary>
-		/// Configures the service.
+		/// Configures the service. Every service exists, but no registrations or content have loaded.
 		/// </summary>
 		public void ConfigureService();
 	}
