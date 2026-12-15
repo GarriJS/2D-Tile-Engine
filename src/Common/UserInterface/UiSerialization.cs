@@ -15,13 +15,15 @@ namespace Common.UserInterface
 		/// </summary>
 		public static JsonSerializerOptions CreateOptions(DiskModelTypeResolver diskModelTypeResolver)
 		{
-			return new JsonSerializerOptions
+			var result = new JsonSerializerOptions
 			{
 				Converters = { new RectangleJsonConverter() },
 				TypeInfoResolver = diskModelTypeResolver,
 				DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
 				WriteIndented = true
 			};
+
+			return result;
 		}
 	}
 }

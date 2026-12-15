@@ -20,7 +20,7 @@ namespace Engine.Physics.Services
 			var result = new Position
 			{
 				Coordinates = new Vector2
-				{ 
+				{
 					X = positionModel.X,
 					Y = positionModel.Y
 				}

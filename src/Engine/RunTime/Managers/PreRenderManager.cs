@@ -36,7 +36,7 @@ namespace Engine.RunTime.Managers
 		/// </summary>
 		/// <param name="prerender">The prerender.</param>
 		public void AddPrerender(IAmPreRenderable prerender)
-		{ 
+		{
 			this.PreRenders.Add(prerender);
 		}
 

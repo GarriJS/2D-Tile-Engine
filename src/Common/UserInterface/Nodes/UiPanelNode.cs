@@ -185,7 +185,9 @@ namespace Common.UserInterface.Nodes
 			if (true == this.Scrollable)
 				height = Math.Min(height, available.Height);
 
-			return new UiSize(width, height);
+			var result = new UiSize(width, height);
+
+			return result;
 		}
 
 		protected override void ArrangeContent()

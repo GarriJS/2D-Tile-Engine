@@ -19,14 +19,14 @@ namespace Engine.DiskModels.Drawing
 		}
 
 		public override void SetDrawDimensions(SubAreaModel dimensions)
-		{ 
+		{
 			this.TextureRegion.DisplayArea = dimensions;
 		}
 
 		public override bool Equals(object obj)
 		{
 			if (obj is not SimpleImageModel simpleImageModel)
-			{ 
+			{
 				return false;
 			}
 

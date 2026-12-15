@@ -54,12 +54,12 @@ namespace Engine.Debugging.Services
 		/// Gets or sets the debug draw runtime.
 		/// </summary>
 		public DebugDrawRuntime DebugDrawRuntime { get; private set; }
-		
+
 		/// <summary>
 		/// Gets or sets the debug overlaid draw runtime.
 		/// </summary>
 		public DebugOverlaidDrawRuntime DebugOverlaidDrawRuntime { get; private set; }
-		
+
 		/// <summary>
 		/// Gets or sets the debug update runtime.
 		/// </summary>
@@ -70,7 +70,7 @@ namespace Engine.Debugging.Services
 		/// </summary>
 		public void ConfigureService()
 		{
-			this.DebugDrawRuntime = new DebugDrawRuntime 
+			this.DebugDrawRuntime = new DebugDrawRuntime
 			{
 				DrawLayer = IDebugService.DebugDrawLayer
 			};

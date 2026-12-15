@@ -1,4 +1,4 @@
-using Common.UserInterface.Nodes;
+﻿using Common.UserInterface.Nodes;
 using Engine.Controls.Typing.Models;
 using Engine.Physics.Models;
 using Microsoft.Xna.Framework;

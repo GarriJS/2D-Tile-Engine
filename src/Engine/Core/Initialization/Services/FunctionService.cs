@@ -34,9 +34,9 @@ namespace Engine.Core.Initialization.Services
 		/// <param name="function">The function.</param>
 		/// <returns>A value indicating whether the function was found.</returns>
 		public bool TryGetFunction(string functionName, out Delegate function)
-		{ 
+		{
 			var result = this.Functions.TryGetValue(functionName, out function);
-			
+
 			return result;
 		}
 
@@ -64,7 +64,7 @@ namespace Engine.Core.Initialization.Services
 			{
 				typedFunction = function as T;
 
-				return true;	
+				return true;
 			}
 
 			// LOGGING

@@ -1,4 +1,4 @@
-using Common.Debugging.Services.Contracts;
+﻿using Common.Debugging.Services.Contracts;
 using Common.UserInterface.Nodes;
 using Engine.Debugging.Services.Contracts;
 using Engine.Monogame;

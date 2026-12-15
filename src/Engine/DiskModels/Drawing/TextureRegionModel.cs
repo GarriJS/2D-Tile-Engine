@@ -21,7 +21,7 @@ namespace Engine.DiskModels.Drawing
 		public SubArea GetDimensions()
 		{
 			var result = new SubArea
-			{ 
+			{
 				Width = this.DisplayArea?.Width ?? this.TextureBox.Width,
 				Height = this.DisplayArea?.Height ?? this.TextureBox.Height
 			};
@@ -38,7 +38,7 @@ namespace Engine.DiskModels.Drawing
 
 			if ((this.TextureRegionType != textureRegionModel.TextureRegionType) ||
 				(this.TextureBox != textureRegionModel.TextureBox))
-			{ 
+			{
 				return false;
 			}
 

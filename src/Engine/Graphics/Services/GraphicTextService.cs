@@ -49,7 +49,7 @@ namespace Engine.Graphics.Services
 
 			return result;
 		}
-		
+
 		/// <summary>
 		/// Measures the text lines.
 		/// </summary>
@@ -71,11 +71,11 @@ namespace Engine.Graphics.Services
 		/// <param name="textLines">The text lines.</param>
 		/// <returns>The text line measurements.</returns>
 		public Vector2 MeasureTextLines(SpriteFont font, IList<string> textLines)
-		{ 
+		{
 			var result = new Vector2(0, 0);
 
 			foreach (var textLine in textLines)
-			{ 
+			{
 				var textLineMeasurement = this.MeasureString(font, textLine);
 				result.X = MathHelper.Max(result.X, textLineMeasurement.X);
 				result.Y += textLineMeasurement.Y;

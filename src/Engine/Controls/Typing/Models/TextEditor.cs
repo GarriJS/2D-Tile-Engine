@@ -41,7 +41,7 @@ namespace Engine.Controls.Typing.Models
 			var deleteResult = this.ProcessTextDelete(movementResult, freshKeys, pressedKeys);
 			var newLineResult = this.ProcessNewLine(deleteResult, freshKeys, pressedKeys);
 			var newTextResult = this.ProcessNewText(newLineResult, freshKeys, pressedKeys);
-			var softBreakResult = this.ProcessSoftTextBreaks(newTextResult); 
+			var softBreakResult = this.ProcessSoftTextBreaks(newTextResult);
 
 			return softBreakResult;
 		}
@@ -355,7 +355,7 @@ namespace Engine.Controls.Typing.Models
 			var currentLineIndex = this.TextLines.IndexOf(currentLine);
 			var result = textEditState;
 
-			if ((currentLineIndex >= 0) && 
+			if ((currentLineIndex >= 0) &&
 				(currentLineIndex < this.TextLines.Count - 1))
 			{
 				var nextLine = this.TextLines[currentLineIndex + 1];
@@ -367,7 +367,7 @@ namespace Engine.Controls.Typing.Models
 					this.TextLines.RemoveAt(currentLineIndex + 1);
 				}
 				else
-				{ 
+				{
 					var remainingCharSpace = textEditState.MaxLineCharacterCount.Value - currentLine.Text.Length;
 					var carryText = nextLine.Text[..remainingCharSpace];
 					nextLine.Text = nextLine.Text[remainingCharSpace..];

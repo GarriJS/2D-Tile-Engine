@@ -59,7 +59,9 @@ namespace Common.UserInterface.Nodes
 		{
 			var widest = textMeasurer.Measure(this.FontName, "W");
 
-			return new UiSize(widest.X * this.MaxCharacters, widest.Y);
+			var result = new UiSize(widest.X * this.MaxCharacters, widest.Y);
+
+			return result;
 		}
 	}
 }

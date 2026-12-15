@@ -45,7 +45,7 @@ namespace Common.Tiling.Models
 		public IReadOnlyDictionary<int, TileMapLayer> TileMapLayers => this._tileMapLayers;
 
 		/// <summary>
-		/// Adds the tile. 
+		/// Adds the tile.
 		/// </summary>
 		/// <param name="layer">The layer of the tile.</param>
 		/// <param name="tile">The tile.</param>

@@ -53,7 +53,7 @@ namespace Common.Tiling.Models
 		/// </summary>
 		/// <returns>The serialization model.</returns>
 		public TileMapLayerModel ToModel()
-		{ 
+		{
 			var tileModels = this._tiles.Values.Select(e => e.ToModel())
 											  .ToArray();
 			var result = new TileMapLayerModel

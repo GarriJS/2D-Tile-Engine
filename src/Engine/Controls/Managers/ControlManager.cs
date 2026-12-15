@@ -19,9 +19,9 @@ namespace Engine.Controls.Managers
 	/// </remarks>
 	/// <param name="game">The game.</param>
 	/// <param name="actionControlService">The action control service.</param>
-	public sealed class ControlManager(Game game, IActionControlServices actionControlService) : GameComponent(game), IControlService
+	public sealed class ControlManager(Game game, IActionControlService actionControlService) : GameComponent(game), IControlService
 	{
-		private readonly IActionControlServices _actionControlService = actionControlService;
+		private readonly IActionControlService _actionControlService = actionControlService;
 
 		/// <summary>
 		/// Gets or sets the action control configurations.
@@ -92,7 +92,7 @@ namespace Engine.Controls.Managers
 		/// <returns>The control state.</returns>
 		private ControlState GetCurrentControlState(GameTime gameTime)
 		{
-			//TODO reduce LINQ usage 
+			//TODO reduce LINQ usage
 			var activeKeys = Keyboard.GetState()
 									 .GetPressedKeys()
 									 .ToList();

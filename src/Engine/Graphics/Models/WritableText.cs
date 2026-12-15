@@ -18,7 +18,7 @@ namespace Engine.Graphics.Models
 		/// Gets or sets a value indicating whether the text is being edited.
 		/// </summary>
 		public required bool TextIsBeingEdited { get; set; }
-		
+
 		/// <summary>
 		/// Gets or sets the text highlighting state.
 		/// </summary>
@@ -229,7 +229,7 @@ namespace Engine.Graphics.Models
 		/// Represents a text highlight result type.
 		/// </summary>
 		private enum TextHighlightResultType
-		{ 
+		{
 			/// <summary>
 			/// The none result.
 			/// </summary>

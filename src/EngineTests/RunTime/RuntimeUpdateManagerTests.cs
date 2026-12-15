@@ -1,4 +1,4 @@
-using Engine.RunTime.Managers;
+﻿using Engine.RunTime.Managers;
 using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;
 using Moq;
@@ -239,9 +239,7 @@ namespace EngineTests.RunTime
 			manager.Update(new GameTime());
 
 			foreach (var mock in updateableMocks)
-			{
 				mock.Verify(d => d.Update(It.IsAny<GameTime>()), Times.Once);
-			}
 		}
 
 		[Fact]

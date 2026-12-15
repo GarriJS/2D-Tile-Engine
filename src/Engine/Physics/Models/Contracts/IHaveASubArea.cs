@@ -3,7 +3,7 @@
 namespace Engine.Physics.Models.Contracts
 {
 	/// <summary>
-	/// Represents a sub area. 
+	/// Represents a sub area.
 	/// </summary>
 	public interface IHaveASubArea
 	{

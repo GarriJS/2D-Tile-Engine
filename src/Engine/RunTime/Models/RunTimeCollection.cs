@@ -154,7 +154,7 @@ namespace Engine.RunTime.Models
 
 		/// <summary>
 		/// Resolves the pending models.
-		/// </summary>		
+		/// </summary>
 		public void ResolvePendingModels()
 		{
 			if ((false == this.CurrentKey.HasValue) ||

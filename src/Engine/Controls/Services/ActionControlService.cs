@@ -19,7 +19,7 @@ namespace Engine.Controls.Services
 	/// </remarks>
 	/// <param name="jsonService">The json service.</param>
 	/// <param name="loadingInstructionsService">The loading instructions service.</param>
-	public sealed class ActionControlService(IJsonService jsonService, ILoadingInstructionsService loadingInstructionsService) : IActionControlServices
+	public sealed class ActionControlService(IJsonService jsonService, ILoadingInstructionsService loadingInstructionsService) : IActionControlService
 	{
 		private readonly IJsonService _jsonService = jsonService;
 		private readonly ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
@@ -90,7 +90,7 @@ namespace Engine.Controls.Services
 			}
 
 			var result = new ActionControlConfiguration
-			{ 
+			{
 				ActionName = actionControlModel.ActionName,
 				ControlKeys = controlKeys,
 				ControlMouseButtons = controlMouseButtons
@@ -128,7 +128,7 @@ namespace Engine.Controls.Services
 			}
 
 			var result = new ActionControlModel
-			{ 
+			{
 				ActionName = actionControl.ActionName,
 				ControlKeys = controlKeys,
 				ControlMouseButtons = controlMouseButtons

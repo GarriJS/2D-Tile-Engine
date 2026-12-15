@@ -135,7 +135,7 @@ namespace Engine.Core.Initialization
 				(typeof(IAssetService), assetService),
 				(typeof(IDebugService), debugService),
 				(typeof(ITextureService), textureService),
-				(typeof(IActionControlServices), actionControlService),
+				(typeof(IActionControlService), actionControlService),
 				(typeof(IFontService), fontService),
 				(typeof(IDrawingService), drawingService),
 				(typeof(IWritingService), writingService),

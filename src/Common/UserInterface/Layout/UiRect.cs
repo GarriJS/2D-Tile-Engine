@@ -31,11 +31,13 @@ namespace Common.UserInterface.Layout
 		/// </summary>
 		public UiRect Deflate(UiEdges edges)
 		{
-			return new UiRect(
+			var result = new UiRect(
 				this.X + edges.Left,
 				this.Y + edges.Top,
 				System.Math.Max(0, this.Width - edges.Horizontal),
 				System.Math.Max(0, this.Height - edges.Vertical));
+
+			return result;
 		}
 	}
 }

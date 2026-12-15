@@ -4,7 +4,7 @@ using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 
 namespace Engine.Graphics.Services.Contracts
-{   
+{
 	/// <summary>
 	/// Represents a graphic service.
 	/// </summary>

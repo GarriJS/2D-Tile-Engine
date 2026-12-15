@@ -7,7 +7,7 @@ namespace Engine.Controls.Services.Contracts
 	/// <summary>
 	/// Represents a action control service.
 	/// </summary>
-	public interface IActionControlServices
+	public interface IActionControlService
 	{
 		/// <summary>
 		/// Gets the action controls.

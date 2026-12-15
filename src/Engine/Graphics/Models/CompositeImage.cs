@@ -95,10 +95,10 @@ namespace Engine.Graphics.Models
 
 				foreach (var textureRegion in textureRegionRow)
 				{
-					var textureRegionOffset = new Vector2 
-					{ 
+					var textureRegionOffset = new Vector2
+					{
 						X = horizontalRowOffset,
-						Y = verticalRowOffset 
+						Y = verticalRowOffset
 					};
 					textureRegion.Draw(drawContext.DrawingService, this.Texture, textureRegionOffset + drawCoordinates);
 					horizontalRowOffset += textureRegion.DisplayArea.Width;

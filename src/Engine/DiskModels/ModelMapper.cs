@@ -56,7 +56,7 @@ namespace Engine.DiskModels
 			var independentGraphicService = gameServices.GetService<IIndependentGraphicService>();
 			var graphicTextService = gameServices.GetService<IGraphicTextService>();
 			var animationService = gameServices.GetService<IAnimationService>();
-			var actionControlService = gameServices.GetService<IActionControlServices>();
+			var actionControlService = gameServices.GetService<IActionControlService>();
 			(Type type, Delegate factory)[] pairs =
 			[
 				(typeof(PositionModel), positionService.GetPositionFromModel),

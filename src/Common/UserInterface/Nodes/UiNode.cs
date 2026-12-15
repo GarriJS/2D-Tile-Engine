@@ -202,7 +202,10 @@ namespace Common.UserInterface.Nodes
 					return hit;
 			}
 
-			return (true == this.BlocksPointer) && (true == this.Bounds.Contains(point)) ? this : null;
+			var containsPoint = this.Bounds.Contains(point);
+			var result = ((true == this.BlocksPointer) && (true == containsPoint)) ? this : null;
+
+			return result;
 		}
 
 		/// <summary>

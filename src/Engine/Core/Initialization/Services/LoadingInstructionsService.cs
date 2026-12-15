@@ -21,7 +21,7 @@ namespace Engine.Core.Initialization.Services
 		/// <param name="contentManager">The content manager.</param>
 		/// <returns>A value indicating whether the content manager was returned.</returns>
 		public bool TryGetContentManager(string contentManagerName, out ContentManager contentManager)
-		{ 
+		{
 			var result = this._loadingInstructions.ContentManagers.TryGetValue(contentManagerName, out contentManager);
 
 			return result;
@@ -76,8 +76,8 @@ namespace Engine.Core.Initialization.Services
 			var contentList = this._loadingInstructions?.TilesetLinkages?.Where(e => e.ContentManagerName == contentManagerName)?
 																   .Select(e => e.ContentName)?
 																   .ToList();
-			
-			return contentList ?? [];	
+
+			return contentList ?? [];
 		}
 
 		/// <summary>

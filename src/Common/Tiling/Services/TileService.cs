@@ -89,7 +89,7 @@ namespace Common.Tiling.Services
 				X = (col + gridOffset) * TileConstants.TILE_SIZE,
 				Y = (row + gridOffset) * TileConstants.TILE_SIZE
 			};
-				
+
 			return result;
 		}
 

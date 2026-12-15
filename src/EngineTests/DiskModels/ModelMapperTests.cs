@@ -27,7 +27,7 @@ namespace EngineTests.DiskModels
 			gameServices.AddService(typeof(IIndependentGraphicService), new Mock<IIndependentGraphicService>().Object);
 			gameServices.AddService(typeof(IGraphicTextService), new Mock<IGraphicTextService>().Object);
 			gameServices.AddService(typeof(IAnimationService), new Mock<IAnimationService>().Object);
-			gameServices.AddService(typeof(IActionControlServices), new Mock<IActionControlServices>().Object);
+			gameServices.AddService(typeof(IActionControlService), new Mock<IActionControlService>().Object);
 
 			return gameServices;
 		}

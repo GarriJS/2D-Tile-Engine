@@ -1,4 +1,4 @@
-using Engine.RunTime.Managers;
+﻿using Engine.RunTime.Managers;
 using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Engine.RunTime.Services.Contracts;
@@ -251,9 +251,7 @@ namespace EngineTests.RunTime
 			drawingServiceMock.Verify(d => d.EndDraw(), Times.Once);
 
 			foreach (var mock in drawableMocks)
-			{
 				mock.Verify(d => d.Draw(It.IsAny<GameTime>(), It.IsAny<DrawContext>()), Times.Once);
-			}
 		}
 
 		[Fact]

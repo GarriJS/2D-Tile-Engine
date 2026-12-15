@@ -43,7 +43,7 @@ namespace Engine.Graphics.Models
 		/// </summary>
 		/// <returns>The serialization model.</returns>
 		public IndependentGraphicModel ToModel()
-		{ 
+		{
 			var positionModel = this.Position.ToModel();
 			var graphicModel = this.Graphic.ToModel();
 			var result = new IndependentGraphicModel

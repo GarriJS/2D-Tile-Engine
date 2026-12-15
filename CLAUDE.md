@@ -61,6 +61,7 @@ public sealed class TileService(ICursorService cursorService, IAreaService areaS
 - Constants: `PascalCase` for private `const` (`ScrollNotchPixels`); `UPPER_SNAKE_CASE` for public static constant properties (`TileConstants.TILE_SIZE`, a `public static ... { get; }`).
 - Interfaces: `I` prefix; "capability" interfaces use `IAm...` / `IHave...` / `ICan...` / `IDo...` (`IAmSubDrawable`, `ICanBeSerialized`).
 - **Anything that holds a service ends in `Service`**: `fontService`, `_fontService`, never `font` or `fontSvc`. This applies to locals, parameters, and fields, including composition roots (`ServiceExporter`, initializers).
+- **`Manager` is reserved for MonoGame game components.** A class deriving from `GameComponent` or `DrawableGameComponent` ends in `Manager`, lives in a `Managers/` folder, and is exposed through an `I...Service` interface. Everything that holds one still follows the `Service` rule above (`_runtimeDrawService`, not `_runtimeDrawManager`). Do not use `Manager` for other classes.
 - Descriptive, full-word names. Avoid abbreviations except established ones (`Ui`, `FPS`).
 - Tests: `Subject_Behavior_Condition` method names (`Column_StacksChildren_WithPaddingMarginAndGap`), `[Fact]` / `[Theory]` + `[InlineData]`.
 

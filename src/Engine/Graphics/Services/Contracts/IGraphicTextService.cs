@@ -44,7 +44,7 @@ namespace Engine.Graphics.Services.Contracts
 		/// <param name="textLines">The text lines.</param>
 		/// <returns>The text line measurements.</returns>
 		public Vector2 MeasureTextLines(SpriteFont font, IList<string> textLines);
-		
+
 		/// <summary>
 		/// Gets the text line from the model.
 		/// </summary>

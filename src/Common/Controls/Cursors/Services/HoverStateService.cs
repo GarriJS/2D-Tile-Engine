@@ -1,4 +1,4 @@
-using Common.Controls.Cursors.Models;
+﻿using Common.Controls.Cursors.Models;
 using Common.Controls.Cursors.Services.Contracts;
 using Common.UserInterface.Services.Contracts;
 

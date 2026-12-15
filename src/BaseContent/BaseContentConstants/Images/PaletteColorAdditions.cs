@@ -1,7 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 
 namespace BaseContent.BaseContentConstants.Images
-{   
+{
 	/// <summary>
 	/// Represents palette colors additions.
 	/// </summary>
@@ -11,7 +11,7 @@ namespace BaseContent.BaseContentConstants.Images
 		/// Black
 		/// </summary>
 		public static Color Hex_000000 { get; } = new Color(0, 0, 0, 255);
-		
+
 		/// <summary>
 		/// White
 		/// </summary>

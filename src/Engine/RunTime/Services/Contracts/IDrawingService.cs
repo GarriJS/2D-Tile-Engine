@@ -29,7 +29,7 @@ namespace Engine.RunTime.Services.Contracts
 		public void EndDraw();
 
 		/// <summary>
-		/// Draws the texture. 
+		/// Draws the texture.
 		/// </summary>
 		/// <param name="texture">The texture.</param>
 		/// <param name="drawCoordinates">The draw coordinates.</param>
@@ -38,7 +38,7 @@ namespace Engine.RunTime.Services.Contracts
 		public void Draw(Texture2D texture, Vector2 drawCoordinates, Rectangle sourceRectangle, Color color);
 
 		/// <summary>
-		/// Draws the texture. 
+		/// Draws the texture.
 		/// </summary>
 		/// <param name="texture">The texture.</param>
 		/// <param name="drawCoordinates">The draw coordinates.</param>

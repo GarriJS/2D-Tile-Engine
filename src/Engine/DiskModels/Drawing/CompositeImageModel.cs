@@ -13,14 +13,16 @@ namespace Engine.DiskModels.Drawing
 
 		public override SubArea GetDimensions()
 		{
-			if ((this.TextureRegions is null) || 
+			if ((this.TextureRegions is null) ||
 				(0 == this.TextureRegions.Length))
 			{
-				return new SubArea 
-				{ 
+				var emptyArea = new SubArea
+				{
 					Width = 0,
-					Height = 0 
+					Height = 0
 				};
+
+				return emptyArea;
 			}
 
 			float largestWidth = 0;
@@ -28,7 +30,7 @@ namespace Engine.DiskModels.Drawing
 
 			foreach (var row in this.TextureRegions)
 			{
-				if ((row == null) || 
+				if ((row == null) ||
 					(row.Length == 0))
 				{
 					continue;
@@ -48,7 +50,7 @@ namespace Engine.DiskModels.Drawing
 					rowWidth += colDim.Width;
 
 					if (rowHeight < colDim.Height)
-					{ 
+					{
 						rowHeight = colDim.Height;
 					}
 				}
@@ -92,7 +94,7 @@ namespace Engine.DiskModels.Drawing
 			{
 				middleSetWidth = 0;
 			}
-			
+
 			if (0 >= middleSetHeight)
 			{
 				middleSetHeight = 0;
@@ -112,13 +114,13 @@ namespace Engine.DiskModels.Drawing
 				for (int j = 1; j < this.TextureRegions[i].Length - 1; j++)
 				{
 					if (this.TextureRegions[i][j] is null)
-					{ 
+					{
 						continue;
 					}
 					else if (this.TextureRegions[i][j].DisplayArea is null)
 					{
 						this.TextureRegions[i][j].DisplayArea = new SubAreaModel
-						{ 
+						{
 							Width = middleWidth,
 							Height = this.TextureRegions[i][j].TextureBox.Height
 						};

@@ -22,7 +22,7 @@ namespace Engine.RunTime.Services
 		/// Gets the spritebatch.
 		/// </summary>
 		private SpriteBatch SpriteBatch { get; set; }
-	
+
 		/// <summary>
 		/// Configures the service.
 		/// </summary>

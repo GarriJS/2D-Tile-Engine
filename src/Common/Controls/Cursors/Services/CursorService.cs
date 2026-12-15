@@ -76,7 +76,7 @@ namespace Common.Controls.Cursors.Services
 							Height = 28
 						},
 						DisplayArea = new SubAreaModel
-						{ 
+						{
 							Width = 18,
 							Height = 28
 						}

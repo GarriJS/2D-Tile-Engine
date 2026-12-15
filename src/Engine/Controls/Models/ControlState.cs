@@ -42,7 +42,7 @@ namespace Engine.Controls.Models
 		public required List<ElapsedTimeExtender<Keys>> PressedKeys { get; set; }
 
 		/// <summary>
-		/// Gets or sets the fresh action names. 
+		/// Gets or sets the fresh action names.
 		/// </summary>
 		public required List<ActionControlConfiguration> FreshActionControls { get; set; }
 
@@ -57,7 +57,7 @@ namespace Engine.Controls.Models
 		/// <param name="key">The key.</param>
 		/// <returns>A value indicating whether the key is fresh.</returns>
 		public bool KeyIsFresh(Keys key)
-		{ 
+		{
 			var result = true == this.FreshPressedKeys?.Contains(key);
 
 			return result;
@@ -82,7 +82,7 @@ namespace Engine.Controls.Models
 		/// <param name="time">The time in milliseconds.</param>
 		/// <returns>A value indicating whether the key has been active for the given amount of time.</returns>
 		public bool KeyIsActiveForGiveTime(Keys key, double time)
-		{ 
+		{
 			var result = true == this.PressedKeys?.Any(e => (e.Subject == key) &&
 															(e.ElapsedTime >= time));
 
@@ -95,7 +95,7 @@ namespace Engine.Controls.Models
 		/// <param name="actionName">The action name.</param>
 		/// <returns>A value indicating whether the action name is fresh.</returns>
 		public bool ActionNameIsFresh(string actionName)
-		{ 
+		{
 			var result = true == this.FreshActionControls?.Any(e => e.ActionName == actionName);
 
 			return result;

@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 
 namespace Engine.DiskModels.Drawing
 {
-	public class AnimationModel :  GraphicBaseModel
+	public class AnimationModel : GraphicBaseModel
 	{
 		[JsonPropertyName("currentFrameIndex")]
 		public int CurrentFrameIndex { get; set; }
@@ -40,7 +40,7 @@ namespace Engine.DiskModels.Drawing
 					Height = dimensions.Height,
 				};
 
-				frame.SetDrawDimensions(frameDimensions);	
+				frame.SetDrawDimensions(frameDimensions);
 			}
 		}
 	}

@@ -16,12 +16,14 @@ namespace Common.DiskModels.Tiling.Options
 		/// <returns>The serialization options.</returns>
 		public static JsonSerializerOptions CreateTileMapOptions(DiskModelTypeResolver diskModelTypeResolver)
 		{
-			return new JsonSerializerOptions
+			var result = new JsonSerializerOptions
 			{
 				Converters = { new RectangleJsonConverter() },
 				TypeInfoResolver = diskModelTypeResolver,
 				WriteIndented = true
 			};
+
+			return result;
 		}
 	}
 }

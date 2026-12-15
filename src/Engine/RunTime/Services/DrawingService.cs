@@ -50,7 +50,7 @@ namespace Engine.RunTime.Services
 		}
 
 		/// <summary>
-		/// Draws the texture. 
+		/// Draws the texture.
 		/// </summary>
 		/// <param name="texture">The texture.</param>
 		/// <param name="drawCoordinates">The draw drawCoordinates.</param>
@@ -62,7 +62,7 @@ namespace Engine.RunTime.Services
 		}
 
 		/// <summary>
-		/// Draws the texture. 
+		/// Draws the texture.
 		/// </summary>
 		/// <param name="texture">The texture.</param>
 		/// <param name="drawCoordinates">The draw coordinates.</param>

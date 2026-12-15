@@ -37,8 +37,8 @@ namespace Engine.Graphics.Services
 				graphic = this._animationService.GetAnimationFromModel(animationModel);
 			}
 			else if (independentGraphicModel.Graphic is SimpleImageModel imageModel)
-			{ 
-				graphic = this._imageService.GetImageFromModel(imageModel);	
+			{
+				graphic = this._imageService.GetImageFromModel(imageModel);
 			}
 
 			var position = this._positionService.GetPositionFromModel(independentGraphicModel.Position);

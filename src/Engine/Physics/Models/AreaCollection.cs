@@ -54,7 +54,7 @@ namespace Engine.Physics.Models
 					truePosition.Y + area.Height >= coordinate.Y)
 					return true;
 			}
-			
+
 			return false;
 		}
 

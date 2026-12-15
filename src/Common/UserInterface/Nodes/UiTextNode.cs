@@ -30,7 +30,9 @@ namespace Common.UserInterface.Nodes
 		{
 			var size = textMeasurer.Measure(this.FontName, this.Text);
 
-			return new UiSize(size.X, size.Y);
+			var result = new UiSize(size.X, size.Y);
+
+			return result;
 		}
 	}
 }

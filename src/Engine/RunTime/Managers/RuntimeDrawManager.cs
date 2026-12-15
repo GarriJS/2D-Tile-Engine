@@ -88,7 +88,7 @@ namespace Engine.RunTime.Managers
 			this.RunTimeCollection.ForEachActive(drawable => drawable.Draw(gameTime, drawContext));
 
 			base.Draw(gameTime);
-			drawContext.DrawingService.EndDraw(); 
+			drawContext.DrawingService.EndDraw();
 			this.RunTimeCollection.ResolvePendingLists();
 		}
 	}

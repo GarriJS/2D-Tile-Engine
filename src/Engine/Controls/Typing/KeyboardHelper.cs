@@ -149,7 +149,7 @@ namespace Engine.Controls.Typing
 		public static bool IsShiftPressed(IList<ElapsedTimeExtender<Keys>> pressedKeys)
 		{
 			var result = pressedKeys.Any(e => ShiftKeys.Contains(e.Subject));
-		
+
 			return result;
 		}
 

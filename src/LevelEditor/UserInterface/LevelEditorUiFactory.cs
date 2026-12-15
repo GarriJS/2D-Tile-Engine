@@ -47,7 +47,7 @@ namespace LevelEditor.UserInterface
 		/// <returns>The node model.</returns>
 		internal static TextNodeModel Label(string id, string text, UiEdges margin = default)
 		{
-			return new TextNodeModel
+			var result = new TextNodeModel
 			{
 				Id = id,
 				Text = text,
@@ -55,6 +55,8 @@ namespace LevelEditor.UserInterface
 				TextColor = PaletteColors.Hex_BF6F4A,
 				Margin = margin
 			};
+
+			return result;
 		}
 
 		/// <summary>
@@ -185,7 +187,7 @@ namespace LevelEditor.UserInterface
 		/// <returns>The node model.</returns>
 		internal static PanelNodeModel Row(string id, UiJustify justify, float gap, params UiNodeModel[] children)
 		{
-			return new PanelNodeModel
+			var result = new PanelNodeModel
 			{
 				Id = id,
 				Direction = UiDirection.Row,
@@ -194,6 +196,8 @@ namespace LevelEditor.UserInterface
 				Gap = gap,
 				Children = children
 			};
+
+			return result;
 		}
 
 		/// <summary>
@@ -214,13 +218,15 @@ namespace LevelEditor.UserInterface
 
 		private static TriggeredAnimationModel ClickAnimation(ImageBaseModel unpressed, ImageBaseModel pressed)
 		{
-			return new TriggeredAnimationModel
+			var result = new TriggeredAnimationModel
 			{
 				CurrentFrameIndex = 0,
 				FrameDuration = 500,
 				Frames = [unpressed, pressed],
 				RestingFrameIndex = 0
 			};
+
+			return result;
 		}
 	}
 }

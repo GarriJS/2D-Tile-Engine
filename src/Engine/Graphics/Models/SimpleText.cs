@@ -56,7 +56,7 @@ namespace Engine.Graphics.Models
 			var result = Vector2.Zero;
 
 			foreach (var textLine in this.TextLines)
-			{ 
+			{
 				var lineDimensions = this.Font.MeasureString(textLine.Text);
 				result.Y += lineDimensions.Y;
 
@@ -121,7 +121,7 @@ namespace Engine.Graphics.Models
 		/// <returns>A value indicating whether the text needs conforming.</returns>
 		public bool NeedsConforming(string text, bool maintainExistingLineBreaks = false)
 		{
-			if ((false == this.MaxLineCharacterCount.HasValue) && 
+			if ((false == this.MaxLineCharacterCount.HasValue) &&
 				(false == this.MaxLinesCount.HasValue))
 				return false;
 
@@ -177,7 +177,7 @@ namespace Engine.Graphics.Models
 		/// <param name="maintainExistingLineBreaks">A value indicating whether to maintain the existing line breaks in the text.</param>
 		public void ConformTextToLimits(bool maintainExistingLineBreaks = false)
 		{
-			
+
 		}
 
 		/// <summary>

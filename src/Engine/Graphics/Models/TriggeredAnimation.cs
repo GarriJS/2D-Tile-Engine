@@ -13,7 +13,7 @@ namespace Engine.Graphics.Models
 	public sealed class TriggeredAnimation : Animation
 	{
 		/// <summary>
-		/// Gets a value indicating whether this animation has been triggered. 
+		/// Gets a value indicating whether this animation has been triggered.
 		/// </summary>
 		public bool AnimationIsTriggered { get => this.CurrentFrameIndex != this.RestingFrameIndex; }
 

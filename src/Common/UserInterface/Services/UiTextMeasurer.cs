@@ -1,4 +1,4 @@
-using Common.UserInterface.Services.Contracts;
+﻿using Common.UserInterface.Services.Contracts;
 using Engine.Graphics.Services.Contracts;
 using Microsoft.Xna.Framework;
 

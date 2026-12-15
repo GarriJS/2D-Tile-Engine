@@ -50,7 +50,7 @@ namespace Engine.Physics.Models
 		/// <param name="coordinate">The coordinate.</param>
 		/// <returns>A value indicating whether the area contains the coordinate.</returns>
 		public virtual bool Contains(Vector2 coordinate)
-		{ 
+		{
 			var result = this.Position.X <= coordinate.X &&
 						 this.Position.X + this.Width >= coordinate.X &&
 						 this.Position.Y <= coordinate.Y &&
@@ -87,7 +87,7 @@ namespace Engine.Physics.Models
 		/// </summary>
 		/// <returns>The serialization model.</returns>
 		public virtual AreaModel ToModel()
-		{ 
+		{
 			var positionModel = this.Position.ToModel();
 			var result = new AreaModel
 			{

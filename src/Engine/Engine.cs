@@ -33,7 +33,7 @@ namespace Engine
 		private List<IEngineModule> Modules { get; } = [];
 
 		/// <summary>
-		/// Gets the initializations. 
+		/// Gets the initializations.
 		/// </summary>
 		internal List<IDoConfiguration> Configurables { get; } = [];
 

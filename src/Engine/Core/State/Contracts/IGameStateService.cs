@@ -1,7 +1,7 @@
 ﻿using System;
 
 namespace Engine.Core.State.Contracts
-{  
+{
 	/// <summary>
 	/// Represents a game state service.
 	/// </summary>
@@ -22,7 +22,7 @@ namespace Engine.Core.State.Contracts
 		/// <param name="value">The value.</param>
 		/// <returns>A value indicating whether the game state flag exists.</returns>
 		public bool CheckGameStateFlagValue(string flagName, out bool value);
-		
+
 		/// <summary>
 		/// Changes the game state flag state.
 		/// </summary>
