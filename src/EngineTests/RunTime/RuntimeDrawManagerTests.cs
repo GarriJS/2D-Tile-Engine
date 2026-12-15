@@ -16,19 +16,13 @@ namespace EngineTests.RunTime
 			public void Draw(GameTime gameTime, DrawContext drawContext) { }
 		}
 
-		private class SelfAddingDrawable : IAmDrawable
+		private class SelfAddingDrawable(RuntimeDrawManager manager, IAmDrawable toAdd) : IAmDrawable
 		{
-			private RuntimeDrawManager Manager { get; init; }
+			private RuntimeDrawManager Manager { get; init; } = manager;
 
-			private IAmDrawable ToAdd { get; init; }
+			private IAmDrawable ToAdd { get; init; } = toAdd;
 
 			public int DrawLayer { get; set; } = 1;
-
-			public SelfAddingDrawable(RuntimeDrawManager manager, IAmDrawable toAdd)
-			{
-				this.Manager = manager;
-				this.ToAdd = toAdd;
-			}
 
 			public void Draw(GameTime gt, DrawContext drawContext)
 			{

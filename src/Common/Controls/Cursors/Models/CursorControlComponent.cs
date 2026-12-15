@@ -17,10 +17,20 @@ namespace Common.Controls.Cursors.Models
 	/// <summary>
 	/// Represents a cursor control Block.
 	/// </summary>
-	/// <param name="gameServices">The game services.</param>
-	public sealed class CursorControlComponent(GameServiceContainer gameServices) : IAmACursorControlContextComponent
+	/// <param name="cursorService">The cursor service.</param>
+	/// <param name="uiService">The user interface service.</param>
+	/// <param name="hoverStateService">The hover state service.</param>
+	/// <param name="commonDebugService">The common debug service.</param>
+	/// <param name="gameStateService">The game state service.</param>
+	/// <param name="runtimeOverlaidDrawService">The runtime overlaid draw service.</param>
+	public sealed class CursorControlComponent(ICursorService cursorService, IUiService uiService, IHoverStateService hoverStateService, ICommonDebugService commonDebugService, IGameStateService gameStateService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService) : IAmACursorControlContextComponent
 	{
-		private readonly GameServiceContainer _gameServices = gameServices;
+		private readonly ICursorService _cursorService = cursorService;
+		private readonly IUiService _uiService = uiService;
+		private readonly IHoverStateService _hoverStateService = hoverStateService;
+		private readonly ICommonDebugService _commonDebugService = commonDebugService;
+		private readonly IGameStateService _gameStateService = gameStateService;
+		private readonly IRuntimeOverlaidDrawService _runtimeOverlaidDrawService = runtimeOverlaidDrawService;
 
 		/// <summary>
 		/// Gets or sets a value indicating whether hover cursors are active.
@@ -60,8 +70,7 @@ namespace Common.Controls.Cursors.Models
 		/// <param name="priorControlState">The prior control state.</param>
 		public void ConsumeControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
 		{
-			var hoverStateService = this._gameServices.GetService<IHoverStateService>();
-			var hoverState = hoverStateService.GetCursorHoverState();
+			var hoverState = this._hoverStateService.GetCursorHoverState();
 			this.ConsumeControlState(gameTime, controlState, priorControlState, hoverState);
 		}
 
@@ -74,11 +83,7 @@ namespace Common.Controls.Cursors.Models
 		/// <param name="hoverState">The hover state.</param>
 		public void ConsumeControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState, HoverState hoverState)
 		{
-			var cursorService = this._gameServices.GetService<ICursorService>();
-			var uiService = this._gameServices.GetService<IUiService>();
-			var commonDebugService = this._gameServices.GetService<ICommonDebugService>();
-			var gameStateService = this._gameServices.GetService<IGameStateService>();
-			commonDebugService.ClearDebugUiBounds();
+			this._commonDebugService.ClearDebugUiBounds();
 
 			if (controlState is null)
 				return;
@@ -87,7 +92,7 @@ namespace Common.Controls.Cursors.Models
 
 			// The user interface shows the basic cursor.
 			if ((true == hoverState.IsOverUi) &&
-				(true == cursorService.Cursors.TryGetValue(CommonCursorNames.BasicCursorName, out var hoverCursor)))
+				(true == this._cursorService.Cursors.TryGetValue(CommonCursorNames.BasicCursorName, out var hoverCursor)))
 			{
 				this.SetHoverState();
 				this.SetPrimaryHoverCursor(hoverCursor, clearSecondaryCursors: false);
@@ -105,14 +110,14 @@ namespace Common.Controls.Cursors.Models
 			}
 
 			this.UpdateActiveCursors(gameTime);
-			gameStateService.CheckGameStateFlagValue(DebugConstants.DEBUG_FLAG_NAME, out var isDebugMode);
+			this._gameStateService.CheckGameStateFlagValue(DebugConstants.DEBUG_FLAG_NAME, out var isDebugMode);
 
 			// Last, as a click may change the cursors, the screen or the control context.
-			uiService.Update(gameTime, controlState);
+			this._uiService.Update(gameTime, controlState);
 
 			if ((true == isDebugMode) &&
-				(uiService.Pointer.Hovered is not null))
-				commonDebugService.ShowDebugUiBounds(uiService.Pointer.Hovered);
+				(this._uiService.Pointer.Hovered is not null))
+				this._commonDebugService.ShowDebugUiBounds(this._uiService.Pointer.Hovered);
 		}
 
 		/// <summary>
@@ -145,12 +150,10 @@ namespace Common.Controls.Cursors.Models
 		/// <param name="clearSecondaryCursors">A value indicating whether to clear the secondary cursors.</param>
 		public void SetPrimaryCursor(Cursor cursor, bool maintainHoverState = false, bool clearSecondaryCursors = true)
 		{
-			var runTimeOverlaidDrawService = this._gameServices.GetService<IRuntimeOverlaidDrawService>();
-
 			if (true == clearSecondaryCursors)
 			{
 				foreach (var secondaryCursor in this._secondaryCursors)
-					runTimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
+					this._runtimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
 
 				this._secondaryCursors.Clear();
 			}
@@ -166,10 +169,10 @@ namespace Common.Controls.Cursors.Models
 			this.HoverCursorActive = false;
 
 			if (this.PrimaryCursor is not null)
-				runTimeOverlaidDrawService.RemoveDrawable(this.PrimaryCursor);
+				this._runtimeOverlaidDrawService.RemoveDrawable(this.PrimaryCursor);
 
 			this.PrimaryCursor = cursor;
-			runTimeOverlaidDrawService.AddDrawable(this.PrimaryCursor);
+			this._runtimeOverlaidDrawService.AddDrawable(this.PrimaryCursor);
 		}
 
 		/// <summary>
@@ -179,15 +182,13 @@ namespace Common.Controls.Cursors.Models
 		/// <param name="disableExisting">A value indicating whether to disable existing secondary cursors.</param>
 		public void AddSecondaryCursor(Cursor cursor, bool disableExisting)
 		{
-			var runTimeOverlaidDrawService = this._gameServices.GetService<IRuntimeOverlaidDrawService>();
-
 			if (this.PrimaryCursor == cursor)
 				return;
 
 			if (true == this._secondaryCursors.Contains(cursor))
 			{
 				if (false == this.HoverCursorActive)
-					runTimeOverlaidDrawService.AddDrawable(cursor);
+					this._runtimeOverlaidDrawService.AddDrawable(cursor);
 
 				return;
 			}
@@ -195,7 +196,7 @@ namespace Common.Controls.Cursors.Models
 			if (true == disableExisting)
 			{
 				foreach (var secondaryCursor in this._secondaryCursors)
-					runTimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
+					this._runtimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
 
 				this._secondaryCursors.Clear();
 			}
@@ -203,7 +204,7 @@ namespace Common.Controls.Cursors.Models
 			this._secondaryCursors.Add(cursor);
 
 			if (false == this.HoverCursorActive)
-				runTimeOverlaidDrawService.AddDrawable(cursor);
+				this._runtimeOverlaidDrawService.AddDrawable(cursor);
 		}
 
 		/// <summary>
@@ -214,12 +215,10 @@ namespace Common.Controls.Cursors.Models
 		/// <param name="clearSecondaryCursors">A value indicating whether to clear the secondary cursors.</param>
 		public void SetPrimaryHoverCursor(Cursor cursor, bool maintainHoverState = false, bool clearSecondaryCursors = true)
 		{
-			var runTimeOverlaidDrawService = this._gameServices.GetService<IRuntimeOverlaidDrawService>();
-
 			if (true == clearSecondaryCursors)
 			{
 				foreach (var secondaryCursor in this._secondaryHoverCursors)
-					runTimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
+					this._runtimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
 
 				this._secondaryHoverCursors.Clear();
 			}
@@ -235,10 +234,10 @@ namespace Common.Controls.Cursors.Models
 			this.HoverCursorActive = true;
 
 			if (this.PrimaryHoverCursor is not null)
-				runTimeOverlaidDrawService.RemoveDrawable(this.PrimaryHoverCursor);
+				this._runtimeOverlaidDrawService.RemoveDrawable(this.PrimaryHoverCursor);
 
 			this.PrimaryHoverCursor = cursor;
-			runTimeOverlaidDrawService.AddDrawable(this.PrimaryHoverCursor);
+			this._runtimeOverlaidDrawService.AddDrawable(this.PrimaryHoverCursor);
 		}
 
 		/// <summary>
@@ -248,15 +247,13 @@ namespace Common.Controls.Cursors.Models
 		/// <param name="disableExisting">A value indicating whether to disable existing secondary hover cursors.</param>
 		public void AddSecondaryHoverCursor(Cursor cursor, bool disableExisting)
 		{
-			var runTimeOverlaidDrawService = this._gameServices.GetService<IRuntimeOverlaidDrawService>();
-
 			if (this.PrimaryHoverCursor == cursor)
 				return;
 
 			if (true == this._secondaryHoverCursors.Contains(cursor))
 			{
 				if (true == this.HoverCursorActive)
-					runTimeOverlaidDrawService.AddDrawable(cursor);
+					this._runtimeOverlaidDrawService.AddDrawable(cursor);
 
 				return;
 			}
@@ -264,7 +261,7 @@ namespace Common.Controls.Cursors.Models
 			if (true == disableExisting)
 			{
 				foreach (var secondaryCursor in this._secondaryHoverCursors)
-					runTimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
+					this._runtimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
 
 				this._secondaryHoverCursors.Clear();
 			}
@@ -272,7 +269,7 @@ namespace Common.Controls.Cursors.Models
 			this._secondaryHoverCursors.Add(cursor);
 
 			if (true == this.HoverCursorActive)
-				runTimeOverlaidDrawService.AddDrawable(cursor);
+				this._runtimeOverlaidDrawService.AddDrawable(cursor);
 		}
 
 		/// <summary>
@@ -280,10 +277,8 @@ namespace Common.Controls.Cursors.Models
 		/// </summary>
 		public void ClearSecondaryCursors()
 		{
-			var runTimeOverlaidDrawService = this._gameServices.GetService<IRuntimeOverlaidDrawService>();
-
 			foreach (var secondaryCursor in this._secondaryCursors.Concat(this._secondaryHoverCursors))
-				runTimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
+				this._runtimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
 
 			this._secondaryCursors.Clear();
 			this._secondaryHoverCursors.Clear();
@@ -298,13 +293,12 @@ namespace Common.Controls.Cursors.Models
 				return;
 
 			this.HoverCursorActive = false;
-			var runTimeOverlaidDrawService = this._gameServices.GetService<IRuntimeOverlaidDrawService>();
 
 			if (this.PrimaryHoverCursor is not null)
-				runTimeOverlaidDrawService.RemoveDrawable(this.PrimaryHoverCursor);
+				this._runtimeOverlaidDrawService.RemoveDrawable(this.PrimaryHoverCursor);
 
 			foreach (var secondaryCursor in this._secondaryHoverCursors)
-				runTimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
+				this._runtimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
 		}
 
 		/// <summary>
@@ -316,13 +310,12 @@ namespace Common.Controls.Cursors.Models
 				return;
 
 			this.HoverCursorActive = true;
-			var runTimeOverlaidDrawService = this._gameServices.GetService<IRuntimeOverlaidDrawService>();
 
 			if (this.PrimaryCursor is not null)
-				runTimeOverlaidDrawService.RemoveDrawable(this.PrimaryCursor);
+				this._runtimeOverlaidDrawService.RemoveDrawable(this.PrimaryCursor);
 
 			foreach (var secondaryCursor in this._secondaryCursors)
-				runTimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
+				this._runtimeOverlaidDrawService.RemoveDrawable(secondaryCursor);
 		}
 	}
 }

@@ -1,5 +1,4 @@
 ﻿using Engine.Core.Initialization.Services;
-using Microsoft.Xna.Framework;
 
 namespace EngineTests.Core.Initialization
 {

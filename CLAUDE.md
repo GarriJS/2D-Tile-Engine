@@ -111,6 +111,7 @@ Never resolve a function call inside a `return` statement or inside an object cr
 - **Returns:** `return` only returns a variable, literal, or other value that needs no call or object creation. Not `return this.GetFoo();`, `return a.Bar(b);` or `return new SubArea { ... };`.
 - **Property accessors are exempt.** A `get`/`set` (including expression-bodied ones such as `{ get => this.Coordinates.ToPoint(); }`) may call functions directly.
 - **Object creation:** object initializers, constructor arguments and collection expressions use variables, not function calls, for their values.
+- **Index only variables.** Never apply an indexer to the result of a call (`this.GetSources()[assetName]`). Resolve the call into a local variable and index that, or add a method that takes the key and does the lookup (`this.GetSource(assetName)`). Chained indexers on a variable or property (`this.TextureRegions[0][0]`) are fine.
 - **A `return`, `continue` or `break` is always separated from the other logic in the method by a blank line.** The only exception is when it is the sole statement in the method or block (including the body of an `if`, such as `if (x is null)` followed by `continue;`).
 
 ```csharp

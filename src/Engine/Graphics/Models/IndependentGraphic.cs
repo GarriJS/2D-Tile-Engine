@@ -48,6 +48,7 @@ namespace Engine.Graphics.Models
 			var graphicModel = this.Graphic.ToModel();
 			var result = new IndependentGraphicModel
 			{
+				DrawLayer = this.DrawLayer,
 				Position = positionModel,
 				Graphic = graphicModel
 			};

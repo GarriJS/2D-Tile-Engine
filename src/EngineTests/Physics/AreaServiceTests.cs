@@ -1,5 +1,4 @@
 ﻿using Engine.DiskModels.Physics;
-using Engine.DiskModels.Physics.Contracts;
 using Engine.Physics.Models;
 using Engine.Physics.Services;
 using Microsoft.Xna.Framework;

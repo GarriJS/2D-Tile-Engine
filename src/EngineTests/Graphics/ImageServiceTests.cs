@@ -41,7 +41,7 @@ namespace EngineTests.Graphics
 		{
 			var result = new Mock<ITextureService>();
 			result.Setup(e => e.TryCheckoutTexture("hero", It.IsAny<object>(), out It.Ref<Texture2D>.IsAny))
-				  .Returns(new TryCheckoutTextureCallback((string textureName, object holder, out Texture2D foundTexture) =>
+				  .Returns(new TryCheckoutTextureCallback((textureName, holder, out foundTexture) =>
 				  {
 					  holders.Add(holder);
 					  foundTexture = texture;

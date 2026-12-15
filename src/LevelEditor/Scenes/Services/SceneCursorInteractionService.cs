@@ -7,7 +7,6 @@ using Common.UserInterface.Models;
 using Common.UserInterface.Nodes;
 using Common.UserInterface.Services.Contracts;
 using Engine.Core.Files.Services.Contracts;
-using Engine.Graphics.Enum;
 using LevelEditor.Core.Constants;
 using LevelEditor.Scenes.Services.Contracts;
 using LevelEditor.UserInterface;

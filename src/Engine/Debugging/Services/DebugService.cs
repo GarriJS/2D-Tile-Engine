@@ -6,7 +6,6 @@ using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Physics;
 using Engine.Physics.Services.Contracts;
 using Engine.RunTime.Services.Contracts;
-using Microsoft.Xna.Framework;
 
 namespace Engine.Debugging.Services
 {

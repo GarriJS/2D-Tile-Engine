@@ -12,8 +12,8 @@ namespace Engine.Graphics.Services.Contracts
 		/// Gets the independent graphic from the image.
 		/// </summary>
 		/// <param name="independentGraphicModel">The independent graphic model.</param>
-		/// <param name="drawLayer">The draw layer.</param>
+		/// <param name="drawLayer">The draw layer, which replaces the one in the model when given.</param>
 		/// <returns>The independent graphic.</returns>
-		public IndependentGraphic GetIndependentGraphicFromModel(IndependentGraphicModel independentGraphicModel, int drawLayer = 0);
+		public IndependentGraphic GetIndependentGraphicFromModel(IndependentGraphicModel independentGraphicModel, int? drawLayer = null);
 	}
 }

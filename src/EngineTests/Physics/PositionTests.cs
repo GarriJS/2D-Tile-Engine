@@ -8,9 +8,11 @@ namespace EngineTests.Physics
 		[Fact]
 		public void X_UpdatesTheCoordinates_KeepingY()
 		{
-			var position = new Position { Coordinates = new Vector2(1, 2) };
-
-			position.X = 10;
+			var position = new Position
+			{
+				Coordinates = new Vector2(1, 2),
+				X = 10
+			};
 
 			Assert.Equal(new Vector2(10, 2), position.Coordinates);
 		}
@@ -18,9 +20,11 @@ namespace EngineTests.Physics
 		[Fact]
 		public void Y_UpdatesTheCoordinates_KeepingX()
 		{
-			var position = new Position { Coordinates = new Vector2(1, 2) };
-
-			position.Y = 20;
+			var position = new Position
+			{
+				Coordinates = new Vector2(1, 2),
+				Y = 20
+			};
 
 			Assert.Equal(new Vector2(1, 20), position.Coordinates);
 		}

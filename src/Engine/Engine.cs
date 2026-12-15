@@ -123,7 +123,7 @@ namespace Engine
 				AssetRegistrationMapper.LoadAssetRegistrations(this.Services, registrations.AssetRegistrations);
 
 				foreach (var function in registrations.Functions)
-					_ = functionService.TryAddFunction(function.Key, function.Value);
+					functionService.AddFunction(function.Key, function.Value);
 			}
 		}
 

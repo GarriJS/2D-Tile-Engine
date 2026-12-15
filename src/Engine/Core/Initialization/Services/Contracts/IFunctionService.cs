@@ -16,6 +16,14 @@ namespace Engine.Core.Initialization.Services.Contracts
 		internal bool TryAddFunction(string functionName, Delegate function);
 
 		/// <summary>
+		/// Adds the function.
+		/// </summary>
+		/// <param name="functionName">The function name.</param>
+		/// <param name="function">The function.</param>
+		/// <exception cref="System.InvalidOperationException">A function is already registered under the name.</exception>
+		internal void AddFunction(string functionName, Delegate function);
+
+		/// <summary>
 		/// Tries to get the function.
 		/// </summary>
 		/// <param name="functionName">The function name.</param>

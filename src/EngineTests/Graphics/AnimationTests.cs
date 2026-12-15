@@ -35,7 +35,7 @@ namespace EngineTests.Graphics
 				FrameMinDuration = minDuration,
 				FrameMaxDuration = maxDuration,
 				ElapsedFrameDuration = 0,
-				Frames = frames.Select(e => e.Object).ToArray(),
+				Frames = [.. frames.Select(e => e.Object)],
 			};
 
 			return result;

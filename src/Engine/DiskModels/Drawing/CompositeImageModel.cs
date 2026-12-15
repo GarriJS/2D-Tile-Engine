@@ -85,8 +85,8 @@ namespace Engine.DiskModels.Drawing
 				return;
 			}
 
-			var topCornersWidth = this.TextureRegions[0][0].GetDimensions().Width + this.TextureRegions[0][this.TextureRegions[0].Length - 1].GetDimensions().Width;
-			var leftCornersHeight = this.TextureRegions[0][0].GetDimensions().Height + this.TextureRegions[this.TextureRegions.Length - 1][0].GetDimensions().Height;
+			var topCornersWidth = this.TextureRegions[0][0].GetDimensions().Width + this.TextureRegions[0][^1].GetDimensions().Width;
+			var leftCornersHeight = this.TextureRegions[0][0].GetDimensions().Height + this.TextureRegions[^1][0].GetDimensions().Height;
 			var middleSetWidth = dimensions.Width - topCornersWidth;
 			var middleSetHeight = dimensions.Height - leftCornersHeight;
 

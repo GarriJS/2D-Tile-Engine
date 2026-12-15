@@ -5,11 +5,9 @@ using Engine.DiskModels.Physics;
 using Engine.Graphics.Enum;
 using Engine.Graphics.Models;
 using Engine.Graphics.Services;
-using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Models.SubAreas;
 using Engine.Physics.Services.Contracts;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using Moq;
 
 namespace EngineTests.Graphics

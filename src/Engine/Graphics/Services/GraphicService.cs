@@ -6,7 +6,6 @@ using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Models.SubAreas;
 using Engine.Physics.Services.Contracts;
-using Microsoft.Xna.Framework;
 
 namespace Engine.Graphics.Services
 {

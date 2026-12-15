@@ -13,7 +13,6 @@ using Engine.RunTime.Services.Contracts;
 using LevelEditor.Scenes.Models;
 using LevelEditor.Scenes.Services;
 using LevelEditor.Scenes.Services.Contracts;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Moq;
 

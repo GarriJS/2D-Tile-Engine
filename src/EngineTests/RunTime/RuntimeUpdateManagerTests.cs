@@ -14,19 +14,13 @@ namespace EngineTests.RunTime
 			public void Update(GameTime gameTime) { }
 		}
 
-		private class SelfAddingUpdateable : IAmUpdateable
+		private class SelfAddingUpdateable(RuntimeUpdateManager manager, IAmUpdateable toAdd) : IAmUpdateable
 		{
-			private RuntimeUpdateManager Manager { get; init; }
+			private RuntimeUpdateManager Manager { get; init; } = manager;
 
-			private IAmUpdateable ToAdd { get; init; }
+			private IAmUpdateable ToAdd { get; init; } = toAdd;
 
 			public int UpdateOrder { get; set; } = 1;
-
-			public SelfAddingUpdateable(RuntimeUpdateManager manager, IAmUpdateable toAdd)
-			{
-				this.Manager = manager;
-				this.ToAdd = toAdd;
-			}
 
 			public void Update(GameTime gt)
 			{

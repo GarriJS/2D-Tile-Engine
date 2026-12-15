@@ -1,4 +1,5 @@
 ﻿using Common.Controls.Contexts;
+using Common.Controls.Cursors.Services.Contracts;
 using Common.Core.Constants;
 using Common.UserInterface.Models;
 using Common.UserInterface.Nodes;
@@ -27,9 +28,9 @@ namespace Common.UserInterface.Services
 		/// </summary>
 		private const float ScrollNotchPixels = 40;
 
-		private readonly GameServiceContainer _gameServices;
 		private readonly IGraphicsDeviceService _graphicsDeviceService;
 		private readonly IControlService _controlService;
+		private readonly ICursorService _cursorService;
 		private readonly IRuntimeOverlaidDrawService _runtimeOverlaidDrawService;
 		private readonly UiTextMeasurer _textMeasurer;
 		private readonly UiNodeBuilder _nodeBuilder;
@@ -38,19 +39,19 @@ namespace Common.UserInterface.Services
 		/// <summary>
 		/// Initializes the user interface service.
 		/// </summary>
-		/// <param name="gameServices">The game services.</param>
 		/// <param name="graphicsDeviceService">The graphics device service.</param>
 		/// <param name="controlService">The control service.</param>
+		/// <param name="cursorService">The cursor service.</param>
 		/// <param name="functionService">The function service.</param>
 		/// <param name="graphicTextService">The graphic text service.</param>
 		/// <param name="imageService">The image service.</param>
 		/// <param name="fontService">The font service.</param>
 		/// <param name="runtimeOverlaidDrawService">The runtime overlaid draw service.</param>
-		public UiService(GameServiceContainer gameServices, IGraphicsDeviceService graphicsDeviceService, IControlService controlService, IFunctionService functionService, IGraphicTextService graphicTextService, IImageService imageService, IFontService fontService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService)
+		public UiService(IGraphicsDeviceService graphicsDeviceService, IControlService controlService, ICursorService cursorService, IFunctionService functionService, IGraphicTextService graphicTextService, IImageService imageService, IFontService fontService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService)
 		{
-			this._gameServices = gameServices;
 			this._graphicsDeviceService = graphicsDeviceService;
 			this._controlService = controlService;
+			this._cursorService = cursorService;
 			this._runtimeOverlaidDrawService = runtimeOverlaidDrawService;
 			this._textMeasurer = new UiTextMeasurer(graphicTextService);
 			this._nodeBuilder = new UiNodeBuilder(clickEventName => FindClickHandler(functionService, clickEventName));
@@ -190,7 +191,7 @@ namespace Common.UserInterface.Services
 				return;
 
 			textInput.IsActive = true;
-			this._controlService.SetControlContext(new UiTextInputControlContext(this._gameServices, textInput));
+			this._controlService.SetControlContext(new UiTextInputControlContext(this._cursorService, this._controlService, textInput));
 		}
 
 		/// <summary>

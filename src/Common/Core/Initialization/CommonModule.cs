@@ -19,7 +19,9 @@ using Engine.Core.Fonts.Services.Contracts;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.Modules.Contracts;
 using Engine.Core.Modules.Models;
+using Engine.Core.State.Contracts;
 using Engine.Debugging.Services.Contracts;
+using Engine.DiskModels.Physics;
 using Engine.Graphics.Services.Contracts;
 using Engine.Monogame;
 using Engine.Physics.Services.Contracts;
@@ -55,13 +57,27 @@ namespace Common.Core.Initialization
 			var graphicService = gameServices.GetRequiredService<IGraphicService>();
 			var graphicTextService = gameServices.GetRequiredService<IGraphicTextService>();
 			var imageService = gameServices.GetRequiredService<IImageService>();
+			var gameStateService = gameServices.GetRequiredService<IGameStateService>();
 
 			// Built in dependency order
 			var commonDebugService = new CommonDebugService(debugService);
-			var cursorService = new CursorService(gameServices, positionService, graphicService, functionService);
-			var uiService = new UiService(gameServices, graphicsDeviceService, controlService, functionService, graphicTextService, imageService, fontService, runtimeOverlaidDrawService);
+			var cursorService = new CursorService(graphicService, functionService);
+			var uiService = new UiService(graphicsDeviceService, controlService, cursorService, functionService, graphicTextService, imageService, fontService, runtimeOverlaidDrawService);
 			var hoverStateService = new HoverStateService(cursorService, uiService);
 			var tileService = new TileService(cursorService, areaService, graphicService);
+
+			// The cursor service holds the component but does not depend on it, which keeps the cursor, user interface and hover state services from depending on each other.
+			var cursorPositionModel = new PositionModel
+			{
+				X = default,
+				Y = default
+			};
+			var cursorPosition = positionService.GetPositionFromModel(cursorPositionModel);
+			var cursorControlComponent = new CursorControlComponent(cursorService, uiService, hoverStateService, commonDebugService, gameStateService, runtimeOverlaidDrawService)
+			{
+				CursorPosition = cursorPosition
+			};
+			cursorService.CursorControlComponent = cursorControlComponent;
 
 			// Registration order decides the order of configuration and content loading
 			(Type type, object provider)[] result =

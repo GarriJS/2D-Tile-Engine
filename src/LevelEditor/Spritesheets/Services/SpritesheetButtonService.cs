@@ -1,5 +1,4 @@
-﻿using BaseContent.BaseContentConstants.Images;
-using Common.Controls.Cursors.Constants;
+﻿using Common.Controls.Cursors.Constants;
 using Common.Controls.Cursors.Models;
 using Common.Controls.Cursors.Services.Contracts;
 using Common.DiskModels.Controls;

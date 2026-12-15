@@ -44,9 +44,7 @@ namespace Engine.Graphics.Models
 		/// </summary>
 		/// <param name="freshKeys">The fresh keys.</param>
 		/// <param name="pressedKeys">The pressed keys.</param>
-		/// <param name="conformText">A value indicating whether to conform the text.</param>
-		/// <returns>The dimensions of the next text.</returns>
-		public void UpdateText(List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys, bool conformText = true)
+		public void UpdateText(List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys)
 		{
 			var textConstraints = new TextConstraints
 			{

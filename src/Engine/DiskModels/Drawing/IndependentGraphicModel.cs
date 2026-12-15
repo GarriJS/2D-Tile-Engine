@@ -6,6 +6,9 @@ namespace Engine.DiskModels.Drawing
 {
 	public sealed class IndependentGraphicModel : BaseDiskModel
 	{
+		[JsonPropertyName("drawLayer")]
+		public int DrawLayer { get; set; }
+
 		[JsonPropertyName("position")]
 		public PositionModel Position { get; set; }
 

@@ -1,5 +1,4 @@
-﻿using Engine.Controls.Typing.Models;
-using Engine.Core.Fonts.Services.Contracts;
+﻿using Engine.Core.Fonts.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Services;
 using Microsoft.Xna.Framework;

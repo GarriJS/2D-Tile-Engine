@@ -146,7 +146,7 @@ namespace EngineTests.Core.State
 			_ = service.CreateGameStateFlag("Paused", false);
 			var removedCount = 0;
 			var keptCount = 0;
-			Action<bool> removed = _ => removedCount++;
+			void removed(bool _) => removedCount++;
 			service.SubscribeToFlag("Paused", removed);
 			service.SubscribeToFlag("Paused", _ => keptCount++);
 
@@ -194,9 +194,10 @@ namespace EngineTests.Core.State
 		[Fact]
 		public void InDebugMode_CanBeToggled()
 		{
-			var service = new GameStateService();
-
-			service.InDebugMode = true;
+			var service = new GameStateService
+			{
+				InDebugMode = true
+			};
 
 			Assert.True(service.InDebugMode);
 		}

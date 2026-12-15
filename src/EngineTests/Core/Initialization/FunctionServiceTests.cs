@@ -5,6 +5,27 @@ namespace EngineTests.Core.Initialization
 	public class FunctionServiceTests
 	{
 		[Fact]
+		public void AddFunction_Throws_ForADuplicateName()
+		{
+			var service = new FunctionService();
+			service.AddFunction("Greet", () => "first");
+
+			var exception = Assert.Throws<InvalidOperationException>(() => service.AddFunction("Greet", () => "second"));
+
+			Assert.Contains("Greet", exception.Message);
+		}
+
+		[Fact]
+		public void AddFunction_AddsTheFunction_ForANewName()
+		{
+			var service = new FunctionService();
+
+			service.AddFunction("Greet", () => "hi");
+
+			Assert.True(service.TryGetFunction("Greet", out var _));
+		}
+
+		[Fact]
 		public void TryAddFunction_ReturnsTrue_ForANewName()
 		{
 			var service = new FunctionService();
@@ -45,7 +66,7 @@ namespace EngineTests.Core.Initialization
 		{
 			var service = new FunctionService();
 
-			Assert.False(service.TryGetFunction("Missing", out Delegate? _));
+			Assert.False(service.TryGetFunction("Missing", out var _));
 		}
 
 		[Fact]

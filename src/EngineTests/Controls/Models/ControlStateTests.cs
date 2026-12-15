@@ -1,5 +1,4 @@
-﻿using Engine.Controls.Enums;
-using Engine.Controls.Models;
+﻿using Engine.Controls.Models;
 using Engine.Physics.Models;
 using Microsoft.Xna.Framework.Input;
 
@@ -32,7 +31,7 @@ namespace EngineTests.Controls.Models
 				Direction = null,
 				MouseState = new MouseState(12, 34, 0, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released),
 				MouseVerticalScrollDelta = 0,
-				FreshPressedKeys = (freshKeys ?? []).ToList(),
+				FreshPressedKeys = [.. (freshKeys ?? [])],
 				PressedKeys = pressed,
 				FreshActionControls = fresh,
 				ActiveActionControls = active,

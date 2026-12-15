@@ -1,5 +1,4 @@
-﻿using Engine.DiskModels.Drawing;
-using Engine.Graphics.Enum;
+﻿using Engine.Graphics.Enum;
 using Engine.Graphics.Models;
 using Engine.Physics.Models.SubAreas;
 using Engine.RunTime.Services.Contracts;
@@ -127,7 +126,7 @@ namespace EngineTests.Graphics
 		{
 			var region = CreateRegion(TextureRegionType.Fill, 50, 60);
 
-			TextureRegionModel model = region.ToModel();
+			var model = region.ToModel();
 
 			Assert.Equal(TextureRegionType.Fill, model.TextureRegionType);
 			Assert.Equal(new Rectangle(4, 8, 16, 16), model.TextureBox);

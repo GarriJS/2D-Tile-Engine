@@ -1,5 +1,4 @@
-﻿using Common.UserInterface.Layout;
-using Common.UserInterface.Models;
+﻿using Common.UserInterface.Models;
 using Common.UserInterface.Nodes;
 using Microsoft.Xna.Framework;
 using System;

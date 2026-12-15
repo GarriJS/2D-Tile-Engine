@@ -1,5 +1,4 @@
-﻿using Engine.RunTime.Models;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 
 namespace Engine.RunTime.Models.Contracts
 {

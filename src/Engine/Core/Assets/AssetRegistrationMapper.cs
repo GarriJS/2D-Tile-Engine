@@ -5,7 +5,6 @@ using Engine.Core.Assets.Services.Contracts;
 using Engine.Core.Initialization.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
 
 namespace Engine.Core.Assets
 {

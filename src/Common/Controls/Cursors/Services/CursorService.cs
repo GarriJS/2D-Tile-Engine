@@ -8,7 +8,6 @@ using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
 using Engine.Graphics.Enum;
 using Engine.Graphics.Services.Contracts;
-using Engine.Physics.Services.Contracts;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -18,19 +17,15 @@ namespace Common.Controls.Cursors.Services
 	/// <summary>
 	/// Represents a cursors service.
 	/// </summary>
-	/// <param name="gameServices">The game services.</param>
-	/// <param name="positionService">The position service.</param>
 	/// <param name="graphicService">The graphic service.</param>
 	/// <param name="functionService">The function service.</param>
-	public sealed class CursorService(GameServiceContainer gameServices, IPositionService positionService, IGraphicService graphicService, IFunctionService functionService) : ICursorService
+	public sealed class CursorService(IGraphicService graphicService, IFunctionService functionService) : ICursorService
 	{
-		private readonly GameServiceContainer _gameServices = gameServices;
-		private readonly IPositionService _positionService = positionService;
 		private readonly IGraphicService _graphicService = graphicService;
 		private readonly IFunctionService _functionService = functionService;
 
 		/// <summary>
-		/// Gets or sets the cursor control Block.
+		/// Gets or sets the cursor control component, which the module assigns once every service it depends on exists.
 		/// </summary>
 		public CursorControlComponent CursorControlComponent { get; set; }
 
@@ -46,16 +41,6 @@ namespace Common.Controls.Cursors.Services
 		/// </summary>
 		public void LoadContent()
 		{
-			var positionModel = new PositionModel
-			{
-				X = default,
-				Y = default
-			};
-			var position = this._positionService.GetPositionFromModel(positionModel);
-			this.CursorControlComponent = new CursorControlComponent(this._gameServices)
-			{
-				CursorPosition = position
-			};
 			//TODO find a better way to load the cursor
 			var cursorModel = new CursorModel
 			{
@@ -96,8 +81,12 @@ namespace Common.Controls.Cursors.Services
 			if (cursorModel is null)
 				return null;
 
-			if (false == this._functionService.TryGetFunction<Action<Cursor, GameTime>>(cursorModel.CursorUpdaterName, out var cursorUpdater))
-				cursorUpdater = null;
+			Action<Cursor, GameTime> cursorUpdater = null;
+
+			// A cursor may have no updater, but a name that matches none is a mistake that would otherwise go unnoticed.
+			if ((false == string.IsNullOrEmpty(cursorModel.CursorUpdaterName)) &&
+				(false == this._functionService.TryGetFunction(cursorModel.CursorUpdaterName, out cursorUpdater)))
+				throw new InvalidOperationException($"No cursor updater is registered for '{cursorModel.CursorUpdaterName}'.");
 
 			var graphic = this._graphicService.GetGraphicFromModel(cursorModel.Graphic);
 			var cursor = new Cursor

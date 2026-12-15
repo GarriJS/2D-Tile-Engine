@@ -1,7 +1,6 @@
 ﻿using Engine.Core.Assets.Models;
 using Engine.Core.Assets.Services.Contracts;
 using Engine.Core.Initialization.Services.Contracts;
-using Microsoft.Xna.Framework.Content;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,9 +28,9 @@ namespace Engine.Core.Assets.Services
 		private readonly Func<TContent, TAsset> _createAsset = createAsset;
 
 		/// <summary>
-		/// The content manager and content path of each asset, built on first use.
+		/// The source of each asset, built on first use.
 		/// </summary>
-		private Dictionary<string, (ContentManager contentManager, string contentPath)> _sources;
+		private Dictionary<string, AssetSource> _sources;
 
 		/// <summary>
 		/// Gets the names of the assets the provider can load.
@@ -51,8 +50,8 @@ namespace Engine.Core.Assets.Services
 		/// <returns>The asset.</returns>
 		public TAsset Load(string assetName)
 		{
-			var source = this.GetSources()[assetName];
-			var content = source.contentManager.Load<TContent>(source.contentPath);
+			var source = this.GetSource(assetName);
+			var content = source.ContentManager.Load<TContent>(source.ContentPath);
 			var result = this._createAsset(content);
 
 			return result;
@@ -65,20 +64,34 @@ namespace Engine.Core.Assets.Services
 		/// <param name="asset">The asset.</param>
 		public void Unload(string assetName, TAsset asset)
 		{
-			var source = this.GetSources()[assetName];
-			source.contentManager.UnloadAsset(source.contentPath);
+			var source = this.GetSource(assetName);
+			source.ContentManager.UnloadAsset(source.ContentPath);
 		}
 
 		/// <summary>
-		/// Gets the content manager and content path of each asset. When several content managers have the same name, the first wins.
+		/// Gets the source of an asset.
+		/// </summary>
+		/// <param name="assetName">The asset name.</param>
+		/// <returns>The source.</returns>
+		/// <exception cref="KeyNotFoundException">There is no asset with the name.</exception>
+		private AssetSource GetSource(string assetName)
+		{
+			var sources = this.GetSources();
+			var result = sources[assetName];
+
+			return result;
+		}
+
+		/// <summary>
+		/// Gets the source of each asset. When several content managers have the same name, the first wins.
 		/// </summary>
 		/// <returns>The sources by asset name.</returns>
-		private Dictionary<string, (ContentManager contentManager, string contentPath)> GetSources()
+		private Dictionary<string, AssetSource> GetSources()
 		{
 			if (this._sources is not null)
 				return this._sources;
 
-			var sources = new Dictionary<string, (ContentManager contentManager, string contentPath)>();
+			var sources = new Dictionary<string, AssetSource>();
 
 			foreach (var contentManagerName in this._loadingInstructionsService.GetContentManagerNames())
 			{
@@ -90,7 +103,13 @@ namespace Engine.Core.Assets.Services
 					// The content manager keeps assets under a forward slash path and unloads by that exact path, so a backslash path would load but never unload.
 					var contentPath = $"{contentManagerName}/{this._contentFolder}/{assetName}";
 
-					if (false == sources.TryAdd(assetName, (contentManager, contentPath)))
+					var source = new AssetSource
+					{
+						ContentManager = contentManager,
+						ContentPath = contentPath,
+					};
+
+					if (false == sources.TryAdd(assetName, source))
 					{
 						// LOGGING
 					}

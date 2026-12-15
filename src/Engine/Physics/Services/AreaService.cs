@@ -4,7 +4,6 @@ using Engine.Physics.Models;
 using Engine.Physics.Models.Contracts;
 using Engine.Physics.Models.SubAreas;
 using Engine.Physics.Services.Contracts;
-using Microsoft.Xna.Framework;
 using System;
 
 namespace Engine.Physics.Services

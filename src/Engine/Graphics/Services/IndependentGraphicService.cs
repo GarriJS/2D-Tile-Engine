@@ -3,7 +3,6 @@ using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Services.Contracts;
-using Microsoft.Xna.Framework;
 
 namespace Engine.Graphics.Services
 {
@@ -23,9 +22,9 @@ namespace Engine.Graphics.Services
 		/// Gets the independent graphic from the image.
 		/// </summary>
 		/// <param name="independentGraphicModel">The independent graphic model.</param>
-		/// <param name="drawLayer">The draw layer.</param>
+		/// <param name="drawLayer">The draw layer, which replaces the one in the model when given.</param>
 		/// <returns>The independent graphic.</returns>
-		public IndependentGraphic GetIndependentGraphicFromModel(IndependentGraphicModel independentGraphicModel, int drawLayer = 0)
+		public IndependentGraphic GetIndependentGraphicFromModel(IndependentGraphicModel independentGraphicModel, int? drawLayer = null)
 		{
 			IAmAGraphic graphic = null;
 
@@ -41,7 +40,7 @@ namespace Engine.Graphics.Services
 			var position = this._positionService.GetPositionFromModel(independentGraphicModel.Position);
 			var result = new IndependentGraphic
 			{
-				DrawLayer = drawLayer,
+				DrawLayer = drawLayer ?? independentGraphicModel.DrawLayer,
 				Position = position,
 				Graphic = graphic
 			};
