@@ -127,5 +127,46 @@ namespace EngineTests.DiskModels
 
 			Assert.Equal(60f, result.Width);
 		}
+
+		[Fact]
+		public void SubAreaModelGetHashCode_Matches_WhenModelsAreEqual()
+		{
+			var first = new SubAreaModel { Width = 4, Height = 8 };
+			var second = new SubAreaModel { Width = 4, Height = 8 };
+
+			Assert.True(first.Equals(second));
+			Assert.Equal(first.GetHashCode(), second.GetHashCode());
+		}
+
+		[Fact]
+		public void TextureRegionModelGetHashCode_Matches_WhenModelsAreEqualAndDisplayAreaIsSet()
+		{
+			var first = CreateRegion(displayWidth: 40);
+			var second = CreateRegion(displayWidth: 40);
+
+			Assert.True(first.Equals(second));
+			Assert.Equal(first.GetHashCode(), second.GetHashCode());
+		}
+
+		[Fact]
+		public void TextureRegionModelGetHashCode_IsStable_WhenDisplayAreaChanges()
+		{
+			var region = CreateRegion();
+			var before = region.GetHashCode();
+
+			region.DisplayArea = new SubAreaModel { Width = 99, Height = 99 };
+
+			Assert.Equal(before, region.GetHashCode());
+		}
+
+		[Fact]
+		public void SimpleImageModelGetHashCode_Matches_WhenTextureNamesDifferOnlyByCase()
+		{
+			var first = new SimpleImageModel { TextureName = "Grass", TextureRegion = CreateRegion() };
+			var second = new SimpleImageModel { TextureName = "GRASS", TextureRegion = CreateRegion() };
+
+			Assert.True(first.Equals(second));
+			Assert.Equal(first.GetHashCode(), second.GetHashCode());
+		}
 	}
 }

@@ -36,7 +36,7 @@ namespace EngineTests.RunTime
 			}
 		}
 
-		private RuntimeDrawManager CreateManager(Game game = null)
+		private RuntimeDrawManager CreateManager(Game? game = null)
 		{
 			game ??= CreateGame();
 			var manager = new RuntimeDrawManager(game);

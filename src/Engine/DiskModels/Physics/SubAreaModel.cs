@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Serialization;
+﻿using System;
+using System.Text.Json.Serialization;
 
 namespace Engine.DiskModels.Physics
 {
@@ -24,6 +25,13 @@ namespace Engine.DiskModels.Physics
 			}
 
 			return true;
+		}
+
+		public override int GetHashCode()
+		{
+			var result = HashCode.Combine(this.Width, this.Height);
+
+			return result;
 		}
 	}
 }

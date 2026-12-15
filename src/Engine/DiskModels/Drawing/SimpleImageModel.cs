@@ -1,6 +1,7 @@
 ﻿using Engine.DiskModels.Drawing.Abstract;
 using Engine.DiskModels.Physics;
 using Engine.Physics.Models.SubAreas;
+using System;
 using System.Text.Json.Serialization;
 
 namespace Engine.DiskModels.Drawing
@@ -50,6 +51,14 @@ namespace Engine.DiskModels.Drawing
 			}
 
 			return true;
+		}
+
+		public override int GetHashCode()
+		{
+			// Matches the case-insensitive texture name comparison in Equals.
+			var result = StringComparer.OrdinalIgnoreCase.GetHashCode(this.TextureName ?? string.Empty);
+
+			return result;
 		}
 	}
 }

@@ -34,7 +34,7 @@ namespace EngineTests.RunTime
 			}
 		}
 
-		private RuntimeUpdateManager CreateManager(Game game = null)
+		private RuntimeUpdateManager CreateManager(Game? game = null)
 		{
 			game ??= CreateGame();
 			var manager = new RuntimeUpdateManager(game);

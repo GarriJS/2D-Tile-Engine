@@ -17,7 +17,7 @@ namespace LevelEditorTests.Scenes
 		/// <param name="folderName">The folder name.</param>
 		/// <param name="fileName">The file name.</param>
 		/// <returns>The JSON file stream.</returns>
-		public FileStream GetJsonFileStream(string contentManagerName, string folderName, string fileName)
+		public FileStream? GetJsonFileStream(string contentManagerName, string folderName, string fileName)
 		{
 			var filePath = this.GetJsonFilePath(contentManagerName, folderName, fileName);
 

@@ -2,6 +2,7 @@
 using Engine.Graphics.Enum;
 using Engine.Physics.Models.SubAreas;
 using Microsoft.Xna.Framework;
+using System;
 using System.Text.Json.Serialization;
 
 namespace Engine.DiskModels.Drawing
@@ -57,6 +58,14 @@ namespace Engine.DiskModels.Drawing
 			}
 
 			return true;
+		}
+
+		public override int GetHashCode()
+		{
+			// DisplayArea is left out because it is changed after creation by SetDrawDimensions.
+			var result = HashCode.Combine(this.TextureRegionType, this.TextureBox);
+
+			return result;
 		}
 	}
 }

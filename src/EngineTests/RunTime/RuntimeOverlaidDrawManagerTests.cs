@@ -36,7 +36,7 @@ namespace EngineTests.RunTime
 			}
 		}
 
-		private RuntimeOverlaidDrawManager CreateManager(Game game = null)
+		private RuntimeOverlaidDrawManager CreateManager(Game? game = null)
 		{
 			game ??= CreateGame();
 			var manager = new RuntimeOverlaidDrawManager(game);

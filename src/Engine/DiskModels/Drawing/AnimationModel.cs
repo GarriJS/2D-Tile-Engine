@@ -43,12 +43,5 @@ namespace Engine.DiskModels.Drawing
 				frame.SetDrawDimensions(frameDimensions);	
 			}
 		}
-
-		public override bool Equals(object obj)
-		{ 
-			var result = base.Equals(obj);
-
-			return result;
-		}
 	}
 }

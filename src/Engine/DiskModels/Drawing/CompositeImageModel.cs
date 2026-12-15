@@ -158,12 +158,5 @@ namespace Engine.DiskModels.Drawing
 				}
 			}
 		}
-
-		public override bool Equals(object obj)
-		{
-			var result = base.Equals(obj);
-
-			return result;
-		}
 	}
 }

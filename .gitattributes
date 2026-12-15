@@ -61,3 +61,13 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+###############################################################################
+# Source files are always checked out with CRLF (the index keeps LF).
+###############################################################################
+*.cs     text eol=crlf
+*.csproj text eol=crlf
+*.props  text eol=crlf
+*.sln    text eol=crlf
+*.json   text eol=crlf
+.editorconfig text eol=crlf

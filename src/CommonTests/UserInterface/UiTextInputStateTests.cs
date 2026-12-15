@@ -53,7 +53,7 @@ namespace CommonTests.UserInterface
 		public void Clicking_AsksForTheTypedText()
 		{
 			var node = new UiTextInputNode { FontName = "font" };
-			UiTextInputNode activated = null;
+			UiTextInputNode? activated = null;
 			node.Activated += e => activated = e;
 
 			node.Click();
