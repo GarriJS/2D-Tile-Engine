@@ -94,7 +94,7 @@ namespace Engine.Core.Initialization
 
 			// Built in dependency order
 			var assetService = new AssetService();
-			var fontService = new FontService(assetService);
+			var fontService = new FontService(assetService, engine.Settings.DebugSpriteFontName);
 			var drawingService = new DrawingService(graphicsDeviceService);
 			var writingService = new WritingService(drawingService, fontService);
 			var drawContext = new DrawContext(drawingService, writingService, graphicsDeviceService);
@@ -111,7 +111,7 @@ namespace Engine.Core.Initialization
 			var gameStateService = new GameStateService();
 			var positionService = new PositionService();
 			var randomService = new RandomService();
-			var debugService = new DebugService(runtimeDrawService, runtimeOverlaidDrawService, runtimeUpdateService, gameStateService, fontService, positionService);
+			var debugService = new DebugService(runtimeDrawService, runtimeOverlaidDrawService, runtimeUpdateService, gameStateService, fontService, positionService, engine.Settings.StartInDebugMode);
 			var textureService = new TextureService(graphicsDeviceService, assetService);
 			var areaService = new AreaService(positionService);
 			var graphicService = new GraphicService(areaService, modelProcessingService);

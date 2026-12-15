@@ -10,11 +10,6 @@ namespace Engine.Core.State
 	public sealed class GameStateService : IGameStateService
 	{
 		/// <summary>
-		/// Gets or sets a value describing whether the engine should launch in debug mode.
-		/// </summary>
-		public bool InDebugMode { get; set; }
-
-		/// <summary>
 		/// The game state flags.
 		/// </summary>
 		private readonly Dictionary<string, bool> _gameStateFlags = new(StringComparer.OrdinalIgnoreCase);

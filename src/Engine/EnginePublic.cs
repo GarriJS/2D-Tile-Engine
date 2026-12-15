@@ -1,5 +1,6 @@
 ﻿using Engine.Core.Initialization.Models;
 using Engine.Core.Modules.Contracts;
+using Engine.Core.Settings.Models;
 using Engine.DiskModels;
 using Microsoft.Xna.Framework;
 using System;
@@ -7,19 +8,14 @@ using System;
 namespace Engine
 {
 	/// <summary>
-	/// Represent a engine.
+	/// Represents the engine, which starts the services of the engine and of each module and runs the game loop.
 	/// </summary>
 	public partial class Engine
 	{
 		/// <summary>
-		/// Gets or sets a value describing whether the engine should launch in debug mode.
+		/// Gets the settings the game chose for the engine.
 		/// </summary>
-		public bool InDebugMode { get; set; }
-
-		/// <summary>
-		/// Gets or sets the debug sprite font name.
-		/// </summary>
-		public string DebugSpriteFontName { get; set; }
+		public EngineSettings Settings { get; }
 
 		/// <summary>
 		/// Gets the disk model type resolver.
@@ -32,14 +28,18 @@ namespace Engine
 		public GraphicsDeviceManager Graphics { get; }
 
 		/// <summary>
-		/// Initializes a new instance of the engine.
+		/// Creates the engine with the settings the game chose.
 		/// </summary>
-		public Engine()
+		/// <param name="settings">The engine settings.</param>
+		public Engine(EngineSettings settings)
 		{
+			ArgumentNullException.ThrowIfNull(settings);
+
+			this.Settings = settings;
 			this.Graphics = new GraphicsDeviceManager(this);
 			this.Content.RootDirectory = "Content";
-			this.Window.AllowUserResizing = true;
-			this.IsMouseVisible = false;
+			this.Window.AllowUserResizing = settings.AllowWindowResizing;
+			this.IsMouseVisible = settings.ShowSystemCursor;
 			this.DiskModelTypeResolver.RegisterAssembly(typeof(BaseDiskModel).Assembly);
 		}
 

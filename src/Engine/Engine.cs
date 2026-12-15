@@ -13,13 +13,11 @@ using Engine.Monogame;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
-using System.Linq;
 
-// LOGGING
 namespace Engine
 {
 	/// <summary>
-	/// Represents a engine.
+	/// Represents the engine, which starts the services of the engine and of each module and runs the game loop.
 	/// </summary>
 	public sealed partial class Engine : Game
 	{
@@ -73,9 +71,8 @@ namespace Engine
 		{
 			this.StartServices();
 
-			// Do initializations
-			this.Graphics.PreferredBackBufferWidth = 1080;
-			this.Graphics.PreferredBackBufferHeight = 720;
+			this.Graphics.PreferredBackBufferWidth = this.Settings.WindowWidth;
+			this.Graphics.PreferredBackBufferHeight = this.Settings.WindowHeight;
 			this.Graphics.ApplyChanges();
 
 			foreach (var configurable in this.Configurables)
@@ -83,22 +80,17 @@ namespace Engine
 
 			this.LoadRegistrations();
 
-			// ConfigureService game managers
+			// Initializes the game components, then calls LoadContent.
 			base.Initialize();
 
-			// Debug to be moved
-			_ = this._gameStateService.CreateGameStateFlag(DebugConstants.DEBUG_FLAG_NAME, this.InDebugMode);
-
-			// Do post initializer
 			foreach (var initializer in this.PostLoadInitializers)
 				initializer.PostLoadInitialize();
 		}
 
-		// Is called by base.ConfigureService in ConfigureService()
 		/// <inheritdoc />
+		/// <remarks>MonoGame calls this from <see cref="Game.Initialize"/>, after the game components are initialized.</remarks>
 		protected override void LoadContent()
 		{
-			// Do any content loading
 			foreach (var loadable in this.Loadables)
 				loadable.LoadContent();
 
@@ -172,24 +164,19 @@ namespace Engine
 		/// <inheritdoc />
 		protected override void Update(GameTime gameTime)
 		{
-			var controlState = this._controlService.ControlState;
+			var keyboardState = Keyboard.GetState();
+			var gamePadState = GamePad.GetState(PlayerIndex.One);
 
-			if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.OemTilde))
+			if (true == this.Settings.IsQuitRequested(keyboardState, gamePadState))
 				this.Exit();
 
-			if (true == controlState.FreshPressedKeys.Any(e => e == Keys.F1))
+			if (true == this.Settings.IsDebugToggleRequested(this._controlService.ControlState))
 			{
 				_ = this._gameStateService.CheckGameStateFlagValue(DebugConstants.DEBUG_FLAG_NAME, out var currentValue);
 				_ = this._gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, false == currentValue);
 			}
 
 			base.Update(gameTime);
-		}
-
-		/// <inheritdoc />
-		protected override void Draw(GameTime gameTime)
-		{
-			base.Draw(gameTime);
 		}
 	}
 }

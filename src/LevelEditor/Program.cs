@@ -1,14 +1,27 @@
 ﻿using BaseContent;
+using BaseContent.BaseContentConstants.Fonts;
 using Common.Core.Initialization;
+using Engine.Core.Settings.Models;
 using LevelEditor.Core.Initialization;
+using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
 
-// Create the game object
-using var game = new Engine.Engine();
+// Choose how the engine runs. The editor draws its own cursor, so the system one is hidden.
+var settings = new EngineSettings
+{
+	WindowWidth = 1080,
+	WindowHeight = 720,
+	AllowWindowResizing = true,
+	ShowSystemCursor = false,
+	QuitKey = Keys.OemTilde,
+	QuitButton = Buttons.Back,
+	DebugToggleKey = Keys.F1,
+	StartInDebugMode = false,
+	DebugSpriteFontName = FontNames.MonoLight,
+};
 
-// Debug
-game.InDebugMode = false;
-game.DebugSpriteFontName = "Monolight";
+// Create the game object
+using var game = new Engine.Engine(settings);
 
 // Set the loading instructions
 List<IAmAContentExporter> contentExporters =

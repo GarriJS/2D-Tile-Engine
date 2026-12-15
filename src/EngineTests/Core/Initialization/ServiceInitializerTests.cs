@@ -1,5 +1,6 @@
 ﻿using Engine.Core.Contracts;
 using Engine.Core.Initialization;
+using static EngineTests.Core.Settings.EngineSettingsTestHelpers;
 
 namespace EngineTests.Core.Initialization
 {
@@ -8,7 +9,7 @@ namespace EngineTests.Core.Initialization
 		[Fact]
 		public void StartServices_Throws_WhenAServiceTypeIsRegisteredTwice()
 		{
-			using var engine = new Engine.Engine();
+			using var engine = new Engine.Engine(CreateEngineSettings());
 			var provider = new object();
 			ServiceInitializer.StartServices(engine, [(typeof(object), provider)]);
 
@@ -21,7 +22,7 @@ namespace EngineTests.Core.Initialization
 		[Fact]
 		public void StartServices_QueuesEachLifecyclePhase_InLayerOrder()
 		{
-			using var engine = new Engine.Engine();
+			using var engine = new Engine.Engine(CreateEngineSettings());
 			var engineLayerService = new LifecycleService();
 			var moduleLayerService = new LifecycleService();
 

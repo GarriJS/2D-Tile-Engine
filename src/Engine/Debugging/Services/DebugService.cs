@@ -18,7 +18,8 @@ namespace Engine.Debugging.Services
 	/// <param name="gameStateService">The game state service.</param>
 	/// <param name="fontService">The font service.</param>
 	/// <param name="positionService">The position service.</param>
-	public sealed class DebugService(IRuntimeDrawService runtimeDrawService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService, IRuntimeUpdateService runtimeUpdateService, IGameStateService gameStateService, IFontService fontService, IPositionService positionService) : IDebugService
+	/// <param name="startInDebugMode">A value indicating whether debug mode is on when the game starts.</param>
+	public sealed class DebugService(IRuntimeDrawService runtimeDrawService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService, IRuntimeUpdateService runtimeUpdateService, IGameStateService gameStateService, IFontService fontService, IPositionService positionService, bool startInDebugMode) : IDebugService
 	{
 		private readonly IRuntimeDrawService _runtimeDrawService = runtimeDrawService;
 		private readonly IRuntimeOverlaidDrawService _runtimeOverlaidDrawService = runtimeOverlaidDrawService;
@@ -26,6 +27,7 @@ namespace Engine.Debugging.Services
 		private readonly IGameStateService _gameStateService = gameStateService;
 		private readonly IFontService _fontService = fontService;
 		private readonly IPositionService _positionService = positionService;
+		private readonly bool _startInDebugMode = startInDebugMode;
 
 		/// <summary>
 		/// Gets or sets a value indicating whether the performance counters are active.
@@ -58,10 +60,16 @@ namespace Engine.Debugging.Services
 		public DebugUpdateRuntime DebugUpdateRuntime { get; private set; }
 
 		/// <summary>
-		/// Configures the service.
+		/// Creates the debug flag with its starting value and adds the debug runtimes.
 		/// </summary>
+		/// <remarks>
+		/// The flag is created while configuring, so it exists before any content loads or module starts and anything that reads
+		/// it sees the starting value.
+		/// </remarks>
 		public void ConfigureService()
 		{
+			_ = this._gameStateService.CreateGameStateFlag(DebugConstants.DEBUG_FLAG_NAME, this._startInDebugMode);
+
 			this.DebugDrawRuntime = new DebugDrawRuntime
 			{
 				DrawLayer = DebugConstants.DEBUG_DRAW_LAYER

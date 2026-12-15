@@ -10,9 +10,11 @@ namespace Engine.Core.Fonts.Services
 	/// Represents a font service.
 	/// </summary>
 	/// <param name="assetService">The asset service.</param>
-	public sealed class FontService(IAssetService assetService) : IFontService
+	/// <param name="debugSpriteFontName">The name of the font the debug counters are written in, or null for none.</param>
+	public sealed class FontService(IAssetService assetService, string debugSpriteFontName) : IFontService
 	{
 		private readonly IAssetService _assetService = assetService;
+		private readonly string _debugSpriteFontName = debugSpriteFontName;
 
 		/// <summary>
 		/// The sprite fonts.
@@ -20,23 +22,9 @@ namespace Engine.Core.Fonts.Services
 		private readonly Dictionary<string, SpriteFont> _spriteFonts = [];
 
 		/// <summary>
-		/// Gets or sets the debug sprite font name.
-		/// </summary>
-		private string DebugSpriteFontName { get; set; }
-
-		/// <summary>
 		/// Gets or sets the debug sprite font.
 		/// </summary>
 		public SpriteFont DebugSpriteFont { get; set; }
-
-		/// <summary>
-		/// Configures the service.
-		/// </summary>
-		public void ConfigureService()
-		{
-			//TODO make configurable
-			this.DebugSpriteFontName = "Monolight";
-		}
 
 		/// <summary>
 		/// Loads every sprite font, as the service uses all of them for as long as it lives.
@@ -52,17 +40,18 @@ namespace Engine.Core.Fonts.Services
 				this._spriteFonts[fontName] = fontAsset.SpriteFont;
 			}
 
-			this.SetDebugSpriteFont(this.DebugSpriteFontName);
+			this.SetDebugSpriteFont(this._debugSpriteFontName);
 		}
 
 		/// <summary>
 		/// Gets the sprite font.
 		/// </summary>
 		/// <param name="spriteFontName">The sprite font name.</param>
-		/// <returns>The sprite font.</returns>
+		/// <returns>The sprite font, or null when there is no font with the name.</returns>
 		public SpriteFont GetSpriteFont(string spriteFontName)
 		{
-			if (true == this._spriteFonts.TryGetValue(spriteFontName, out var font))
+			if ((spriteFontName is not null) &&
+				(true == this._spriteFonts.TryGetValue(spriteFontName, out var font)))
 				return font;
 
 			//LOGGING

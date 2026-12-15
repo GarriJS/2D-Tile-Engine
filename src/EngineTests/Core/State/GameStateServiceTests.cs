@@ -190,16 +190,5 @@ namespace EngineTests.Core.State
 
 			Assert.Null(exception);
 		}
-
-		[Fact]
-		public void InDebugMode_CanBeToggled()
-		{
-			var service = new GameStateService
-			{
-				InDebugMode = true
-			};
-
-			Assert.True(service.InDebugMode);
-		}
 	}
 }
