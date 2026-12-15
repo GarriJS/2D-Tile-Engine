@@ -517,6 +517,101 @@ namespace EngineTests.Controls.Typing
 		}
 
 		[Fact]
+		public void ModifyTextLines_InsertsTypedText_WhenTheLineHasALimitButStillHasRoom()
+		{
+			var editor = CreateEditor("ab");
+			var (fresh, pressed) = Tap(Keys.X);
+
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 5), At(0, 1), fresh, pressed);
+
+			Assert.Equal(["axb"], GetTexts(editor));
+			Assert.Equal((0, 2), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		[Fact]
+		public void ModifyTextLines_WrapsOntoANewLine_WhenTheLineIsFullButMoreLinesAreAllowed()
+		{
+			var editor = CreateEditor("abc");
+			var (fresh, pressed) = Tap(Keys.D);
+
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3, maxLinesCount: 2), At(0, 3), fresh, pressed);
+
+			Assert.Equal(["abc", "d"], GetTexts(editor));
+			Assert.Equal((1, 1), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		[Fact]
+		public void ModifyTextLines_PushesTextOntoALaterLineWithRoom_WhenEveryAllowedLineIsUsed()
+		{
+			var editor = new TextEditor
+			{
+				TextLines =
+				[
+					new TextLine { IsManualBreak = false, Text = "abc" },
+					new TextLine { IsManualBreak = true, Text = "d" },
+				],
+			};
+			var (fresh, pressed) = Tap(Keys.X);
+
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3, maxLinesCount: 2), At(0, 1), fresh, pressed);
+
+			Assert.Equal(["axb", "cd"], GetTexts(editor));
+			Assert.Equal((0, 2), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		[Fact]
+		public void ModifyTextLines_CarriesPushedTextOnAgain_WhenTheNextLineIsFullToo()
+		{
+			var editor = new TextEditor
+			{
+				TextLines =
+				[
+					new TextLine { IsManualBreak = false, Text = "abc" },
+					new TextLine { IsManualBreak = false, Text = "def" },
+					new TextLine { IsManualBreak = true, Text = "g" },
+				],
+			};
+			var (fresh, pressed) = Tap(Keys.X);
+
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(0, 1), fresh, pressed);
+
+			Assert.Equal(["axb", "cde", "fg"], GetTexts(editor));
+			Assert.Equal((0, 2), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		/// <summary>
+		/// Pins how backspace behaves today when joining the lines would overflow the limit: it also deletes the last character
+		/// of the previous line, then wraps what is left. Whether it should is an open question.
+		/// </summary>
+		[Fact]
+		public void ModifyTextLines_AlsoDeletesTheLastCharacterOfTheLineAbove_OnBackspace_WhenJoiningWouldOverflow()
+		{
+			var editor = CreateEditor("abc", "de");
+			var (fresh, pressed) = Tap(Keys.Back);
+
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(1, 0), fresh, pressed);
+
+			Assert.Equal(["abd", "e"], GetTexts(editor));
+			Assert.Equal((0, 2), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		/// <summary>
+		/// Pins how enter behaves today at the line limit when a later line is empty: it still splits the line, but keeps the
+		/// empty line, so the text ends up one line over the limit. Whether it should remove the empty line is an open question.
+		/// </summary>
+		[Fact]
+		public void ModifyTextLines_SplitsTheLineOnEnter_AtTheLineLimit_WhenALaterLineIsEmpty()
+		{
+			var editor = CreateEditor("ab", "");
+			var (fresh, pressed) = Tap(Keys.Enter);
+
+			var result = editor.ModifyTextLines(CreateConstraints(maxLinesCount: 2), At(0, 1), fresh, pressed);
+
+			Assert.Equal(["a", "b", ""], GetTexts(editor));
+			Assert.Equal((1, 0), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		[Fact]
 		public void ModifyTextLines_NeverMergesManualBreaks()
 		{
 			var editor = CreateEditor("ab", "c");
