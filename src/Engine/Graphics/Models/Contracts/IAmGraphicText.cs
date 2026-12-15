@@ -51,6 +51,7 @@ namespace Engine.Graphics.Models.Contracts
 		/// <summary>
 		/// Determines if the text needs conforming.
 		/// </summary>
+		/// <param name="text">The text.</param>
 		/// <param name="maintainExistingLineBreaks">A value indicating whether to maintain existing line breaks.</param>
 		/// <returns>A value indicating whether the text needs conforming.</returns>
 		public bool NeedsConforming(string text, bool maintainExistingLineBreaks = false);

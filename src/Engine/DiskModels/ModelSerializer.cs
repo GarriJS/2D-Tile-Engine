@@ -13,6 +13,7 @@ namespace Engine.DiskModels
 		/// Deserializes the file stream.
 		/// </summary>
 		/// <param name="fileStream">The file stream.</param>
+		/// <param name="options">The serialization options.</param>
 		/// <returns>The deserializes result.</returns>
 		public T Deserialize(FileStream fileStream, JsonSerializerOptions options = null)
 		{
@@ -25,6 +26,7 @@ namespace Engine.DiskModels
 		/// Deserializes the file path.
 		/// </summary>
 		/// <param name="filePath">The JSON file path.</param>
+		/// <param name="options">The serialization options.</param>
 		/// <returns>The deserializes result.</returns>
 		public T Deserialize(string filePath, JsonSerializerOptions options = null)
 		{

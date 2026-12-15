@@ -27,7 +27,6 @@ namespace LevelEditor.Controls.Contexts
 		/// Processes the control state.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		/// <param name="gameServices">The game service.</param>
 		/// <param name="controlState">The control state.</param>
 		/// <param name="priorControlState">The prior control state.</param>
 		public override void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)

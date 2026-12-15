@@ -4,5 +4,9 @@
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- The compiler only reports unused usings (IDE0005) in a build that generates documentation. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Missing comments are not an error: disk models and injected dependency fields are exempt in CLAUDE.md. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 </Project>
