@@ -20,11 +20,7 @@ namespace Engine.Graphics.Services
 		private readonly ITextureService _textureService = textureService;
 		private readonly IGraphicService _graphicService = graphicService;
 
-		/// <summary>
-		/// Gets the image from the model.
-		/// </summary>
-		/// <param name="model">The model.</param>
-		/// <returns>The image.</returns>
+		/// <inheritdoc />
 		public IAmAImage GetImageFromModel(ImageBaseModel model)
 		{
 			var result = this.GetImageFromModel<IAmAImage>(model);
@@ -32,16 +28,7 @@ namespace Engine.Graphics.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the image from the model.
-		/// </summary>
-		/// <typeparam name="T">The type of image.</typeparam>
-		/// <param name="model">The model.</param>
-		/// <returns>The image.</returns>
-		/// <exception cref="ArgumentException">
-		/// Thrown when the model is not a kind of image the service can build, a simple image has no texture region, or a
-		/// composite image does not have valid texture regions.
-		/// </exception>
+		/// <inheritdoc />
 		public T GetImageFromModel<T>(ImageBaseModel model) where T : IAmAImage
 		{
 			ArgumentNullException.ThrowIfNull(model);

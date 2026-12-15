@@ -29,19 +29,13 @@ namespace Engine.Controls.Managers
 		/// </summary>
 		private List<ActionControlConfiguration> ActionControlConfigurations { get; set; }
 
-		/// <summary>
-		/// Gets or sets the control context.
-		/// </summary>
+		/// <inheritdoc />
 		public ControlContext ControlContext { get; private set; }
 
-		/// <summary>
-		/// Gets or sets the prior control state.
-		/// </summary>
+		/// <inheritdoc />
 		public ControlState PriorControlState { get; private set; }
 
-		/// <summary>
-		/// Gets or sets the control state.
-		/// </summary>
+		/// <inheritdoc />
 		public ControlState ControlState { get; private set; }
 
 		/// <summary>
@@ -64,10 +58,7 @@ namespace Engine.Controls.Managers
 			base.Initialize();
 		}
 
-		/// <summary>
-		/// Sets the control context.
-		/// </summary>
-		/// <param name="controlContext">The control context.</param>
+		/// <inheritdoc />
 		public void SetControlContext(ControlContext controlContext)
 		{
 			this.ControlContext = controlContext;

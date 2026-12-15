@@ -19,10 +19,7 @@ namespace Common.Debugging.Services
 		private readonly IDebugService _debugService = debugService;
 		private readonly List<DrawableRectangle> _activeBounds = [];
 
-		/// <summary>
-		/// Outlines the bounds of the user interface node, until the bounds are cleared.
-		/// </summary>
-		/// <param name="node">The node.</param>
+		/// <inheritdoc />
 		public void ShowDebugUiBounds(UiNode node)
 		{
 			this.ClearDebugUiBounds();
@@ -41,9 +38,7 @@ namespace Common.Debugging.Services
 			}
 		}
 
-		/// <summary>
-		/// Removes the outline of any user interface node.
-		/// </summary>
+		/// <inheritdoc />
 		public void ClearDebugUiBounds()
 		{
 			foreach (var rectangle in this._activeBounds)

@@ -13,19 +13,13 @@ namespace Engine.Physics.Models
 	/// </summary>
 	public sealed class AreaCollection : IAmAArea, ICanBeSerialized<AreaCollectionModel>
 	{
-		/// <summary>
-		/// Gets the width.
-		/// </summary>
+		/// <inheritdoc />
 		public required float Width { get; set; }
 
-		/// <summary>
-		/// Gets the height.
-		/// </summary>
+		/// <inheritdoc />
 		public required float Height { get; set; }
 
-		/// <summary>
-		/// Gets or sets the position.
-		/// </summary>
+		/// <inheritdoc />
 		public required Position Position { get; set; }
 
 		/// <summary>
@@ -33,11 +27,7 @@ namespace Engine.Physics.Models
 		/// </summary>
 		public required OffsetSubArea[] SubAreas { get; set; }
 
-		/// <summary>
-		/// Determines if a the area contains the coordinate.
-		/// </summary>
-		/// <param name="coordinate">The coordinate.</param>
-		/// <returns>A value indicating whether the area contains the coordinate.</returns>
+		/// <inheritdoc />
 		public bool Contains(Vector2 coordinate)
 		{
 			foreach (var area in this.SubAreas)
@@ -58,23 +48,14 @@ namespace Engine.Physics.Models
 			return false;
 		}
 
-		/// <summary>
-		/// Draws the sub drawable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
-		/// <param name="color">The color.</param>
-		/// <param name="offset">The offset.</param>
+		/// <inheritdoc />
 		public void Draw(GameTime gameTime, DrawContext drawContext, Color color, Vector2 offset = default)
 		{
 			foreach (var subArea in this.SubAreas)
 				subArea.Draw(gameTime, drawContext, this.Position.Coordinates, color, offset);
 		}
 
-		/// <summary>
-		/// Converts the object to a serialization model.
-		/// </summary>
-		/// <returns>The serialization model.</returns>
+		/// <inheritdoc />
 		public AreaCollectionModel ToModel()
 		{
 			var positionModel = this.Position.ToModel();

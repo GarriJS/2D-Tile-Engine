@@ -36,19 +36,10 @@ namespace Engine.Controls.Typing.Models
 		/// </summary>
 		public required TextPosition Position { get; set; }
 
-		/// <summary>
-		/// Gets or sets the area.
-		/// </summary>
+		/// <inheritdoc />
 		public required SubArea SubArea { get; set; }
 
-		/// <summary>
-		/// Draws the sub drawable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
-		/// <param name="coordinates">The coordinates.</param>
-		/// <param name="color">The color.</param>
-		/// <param name="offset">The offset.</param>
+		/// <inheritdoc />
 		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			if (this.Blink)

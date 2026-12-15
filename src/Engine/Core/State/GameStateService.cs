@@ -19,12 +19,7 @@ namespace Engine.Core.State
 		/// </summary>
 		private readonly Dictionary<string, List<Action<bool>>> _flagListeners = new(StringComparer.OrdinalIgnoreCase);
 
-		/// <summary>
-		/// Creates the game state flag.
-		/// </summary>
-		/// <param name="flagName">The flag name.</param>
-		/// <param name="initialValue">The initial value.</param>
-		/// <returns>A value indicating whether the flag name already exists.</returns>
+		/// <inheritdoc />
 		public bool CreateGameStateFlag(string flagName, bool initialValue)
 		{
 			if (true == this._gameStateFlags.ContainsKey(flagName))
@@ -39,12 +34,7 @@ namespace Engine.Core.State
 			return true;
 		}
 
-		/// <summary>
-		/// Checks the game state flag value.
-		/// </summary>
-		/// <param name="flagName">The flag name.</param>
-		/// <param name="value">The value.</param>
-		/// <returns>A value indicating whether the game state flag exists.</returns>
+		/// <inheritdoc />
 		public bool CheckGameStateFlagValue(string flagName, out bool value)
 		{
 			var result = this._gameStateFlags.TryGetValue(flagName, out value);
@@ -52,12 +42,7 @@ namespace Engine.Core.State
 			return result;
 		}
 
-		/// <summary>
-		/// Changes the game state flag state.
-		/// </summary>
-		/// <param name="flagName">The flag name.</param>
-		/// <param name="newValue">The new value.</param>
-		/// <returns>A value indicating whether the flags value was actually changed.</returns>
+		/// <inheritdoc />
 		public bool ChangeGameStateFlagState(string flagName, bool newValue)
 		{
 			if (false == this._gameStateFlags.ContainsKey(flagName))
@@ -78,11 +63,7 @@ namespace Engine.Core.State
 			return true;
 		}
 
-		/// <summary>
-		/// Subscribes to the flag.
-		/// </summary>
-		/// <param name="flagName">The flag name.</param>
-		/// <param name="callback">The callback function.</param>
+		/// <inheritdoc />
 		public void SubscribeToFlag(string flagName, Action<bool> callback)
 		{
 			if (false == this._flagListeners.ContainsKey(flagName))
@@ -91,11 +72,7 @@ namespace Engine.Core.State
 			this._flagListeners[flagName].Add(callback);
 		}
 
-		/// <summary>
-		/// Unsubscribes the flag.
-		/// </summary>
-		/// <param name="flagName">The flag name.</param>
-		/// <param name="callback">The call back.</param>
+		/// <inheritdoc />
 		public void UnsubscribeToFlag(string flagName, Action<bool> callback)
 		{
 			if (false == this._flagListeners.ContainsKey(flagName))
@@ -107,10 +84,7 @@ namespace Engine.Core.State
 				this._flagListeners.Remove(flagName);
 		}
 
-		/// <summary>
-		/// Clears the subscriptions.
-		/// </summary>
-		/// <param name="flagName">The flag name.</param>
+		/// <inheritdoc />
 		public void ClearSubscriptions(string flagName)
 		{
 			if (false == this._flagListeners.ContainsKey(flagName))

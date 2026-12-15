@@ -17,7 +17,7 @@ namespace Engine.Core.Fonts.Services.Contracts
 		/// Gets the sprite font.
 		/// </summary>
 		/// <param name="spriteFontName">The sprite font name.</param>
-		/// <returns>The sprite font.</returns>
+		/// <returns>The sprite font, or null when there is no font with the name.</returns>
 		public SpriteFont GetSpriteFont(string spriteFontName);
 
 		/// <summary>

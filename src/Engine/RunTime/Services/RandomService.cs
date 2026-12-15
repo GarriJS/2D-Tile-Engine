@@ -13,12 +13,7 @@ namespace Engine.RunTime.Services
 		/// </summary>
 		private readonly Random _random = new();
 
-		/// <summary>
-		/// Gets a random int.
-		/// </summary>
-		/// <param name="lowerBound">The lower bound.</param>
-		/// <param name="upperBound">The upper bound.</param>
-		/// <returns>A random int.</returns>
+		/// <inheritdoc />
 		public int GetRandomInt(int lowerBound, int upperBound)
 		{
 			var result = this._random.Next(lowerBound, upperBound + 1);

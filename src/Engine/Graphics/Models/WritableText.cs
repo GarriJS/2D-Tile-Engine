@@ -19,9 +19,7 @@ namespace Engine.Graphics.Models
 		/// </summary>
 		public required bool TextIsBeingEdited { get; set; }
 
-		/// <summary>
-		/// Gets or sets the text highlighting state.
-		/// </summary>
+		/// <inheritdoc />
 		public required TextHighlightingState TextHighlightingState { get; set; }
 
 		/// <summary>

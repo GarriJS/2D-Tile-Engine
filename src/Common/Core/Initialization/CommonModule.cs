@@ -38,11 +38,8 @@ namespace Common.Core.Initialization
 	/// </summary>
 	public sealed class CommonModule : IEngineModule
 	{
-		/// <summary>
-		/// Gets the services of the module, in dependency order.
-		/// </summary>
-		/// <param name="gameServices">The game services.</param>
-		/// <returns>The service contract pairs.</returns>
+		/// <inheritdoc />
+		/// <remarks>The services are in dependency order.</remarks>
 		public (Type type, object provider)[] GetServices(GameServiceContainer gameServices)
 		{
 			// Services registered by earlier layers
@@ -92,11 +89,7 @@ namespace Common.Core.Initialization
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the registrations of the module.
-		/// </summary>
-		/// <param name="gameServices">The game services.</param>
-		/// <returns>The registrations.</returns>
+		/// <inheritdoc />
 		public ModuleRegistrations GetRegistrations(GameServiceContainer gameServices)
 		{
 			var loadingInstructionsService = gameServices.GetRequiredService<ILoadingInstructionsService>();
@@ -132,11 +125,8 @@ namespace Common.Core.Initialization
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the startup of the module, which has nothing to start.
-		/// </summary>
-		/// <param name="gameServices">The game services.</param>
-		/// <returns>The startup.</returns>
+		/// <inheritdoc />
+		/// <remarks>The module has nothing to start.</remarks>
 		public ModuleStartup GetStartup(GameServiceContainer gameServices)
 		{
 			var result = new ModuleStartup

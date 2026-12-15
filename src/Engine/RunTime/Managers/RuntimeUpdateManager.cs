@@ -29,29 +29,19 @@ namespace Engine.RunTime.Managers
 			base.Initialize();
 		}
 
-		/// <summary>
-		/// Adds the updateable.
-		/// </summary>
-		/// <param name="updateable">The updateable.</param>
+		/// <inheritdoc />
 		public void AddUpdateable(IAmUpdateable updateable)
 		{
 			this._runTimeCollection.AddModel(updateable);
 		}
 
-		/// <summary>
-		/// Removes the updateable.
-		/// </summary>
-		/// <param name="updateable">The updateable.</param>
+		/// <inheritdoc />
 		public void RemoveUpdateable(IAmUpdateable updateable)
 		{
 			this._runTimeCollection.RemoveModel(updateable);
 		}
 
-		/// <summary>
-		/// Changes the updateable update order.
-		/// </summary>
-		/// <param name="newUpdateOrder">The new update order.</param>
-		/// <param name="updateable">The updateable.</param>
+		/// <inheritdoc />
 		public void ChangeUpdateableOrder(int newUpdateOrder, IAmUpdateable updateable)
 		{
 			this.RemoveUpdateable(updateable);

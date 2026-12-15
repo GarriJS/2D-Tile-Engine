@@ -70,10 +70,7 @@ namespace Engine.Physics.Models.SubAreas
 			return result;
 		}
 
-		/// <summary>
-		/// Converts the object to a serialization model.
-		/// </summary>
-		/// <returns>The serialization model.</returns>
+		/// <inheritdoc />
 		public virtual SubAreaModel ToModel()
 		{
 			var result = new SubAreaModel

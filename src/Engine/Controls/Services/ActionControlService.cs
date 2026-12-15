@@ -25,9 +25,7 @@ namespace Engine.Controls.Services
 		/// </summary>
 		private readonly string _controlsFileName = "Controls";
 
-		/// <summary>
-		/// Gets the action actionControlModels.
-		/// </summary>
+		/// <inheritdoc />
 		public List<ActionControlConfiguration> GetActionControls()
 		{
 			var actionControls = new List<ActionControlConfiguration>();
@@ -57,11 +55,7 @@ namespace Engine.Controls.Services
 			return actionControls;
 		}
 
-		/// <summary>
-		/// Gets the action actionControlModel from the model.
-		/// </summary>
-		/// <param name="actionControlModel">The action actionControlModel model.</param>
-		/// <returns>The action actionControlModel.</returns>
+		/// <inheritdoc />
 		public ActionControlConfiguration GetActionControlFromModel(ActionControlModel actionControlModel)
 		{
 			Keys[] controlKeys = null;

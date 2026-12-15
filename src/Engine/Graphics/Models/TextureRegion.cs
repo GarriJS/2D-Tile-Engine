@@ -116,10 +116,7 @@ namespace Engine.Graphics.Models
 		}
 
 
-		/// <summary>
-		/// Converts the object to a serialization model.
-		/// </summary>
-		/// <returns>The serialization model.</returns>
+		/// <inheritdoc />
 		public TextureRegionModel ToModel()
 		{
 			var subAreaModel = this.DisplayArea.ToModel();

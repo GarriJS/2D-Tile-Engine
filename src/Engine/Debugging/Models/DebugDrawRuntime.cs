@@ -10,9 +10,7 @@ namespace Engine.Debugging.Models
 	/// </summary>
 	public sealed class DebugDrawRuntime : IAmDrawable
 	{
-		/// <summary>
-		/// Gets or sets the draw layer.
-		/// </summary>
+		/// <inheritdoc />
 		public required int DrawLayer { get; set; }
 
 		/// <summary>
@@ -53,11 +51,7 @@ namespace Engine.Debugging.Models
 			this.AddDrawable(drawable);
 		}
 
-		/// <summary>
-		/// Draws the drawable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
+		/// <inheritdoc />
 		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
 			this._runTimeCollection.ForEachActive(drawable => drawable.DrawDebug(gameTime, drawContext));

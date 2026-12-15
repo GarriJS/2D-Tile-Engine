@@ -14,10 +14,7 @@ namespace Common.Controls.Cursors.Services
 		private readonly ICursorService _cursorService = cursorService;
 		private readonly IUiService _uiService = uiService;
 
-		/// <summary>
-		/// Gets the cursor hover state.
-		/// </summary>
-		/// <returns>The hover state.</returns>
+		/// <inheritdoc />
 		public HoverState GetCursorHoverState()
 		{
 			var location = this._cursorService.CursorControlComponent.CursorPosition.Coordinates;

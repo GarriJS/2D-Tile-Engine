@@ -62,25 +62,14 @@ namespace Common.Controls.Cursors.Models
 		/// </summary>
 		private readonly List<Cursor> _secondaryHoverCursors = [];
 
-		/// <summary>
-		/// Consumes the control state.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="controlState">The control state.</param>
-		/// <param name="priorControlState">The prior control state.</param>
+		/// <inheritdoc />
 		public void ConsumeControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
 		{
 			var hoverState = this._hoverStateService.GetCursorHoverState();
 			this.ConsumeControlState(gameTime, controlState, priorControlState, hoverState);
 		}
 
-		/// <summary>
-		/// Consumes the control state.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="controlState">The control state.</param>
-		/// <param name="priorControlState">The prior control state.</param>
-		/// <param name="hoverState">The hover state.</param>
+		/// <inheritdoc />
 		public void ConsumeControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState, HoverState hoverState)
 		{
 			this._commonDebugService.ClearDebugUiBounds();

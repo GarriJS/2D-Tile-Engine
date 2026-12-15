@@ -13,9 +13,7 @@ namespace Engine.Graphics.Models
 	/// </summary>
 	public sealed class IndependentGraphic : IHaveAGraphic, IAmDrawable, ICanBeSerialized<IndependentGraphicModel>
 	{
-		/// <summary>
-		/// Gets or sets the draw layer.
-		/// </summary>
+		/// <inheritdoc />
 		public required int DrawLayer { get; set; }
 
 		/// <summary>
@@ -23,25 +21,16 @@ namespace Engine.Graphics.Models
 		/// </summary>
 		public required Position Position { get; set; }
 
-		/// <summary>
-		/// Gets the graphic.
-		/// </summary>
+		/// <inheritdoc />
 		public required IAmAGraphic Graphic { get; set; }
 
-		/// <summary>
-		/// Draws the drawable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
+		/// <inheritdoc />
 		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
 			this.Graphic.Draw(gameTime, drawContext, this.Position.Coordinates, Color.White);
 		}
 
-		/// <summary>
-		/// Converts the object to a serialization model.
-		/// </summary>
-		/// <returns>The serialization model.</returns>
+		/// <inheritdoc />
 		public IndependentGraphicModel ToModel()
 		{
 			var positionModel = this.Position.ToModel();

@@ -42,10 +42,7 @@ namespace LevelEditor.Spritesheets.Services
 		/// </summary>
 		public const string SpritesheetPanelName = "Spritesheet Buttons Panel";
 
-		/// <summary>
-		/// The spritesheet button click event processor.
-		/// </summary>
-		/// <param name="node">The clicked button.</param>
+		/// <inheritdoc />
 		public void SpritesheetButtonClickEventProcessor(UiNode node)
 		{
 			if (node.Background is null)
@@ -105,11 +102,7 @@ namespace LevelEditor.Spritesheets.Services
 			this._editorState.AddTileParameters = addTileParams;
 		}
 
-		/// <summary>
-		/// Updates the spritesheet button trailing cursor.
-		/// </summary>
-		/// <param name="cursor">The cursor.</param>\
-		/// <param name="gameTime">The game time.</param>
+		/// <inheritdoc />
 		public void SpritesheetButtonCursorUpdater(Cursor cursor, GameTime gameTime)
 		{
 			var localTileLocation = this._tileService.GetLocalTileCoordinates(cursor.Position.Coordinates);
@@ -120,11 +113,7 @@ namespace LevelEditor.Spritesheets.Services
 			};
 		}
 
-		/// <summary>
-		/// Gets the panel model holding a button for each sprite of the spritesheet.
-		/// </summary>
-		/// <param name="spritesheetName">The spritesheet name.</param>
-		/// <returns>The panel model.</returns>
+		/// <inheritdoc />
 		public PanelNodeModel GetSpritesheetPanelModel(string spritesheetName)
 		{
 			var spritesheetButtons = this.GetUiButtonsForSpritesheet(spritesheetName, new Point(32, 32));
@@ -151,12 +140,7 @@ namespace LevelEditor.Spritesheets.Services
 			return frame;
 		}
 
-		/// <summary>
-		/// Gets the user interface buttons for the spritesheet.
-		/// </summary>
-		/// <param name="spritesheetName">The spritesheet name.</param>
-		/// <param name="spriteDimensions">The sprite dimensions.</param>
-		/// <returns></returns>
+		/// <inheritdoc />
 		public ButtonNodeModel[][] GetUiButtonsForSpritesheet(string spritesheetName, Point spriteDimensions)
 		{
 			if (true == string.IsNullOrEmpty(spritesheetName))

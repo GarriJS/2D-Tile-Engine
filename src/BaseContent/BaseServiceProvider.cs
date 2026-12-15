@@ -12,11 +12,7 @@ namespace BaseContent
 	{
 		private readonly IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceManager;
 
-		/// <summary>
-		/// Gets the service type.
-		/// </summary>
-		/// <param name="serviceType">The service type.</param>
-		/// <returns>The service.</returns>
+		/// <inheritdoc />
 		public object GetService(Type serviceType)
 		{
 			if (serviceType == typeof(IGraphicsDeviceService))

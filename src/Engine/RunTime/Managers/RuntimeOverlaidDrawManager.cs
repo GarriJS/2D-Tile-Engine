@@ -35,10 +35,7 @@ namespace Engine.RunTime.Managers
 			base.Initialize();
 		}
 
-		/// <summary>
-		/// Adds the drawable.
-		/// </summary>
-		/// <param name="drawable">The drawable.</param>
+		/// <inheritdoc />
 		public void AddDrawable(IAmDrawable drawable)
 		{
 			this._runTimeCollection.AddModel(drawable);
@@ -47,10 +44,7 @@ namespace Engine.RunTime.Managers
 				this._preRenderService.AddOverlaidPrerender(subRender);
 		}
 
-		/// <summary>
-		/// Removes the drawable.
-		/// </summary>
-		/// <param name="drawable">The drawable.</param>
+		/// <inheritdoc />
 		public void RemoveDrawable(IAmDrawable drawable)
 		{
 			this._runTimeCollection.RemoveModel(drawable);
@@ -59,11 +53,7 @@ namespace Engine.RunTime.Managers
 				this._preRenderService.RemoveOverlaidPrerender(subRender);
 		}
 
-		/// <summary>
-		/// Changes the drawable draw layer.
-		/// </summary>
-		/// <param name="newDrawOrder">The new draw layer.</param>
-		/// <param name="drawable">The drawable.</param>
+		/// <inheritdoc />
 		public void ChangeDrawableLayer(int newDrawOrder, IAmDrawable drawable)
 		{
 			this.RemoveDrawable(drawable);

@@ -24,21 +24,16 @@ namespace Common.Controls.Cursors.Services
 		private readonly IGraphicService _graphicService = graphicService;
 		private readonly IFunctionService _functionService = functionService;
 
-		/// <summary>
-		/// Gets or sets the cursor control component, which the module assigns once every service it depends on exists.
-		/// </summary>
+		/// <inheritdoc />
+		/// <remarks>The module assigns this once every service it depends on exists.</remarks>
 		public CursorControlComponent CursorControlComponent { get; set; }
 
 		private readonly Dictionary<string, Cursor> _cursors = [];
 
-		/// <summary>
-		/// Gets the cursors.
-		/// </summary>
+		/// <inheritdoc />
 		public IReadOnlyDictionary<string, Cursor> Cursors { get => this._cursors; }
 
-		/// <summary>
-		/// Loads the content.
-		/// </summary>
+		/// <inheritdoc />
 		public void LoadContent()
 		{
 			//TODO find a better way to load the cursor
@@ -69,13 +64,7 @@ namespace Common.Controls.Cursors.Services
 			this.CursorControlComponent.SetPrimaryCursor(cursor);
 		}
 
-		/// <summary>
-		/// Gets the cursor from the model.
-		/// </summary>
-		/// <param name="cursorModel">The cursor model.</param>
-		/// <param name="addCursor">A value indicating whether to add the cursors.</param>
-		/// <param name="drawLayerOffset">The draw layer offset.</param>
-		/// <returns>The cursor.</returns>
+		/// <inheritdoc />
 		public Cursor GetCursorFromModel(CursorModel cursorModel, bool addCursor = false, byte drawLayerOffset = 0)
 		{
 			if (cursorModel is null)

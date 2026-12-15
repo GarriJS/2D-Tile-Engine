@@ -17,11 +17,7 @@ namespace Engine.Graphics.Services
 		private readonly IImageService _imageService = imageService;
 		private readonly IRandomService _randomService = randomService;
 
-		/// <summary>
-		/// Gets the animation from the model.
-		/// </summary>
-		/// <param name="animationModel">The animation.</param>
-		/// <returns>The animation.</returns>
+		/// <inheritdoc />
 		public Animation GetAnimationFromModel(AnimationModel animationModel)
 		{
 			var frames = new IAmAImage[animationModel.Frames.Length];
@@ -64,13 +60,7 @@ namespace Engine.Graphics.Services
 			return animation;
 		}
 
-		/// <summary>
-		/// Gets the fixed animation.
-		/// </summary>
-		/// <param name="animationModel">The animation model.</param>
-		/// <param name="frameWidth">The frame width.</param>
-		/// <param name="frameHeight">The frame height.</param>
-		/// <returns>The fixed animation.</returns>
+		/// <inheritdoc />
 		public Animation GetFixedAnimationFromModel(AnimationModel animationModel, int frameWidth, int frameHeight)
 		{
 			var frameSubArea = new SubAreaModel

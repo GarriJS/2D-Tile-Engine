@@ -10,11 +10,7 @@ namespace Engine.Physics.Services
 	/// </summary>
 	public sealed class PositionService : IPositionService
 	{
-		/// <summary>
-		/// Gets the position from the model.
-		/// </summary>
-		/// <param name="positionModel">The position model.</param>
-		/// <returns>The position.</returns>
+		/// <inheritdoc />
 		public Position GetPositionFromModel(PositionModel positionModel)
 		{
 			var result = new Position

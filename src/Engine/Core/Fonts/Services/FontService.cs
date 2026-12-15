@@ -21,14 +21,11 @@ namespace Engine.Core.Fonts.Services
 		/// </summary>
 		private readonly Dictionary<string, SpriteFont> _spriteFonts = [];
 
-		/// <summary>
-		/// Gets or sets the debug sprite font.
-		/// </summary>
+		/// <inheritdoc />
 		public SpriteFont DebugSpriteFont { get; set; }
 
-		/// <summary>
-		/// Loads every sprite font, as the service uses all of them for as long as it lives.
-		/// </summary>
+		/// <inheritdoc />
+		/// <remarks>Loads every sprite font, as the service uses all of them for as long as it lives.</remarks>
 		public void LoadContent()
 		{
 			foreach (var fontName in this._assetService.GetAssetNames<SpriteFontAsset>())
@@ -43,11 +40,7 @@ namespace Engine.Core.Fonts.Services
 			this.SetDebugSpriteFont(this._debugSpriteFontName);
 		}
 
-		/// <summary>
-		/// Gets the sprite font.
-		/// </summary>
-		/// <param name="spriteFontName">The sprite font name.</param>
-		/// <returns>The sprite font, or null when there is no font with the name.</returns>
+		/// <inheritdoc />
 		public SpriteFont GetSpriteFont(string spriteFontName)
 		{
 			if ((spriteFontName is not null) &&
@@ -58,10 +51,7 @@ namespace Engine.Core.Fonts.Services
 			return null;
 		}
 
-		/// <summary>
-		/// Sets the debug sprite front.
-		/// </summary>
-		/// <param name="spriteFontName">The sprite font name.</param>
+		/// <inheritdoc />
 		public void SetDebugSpriteFont(string spriteFontName)
 		{
 			this.DebugSpriteFont = this.GetSpriteFont(spriteFontName);

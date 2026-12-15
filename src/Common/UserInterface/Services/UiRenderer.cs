@@ -35,9 +35,7 @@ namespace Common.UserInterface.Services
 		private readonly ConditionalWeakTable<UiNode, Dictionary<ImageBaseModel, (IAmAImage Image, UiSize Size)>> _images = new();
 		private readonly Stack<Rectangle> _clips = new();
 
-		/// <summary>
-		/// Gets or sets the draw layer.
-		/// </summary>
+		/// <inheritdoc />
 		public int DrawLayer { get; set; }
 
 		/// <summary>
@@ -45,11 +43,8 @@ namespace Common.UserInterface.Services
 		/// </summary>
 		public Vector2 PointerPosition { get; set; }
 
-		/// <summary>
-		/// Draws the panels, then the modals, then the tooltip.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
+		/// <inheritdoc />
+		/// <remarks>Draws the panels, then the modals, then the tooltip.</remarks>
 		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
 			foreach (var panel in this._screen.Panels)

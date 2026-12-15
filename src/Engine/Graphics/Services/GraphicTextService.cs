@@ -20,12 +20,7 @@ namespace Engine.Graphics.Services
 	{
 		private readonly IFontService _fontService = fontService;
 
-		/// <summary>
-		/// Measures the string.
-		/// </summary>
-		/// <param name="fontName">The font name.</param>
-		/// <param name="text">The text.</param>
-		/// <returns>The string measurements.</returns>
+		/// <inheritdoc />
 		public Vector2 MeasureString(string fontName, string text)
 		{
 			var font = this._fontService.GetSpriteFont(fontName);
@@ -34,12 +29,7 @@ namespace Engine.Graphics.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Measures the string.
-		/// </summary>
-		/// <param name="font">The font.</param>
-		/// <param name="text">The text.</param>
-		/// <returns>The string measurements.</returns>
+		/// <inheritdoc />
 		public Vector2 MeasureString(SpriteFont font, string text)
 		{
 			var result = font.MeasureString(text);
@@ -47,12 +37,7 @@ namespace Engine.Graphics.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Measures the text lines.
-		/// </summary>
-		/// <param name="fontName">The font name.</param>
-		/// <param name="textLines">The text lines.</param>
-		/// <returns>The text line measurements.</returns>
+		/// <inheritdoc />
 		public Vector2 MeasureTextLines(string fontName, IList<string> textLines)
 		{
 			var font = this._fontService.GetSpriteFont(fontName);
@@ -61,12 +46,7 @@ namespace Engine.Graphics.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Measures the text lines.
-		/// </summary>
-		/// <param name="font">The font.</param>
-		/// <param name="textLines">The text lines.</param>
-		/// <returns>The text line measurements.</returns>
+		/// <inheritdoc />
 		public Vector2 MeasureTextLines(SpriteFont font, IList<string> textLines)
 		{
 			var result = new Vector2(0, 0);
@@ -81,11 +61,7 @@ namespace Engine.Graphics.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the text line from the model.
-		/// </summary>
-		/// <param name="model">The model.</param>
-		/// <returns>The text line.</returns>
+		/// <inheritdoc />
 		public TextLine GetTextLineFromModel(TextLineModel model)
 		{
 			if (model is null)
@@ -100,11 +76,7 @@ namespace Engine.Graphics.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the graphic text from the model.
-		/// </summary>
-		/// <param name="model">The model.</param>
-		/// <returns></returns>
+		/// <inheritdoc />
 		public IAmGraphicText GetGraphicTextFromModel(GraphicalTextModel model)
 		{
 			var result = this.GetGraphicTextFromModel<IAmGraphicText>(model);
@@ -112,12 +84,7 @@ namespace Engine.Graphics.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the graphic text from the model.
-		/// </summary>
-		/// <typeparam name="T">The type of graphic text.</typeparam>
-		/// <param name="model">The model.</param>
-		/// <returns>The graphic text.</returns>
+		/// <inheritdoc />
 		public T GetGraphicTextFromModel<T>(GraphicalTextModel model) where T : IAmGraphicText
 		{
 			IAmGraphicText text = model switch
@@ -137,11 +104,7 @@ namespace Engine.Graphics.Services
 			return (T)text;
 		}
 
-		/// <summary>
-		/// Gets the simple text from the model.
-		/// </summary>
-		/// <param name="model">The graphic text model.</param>
-		/// <returns>The simple text.</returns>
+		/// <inheritdoc />
 		public SimpleText GetSimpleTextFromModel(SimpleTextModel model)
 		{
 			if (model is null)
@@ -167,12 +130,7 @@ namespace Engine.Graphics.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the writable text from the model.
-		/// </summary>
-		/// <param name="model">The model.</param>
-		/// <param name="maxLineWidth">The max line width.</param>
-		/// <returns>The writable text.</returns>
+		/// <inheritdoc />
 		public WritableText GetWritableTextFromModel(WritableTextModel model, int? maxLineWidth = null)
 		{
 			if (model is null)

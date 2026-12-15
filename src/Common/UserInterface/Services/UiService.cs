@@ -63,29 +63,20 @@ namespace Common.UserInterface.Services
 			};
 		}
 
-		/// <summary>
-		/// Gets the screen.
-		/// </summary>
+		/// <inheritdoc />
 		public UiScreen Screen { get; }
 
-		/// <summary>
-		/// Gets the pointer.
-		/// </summary>
+		/// <inheritdoc />
 		public UiPointer Pointer { get; }
 
-		/// <summary>
-		/// Starts drawing the user interface.
-		/// </summary>
+		/// <inheritdoc />
+		/// <remarks>Starts drawing the user interface.</remarks>
 		public void PostLoadInitialize()
 		{
 			this._runtimeOverlaidDrawService.AddDrawable(this._renderer);
 		}
 
-		/// <summary>
-		/// Creates the node and its children from the model.
-		/// </summary>
-		/// <param name="model">The model.</param>
-		/// <returns>The node.</returns>
+		/// <inheritdoc />
 		public UiNode Build(UiNodeModel model)
 		{
 			var node = this._nodeBuilder.Build(model);
@@ -97,11 +88,7 @@ namespace Common.UserInterface.Services
 			return node;
 		}
 
-		/// <summary>
-		/// Creates a panel from the model and adds it to the screen.
-		/// </summary>
-		/// <param name="model">The model.</param>
-		/// <returns>The panel.</returns>
+		/// <inheritdoc />
 		public UiNode AddPanel(PanelNodeModel model)
 		{
 			var panel = this.Build(model);
@@ -110,11 +97,7 @@ namespace Common.UserInterface.Services
 			return panel;
 		}
 
-		/// <summary>
-		/// Creates a panel from the model and opens it as a modal.
-		/// </summary>
-		/// <param name="model">The model.</param>
-		/// <returns>The modal.</returns>
+		/// <inheritdoc />
 		public UiNode ShowModal(PanelNodeModel model)
 		{
 			var modal = this.Build(model);
@@ -123,11 +106,7 @@ namespace Common.UserInterface.Services
 			return modal;
 		}
 
-		/// <summary>
-		/// Removes the node with the id from the screen, or from its parent when it is not at the top.
-		/// </summary>
-		/// <param name="id">The node id.</param>
-		/// <returns>A value indicating whether a node was removed.</returns>
+		/// <inheritdoc />
 		public bool Remove(string id)
 		{
 			var node = this.Screen.Find(id);
@@ -147,11 +126,7 @@ namespace Common.UserInterface.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Determines whether the user interface claims the point, so that the world below should ignore it.
-		/// </summary>
-		/// <param name="point">The point.</param>
-		/// <returns>A value indicating whether the user interface claims the point.</returns>
+		/// <inheritdoc />
 		public bool ClaimsPointer(Vector2 point)
 		{
 			var result = this.Screen.ClaimsPointer(point);
@@ -159,11 +134,7 @@ namespace Common.UserInterface.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Lays out the screen and processes the pointer. Call once a frame.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="controlState">The control state.</param>
+		/// <inheritdoc />
 		public void Update(GameTime gameTime, ControlState controlState)
 		{
 			if (controlState is null)

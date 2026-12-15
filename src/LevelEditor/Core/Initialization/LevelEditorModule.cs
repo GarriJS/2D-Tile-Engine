@@ -43,11 +43,8 @@ namespace LevelEditor.Core.Initialization
 	/// </summary>
 	public sealed class LevelEditorModule : IEngineModule
 	{
-		/// <summary>
-		/// Gets the services of the module, in dependency order.
-		/// </summary>
-		/// <param name="gameServices">The game services.</param>
-		/// <returns>The service contract pairs.</returns>
+		/// <inheritdoc />
+		/// <remarks>The services are in dependency order.</remarks>
 		public (Type type, object provider)[] GetServices(GameServiceContainer gameServices)
 		{
 			// Services registered by earlier layers
@@ -92,11 +89,8 @@ namespace LevelEditor.Core.Initialization
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the registrations of the module, which are its cursor updaters and click event processors.
-		/// </summary>
-		/// <param name="gameServices">The game services.</param>
-		/// <returns>The registrations.</returns>
+		/// <inheritdoc />
+		/// <remarks>The registrations are the cursor updaters and click event processors of the module.</remarks>
 		public ModuleRegistrations GetRegistrations(GameServiceContainer gameServices)
 		{
 			var spritesheetButtonService = gameServices.GetRequiredService<ISpritesheetButtonService>();
@@ -125,11 +119,8 @@ namespace LevelEditor.Core.Initialization
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the startup of the module, which is its user interface and the control context it opens in.
-		/// </summary>
-		/// <param name="gameServices">The game services.</param>
-		/// <returns>The startup.</returns>
+		/// <inheritdoc />
+		/// <remarks>The startup is the user interface of the module and the control context it opens in.</remarks>
 		public ModuleStartup GetStartup(GameServiceContainer gameServices)
 		{
 			var functionService = gameServices.GetRequiredService<IFunctionService>();

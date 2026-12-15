@@ -16,26 +16,17 @@ namespace Engine.Core.Textures.Services
 		private readonly IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
 		private readonly IAssetService _assetService = assetService;
 
-		/// <summary>
-		/// Gets the debug texture.
-		/// </summary>
+		/// <inheritdoc />
 		public Texture2D DebugTexture { get; private set; }
 
-		/// <summary>
-		/// Creates the debug texture.
-		/// </summary>
+		/// <inheritdoc />
+		/// <remarks>Creates the debug texture.</remarks>
 		public void LoadContent()
 		{
 			this.DebugTexture = this.GetDebugTexture();
 		}
 
-		/// <summary>
-		/// Checks the texture out for the holder.
-		/// </summary>
-		/// <param name="textureName">The texture name.</param>
-		/// <param name="holder">The object using the texture. The texture stays loaded while it is alive.</param>
-		/// <param name="texture">The texture.</param>
-		/// <returns>A value indicating whether the texture was found.</returns>
+		/// <inheritdoc />
 		public bool TryCheckoutTexture(string textureName, object holder, out Texture2D texture)
 		{
 			var found = this._assetService.TryCheckout<TextureAsset>(textureName, holder, out var textureAsset);
@@ -44,12 +35,7 @@ namespace Engine.Core.Textures.Services
 			return found;
 		}
 
-		/// <summary>
-		/// Gets the texture name.
-		/// </summary>
-		/// <param name="spritesheet">The sprite sheet.</param>
-		/// <param name="spritesheetBox">The spritesheet box.</param>
-		/// <returns>The texture name.</returns>
+		/// <inheritdoc />
 		public string GetTextureName(string spritesheet, Rectangle spritesheetBox)
 		{
 			var result = $"{spritesheet}_{spritesheetBox.X}_{spritesheetBox.Y}_{spritesheetBox.Width}_{spritesheetBox.Height}";

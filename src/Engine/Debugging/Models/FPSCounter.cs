@@ -12,9 +12,7 @@ namespace Engine.Debugging.Models
 	/// </summary>
 	internal sealed class FpsCounter : IAmDebugDrawable
 	{
-		/// <summary>
-		/// Gets or sets the draw layer.
-		/// </summary>
+		/// <inheritdoc />
 		public required int DrawLayer { get; set; }
 
 		/// <summary>
@@ -37,11 +35,7 @@ namespace Engine.Debugging.Models
 		/// </summary>
 		public required SpriteFont Font { get; set; }
 
-		/// <summary>
-		/// Draws the debug drawable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
+		/// <inheritdoc />
 		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
 		{
 			if (false == this.LastFrameTime.HasValue)

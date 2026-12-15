@@ -26,10 +26,7 @@ namespace LevelEditor.Scenes.Services
 		/// </summary>
 		private const string TileMapFolderName = "TileMaps";
 
-		/// <summary>
-		/// Gets the names of the tile maps saved on disk.
-		/// </summary>
-		/// <returns>The saved tile map names.</returns>
+		/// <inheritdoc />
 		public string[] GetSavedTileMapNames()
 		{
 			var result = this._jsonService.GetJsonFileNames(ContentManagerParams.ContentManagerName, TileMapFolderName);
@@ -37,11 +34,7 @@ namespace LevelEditor.Scenes.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Determines whether a tile map has been saved under the name.
-		/// </summary>
-		/// <param name="tileMapName">The tile map name.</param>
-		/// <returns>A value indicating whether the tile map exists.</returns>
+		/// <inheritdoc />
 		public bool SavedTileMapExists(string tileMapName)
 		{
 			var filePath = this._jsonService.GetJsonFilePath(ContentManagerParams.ContentManagerName, TileMapFolderName, tileMapName);
@@ -51,11 +44,7 @@ namespace LevelEditor.Scenes.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Saves the tile map model under its own tile map name.
-		/// </summary>
-		/// <param name="tileMapModel">The tile map model.</param>
-		/// <returns>A value indicating whether the tile map model was saved.</returns>
+		/// <inheritdoc />
 		public bool SaveTileMap(TileMapModel tileMapModel)
 		{
 			var tileMapName = tileMapModel?.TileMapName;
@@ -83,11 +72,7 @@ namespace LevelEditor.Scenes.Services
 			return true;
 		}
 
-		/// <summary>
-		/// Loads the tile map model.
-		/// </summary>
-		/// <param name="tileMapName">The tile map name.</param>
-		/// <returns>The tile map model, or null when the file is missing or cannot be read.</returns>
+		/// <inheritdoc />
 		public TileMapModel LoadTileMapModel(string tileMapName)
 		{
 			try

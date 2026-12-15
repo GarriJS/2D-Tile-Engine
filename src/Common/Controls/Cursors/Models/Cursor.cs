@@ -12,9 +12,7 @@ namespace Common.Controls.Cursors.Models
 	/// </summary>
 	public sealed class Cursor : IHaveAGraphic, IAmDrawable, IAmSubUpdateable
 	{
-		/// <summary>
-		/// Gets or sets the draw layer.
-		/// </summary>
+		/// <inheritdoc />
 		public required int DrawLayer { get; set; }
 
 		/// <summary>
@@ -37,9 +35,7 @@ namespace Common.Controls.Cursors.Models
 		/// </summary>
 		public required Position Position { get; set; }
 
-		/// <summary>
-		/// Gets the SimpleText.
-		/// </summary>
+		/// <inheritdoc />
 		public required IAmAGraphic Graphic { get; set; }
 
 		/// <summary>
@@ -47,20 +43,13 @@ namespace Common.Controls.Cursors.Models
 		/// </summary>
 		public required Action<Cursor, GameTime> CursorUpdater { get; set; }
 
-		/// <summary>
-		/// Draws the sub drawable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>\
+		/// <inheritdoc />
 		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
 			this.Graphic.Draw(gameTime, drawContext, this.Position.Coordinates, Color.White, this.Offset);
 		}
 
-		/// <summary>
-		/// Updates the updateable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
+		/// <inheritdoc />
 		public void Update(GameTime gameTime)
 		{
 			this.CursorUpdater?.Invoke(this, gameTime);

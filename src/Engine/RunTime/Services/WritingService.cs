@@ -20,34 +20,20 @@ namespace Engine.RunTime.Services
 		/// </summary>
 		private SpriteBatch SpriteBatch { get; set; }
 
-		/// <summary>
-		/// Configures the service.
-		/// </summary>
+		/// <inheritdoc />
 		public void ConfigureService()
 		{
 			this.SpriteBatch = this._drawingService.SpriteBatch;
 		}
 
-		/// <summary>
-		/// Draws the text.
-		/// </summary>
-		/// <param name="fontName">The font name.</param>
-		/// <param name="text">The text.</param>
-		/// <param name="position">The position.</param>
-		/// <param name="color">The color.</param>
+		/// <inheritdoc />
 		public void Draw(string fontName, string text, Vector2 position, Color color)
 		{
 			var font = this._fontService.GetSpriteFont(fontName);
 			this.Draw(font, text, position, color);
 		}
 
-		/// <summary>
-		/// Draws the text.
-		/// </summary>
-		/// <param name="font">The font.</param>
-		/// <param name="text">The text.</param>
-		/// <param name="position">The position.</param>
-		/// <param name="color">The color.</param>
+		/// <inheritdoc />
 		public void Draw(SpriteFont font, string text, Vector2 position, Color color)
 		{
 			this.SpriteBatch.DrawString(font, text, position, color);

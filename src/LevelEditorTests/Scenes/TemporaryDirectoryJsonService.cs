@@ -10,13 +10,8 @@ namespace LevelEditorTests.Scenes
 	{
 		private readonly string _rootDirectory = rootDirectory;
 
-		/// <summary>
-		/// Gets the JSON file stream, or null when the file does not exist.
-		/// </summary>
-		/// <param name="contentManagerName">The content manager name.</param>
-		/// <param name="folderName">The folder name.</param>
-		/// <param name="fileName">The file name.</param>
-		/// <returns>The JSON file stream.</returns>
+		/// <inheritdoc />
+		/// <remarks>Returns null when the file does not exist.</remarks>
 		public FileStream? GetJsonFileStream(string contentManagerName, string folderName, string fileName)
 		{
 			var filePath = this.GetJsonFilePath(contentManagerName, folderName, fileName);
@@ -29,14 +24,7 @@ namespace LevelEditorTests.Scenes
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the JSON file path.
-		/// </summary>
-		/// <param name="contentManagerName">The content manager name.</param>
-		/// <param name="folderName">The folder name.</param>
-		/// <param name="fileName">The file name.</param>
-		/// <param name="createDirectoryIfDoesNotExist">A value describing whether to create the directory if it does not exist.</param>
-		/// <returns>The JSON file path.</returns>
+		/// <inheritdoc />
 		public string GetJsonFilePath(string contentManagerName, string folderName, string fileName, bool createDirectoryIfDoesNotExist = false)
 		{
 			var folderPath = Path.Combine(this._rootDirectory, contentManagerName, folderName);
@@ -50,12 +38,7 @@ namespace LevelEditorTests.Scenes
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the JSON file names inside the folder.
-		/// </summary>
-		/// <param name="contentManagerName">The content manager name.</param>
-		/// <param name="folderName">The folder name.</param>
-		/// <returns>The JSON file names.</returns>
+		/// <inheritdoc />
 		public string[] GetJsonFileNames(string contentManagerName, string folderName)
 		{
 			var folderPath = Path.Combine(this._rootDirectory, contentManagerName, folderName);
@@ -71,11 +54,7 @@ namespace LevelEditorTests.Scenes
 			return result;
 		}
 
-		/// <summary>
-		/// Determines whether the name can be used as a file name.
-		/// </summary>
-		/// <param name="fileName">The file name, without extension.</param>
-		/// <returns>A value indicating whether the name is usable.</returns>
+		/// <inheritdoc />
 		public bool IsValidFileName(string fileName)
 		{
 			var result = (false == string.IsNullOrWhiteSpace(fileName)) &&

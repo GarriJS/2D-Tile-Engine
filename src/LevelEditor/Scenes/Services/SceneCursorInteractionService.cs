@@ -47,28 +47,19 @@ namespace LevelEditor.Scenes.Services
 		/// </summary>
 		private string _pendingOverwriteName;
 
-		/// <summary>
-		/// Process the unload scene button click event.
-		/// </summary>
-		/// <param name="node">The clicked node.</param>
+		/// <inheritdoc />
 		public void ProcessUnloadSceneButtonClickEvent(UiNode node)
 		{
 			this._sceneEditService.UnloadCurrentScene();
 		}
 
-		/// <summary>
-		/// Process the create scene button click event.
-		/// </summary>
-		/// <param name="node">The clicked node.</param>
+		/// <inheritdoc />
 		public void ProcessCreateSceneButtonClickEvent(UiNode node)
 		{
 			_ = this._sceneEditService.CreateNewScene(setCurrent: true, node.Id);
 		}
 
-		/// <summary>
-		/// Process the load scene button click event.
-		/// </summary>
-		/// <param name="node">The clicked node.</param>
+		/// <inheritdoc />
 		public void ProcessLoadSceneButtonClickEvent(UiNode node)
 		{
 			var tileMapModel = this._tileMapStorageService.LoadTileMapModel(node.Id);
@@ -80,19 +71,13 @@ namespace LevelEditor.Scenes.Services
 			scene.SavedTileMapName = node.Id;
 		}
 
-		/// <summary>
-		/// Process the toggle tile grid click event.
-		/// </summary>
-		/// <param name="node">The clicked node.</param>
+		/// <inheritdoc />
 		public void ProcessToggleTileGridClickEvent(UiNode node)
 		{
 			this._sceneEditService.AddTileComponent.ToggleBackgroundGraphic();
 		}
 
-		/// <summary>
-		/// Process the save scene button click event.
-		/// </summary>
-		/// <param name="node">The clicked node.</param>
+		/// <inheritdoc />
 		public void ProcessSaveSceneButtonClickEvent(UiNode node)
 		{
 			if (this._uiService.Screen.Find(SaveSceneInputName) is not UiTextInputNode nameInput)
@@ -158,10 +143,7 @@ namespace LevelEditor.Scenes.Services
 			this.OpenSaveSceneModal(title, name);
 		}
 
-		/// <summary>
-		/// Process the close save scene modal click event.
-		/// </summary>
-		/// <param name="node">The clicked node.</param>
+		/// <inheritdoc />
 		public void ProcessCloseSaveSceneModalClickEvent(UiNode node)
 		{
 			this.CloseModal();
@@ -179,10 +161,7 @@ namespace LevelEditor.Scenes.Services
 			this._sceneEditService.RestoreSceneEditControls();
 		}
 
-		/// <summary>
-		/// Opens the save scene modal.
-		/// </summary>
-		/// <param name="node">The clicked node.</param>
+		/// <inheritdoc />
 		public void ProcessOpenSaveSceneModalClickEvent(UiNode node)
 		{
 			if (this._sceneEditService.CurrentScene is null)

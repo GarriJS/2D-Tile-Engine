@@ -44,24 +44,17 @@ namespace Engine.Debugging.Services
 		/// </summary>
 		private TpsCounter TpsCounter { get; set; }
 
-		/// <summary>
-		/// Gets or sets the debug draw runtime.
-		/// </summary>
+		/// <inheritdoc />
 		public DebugDrawRuntime DebugDrawRuntime { get; private set; }
 
-		/// <summary>
-		/// Gets or sets the debug overlaid draw runtime.
-		/// </summary>
+		/// <inheritdoc />
 		public DebugOverlaidDrawRuntime DebugOverlaidDrawRuntime { get; private set; }
 
-		/// <summary>
-		/// Gets or sets the debug update runtime.
-		/// </summary>
+		/// <inheritdoc />
 		public DebugUpdateRuntime DebugUpdateRuntime { get; private set; }
 
-		/// <summary>
-		/// Creates the debug flag with its starting value and adds the debug runtimes.
-		/// </summary>
+		/// <inheritdoc />
+		/// <remarks>Creates the debug flag with its starting value and adds the debug runtimes.</remarks>
 		/// <remarks>
 		/// The flag is created while configuring, so it exists before any content loads or module starts and anything that reads
 		/// it sees the starting value.
@@ -88,9 +81,7 @@ namespace Engine.Debugging.Services
 			this._gameStateService.SubscribeToFlag(DebugConstants.DEBUG_FLAG_NAME, this.DebugFlagSubscription);
 		}
 
-		/// <summary>
-		/// Does the post load initialization.
-		/// </summary>
+		/// <inheritdoc />
 		public void PostLoadInitialize()
 		{
 			var spriteFont = this._fontService.DebugSpriteFont;
@@ -139,10 +130,7 @@ namespace Engine.Debugging.Services
 			this.SetPerformanceRateCounterEnabled(flagValue);
 		}
 
-		/// <summary>
-		/// Sets the performance rate counter activity.
-		/// </summary>
-		/// <param name="enable">A value indicating whether to enable the performance counters.</param>
+		/// <inheritdoc />
 		public void SetPerformanceRateCounterEnabled(bool enable)
 		{
 			if (enable == this.PerformanceCountersActive)

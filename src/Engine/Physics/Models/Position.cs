@@ -37,10 +37,7 @@ namespace Engine.Physics.Models
 			set => this.Coordinates = new Vector2(this.Coordinates.X, value);
 		}
 
-		/// <summary>
-		/// Converts the object to a serialization model.
-		/// </summary>
-		/// <returns>The serialization model.</returns>
+		/// <inheritdoc />
 		public PositionModel ToModel()
 		{
 			var result = new PositionModel

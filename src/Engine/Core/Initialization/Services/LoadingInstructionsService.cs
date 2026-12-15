@@ -14,12 +14,7 @@ namespace Engine.Core.Initialization.Services
 	{
 		private readonly LoadingInstructions _loadingInstructions = loadingInstructions;
 
-		/// <summary>
-		/// Tries to get the content manager.
-		/// </summary>
-		/// <param name="contentManagerName">The content manager name.</param>
-		/// <param name="contentManager">The content manager.</param>
-		/// <returns>A value indicating whether the content manager was returned.</returns>
+		/// <inheritdoc />
 		public bool TryGetContentManager(string contentManagerName, out ContentManager contentManager)
 		{
 			var result = this._loadingInstructions.ContentManagers.TryGetValue(contentManagerName, out contentManager);
@@ -27,10 +22,7 @@ namespace Engine.Core.Initialization.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the content manager names.
-		/// </summary>
-		/// <returns>A list of content manager names.</returns>
+		/// <inheritdoc />
 		public IList<string> GetContentManagerNames()
 		{
 			var controlNames = this._loadingInstructions?.ContentManagers?.Keys?.ToList();
@@ -38,11 +30,7 @@ namespace Engine.Core.Initialization.Services
 			return controlNames ?? [];
 		}
 
-		/// <summary>
-		/// Gets the control names for the content manager.
-		/// </summary>
-		/// <param name="contentManagerName">The content manager name.</param>
-		/// <returns>A list of control names for the content manager name.</returns>
+		/// <inheritdoc />
 		public IList<string> GetControlNamesForContentManager(string contentManagerName)
 		{
 			var controlList = this._loadingInstructions?.ControlLinkages?.Where(e => e.ContentManagerName == contentManagerName)?
@@ -52,11 +40,7 @@ namespace Engine.Core.Initialization.Services
 			return controlList ?? [];
 		}
 
-		/// <summary>
-		/// Gets the font names for the content manager.
-		/// </summary>
-		/// <param name="contentManagerName">The content manager name.</param>
-		/// <returns>A list of font names for the content manager name.</returns>
+		/// <inheritdoc />
 		public IList<string> GetFontNamesForContentManager(string contentManagerName)
 		{
 			var fontList = this._loadingInstructions?.FontLinkages?.Where(e => e.ContentManagerName == contentManagerName)?
@@ -66,11 +50,7 @@ namespace Engine.Core.Initialization.Services
 			return fontList ?? [];
 		}
 
-		/// <summary>
-		/// Gets the tile set names for the content manager.
-		/// </summary>
-		/// <param name="contentManagerName">The content manager name.</param>
-		/// <returns>A list of tile set names for the content manager name.</returns>
+		/// <inheritdoc />
 		public IList<string> GetTileSetNamesForContentManager(string contentManagerName)
 		{
 			var contentList = this._loadingInstructions?.TilesetLinkages?.Where(e => e.ContentManagerName == contentManagerName)?
@@ -80,11 +60,7 @@ namespace Engine.Core.Initialization.Services
 			return contentList ?? [];
 		}
 
-		/// <summary>
-		/// Gets the image names for the content manager.
-		/// </summary>
-		/// <param name="contentManagerName">The content manager name.</param>
-		/// <returns>A list of image names for the content manager name.</returns>
+		/// <inheritdoc />
 		public IList<string> GetImageNamesForContentManager(string contentManagerName)
 		{
 			var contentList = this._loadingInstructions?.ImageLinkages?.Where(e => e.ContentManagerName == contentManagerName)?

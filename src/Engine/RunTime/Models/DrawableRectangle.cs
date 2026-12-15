@@ -9,9 +9,7 @@ namespace Engine.RunTime.Models
 	/// </summary>
 	public sealed class DrawableRectangle : IAmDrawable, IAmDebugDrawable
 	{
-		/// <summary>
-		/// Gets or sets the draw layer.
-		/// </summary>
+		/// <inheritdoc />
 		public required int DrawLayer { get; set; }
 
 		/// <summary>
@@ -29,21 +27,13 @@ namespace Engine.RunTime.Models
 		/// </summary>
 		public required Rectangle Rectangle { get; set; }
 
-		/// <summary>
-		/// Draws the drawable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
+		/// <inheritdoc />
 		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
 			drawContext.DrawingService.DrawRectangle(this.Rectangle, this.Color);
 		}
 
-		/// <summary>
-		/// Draws the debug drawable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
+		/// <inheritdoc />
 		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
 		{
 			drawContext.DrawingService.DrawRectangle(this.Rectangle, this.DebugColor);

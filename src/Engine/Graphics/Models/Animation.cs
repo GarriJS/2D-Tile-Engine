@@ -44,9 +44,7 @@ namespace Engine.Graphics.Models
 		/// </summary>
 		public required double ElapsedFrameDuration { get; set; }
 
-		/// <summary>
-		/// Gets the dimensions.
-		/// </summary>
+		/// <inheritdoc />
 		public SubArea Dimensions { get => this.CurrentFrame.Dimensions; }
 
 		/// <summary>
@@ -59,24 +57,14 @@ namespace Engine.Graphics.Models
 		/// </summary>
 		public required IAmAImage[] Frames { get; set; } = [];
 
-		/// <summary>
-		/// Sets the draw dimensions.
-		/// </summary>
-		/// <param name="dimensions">The dimensions.</param>
+		/// <inheritdoc />
 		public void SetDrawDimensions(SubArea dimensions)
 		{
 			foreach (var frame in this.Frames ?? [])
 				frame.SetDrawDimensions(dimensions);
 		}
 
-		/// <summary>
-		/// Draws the sub drawable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
-		/// <param name="coordinates">The coordinates.</param>
-		/// <param name="color">The color.</param>
-		/// <param name="offset">The offset.</param>
+		/// <inheritdoc />
 		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			this.UpdateFrame(gameTime);
@@ -108,10 +96,7 @@ namespace Engine.Graphics.Models
 				this.ElapsedFrameDuration += gameTime.ElapsedGameTime.TotalMilliseconds;
 		}
 
-		/// <summary>
-		/// Converts the object to a serialization model.
-		/// </summary>
-		/// <returns>The serialization model.</returns>
+		/// <inheritdoc />
 		public virtual GraphicBaseModel ToModel()
 		{
 			var frameModels = this.GetFrameModels();

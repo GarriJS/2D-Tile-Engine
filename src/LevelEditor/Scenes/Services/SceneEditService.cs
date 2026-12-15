@@ -49,30 +49,19 @@ namespace LevelEditor.Scenes.Services
 		private readonly IRuntimeOverlaidDrawService _runtimeOverlaidDrawService = runtimeOverlaidDrawService;
 		private readonly IAssetService _assetService = assetService;
 
-		/// <summary>
-		/// Gets the current scene.
-		/// </summary>
+		/// <inheritdoc />
 		public Scene CurrentScene { get; private set; }
 
-		/// <summary>
-		/// Gets the component that places tiles.
-		/// </summary>
+		/// <inheritdoc />
 		public AddTileComponent AddTileComponent { get; private set; }
 
-		/// <summary>
-		/// Loads the content.
-		/// </summary>
+		/// <inheritdoc />
 		public void LoadContent()
 		{
 			this.AddTileComponent = new AddTileComponent(this, this._editorState, this._cursorService, this._tileService, this._hoverStateService, this._independentGraphicService, this._runtimeOverlaidDrawService);
 		}
 
-		/// <summary>
-		/// Creates a new scene.
-		/// </summary>
-		/// <param name="setCurrent">A value indicating whether to set the new scene as the current scene.</param>
-		/// <param name="sceneName">The scene name.</param>
-		/// <returns>The new scene.</returns>
+		/// <inheritdoc />
 		public Scene CreateNewScene(bool setCurrent, string sceneName = null)
 		{
 			var areaModel = new AreaModel
@@ -97,13 +86,7 @@ namespace LevelEditor.Scenes.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Creates a new scene.
-		/// </summary>
-		/// <param name="setCurrent">A value indicating whether to set the new scene as the current scene.</param>
-		/// <param name="tileMap">The tile map of the scene.</param>
-		/// <param name="sceneName">The scene name.</param>
-		/// <returns>The new scene.</returns>
+		/// <inheritdoc />
 		public Scene CreateNewScene(bool setCurrent, TileMap tileMap, string sceneName = null)
 		{
 			var scene = new Scene
@@ -118,18 +101,14 @@ namespace LevelEditor.Scenes.Services
 			return scene;
 		}
 
-		/// <summary>
-		/// Restores the scene editing controls.
-		/// </summary>
+		/// <inheritdoc />
 		public void RestoreSceneEditControls()
 		{
 			var sceneEditControlContext = new SceneEditControlContext(this._cursorService, this._hoverStateService, this.AddTileComponent);
 			this._controlService.SetControlContext(sceneEditControlContext);
 		}
 
-		/// <summary>
-		/// Unloads the current scene along with its editing user interface.
-		/// </summary>
+		/// <inheritdoc />
 		public void UnloadCurrentScene()
 		{
 			if (this.CurrentScene is null)
@@ -164,10 +143,7 @@ namespace LevelEditor.Scenes.Services
 			this.CurrentScene = null;
 		}
 
-		/// <summary>
-		/// Sets the current scene.
-		/// </summary>
-		/// <param name="scene"></param>
+		/// <inheritdoc />
 		public void SetCurrentScene(Scene scene)
 		{
 			this._sceneEditorPanelService.ShowSceneEditPanels();

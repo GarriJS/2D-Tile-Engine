@@ -44,10 +44,8 @@ namespace Engine.RunTime.Managers
 			base.Initialize();
 		}
 
-		/// <summary>
-		/// Adds the prerender, unless it is already added, so a single removal always removes it.
-		/// </summary>
-		/// <param name="prerender">The prerender.</param>
+		/// <inheritdoc />
+		/// <remarks>Does nothing if the prerender is already added, so a single removal always removes it.</remarks>
 		public void AddPrerender(IAmPreRenderable prerender)
 		{
 			if (true == this._preRenders.Contains(prerender))
@@ -56,19 +54,14 @@ namespace Engine.RunTime.Managers
 			this._preRenders.Add(prerender);
 		}
 
-		/// <summary>
-		/// Removes the prerender.
-		/// </summary>
-		/// <param name="prerender">The prerender.</param>
+		/// <inheritdoc />
 		public void RemovePrerender(IAmPreRenderable prerender)
 		{
 			this._preRenders.Remove(prerender);
 		}
 
-		/// <summary>
-		/// Adds the overlaid prerender, unless it is already added, so a single removal always removes it.
-		/// </summary>
-		/// <param name="prerender">The prerender.</param>
+		/// <inheritdoc />
+		/// <remarks>Does nothing if the overlaid prerender is already added, so a single removal always removes it.</remarks>
 		public void AddOverlaidPrerender(IAmPreRenderable prerender)
 		{
 			if (true == this._overlaidPrerenders.Contains(prerender))
@@ -77,10 +70,7 @@ namespace Engine.RunTime.Managers
 			this._overlaidPrerenders.Add(prerender);
 		}
 
-		/// <summary>
-		/// Removes the overlaid prerender.
-		/// </summary>
-		/// <param name="prerender">The prerender.</param>
+		/// <inheritdoc />
 		public void RemoveOverlaidPrerender(IAmPreRenderable prerender)
 		{
 			this._overlaidPrerenders.Remove(prerender);

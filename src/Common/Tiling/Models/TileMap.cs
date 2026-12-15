@@ -17,9 +17,7 @@ namespace Common.Tiling.Models
 	/// </summary>
 	public sealed class TileMap : IAmDrawable, IHaveArea, ICanBeSerialized<TileMapModel>
 	{
-		/// <summary>
-		/// Gets or sets the draw layer.
-		/// </summary>
+		/// <inheritdoc />
 		public required int DrawLayer { get; set; }
 
 		/// <summary>
@@ -27,14 +25,10 @@ namespace Common.Tiling.Models
 		/// </summary>
 		public required string TileMapName { get; set; }
 
-		/// <summary>
-		/// Gets the position.
-		/// </summary>
+		/// <inheritdoc />
 		public Position Position { get => this.Area.Position; }
 
-		/// <summary>
-		/// Gets or sets the area.
-		/// </summary>
+		/// <inheritdoc />
 		public required IAmAArea Area { get; set; }
 
 		private readonly Dictionary<int, TileMapLayer> _tileMapLayers = [];
@@ -75,21 +69,14 @@ namespace Common.Tiling.Models
 			this._tileMapLayers.Add(tileMapLayer.Layer, tileMapLayer);
 		}
 
-		/// <summary>
-		/// Draws the drawable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
+		/// <inheritdoc />
 		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
 			foreach (var tileMapLayer in this._tileMapLayers.Values)
 				tileMapLayer.Draw(gameTime, drawContext, this.Position.Coordinates, Color.White);
 		}
 
-		/// <summary>
-		/// Converts the object to a serialization model.
-		/// </summary>
-		/// <returns>The serialization model.</returns>
+		/// <inheritdoc />
 		public TileMapModel ToModel()
 		{
 			var tileMapLayerModels = this._tileMapLayers.Values.Select(e => e.ToModel())

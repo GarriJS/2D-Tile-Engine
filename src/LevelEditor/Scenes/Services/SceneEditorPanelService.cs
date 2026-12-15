@@ -53,10 +53,7 @@ namespace LevelEditor.Scenes.Services
 		/// </summary>
 		private const int SavedLevelsMaxHeight = 400;
 
-		/// <summary>
-		/// Gets the tile grid panel.
-		/// </summary>
-		/// <returns>The panel model.</returns>
+		/// <inheritdoc />
 		public PanelNodeModel GetTileGridPanelModel()
 		{
 			var toggleButton = LevelEditorUiFactory.Button("Toggle Tile Grid Button", DarkBlueButtonsManifest.UnpressedTabButton, DarkBlueButtonsManifest.PressedTabButton, UiEventName.ToggleTileGridClick);
@@ -75,10 +72,7 @@ namespace LevelEditor.Scenes.Services
 			return frame;
 		}
 
-		/// <summary>
-		/// Gets the saved levels panel, listing the tile maps currently on disk.
-		/// </summary>
-		/// <returns>The panel model.</returns>
+		/// <inheritdoc />
 		public PanelNodeModel GetSavedLevelsPanelModel()
 		{
 			var header = LevelEditorUiFactory.Row(
@@ -105,9 +99,7 @@ namespace LevelEditor.Scenes.Services
 			return frame;
 		}
 
-		/// <summary>
-		/// Rebuilds the saved levels panel.
-		/// </summary>
+		/// <inheritdoc />
 		public void RefreshSavedLevelsPanel()
 		{
 			var savedLevelsPanelModel = this.GetSavedLevelsPanelModel();
@@ -116,9 +108,7 @@ namespace LevelEditor.Scenes.Services
 			_ = this._uiService.AddPanel(savedLevelsPanelModel);
 		}
 
-		/// <summary>
-		/// Adds the panels used while editing a scene.
-		/// </summary>
+		/// <inheritdoc />
 		public void ShowSceneEditPanels()
 		{
 			var spritesheetPanelModel = this._spritesheetButtonService.GetSpritesheetPanelModel(DefaultSpritesheetName);
@@ -128,9 +118,7 @@ namespace LevelEditor.Scenes.Services
 			_ = this._uiService.AddPanel(tileGridPanelModel);
 		}
 
-		/// <summary>
-		/// Removes the panels used while editing a scene.
-		/// </summary>
+		/// <inheritdoc />
 		public void HideSceneEditPanels()
 		{
 			_ = this._uiService.Remove(SpritesheetButtonService.SpritesheetPanelName);

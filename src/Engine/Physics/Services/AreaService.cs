@@ -16,11 +16,7 @@ namespace Engine.Physics.Services
 	{
 		private readonly IPositionService _positionService = positionService;
 
-		/// <summary>
-		/// Gets the area from the model.
-		/// </summary>
-		/// <param name="areaModel">The area model.</param>
-		/// <returns>The area.</returns>
+		/// <inheritdoc />
 		public IAmAArea GetAreaFromModel(IAmAAreaModel areaModel)
 		{
 			var result = this.GetAreaFromModel<IAmAArea>(areaModel);
@@ -28,12 +24,7 @@ namespace Engine.Physics.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the area from the model.
-		/// </summary>
-		/// <param name="areaModel">The area model.</param>
-		/// <param name="position">The position</param>
-		/// <returns>The area.</returns>
+		/// <inheritdoc />
 		public T GetAreaFromModel<T>(IAmAAreaModel areaModel, Position position = null) where T : IAmAArea
 		{
 			position ??= this._positionService.GetPositionFromModel(areaModel.Position);
@@ -102,11 +93,7 @@ namespace Engine.Physics.Services
 			throw new InvalidCastException($"Cannot cast the area model of type {areaModel.GetType()} to {typeof(T)}.");
 		}
 
-		/// <summary>
-		/// Gets the sub area from the model.
-		/// </summary>
-		/// <param name="subAreaModel">The sub area model.</param>
-		/// <returns>The sub area.</returns>
+		/// <inheritdoc />
 		public SubArea GetSubAreaFromModel(SubAreaModel subAreaModel)
 		{
 			var result = new SubArea
@@ -118,11 +105,7 @@ namespace Engine.Physics.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the offset sub area from the model.
-		/// </summary>
-		/// <param name="offsetSubAreaModel">The off set sub area model.</param>
-		/// <returns>The offset sub area.</returns>
+		/// <inheritdoc />
 		public OffsetSubArea GetOffsetSubAreaFromModel(OffsetSubAreaModel offsetSubAreaModel)
 		{
 			var result = new OffsetSubArea

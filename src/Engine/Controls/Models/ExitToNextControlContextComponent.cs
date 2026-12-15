@@ -24,12 +24,7 @@ namespace Engine.Controls.Models
 		/// </summary>
 		public required Func<GameTime, ControlState, ControlState, bool> ExistCondition { get; set; }
 
-		/// <summary>
-		/// Consumes the control state.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="controlState">The control state.</param>
-		/// <param name="priorControlState">The prior control state.</param>
+		/// <inheritdoc />
 		public void ConsumeControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
 		{
 			if (true != this.ExistCondition?.Invoke(gameTime, controlState, priorControlState))

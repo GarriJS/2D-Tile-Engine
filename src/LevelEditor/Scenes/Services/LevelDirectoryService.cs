@@ -23,10 +23,7 @@ namespace LevelEditor.Scenes.Services
 		/// </summary>
 		private const string LevelsFolderName = "Levels";
 
-		/// <summary>
-		/// Gets the directory the levels are stored in.
-		/// </summary>
-		/// <returns>The levels directory.</returns>
+		/// <inheritdoc />
 		public string GetLevelsDirectory()
 		{
 			var directory = new DirectoryInfo(this._startDirectory);

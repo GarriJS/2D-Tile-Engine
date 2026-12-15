@@ -18,10 +18,7 @@ namespace Engine.Controls.Typing.Models
 		/// </summary>
 		public required string Text { get; set; }
 
-		/// <summary>
-		/// Converts the object to a serialization model.
-		/// </summary>
-		/// <returns>The serialization model.</returns>
+		/// <inheritdoc />
 		public TextLineModel ToModel()
 		{
 			var result = new TextLineModel

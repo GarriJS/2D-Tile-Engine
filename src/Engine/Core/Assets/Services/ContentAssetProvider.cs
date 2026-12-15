@@ -32,10 +32,7 @@ namespace Engine.Core.Assets.Services
 		/// </summary>
 		private Dictionary<string, AssetSource> _sources;
 
-		/// <summary>
-		/// Gets the names of the assets the provider can load.
-		/// </summary>
-		/// <returns>The asset names.</returns>
+		/// <inheritdoc />
 		public IList<string> GetAssetNames()
 		{
 			var result = this.GetSources().Keys.ToList();
@@ -43,11 +40,7 @@ namespace Engine.Core.Assets.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Loads the asset.
-		/// </summary>
-		/// <param name="assetName">The asset name.</param>
-		/// <returns>The asset.</returns>
+		/// <inheritdoc />
 		public TAsset Load(string assetName)
 		{
 			var source = this.GetSource(assetName);
@@ -57,11 +50,8 @@ namespace Engine.Core.Assets.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Unloads the asset from its content manager.
-		/// </summary>
-		/// <param name="assetName">The asset name.</param>
-		/// <param name="asset">The asset.</param>
+		/// <inheritdoc />
+		/// <remarks>Unloads the asset from its content manager.</remarks>
 		public void Unload(string assetName, TAsset asset)
 		{
 			var source = this.GetSource(assetName);

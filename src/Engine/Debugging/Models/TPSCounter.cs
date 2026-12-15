@@ -21,14 +21,10 @@ namespace Engine.Debugging.Models
 			Y = 20
 		};
 
-		/// <summary>
-		/// Gets or sets the draw layer.
-		/// </summary>
+		/// <inheritdoc />
 		public required int DrawLayer { get; set; }
 
-		/// <summary>
-		/// Gets or sets the update order.
-		/// </summary>
+		/// <inheritdoc />
 		public required int UpdateOrder { get; set; }
 
 		/// <summary>
@@ -51,20 +47,13 @@ namespace Engine.Debugging.Models
 		/// </summary>
 		public required SpriteFont Font { get; set; }
 
-		/// <summary>
-		/// Draws the debug drawable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
+		/// <inheritdoc />
 		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
 		{
 			drawContext.WritingService.Draw(this.Font, this.TpsText, this.Position.Coordinates + this._offset, Color.MonoGameOrange);
 		}
 
-		/// <summary>
-		/// Updates the debug updateable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
+		/// <inheritdoc />
 		public void UpdateDebug(GameTime gameTime)
 		{
 			if (false == this.LastTickTime.HasValue)

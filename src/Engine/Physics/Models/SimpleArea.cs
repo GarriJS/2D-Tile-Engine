@@ -14,41 +14,25 @@ namespace Engine.Physics.Models
 	/// </summary>
 	public class SimpleArea : IAmAArea, ICanBeSerialized<AreaModel>
 	{
-		/// <summary>
-		/// Get or sets the width.
-		/// </summary>
+		/// <inheritdoc />
 		public required float Width { get; set; }
 
-		/// <summary>
-		/// Gets or sets the height.
-		/// </summary>
+		/// <inheritdoc />
 		public required float Height { get; set; }
 
-		/// <summary>
-		/// Gets or sets the position.
-		/// </summary>
+		/// <inheritdoc />
 		public required Position Position { get; set; }
 
-		/// <summary>
-		/// The area to its dimensions.
-		/// </summary>
+		/// <inheritdoc />
 		public Vector2 ToVectorDimensions { get => new() { X = this.Width, Y = this.Height }; }
 
-		/// <summary>
-		/// The area to a rectangle.
-		/// </summary>
+		/// <inheritdoc />
 		public virtual Rectangle ToRectangle { get => new() { X = (int)this.Position.X, Y = (int)this.Position.Y, Width = (int)this.Width, Height = (int)this.Height }; }
 
-		/// <summary>
-		/// The area to a sub area.
-		/// </summary>
+		/// <inheritdoc />
 		public SubArea ToSubArea { get => new() { Width = this.Width, Height = this.Height }; }
 
-		/// <summary>
-		/// Determines if a the area contains the coordinate.
-		/// </summary>
-		/// <param name="coordinate">The coordinate.</param>
-		/// <returns>A value indicating whether the area contains the coordinate.</returns>
+		/// <inheritdoc />
 		public virtual bool Contains(Vector2 coordinate)
 		{
 			var result = this.Position.X <= coordinate.X &&
@@ -59,13 +43,7 @@ namespace Engine.Physics.Models
 			return result;
 		}
 
-		/// <summary>
-		/// Draws the sub drawable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
-		/// <param name="color">The color.</param>
-		/// <param name="offset">The offset.</param>
+		/// <inheritdoc />
 		public virtual void Draw(GameTime gameTime, DrawContext drawContext, Color color, Vector2 offset = default)
 		{
 			var thisRectangle = new Rectangle
@@ -82,10 +60,7 @@ namespace Engine.Physics.Models
 				drawContext.DrawingService.DrawRectangle(sideRectangle, color);
 		}
 
-		/// <summary>
-		/// Converts the object to a serialization model.
-		/// </summary>
-		/// <returns>The serialization model.</returns>
+		/// <inheritdoc />
 		public virtual AreaModel ToModel()
 		{
 			var positionModel = this.Position.ToModel();

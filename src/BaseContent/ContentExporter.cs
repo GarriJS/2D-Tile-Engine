@@ -13,20 +13,14 @@ namespace BaseContent
 	/// <param name="contentManagerName">The content manager name.</param>
 	public sealed class ContentExporter(string contentManagerName) : IAmAContentExporter
 	{
-		/// <summary>
-		/// Gets the content manager name, which is also the name of the content's folder.
-		/// </summary>
+		/// <inheritdoc />
+		/// <remarks>This is also the name of the content's folder.</remarks>
 		public string ContentManagerName { get; } = contentManagerName;
 
-		/// <summary>
-		/// Gets or sets the initial disc models.
-		/// </summary>
+		/// <inheritdoc />
 		public List<object> InitialDiscModels { get; set; }
 
-		/// <summary>
-		/// Gets the names of the controls files.
-		/// </summary>
-		/// <returns>The control names.</returns>
+		/// <inheritdoc />
 		public List<string> GetControlNames()
 		{
 			var result = this.GetFileNames("Controls");
@@ -34,10 +28,7 @@ namespace BaseContent
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the names of the fonts.
-		/// </summary>
-		/// <returns>The font names.</returns>
+		/// <inheritdoc />
 		public List<string> GetFontNames()
 		{
 			var result = this.GetFileNames("Fonts");
@@ -45,10 +36,7 @@ namespace BaseContent
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the names of the images.
-		/// </summary>
-		/// <returns>The image names.</returns>
+		/// <inheritdoc />
 		public List<string> GetImageNames()
 		{
 			var result = this.GetFileNames("Images");
@@ -56,10 +44,7 @@ namespace BaseContent
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the names of the tile sets.
-		/// </summary>
-		/// <returns>The tile set names.</returns>
+		/// <inheritdoc />
 		public List<string> GetTilesetNames()
 		{
 			var result = this.GetFileNames("Tilesets");
@@ -67,11 +52,8 @@ namespace BaseContent
 			return result;
 		}
 
-		/// <summary>
-		/// Creates the content manager, which loads the compiled content from the program's folder.
-		/// </summary>
-		/// <param name="graphicsDeviceManager">The graphics device manager.</param>
-		/// <returns>The content manager.</returns>
+		/// <inheritdoc />
+		/// <remarks>Loads the compiled content from the program's folder.</remarks>
 		public ContentManager InitializeContentManager(GraphicsDeviceManager graphicsDeviceManager)
 		{
 			var serviceProvider = new BaseServiceProvider(graphicsDeviceManager);

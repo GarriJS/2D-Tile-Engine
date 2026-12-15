@@ -19,11 +19,7 @@ namespace Engine.Graphics.Services
 		private readonly IAreaService _areaService = areaService;
 		private readonly IModelProcessingService _modelProcessingService = modelProcessingService;
 
-		/// <summary>
-		/// Gets the graphic from the model.
-		/// </summary>
-		/// <param name="model">The model.</param>
-		/// <returns>The graphic.</returns>
+		/// <inheritdoc />
 		public IAmAGraphic GetGraphicFromModel(GraphicBaseModel model)
 		{
 			if (model is null)
@@ -39,11 +35,7 @@ namespace Engine.Graphics.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the texture region from the model.
-		/// </summary>
-		/// <param name="textureRegionModel">The texture region model.</param>
-		/// <returns>The texture region.</returns>
+		/// <inheritdoc />
 		public TextureRegion GetTextureRegionFromModel(TextureRegionModel textureRegionModel)
 		{
 			SubArea displayArea;

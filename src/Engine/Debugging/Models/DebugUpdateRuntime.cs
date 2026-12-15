@@ -10,9 +10,7 @@ namespace Engine.Debugging.Models
 	/// </summary>
 	public sealed class DebugUpdateRuntime : IAmUpdateable
 	{
-		/// <summary>
-		/// Gets or sets the update order.
-		/// </summary>
+		/// <inheritdoc />
 		public required int UpdateOrder { get; set; }
 
 		/// <summary>
@@ -53,10 +51,8 @@ namespace Engine.Debugging.Models
 			this.AddUpdateable(updateable);
 		}
 
-		/// <summary>
-		/// Updates the active updateables.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
+		/// <inheritdoc />
+		/// <remarks>Updates only the active updateables.</remarks>
 		public void Update(GameTime gameTime)
 		{
 			this._runTimeCollection.ForEachActive(updateable => updateable.UpdateDebug(gameTime));

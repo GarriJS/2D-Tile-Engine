@@ -16,41 +16,25 @@ namespace Engine.Graphics.Models
 	/// </summary>
 	public class SimpleText : IAmGraphicText, ICanBeSerialized<GraphicalTextModel>
 	{
-		/// <summary>
-		/// Gets or sets the max line character count.
-		/// </summary>
+		/// <inheritdoc />
 		public required int? MaxLineCharacterCount { get; set; }
 
-		/// <summary>
-		/// Gets or sets the max line count.
-		/// </summary>
+		/// <inheritdoc />
 		public required int? MaxLinesCount { get; set; }
 
-		/// <summary>
-		/// Gets or sets the font name.
-		/// </summary>
+		/// <inheritdoc />
 		public required string FontName { get; set; }
 
-		/// <summary>
-		/// Gets or sets the text lines.
-		/// </summary>
+		/// <inheritdoc />
 		public required List<TextLine> TextLines { get; set; }
 
-		/// <summary>
-		/// Gets or sets the text color
-		/// </summary>
+		/// <inheritdoc />
 		public required Color TextColor { get; set; }
 
-		/// <summary>
-		/// Gets or sets the font.
-		/// </summary>
+		/// <inheritdoc />
 		public required SpriteFont Font { get; set; }
 
-		/// <summary>
-		/// Gets the text dimensions.
-		/// </summary>
-		/// <param name="includeFontHeightWhenEmpty">value indicating whether the font height should be returned when the text contains no lines.</param>
-		/// <returns>The text dimensions.</returns>
+		/// <inheritdoc />
 		public virtual Vector2 GetTextDimensions(bool includeFontHeightWhenEmpty = false)
 		{
 			var result = Vector2.Zero;
@@ -114,12 +98,7 @@ namespace Engine.Graphics.Models
 			return result;
 		}
 
-		/// <summary>
-		/// Determines if the text needs conforming.
-		/// </summary>
-		/// <param name="text">The text.</param>
-		/// <param name="maintainExistingLineBreaks">A value indicating whether to maintain existing line breaks.</param>
-		/// <returns>A value indicating whether the text needs conforming.</returns>
+		/// <inheritdoc />
 		public bool NeedsConforming(string text, bool maintainExistingLineBreaks = false)
 		{
 			if ((false == this.MaxLineCharacterCount.HasValue) &&
@@ -172,22 +151,13 @@ namespace Engine.Graphics.Models
 			return false;
 		}
 
-		/// <summary>
-		/// Conforms the text to its line limits and characters per line limit.
-		/// </summary>
-		/// <param name="maintainExistingLineBreaks">A value indicating whether to maintain the existing line breaks in the text.</param>
+		/// <inheritdoc />
 		public void ConformTextToLimits(bool maintainExistingLineBreaks = false)
 		{
 
 		}
 
-		/// <summary>
-		/// Writes the sub writable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
-		/// <param name="coordinates">The coordinates.</param>
-		/// <param name="offset">The offset.</param>
+		/// <inheritdoc />
 		public virtual void Write(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Vector2 offset = default)
 		{
 			if (0 == this.TextLines.Count)
@@ -203,10 +173,7 @@ namespace Engine.Graphics.Models
 			}
 		}
 
-		/// <summary>
-		/// Converts the object to a serialization model.
-		/// </summary>
-		/// <returns>The serialization model.</returns>
+		/// <inheritdoc />
 		public virtual GraphicalTextModel ToModel()
 		{
 			var textLineModels = this.GetTextLineModels();

@@ -28,9 +28,7 @@ namespace Common.Tiling.Services
 		private readonly IAreaService _areaService = areaService;
 		private readonly IGraphicService _graphicService = graphicService;
 
-		/// <summary>
-		/// Loads the content.
-		/// </summary>
+		/// <inheritdoc />
 		public void LoadContent()
 		{
 			var cursorModel = new CursorModel
@@ -56,11 +54,7 @@ namespace Common.Tiling.Services
 			_ = this._cursorService.GetCursorFromModel(cursorModel, addCursor: true);
 		}
 
-		/// <summary>
-		/// Updates the tile map grid cursor position.
-		/// </summary>
-		/// <param name="cursor">The cursor.</param>
-		/// <param name="gameTime">The game time.</param>
+		/// <inheritdoc />
 		public void TileGridCursorUpdater(Cursor cursor, GameTime gameTime)
 		{
 			var localTileLocation = this.GetLocalTileCoordinates(cursor.Position.Coordinates);
@@ -71,12 +65,7 @@ namespace Common.Tiling.Services
 			};
 		}
 
-		/// <summary>
-		/// Gets the local tile map coordinates.
-		/// </summary>
-		/// <param name="coordinates">The coordinates.</param>
-		/// <param name="gridOffset">The grid offset.</param>
-		/// <returns>The local tile map coordinates.</returns>
+		/// <inheritdoc />
 		public Vector2 GetLocalTileCoordinates(Vector2 coordinates, int gridOffset = 0)
 		{
 			var col = (int)coordinates.X / TileConstants.TILE_SIZE;
@@ -90,11 +79,7 @@ namespace Common.Tiling.Services
 			return result;
 		}
 
-		/// <summary>
-		/// Gets the tile map from the model.
-		/// </summary>
-		/// <param name="tileMapModel">The tile map model.</param>
-		/// <returns>The tile map.</returns>
+		/// <inheritdoc />
 		public TileMap GetTileMapFromModel(TileMapModel tileMapModel)
 		{
 			var areaModel = new AreaModel
@@ -139,11 +124,7 @@ namespace Common.Tiling.Services
 			return tileMap;
 		}
 
-		/// <summary>
-		/// Gets the tile map layer from the model.
-		/// </summary>
-		/// <param name="tileMapLayerModel">The tile map layer model.</param>
-		/// <returns>The tile map layer.</returns>
+		/// <inheritdoc />
 		public TileMapLayer GetTileMapLayerFromModel(TileMapLayerModel tileMapLayerModel)
 		{
 			var tileMapLayer = new TileMapLayer
@@ -167,11 +148,7 @@ namespace Common.Tiling.Services
 			return tileMapLayer;
 		}
 
-		/// <summary>
-		/// Gets the tile from the model.
-		/// </summary>
-		/// <param name="tileModel">The tile model.</param>
-		/// <returns>The tile.</returns>
+		/// <inheritdoc />
 		public Tile GetTileFromModel(TileModel tileModel)
 		{
 			var graphic = this._graphicService.GetGraphicFromModel(tileModel.Graphic);

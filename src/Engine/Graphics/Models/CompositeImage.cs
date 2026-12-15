@@ -15,23 +15,17 @@ namespace Engine.Graphics.Models
 	/// </summary>
 	public sealed class CompositeImage : IAmAImage
 	{
-		/// <summary>
-		/// Gets or sets the texture name.
-		/// </summary>
+		/// <inheritdoc />
 		public required string TextureName { get; set; }
 
-		/// <summary>
-		/// Gets the dimensions.
-		/// </summary>
+		/// <inheritdoc />
 		public SubArea Dimensions => new()
 		{
 			Width = this.TextureRegions[0].Sum(e => e.DisplayArea.Width),
 			Height = this.TextureRegions.Sum(e => e[0].DisplayArea.Height)
 		};
 
-		/// <summary>
-		/// Gets or sets the texture.
-		/// </summary>
+		/// <inheritdoc />
 		public required Texture2D Texture { get; set; }
 
 		/// <summary>
@@ -40,10 +34,7 @@ namespace Engine.Graphics.Models
 		/// <remarks>Each row must be the same width, and each column must be the same height.</remarks>
 		public required TextureRegion[][] TextureRegions { get; set; }
 
-		/// <summary>
-		/// Sets the draw dimensions.
-		/// </summary>
-		/// <param name="dimensions">The dimensions.</param>
+		/// <inheritdoc />
 		public void SetDrawDimensions(SubArea dimensions)
 		{
 			var topCornersWidth = this.TextureRegions[0][0].DisplayArea.Width + this.TextureRegions[0][^1].DisplayArea.Width;
@@ -76,14 +67,7 @@ namespace Engine.Graphics.Models
 					this.TextureRegions[row][column].DisplayArea.Height = middleHeight;
 		}
 
-		/// <summary>
-		/// Draws the sub drawable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
-		/// <param name="coordinates">The coordinates.</param>
-		/// <param name="color">The color.</param>
-		/// <param name="offset">The offset.</param>
+		/// <inheritdoc />
 		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			var drawCoordinates = coordinates + offset;
@@ -108,10 +92,7 @@ namespace Engine.Graphics.Models
 			}
 		}
 
-		/// <summary>
-		/// Converts the object to a serialization model.
-		/// </summary>
-		/// <returns>The serialization model.</returns>
+		/// <inheritdoc />
 		public GraphicBaseModel ToModel()
 		{
 			var textureRegionModels = this.TextureRegions.Select(e => e.Select(r => r.ToModel())
