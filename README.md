@@ -14,7 +14,7 @@ dotnet build src/Game.sln
 dotnet test src/Game.sln
 ```
 
-The build restores the MonoGame content tools (`dotnet tool restore`) and compiles the content in `BaseContent` and `LevelEditor` along the way. The build treats every warning as an error.
+The build restores the MonoGame content tools (`dotnet tool restore`, from the one manifest in `src/.config`) and compiles the content in `BaseContent` and `LevelEditor` along the way. The build treats every warning as an error.
 
 To run the level editor:
 

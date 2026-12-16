@@ -3,7 +3,6 @@ using Engine.DiskModels.Physics;
 using Engine.Monogame;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
-using System.Linq;
 
 namespace Engine.Physics.Models.SubAreas
 {
@@ -15,12 +14,12 @@ namespace Engine.Physics.Models.SubAreas
 		/// <summary>
 		/// Gets or sets the width.
 		/// </summary>
-		public float Width;
+		public float Width { get; set; }
 
 		/// <summary>
-		/// Gets or set the height.
+		/// Gets or sets the height.
 		/// </summary>
-		public float Height;
+		public float Height { get; set; }
 
 		/// <summary>
 		/// Gets the sub area as a vector.
@@ -28,7 +27,7 @@ namespace Engine.Physics.Models.SubAreas
 		public Vector2 ToVector => new() { X = this.Width, Y = this.Height };
 
 		/// <summary>
-		/// Draws the sub drawable.
+		/// Draws a one pixel wide outline of the sub area.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
 		/// <param name="drawContext">The draw context.</param>
@@ -44,10 +43,9 @@ namespace Engine.Physics.Models.SubAreas
 				Width = (int)this.Width,
 				Height = (int)this.Height
 			};
-			var sideRectangles = thisRectangle.GetEdgeRectangles(1)
-											  .ToArray();
+			var sideRectangles = thisRectangle.GetEdgeRectangles(1);
 
-			foreach (var sideRectangle in sideRectangles ?? [])
+			foreach (var sideRectangle in sideRectangles)
 				drawContext.DrawingService.DrawRectangle(sideRectangle, color);
 		}
 

@@ -1,14 +1,15 @@
 ﻿using Engine.DiskModels.Drawing;
-using Engine.DiskModels.Physics;
 using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
 using Engine.RunTime.Services.Contracts;
+using System;
+using System.Linq;
 
 namespace Engine.Graphics.Services
 {
 	/// <summary>
-	/// Represents a animation service.
+	/// Represents an animation service.
 	/// </summary>
 	/// <param name="imageService">The image service.</param>
 	/// <param name="randomService">The random service.</param>
@@ -18,19 +19,24 @@ namespace Engine.Graphics.Services
 		private readonly IRandomService _randomService = randomService;
 
 		/// <inheritdoc />
+		/// <remarks>The model is checked before any frame is built, so a bad model checks no texture out.</remarks>
 		public Animation GetAnimationFromModel(AnimationModel animationModel)
 		{
+			ArgumentNullException.ThrowIfNull(animationModel);
+			ValidateAnimationModel(animationModel);
+
 			var frames = new IAmAImage[animationModel.Frames.Length];
 
 			for (var i = 0; i < frames.Length; i++)
 				frames[i] = this._imageService.GetImageFromModel(animationModel.Frames[i]);
 
-			var animation = animationModel switch
+			var frameDuration = this.GetFirstFrameDuration(animationModel);
+			Animation result = animationModel switch
 			{
 				TriggeredAnimationModel triggeredAnimationModel => new TriggeredAnimation
 				{
 					CurrentFrameIndex = triggeredAnimationModel.CurrentFrameIndex,
-					CurrentFrameDuration = triggeredAnimationModel.FrameDuration,
+					CurrentFrameDuration = frameDuration,
 					FrameMinDuration = triggeredAnimationModel.FrameMinDuration,
 					FrameMaxDuration = triggeredAnimationModel.FrameMaxDuration,
 					ElapsedFrameDuration = 0,
@@ -41,7 +47,7 @@ namespace Engine.Graphics.Services
 				_ => new Animation
 				{
 					CurrentFrameIndex = animationModel.CurrentFrameIndex,
-					CurrentFrameDuration = animationModel.FrameDuration,
+					CurrentFrameDuration = frameDuration,
 					FrameMinDuration = animationModel.FrameMinDuration,
 					FrameMaxDuration = animationModel.FrameMaxDuration,
 					ElapsedFrameDuration = 0,
@@ -50,28 +56,65 @@ namespace Engine.Graphics.Services
 				}
 			};
 
-			if (true == animationModel.FrameDuration.HasValue)
-				animation.CurrentFrameDuration = animationModel.FrameDuration.Value;
-			else
-			{
-				animation.CurrentFrameDuration = this._randomService.GetRandomInt(animationModel.FrameMinDuration.Value, animationModel.FrameMaxDuration.Value);
-			}
-
-			return animation;
+			return result;
 		}
 
-		/// <inheritdoc />
-		public Animation GetFixedAnimationFromModel(AnimationModel animationModel, int frameWidth, int frameHeight)
+		/// <summary>
+		/// Gets how long the first frame is shown: the model's frame duration, or else a random one from its range.
+		/// </summary>
+		/// <param name="animationModel">The animation model, already checked.</param>
+		/// <returns>The duration in milliseconds.</returns>
+		private int GetFirstFrameDuration(AnimationModel animationModel)
 		{
-			var frameSubArea = new SubAreaModel
-			{
-				Width = frameWidth,
-				Height = frameHeight,
-			};
-			animationModel.SetDrawDimensions(frameSubArea);
-			var result = this.GetAnimationFromModel(animationModel);
+			if (true == animationModel.FrameDuration.HasValue)
+				return animationModel.FrameDuration.Value;
+
+			var result = this._randomService.GetRandomInt(animationModel.FrameMinDuration.Value, animationModel.FrameMaxDuration.Value);
 
 			return result;
+		}
+
+		/// <summary>
+		/// Checks that the animation has frames, that its frame indexes are in range, and that it has a usable frame duration
+		/// or duration range.
+		/// </summary>
+		/// <param name="animationModel">The animation model.</param>
+		/// <exception cref="ArgumentException">Thrown when the model cannot be played.</exception>
+		private static void ValidateAnimationModel(AnimationModel animationModel)
+		{
+			if ((animationModel.Frames is null) ||
+				(0 == animationModel.Frames.Length))
+				throw new ArgumentException("Animation does not have valid frames. It needs at least one frame.", nameof(animationModel));
+
+			if (true == animationModel.Frames.Any(e => e is null))
+				throw new ArgumentException("Animation does not have valid frames. A frame is missing.", nameof(animationModel));
+
+			var frameCount = animationModel.Frames.Length;
+
+			if ((0 > animationModel.CurrentFrameIndex) ||
+				(frameCount <= animationModel.CurrentFrameIndex))
+				throw new ArgumentException($"Animation current frame index {animationModel.CurrentFrameIndex} is not one of its {frameCount} frames.", nameof(animationModel));
+
+			if ((animationModel is TriggeredAnimationModel triggeredAnimationModel) &&
+				((0 > triggeredAnimationModel.RestingFrameIndex) ||
+				 (frameCount <= triggeredAnimationModel.RestingFrameIndex)))
+				throw new ArgumentException($"Animation resting frame index {triggeredAnimationModel.RestingFrameIndex} is not one of its {frameCount} frames.", nameof(animationModel));
+
+			if (animationModel.FrameMinDuration.HasValue != animationModel.FrameMaxDuration.HasValue)
+				throw new ArgumentException("Animation has only one of a minimum and a maximum frame duration. It needs both or neither.", nameof(animationModel));
+
+			if ((true == animationModel.FrameMinDuration.HasValue) &&
+				((0 >= animationModel.FrameMinDuration.Value) ||
+				 (animationModel.FrameMaxDuration.Value < animationModel.FrameMinDuration.Value)))
+				throw new ArgumentException($"Animation frame duration range {animationModel.FrameMinDuration}-{animationModel.FrameMaxDuration} is not valid. The minimum must be above 0 and no more than the maximum.", nameof(animationModel));
+
+			if ((true == animationModel.FrameDuration.HasValue) &&
+				(0 >= animationModel.FrameDuration.Value))
+				throw new ArgumentException($"Animation frame duration {animationModel.FrameDuration} is not valid. It must be above 0.", nameof(animationModel));
+
+			if ((false == animationModel.FrameDuration.HasValue) &&
+				(false == animationModel.FrameMinDuration.HasValue))
+				throw new ArgumentException("Animation has no frame duration. It needs a frame duration or a minimum and maximum frame duration.", nameof(animationModel));
 		}
 	}
 }

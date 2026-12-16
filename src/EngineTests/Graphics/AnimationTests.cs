@@ -41,9 +41,20 @@ namespace EngineTests.Graphics
 			return result;
 		}
 
+		private double _totalMilliseconds;
+
+		private GameTime Tick(double elapsedMilliseconds)
+		{
+			this._totalMilliseconds += elapsedMilliseconds;
+			var result = CreateGameTime(elapsedMilliseconds, this._totalMilliseconds);
+
+			return result;
+		}
+
 		private void Draw(Animation animation, double elapsedMilliseconds)
 		{
-			animation.Draw(CreateGameTime(elapsedMilliseconds), this._drawContext, Vector2.Zero, Color.White);
+			var gameTime = this.Tick(elapsedMilliseconds);
+			animation.Draw(gameTime, this._drawContext, Vector2.Zero, Color.White);
 		}
 
 		private static void VerifyFrameDrawn(Mock<IAmAImage> frame, Times times)
@@ -76,8 +87,76 @@ namespace EngineTests.Graphics
 			this.Draw(animation, 60);
 
 			Assert.Equal(1, animation.CurrentFrameIndex);
-			Assert.Equal(0, animation.ElapsedFrameDuration);
-			VerifyFrameDrawn(frames[1], Times.Once());
+			Assert.Equal(80, animation.ElapsedFrameDuration);
+			VerifyFrameDrawn(frames[1], Times.Exactly(2));
+		}
+
+		[Fact]
+		public void Draw_CarriesTheLeftoverTime_IntoTheNextFrame()
+		{
+			var frames = CreateFrames(3);
+			var animation = this.CreateAnimation(frames);
+
+			this.Draw(animation, 130);
+			this.Draw(animation, 80);
+
+			Assert.Equal(2, animation.CurrentFrameIndex);
+			Assert.Equal(10, animation.ElapsedFrameDuration);
+		}
+
+		[Fact]
+		public void Draw_AdvancesOnce_WhenDrawnTwiceInTheSameFrame()
+		{
+			var frames = CreateFrames(3);
+			var animation = this.CreateAnimation(frames);
+			var gameTime = this.Tick(60);
+
+			animation.Draw(gameTime, this._drawContext, Vector2.Zero, Color.White);
+			animation.Draw(gameTime, this._drawContext, Vector2.Zero, Color.White);
+
+			Assert.Equal(0, animation.CurrentFrameIndex);
+			Assert.Equal(60, animation.ElapsedFrameDuration);
+		}
+
+		[Fact]
+		public void Draw_CatchesUpOnTheTimeItWasNotDrawn()
+		{
+			var frames = CreateFrames(4);
+			var animation = this.CreateAnimation(frames);
+			this.Draw(animation, 10);
+
+			_ = this.Tick(150);
+			this.Draw(animation, 10);
+
+			Assert.Equal(1, animation.CurrentFrameIndex);
+			Assert.Equal(70, animation.ElapsedFrameDuration);
+		}
+
+		[Fact]
+		public void Draw_CatchesUpByAtMostOneLoop_AfterNotBeingDrawnForALongTime()
+		{
+			var frames = CreateFrames(3);
+			_ = this._randomService.Setup(e => e.GetRandomInt(50, 150)).Returns(100);
+			var animation = this.CreateAnimation(frames, minDuration: 50, maxDuration: 150);
+			this.Draw(animation, 0);
+
+			_ = this.Tick(3_600_000);
+			this.Draw(animation, 0);
+
+			this._randomService.Verify(e => e.GetRandomInt(50, 150), Times.Exactly(4));
+		}
+
+		[Fact]
+		public void Draw_OnlyCountsTheFramesTime_WhenTheGameClockGoesBack()
+		{
+			var frames = CreateFrames(3);
+			var animation = this.CreateAnimation(frames);
+			this.Draw(animation, 50);
+
+			animation.Draw(CreateGameTime(20, 20), this._drawContext, Vector2.Zero, Color.White);
+
+			Assert.Equal(0, animation.CurrentFrameIndex);
+			Assert.Equal(70, animation.ElapsedFrameDuration);
 		}
 
 		[Fact]

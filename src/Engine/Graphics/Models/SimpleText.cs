@@ -5,7 +5,6 @@ using Engine.Graphics.Models.Contracts;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -58,7 +57,6 @@ namespace Engine.Graphics.Models
 			return result;
 		}
 
-
 		/// <summary>
 		/// Gets the text dimensions.
 		/// </summary>
@@ -96,65 +94,6 @@ namespace Engine.Graphics.Models
 			}
 
 			return result;
-		}
-
-		/// <inheritdoc />
-		public bool NeedsConforming(string text, bool maintainExistingLineBreaks = false)
-		{
-			if ((false == this.MaxLineCharacterCount.HasValue) &&
-				(false == this.MaxLinesCount.HasValue))
-				return false;
-
-			var maxChars = this.MaxLineCharacterCount ?? int.MaxValue;
-			var maxLines = this.MaxLinesCount ?? int.MaxValue;
-			var lineCount = 0;
-			var sourceLines = true == maintainExistingLineBreaks
-				? text.ReplaceLineEndings().Split(Environment.NewLine)
-				: [string.Join(" ", text.ReplaceLineEndings().Split(Environment.NewLine))];
-
-			foreach (var line in sourceLines)
-			{
-				var words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-				var currentLineLength = 0;
-
-				foreach (var word in words)
-				{
-					var testLength = 0 == currentLineLength
-						? word.Length
-						: currentLineLength + 1 + word.Length;
-
-					if (testLength <= maxChars)
-						currentLineLength = testLength;
-					else
-					{
-						lineCount++;
-
-						if (lineCount >= maxLines)
-							return true;
-
-						currentLineLength = word.Length;
-
-						if (currentLineLength > maxChars)
-							return true;
-					}
-				}
-
-				if (0 < currentLineLength)
-				{
-					lineCount++;
-
-					if (lineCount > maxLines)
-						return true;
-				}
-			}
-
-			return false;
-		}
-
-		/// <inheritdoc />
-		public void ConformTextToLimits(bool maintainExistingLineBreaks = false)
-		{
-
 		}
 
 		/// <inheritdoc />

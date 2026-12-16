@@ -32,9 +32,13 @@ namespace EngineTests.Graphics
 			return result;
 		}
 
+		private double _totalMilliseconds;
+
 		private void Draw(TriggeredAnimation animation, double elapsedMilliseconds)
 		{
-			animation.Draw(CreateGameTime(elapsedMilliseconds), this._drawContext, Vector2.Zero, Color.White);
+			this._totalMilliseconds += elapsedMilliseconds;
+			var gameTime = CreateGameTime(elapsedMilliseconds, this._totalMilliseconds);
+			animation.Draw(gameTime, this._drawContext, Vector2.Zero, Color.White);
 		}
 
 		[Fact]
@@ -134,6 +138,34 @@ namespace EngineTests.Graphics
 
 			Assert.Equal([1, 2, 0], visitedFrames);
 			Assert.False(animation.AnimationIsTriggered);
+		}
+
+		[Fact]
+		public void Draw_StopsOnTheRestingFrame_WhenCatchingUp()
+		{
+			var animation = CreateAnimation(3);
+			animation.TriggerAnimation();
+			this.Draw(animation, 0);
+
+			this._totalMilliseconds += 10_000;
+			this.Draw(animation, 0);
+
+			Assert.Equal(0, animation.CurrentFrameIndex);
+			Assert.Equal(0, animation.ElapsedFrameDuration);
+		}
+
+		[Fact]
+		public void Draw_OnlyCountsTimeFromTheTrigger_WhenTheRestingAnimationWasNotDrawn()
+		{
+			var animation = CreateAnimation(3);
+			this.Draw(animation, 16);
+			this._totalMilliseconds += 10_000;
+
+			animation.TriggerAnimation();
+			this.Draw(animation, 16);
+
+			Assert.Equal(1, animation.CurrentFrameIndex);
+			Assert.Equal(16, animation.ElapsedFrameDuration);
 		}
 
 		[Fact]

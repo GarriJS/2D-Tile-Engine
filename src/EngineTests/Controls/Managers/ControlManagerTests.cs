@@ -85,7 +85,7 @@ namespace EngineTests.Controls.Managers
 			var third = NextFrame(second, [Keys.A]);
 
 			Assert.Empty(third.FreshPressedKeys);
-			Assert.Equal([(Keys.A, 32d)], third.PressedKeys.Select(e => (e.Subject, e.ElapsedTime)));
+			Assert.Equal([(Keys.A, 32d, 16d)], third.PressedKeys.Select(e => (e.Subject, e.ElapsedTime, e.PriorElapsedTime)));
 		}
 
 		[Fact]
@@ -128,7 +128,7 @@ namespace EngineTests.Controls.Managers
 			var third = NextFrame(second, [Keys.W]);
 
 			Assert.Empty(third.FreshActionControls);
-			Assert.Equal([(Jump, 32d)], third.ActiveActionControls.Select(e => (e.Subject, e.ElapsedTime)));
+			Assert.Equal([(Jump, 32d, 16d)], third.ActiveActionControls.Select(e => (e.Subject, e.ElapsedTime, e.PriorElapsedTime)));
 		}
 
 		[Fact]

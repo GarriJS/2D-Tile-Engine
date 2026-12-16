@@ -4,24 +4,21 @@ using Engine.Graphics.Models;
 namespace Engine.Graphics.Services.Contracts
 {
 	/// <summary>
-	/// Represents a animation service.
+	/// Represents an animation service.
 	/// </summary>
 	public interface IAnimationService
 	{
 		/// <summary>
-		/// Gets the animation from the model.
-		/// </summary>
-		/// <param name="animationModel">The animation.</param>
-		/// <returns>The animation.</returns>
-		public Animation GetAnimationFromModel(AnimationModel animationModel);
-
-		/// <summary>
-		/// Gets the fixed animation.
+		/// Gets the animation from the model, which is a <see cref="TriggeredAnimation"/> for a triggered animation model.
 		/// </summary>
 		/// <param name="animationModel">The animation model.</param>
-		/// <param name="frameWidth">The frame width.</param>
-		/// <param name="frameHeight">The frame height.</param>
-		/// <returns>The fixed animation.</returns>
-		public Animation GetFixedAnimationFromModel(AnimationModel animationModel, int frameWidth, int frameHeight);
+		/// <returns>The animation.</returns>
+		/// <exception cref="System.ArgumentNullException">Thrown when the model is null.</exception>
+		/// <exception cref="System.ArgumentException">
+		/// Thrown when the model has no frames or a missing frame, a current or resting frame index that is not one of its
+		/// frames, or no usable frame duration: it needs a duration above 0, or a range whose minimum is above 0 and no more than
+		/// its maximum.
+		/// </exception>
+		public Animation GetAnimationFromModel(AnimationModel animationModel);
 	}
 }

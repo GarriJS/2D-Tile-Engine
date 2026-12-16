@@ -1,8 +1,8 @@
 ﻿using Engine.Controls.Typing.Models;
 using Engine.Physics.Models;
 using Microsoft.Xna.Framework.Input;
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 
 namespace Engine.Controls.Typing
@@ -13,14 +13,14 @@ namespace Engine.Controls.Typing
 	public static class KeyboardHelper
 	{
 		/// <summary>
-		/// The long press time.
+		/// How long a key must be held, in milliseconds, before it starts repeating.
 		/// </summary>
 		public static readonly int LongPressTime = 500;
 
 		/// <summary>
-		/// The remove text keys.`
+		/// The time between repeats of a held key, in milliseconds, once it has been held past <see cref="LongPressTime"/>.
 		/// </summary>
-		public static readonly Keys[] RemoveTextKeys = [Keys.Back, Keys.Delete];
+		public static readonly int RepeatInterval = 40;
 
 		/// <summary>
 		/// The shift keys.
@@ -81,36 +81,99 @@ namespace Engine.Controls.Typing
 		}
 
 		/// <summary>
-		/// Determines if the key is active.
+		/// Determines if the key acts this frame: when it was pressed this frame, or, once held past
+		/// <see cref="LongPressTime"/>, on each frame a repeat falls due, every <see cref="RepeatInterval"/>.
 		/// </summary>
+		/// <remarks>
+		/// Repeats follow the time the key has been held rather than the frame count, so they come at the same rate at any frame
+		/// rate, and a frame long enough for several repeats acts once.
+		/// </remarks>
 		/// <param name="key">The key.</param>
 		/// <param name="freshKeys">The fresh keys.</param>
 		/// <param name="pressedKeys">The pressed keys.</param>
-		/// <param name="ignoreTime">A value indicating whether to ignore the time the key has been pressed.</param>
+		/// <param name="ignoreTime">A value indicating whether the key acts on every frame it is held, as a modifier such as shift does.</param>
 		/// <returns>A value indicating whether the key is active.</returns>
 		public static bool KeyIsActive(Keys key, List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys, bool ignoreTime = false)
 		{
-			var result = (true == freshKeys?.Contains(key)) ||
-						 (true == pressedKeys?.Any(e => (e.Subject == key) &&
-														((true == ignoreTime) ||
-														 (e.ElapsedTime > LongPressTime))));
+			if (true == freshKeys?.Contains(key))
+				return true;
+
+			if (pressedKeys is null)
+				return false;
+
+			foreach (var pressedKey in pressedKeys)
+			{
+				if (pressedKey.Subject != key)
+					continue;
+
+				var result = (true == ignoreTime) ||
+							 (true == RepeatsThisFrame(pressedKey));
+
+				return result;
+			}
+
+			return false;
+		}
+
+		/// <summary>
+		/// Determines if a repeat of the held key fell due since the frame before.
+		/// </summary>
+		/// <param name="pressedKey">The held key.</param>
+		/// <returns>A value indicating whether the key repeats this frame.</returns>
+		private static bool RepeatsThisFrame(ElapsedTimeExtender<Keys> pressedKey)
+		{
+			var repeatCount = GetRepeatCount(pressedKey.ElapsedTime);
+			var priorRepeatCount = GetRepeatCount(pressedKey.PriorElapsedTime);
+			var result = repeatCount > priorRepeatCount;
 
 			return result;
 		}
 
 		/// <summary>
-		/// Gets the text from the keys.
+		/// Gets how many times a key held for the time has repeated.
+		/// </summary>
+		/// <param name="heldTime">How long the key has been held, in milliseconds.</param>
+		/// <returns>The number of repeats.</returns>
+		private static double GetRepeatCount(double heldTime)
+		{
+			if (heldTime <= LongPressTime)
+				return 0;
+
+			var result = 1 + Math.Floor((heldTime - LongPressTime) / RepeatInterval);
+
+			return result;
+		}
+
+		/// <summary>
+		/// Gets the text typed this frame by the held keys.
 		/// </summary>
 		/// <param name="freshKeys">The fresh keys.</param>
 		/// <param name="pressedKeys">The pressed keys.</param>
-		/// <returns>A matching string for the keys.</returns>
+		/// <returns>The text, with tabs expanded, or an empty string when nothing was typed.</returns>
 		public static string GetTextFromKeys(List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys)
 		{
-			var textKeys = pressedKeys.Where(e => KeyIsActive(e.Subject, freshKeys, pressedKeys))
-									  .Select(e => e.Subject)
-									  .ToArray();
 			var isShiftPressed = IsShiftPressed(pressedKeys);
-			var rawResult = ToString(textKeys, isShiftPressed);
+			StringBuilder text = null;
+
+			// Most frames type nothing, so the builder is only made for a frame that types.
+			foreach (var pressedKey in pressedKeys)
+			{
+				if (false == KeyIsActive(pressedKey.Subject, freshKeys, pressedKeys))
+					continue;
+
+				var keyChar = ToChar(pressedKey.Subject, isShiftPressed);
+
+				if (false == keyChar.HasValue)
+					continue;
+
+				text ??= new StringBuilder();
+				_ = text.Append(keyChar.Value);
+			}
+
+			if (text is null)
+				return string.Empty;
+
+			var rawResult = text.ToString();
 			var result = FormatForDrawString(rawResult);
 
 			return result;
@@ -148,9 +211,12 @@ namespace Engine.Controls.Typing
 		/// <returns>A value indicating whether a shift key is pressed.</returns>
 		public static bool IsShiftPressed(IList<ElapsedTimeExtender<Keys>> pressedKeys)
 		{
-			var result = pressedKeys.Any(e => ShiftKeys.Contains(e.Subject));
+			foreach (var pressedKey in pressedKeys)
+				if ((Keys.LeftShift == pressedKey.Subject) ||
+					(Keys.RightShift == pressedKey.Subject))
+					return true;
 
-			return result;
+			return false;
 		}
 
 		/// <summary>
@@ -265,8 +331,10 @@ namespace Engine.Controls.Typing
 				return '/';
 			if (key == Keys.Multiply)
 				return '*';
-			if (key == Keys.OemBackslash)
+			if ((key == Keys.OemBackslash) && false == isShiftPressed)
 				return '\\';
+			if ((key == Keys.OemBackslash) && isShiftPressed)
+				return '|';
 			if ((key == Keys.OemComma) && false == isShiftPressed)
 				return ',';
 			if ((key == Keys.OemComma) && isShiftPressed)

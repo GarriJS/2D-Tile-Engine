@@ -128,6 +128,7 @@ namespace Engine.Controls.Managers
 				var activeActionControl = new ElapsedTimeExtender<ActionControlConfiguration>
 				{
 					ElapsedTime = priorActiveActionControl.ElapsedTime + elapsedMilliseconds,
+					PriorElapsedTime = priorActiveActionControl.ElapsedTime,
 					Subject = priorActiveActionControl.Subject
 				};
 				activeActionControls.Add(activeActionControl);
@@ -147,6 +148,7 @@ namespace Engine.Controls.Managers
 				var activeActionControl = new ElapsedTimeExtender<ActionControlConfiguration>
 				{
 					ElapsedTime = 0,
+					PriorElapsedTime = 0,
 					Subject = freshActionControl,
 				};
 				activeActionControls.Add(activeActionControl);
@@ -161,6 +163,7 @@ namespace Engine.Controls.Managers
 				var pressedKey = new ElapsedTimeExtender<Keys>
 				{
 					ElapsedTime = priorPressedKey.ElapsedTime + elapsedMilliseconds,
+					PriorElapsedTime = priorPressedKey.ElapsedTime,
 					Subject = priorPressedKey.Subject
 				};
 				pressedKeys.Add(pressedKey);
@@ -179,6 +182,7 @@ namespace Engine.Controls.Managers
 				var pressedKey = new ElapsedTimeExtender<Keys>
 				{
 					ElapsedTime = 0,
+					PriorElapsedTime = 0,
 					Subject = freshPressedKey
 				};
 				pressedKeys.Add(pressedKey);

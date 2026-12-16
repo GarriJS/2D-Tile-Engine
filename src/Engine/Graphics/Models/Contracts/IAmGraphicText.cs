@@ -47,20 +47,5 @@ namespace Engine.Graphics.Models.Contracts
 		/// <param name="alwaysGetFontHeight">A value indicating whether to always get the font height.</param>
 		/// <returns>The text dimensions.</returns>
 		public Vector2 GetTextDimensions(bool alwaysGetFontHeight = false);
-
-		/// <summary>
-		/// Determines if the text needs conforming.
-		/// </summary>
-		/// <param name="text">The text.</param>
-		/// <param name="maintainExistingLineBreaks">A value indicating whether to maintain existing line breaks.</param>
-		/// <returns>A value indicating whether the text needs conforming.</returns>
-		public bool NeedsConforming(string text, bool maintainExistingLineBreaks = false);
-
-		/// <summary>
-		/// Conforms the text to its line limits and characters per line limit.
-		/// </summary>
-		/// <param name="maintainExistingLineBreaks">A value indicating whether to maintain the existing line breaks in the text.</param>
-		public void ConformTextToLimits(bool maintainExistingLineBreaks = false);
-
 	}
 }

@@ -30,7 +30,7 @@ namespace Engine.DiskModels.Drawing
 				return false;
 			}
 
-			if (false == this.TextureName.Equals(simpleImageModel.TextureName, System.StringComparison.OrdinalIgnoreCase))
+			if (false == string.Equals(this.TextureName, simpleImageModel.TextureName, StringComparison.OrdinalIgnoreCase))
 			{
 				return false;
 			}

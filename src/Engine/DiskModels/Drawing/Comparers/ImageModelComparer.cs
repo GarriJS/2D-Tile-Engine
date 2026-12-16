@@ -1,5 +1,4 @@
 ﻿using Engine.DiskModels.Drawing.Abstract;
-using System;
 using System.Collections.Generic;
 
 namespace Engine.DiskModels.Drawing.Comparers
@@ -25,9 +24,9 @@ namespace Engine.DiskModels.Drawing.Comparers
 			if (model is null)
 				return 0;
 
-			var result = HashCode.Combine(
-				model.TextureName
-			);
+			// The model's own hash agrees with its own Equals, which a hash of the texture name alone did not when the names
+			// differed only in case.
+			var result = model.GetHashCode();
 
 			return result;
 		}

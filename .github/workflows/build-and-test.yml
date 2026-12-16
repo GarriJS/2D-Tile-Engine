@@ -24,16 +24,11 @@ jobs:
             8.0.x
             10.0.x
 
-      # The MonoGame content builder runs as a local dotnet tool. Restore every tool manifest before building, so the
-      # content compiles whichever project builds first.
+      # The MonoGame content builder runs as a local dotnet tool. Every project shares the one manifest in src/.config,
+      # and it is restored before building so the content compiles whichever project builds first.
       - name: Restore content tools
-        shell: pwsh
-        run: |
-          foreach ($folder in 'src/BaseContent', 'src/Engine', 'src/LevelEditor') {
-            Push-Location $folder
-            dotnet tool restore
-            Pop-Location
-          }
+        working-directory: src
+        run: dotnet tool restore
 
       - name: Build
         run: dotnet build src/Game.sln

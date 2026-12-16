@@ -1,6 +1,5 @@
 ﻿using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
-using Microsoft.Xna.Framework;
 
 namespace Engine.Graphics.Models
 {
@@ -8,7 +7,7 @@ namespace Engine.Graphics.Models
 	/// Represents a triggered animation.
 	/// </summary>
 	/// <remarks>
-	/// Loops once per trigger before returning to the resting frame index.
+	/// Rests on its resting frame until triggered, then plays through its frames once and stops on the resting frame again.
 	/// </remarks>
 	public sealed class TriggeredAnimation : Animation
 	{
@@ -22,75 +21,40 @@ namespace Engine.Graphics.Models
 		/// </summary>
 		public required int RestingFrameIndex { get; set; }
 
+		/// <inheritdoc />
+		protected override bool IsPlaying { get => this.AnimationIsTriggered; }
+
 		/// <summary>
 		/// Triggers the animation.
 		/// </summary>
-		/// <param name="allowReset">A value indicating whether to allow the animation trigger to reset.</param>
+		/// <param name="allowReset">A value indicating whether to start over when the animation is already playing.</param>
 		public void TriggerAnimation(bool allowReset = false)
 		{
 			if ((false == allowReset) &&
-				(this.RestingFrameIndex != this.CurrentFrameIndex))
+				(true == this.AnimationIsTriggered))
 				return;
 
-			this.ElapsedFrameDuration = 0;
-			this.CurrentFrameIndex = this.RestingFrameIndex;
+			this.RestartFrame();
 
-			if (this.CurrentFrameIndex < this.Frames.Length - 1)
-				this.CurrentFrameIndex++;
+			if (this.RestingFrameIndex < this.Frames.Length - 1)
+				this.CurrentFrameIndex = this.RestingFrameIndex + 1;
 			else
 				this.CurrentFrameIndex = 0;
 		}
 
 		/// <summary>
-		/// Resets the triggered animation.
-		/// </summary>>
+		/// Stops the animation on its resting frame.
+		/// </summary>
 		public void ResetTriggeredAnimation()
 		{
-			this.ElapsedFrameDuration = 0;
+			this.RestartFrame();
 			this.CurrentFrameIndex = this.RestingFrameIndex;
 		}
 
-		/// <summary>
-		/// Updates the updateable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		protected override void UpdateFrame(GameTime gameTime)
-		{
-			if ((this.ElapsedFrameDuration == 0) ||
-				(this.CurrentFrameIndex == this.RestingFrameIndex))
-			{
-				this.ElapsedFrameDuration += gameTime.ElapsedGameTime.TotalMilliseconds;
-
-				return;
-			}
-
-			if (this.ElapsedFrameDuration > this.CurrentFrameDuration)
-			{
-				if (this.CurrentFrameIndex < this.Frames.Length - 1)
-					this.CurrentFrameIndex++;
-				else
-					this.CurrentFrameIndex = 0;
-
-				if ((true == this.FrameMinDuration.HasValue) &&
-					(true == this.FrameMaxDuration.HasValue))
-				{
-					this.CurrentFrameDuration = this.RandomService.GetRandomInt(this.FrameMinDuration.Value, this.FrameMaxDuration.Value);
-				}
-
-				this.ElapsedFrameDuration = 0;
-			}
-			else
-				this.ElapsedFrameDuration += gameTime.ElapsedGameTime.TotalMilliseconds;
-		}
-
-		/// <summary>
-		/// Converts the object to a serialization model.
-		/// </summary>
-		/// <returns>The serialization model.</returns>
+		/// <inheritdoc />
 		public override GraphicBaseModel ToModel()
 		{
 			var frameModels = this.GetFrameModels();
-
 			var result = new TriggeredAnimationModel
 			{
 				CurrentFrameIndex = this.CurrentFrameIndex,

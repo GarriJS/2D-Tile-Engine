@@ -35,24 +35,17 @@ namespace Engine.Graphics.Models
 		public required TextureRegion[][] TextureRegions { get; set; }
 
 		/// <inheritdoc />
+		/// <remarks>
+		/// The corners keep their size and the middle columns and rows stretch to fill the rest. A size smaller than the corners
+		/// leaves no room for the middle, so the image is drawn at the size of its corners. That is expected while a container
+		/// shrinks, which is why it is not logged.
+		/// </remarks>
 		public void SetDrawDimensions(SubArea dimensions)
 		{
 			var topCornersWidth = this.TextureRegions[0][0].DisplayArea.Width + this.TextureRegions[0][^1].DisplayArea.Width;
 			var leftCornersHeight = this.TextureRegions[0][0].DisplayArea.Height + this.TextureRegions[^1][0].DisplayArea.Height;
-			var middleSetWidth = dimensions.Width - topCornersWidth;
-			var middleSetHeight = dimensions.Height - leftCornersHeight;
-
-			if (0 >= middleSetWidth)
-			{
-				// LOGGING
-				middleSetWidth = 0;
-			}
-
-			if (0 >= middleSetHeight)
-			{
-				// LOGGING
-				middleSetHeight = 0;
-			}
+			var middleSetWidth = Math.Max(0, dimensions.Width - topCornersWidth);
+			var middleSetHeight = Math.Max(0, dimensions.Height - leftCornersHeight);
 
 			// Several middle columns or rows share the space left between the corners.
 			var middleWidth = middleSetWidth / Math.Max(1, this.TextureRegions[0].Length - 2);

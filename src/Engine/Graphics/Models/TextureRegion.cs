@@ -115,7 +115,6 @@ namespace Engine.Graphics.Models
 			}
 		}
 
-
 		/// <inheritdoc />
 		public TextureRegionModel ToModel()
 		{

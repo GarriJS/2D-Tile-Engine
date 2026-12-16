@@ -9,7 +9,7 @@ namespace CommonTests.UserInterface
 	{
 		private static void Press(UiTextInputState state, UiTextInputNode node, Keys key)
 		{
-			state.Apply(node, [key], [new ElapsedTimeExtender<Keys> { Subject = key, ElapsedTime = 0 }]);
+			state.Apply(node, [key], [new ElapsedTimeExtender<Keys> { Subject = key, ElapsedTime = 0, PriorElapsedTime = 0 }]);
 			state.Apply(node, [], []);
 		}
 

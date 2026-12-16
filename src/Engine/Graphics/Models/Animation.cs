@@ -5,6 +5,7 @@ using Engine.Physics.Models.SubAreas;
 using Engine.RunTime.Models;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
+using System;
 using System.Linq;
 
 namespace Engine.Graphics.Models
@@ -12,8 +13,17 @@ namespace Engine.Graphics.Models
 	/// <summary>
 	/// Represents the animation.
 	/// </summary>
+	/// <remarks>
+	/// The animation follows the game clock rather than counting its draws. Drawing it more than once in a frame does not
+	/// play it faster, and an animation that was not drawn for a while catches up, by at most one loop, when it is drawn again.
+	/// </remarks>
 	public class Animation : IAmAGraphic
 	{
+		/// <summary>
+		/// The game time the animation was last advanced to, or null before it is first drawn.
+		/// </summary>
+		private TimeSpan? _advancedTo;
+
 		/// <summary>
 		/// Gets the random service.
 		/// </summary>
@@ -25,7 +35,7 @@ namespace Engine.Graphics.Models
 		public required int CurrentFrameIndex { get; set; }
 
 		/// <summary>
-		/// Gets or sets the current frame actual duration in milliseconds.
+		/// Gets or sets how long the current frame is shown, in milliseconds. When null, the animation never advances.
 		/// </summary>
 		public required int? CurrentFrameDuration { get; set; }
 
@@ -40,7 +50,7 @@ namespace Engine.Graphics.Models
 		public required int? FrameMaxDuration { get; set; }
 
 		/// <summary>
-		/// Gets or sets the current frame time in milliseconds.
+		/// Gets or sets how long the current frame has been shown, in milliseconds.
 		/// </summary>
 		public required double ElapsedFrameDuration { get; set; }
 
@@ -57,6 +67,11 @@ namespace Engine.Graphics.Models
 		/// </summary>
 		public required IAmAImage[] Frames { get; set; } = [];
 
+		/// <summary>
+		/// Gets a value indicating whether the animation is moving through its frames.
+		/// </summary>
+		protected virtual bool IsPlaying { get => true; }
+
 		/// <inheritdoc />
 		public void SetDrawDimensions(SubArea dimensions)
 		{
@@ -65,35 +80,88 @@ namespace Engine.Graphics.Models
 		}
 
 		/// <inheritdoc />
+		/// <remarks>Advances the animation to the game time first.</remarks>
 		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
-			this.UpdateFrame(gameTime);
+			this.AdvanceTo(gameTime);
 			this.CurrentFrame.Draw(gameTime, drawContext, coordinates, color, offset);
 		}
 
 		/// <summary>
-		/// Updates the updateable.
+		/// Starts the current frame over, so the next draw only counts the time of its own frame.
 		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		protected virtual void UpdateFrame(GameTime gameTime)
+		protected void RestartFrame()
 		{
-			if (this.ElapsedFrameDuration > this.CurrentFrameDuration)
+			this.ElapsedFrameDuration = 0;
+			this._advancedTo = null;
+		}
+
+		/// <summary>
+		/// Advances the animation by the game time passed since it was last advanced.
+		/// </summary>
+		/// <remarks>
+		/// The first time, and whenever the game clock is behind the animation, as it is for a new game, only the time of this
+		/// frame is used.
+		/// </remarks>
+		/// <param name="gameTime">The game time.</param>
+		private void AdvanceTo(GameTime gameTime)
+		{
+			var elapsed = gameTime.ElapsedGameTime;
+
+			if ((this._advancedTo is not null) &&
+				(gameTime.TotalGameTime >= this._advancedTo.Value))
+				elapsed = gameTime.TotalGameTime - this._advancedTo.Value;
+
+			this._advancedTo = gameTime.TotalGameTime;
+			this.Advance(elapsed.TotalMilliseconds);
+		}
+
+		/// <summary>
+		/// Advances the animation by the time, moving on a frame each time the current frame's duration is used up. The time
+		/// left over carries into the next frame.
+		/// </summary>
+		/// <param name="milliseconds">The time to advance by, in milliseconds.</param>
+		private void Advance(double milliseconds)
+		{
+			if ((false == this.IsPlaying) ||
+				(false == this.CurrentFrameDuration.HasValue))
 			{
-				if (this.CurrentFrameIndex < this.Frames.Length - 1)
-					this.CurrentFrameIndex++;
-				else
-					this.CurrentFrameIndex = 0;
-
-				if ((true == this.FrameMinDuration.HasValue) &&
-					(true == this.FrameMaxDuration.HasValue))
-				{
-					this.CurrentFrameDuration = this.RandomService.GetRandomInt(this.FrameMinDuration.Value, this.FrameMaxDuration.Value);
-				}
-
 				this.ElapsedFrameDuration = 0;
+
+				return;
 			}
+
+			// One loop at the longest durations is as far as a hidden animation needs to catch up.
+			var longestDuration = Math.Max(this.CurrentFrameDuration.Value, this.FrameMaxDuration ?? 0);
+			var loopLength = (double)longestDuration * this.Frames.Length;
+			this.ElapsedFrameDuration += Math.Min(milliseconds, loopLength);
+
+			while ((true == this.IsPlaying) &&
+				   (0 < this.CurrentFrameDuration) &&
+				   (this.ElapsedFrameDuration >= this.CurrentFrameDuration))
+			{
+				this.ElapsedFrameDuration -= this.CurrentFrameDuration.Value;
+				this.MoveToNextFrame();
+			}
+
+			if (false == this.IsPlaying)
+				this.ElapsedFrameDuration = 0;
+		}
+
+		/// <summary>
+		/// Moves to the next frame, back to the first after the last, and picks a new duration when the animation has a
+		/// duration range.
+		/// </summary>
+		private void MoveToNextFrame()
+		{
+			if (this.CurrentFrameIndex < this.Frames.Length - 1)
+				this.CurrentFrameIndex++;
 			else
-				this.ElapsedFrameDuration += gameTime.ElapsedGameTime.TotalMilliseconds;
+				this.CurrentFrameIndex = 0;
+
+			if ((true == this.FrameMinDuration.HasValue) &&
+				(true == this.FrameMaxDuration.HasValue))
+				this.CurrentFrameDuration = this.RandomService.GetRandomInt(this.FrameMinDuration.Value, this.FrameMaxDuration.Value);
 		}
 
 		/// <inheritdoc />

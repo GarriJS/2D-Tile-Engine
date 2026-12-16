@@ -18,21 +18,42 @@ namespace EngineTests.Controls.Typing
 		public static (List<Keys> Fresh, List<ElapsedTimeExtender<Keys>> Pressed) Tap(params Keys[] keys)
 		{
 			var fresh = keys.ToList();
-			var pressed = keys.Select(e => new ElapsedTimeExtender<Keys> { ElapsedTime = 0, Subject = e })
+			var pressed = keys.Select(e => new ElapsedTimeExtender<Keys> { ElapsedTime = 0, PriorElapsedTime = 0, Subject = e })
 							  .ToList();
 
 			return (fresh, pressed);
 		}
 
 		/// <summary>
-		/// Creates keys that have been held down for a while, and were not pressed this frame.
+		/// The length of a frame at 60 frames a second, rounded down, in milliseconds.
+		/// </summary>
+		public static double FrameMilliseconds { get; } = 16;
+
+		/// <summary>
+		/// Creates keys that have been held down for a while, and were not pressed this frame. The frame before was one
+		/// <see cref="FrameMilliseconds"/> earlier.
 		/// </summary>
 		/// <param name="elapsedMilliseconds">How long the keys have been held.</param>
 		/// <param name="keys">The keys.</param>
 		/// <returns>The fresh keys and the pressed keys.</returns>
 		public static (List<Keys> Fresh, List<ElapsedTimeExtender<Keys>> Pressed) Hold(double elapsedMilliseconds, params Keys[] keys)
 		{
-			var pressed = keys.Select(e => new ElapsedTimeExtender<Keys> { ElapsedTime = elapsedMilliseconds, Subject = e })
+			var priorElapsedMilliseconds = Math.Max(0, elapsedMilliseconds - FrameMilliseconds);
+			var result = HoldBetween(priorElapsedMilliseconds, elapsedMilliseconds, keys);
+
+			return result;
+		}
+
+		/// <summary>
+		/// Creates keys that have been held down for a while, and were not pressed this frame.
+		/// </summary>
+		/// <param name="priorElapsedMilliseconds">How long the keys had been held by the frame before.</param>
+		/// <param name="elapsedMilliseconds">How long the keys have been held.</param>
+		/// <param name="keys">The keys.</param>
+		/// <returns>The fresh keys and the pressed keys.</returns>
+		public static (List<Keys> Fresh, List<ElapsedTimeExtender<Keys>> Pressed) HoldBetween(double priorElapsedMilliseconds, double elapsedMilliseconds, params Keys[] keys)
+		{
+			var pressed = keys.Select(e => new ElapsedTimeExtender<Keys> { ElapsedTime = elapsedMilliseconds, PriorElapsedTime = priorElapsedMilliseconds, Subject = e })
 							  .ToList();
 
 			return ([], pressed);

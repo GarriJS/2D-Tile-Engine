@@ -20,11 +20,11 @@ namespace EngineTests.Controls.Models
 
 		private static ControlState CreateState(Keys[]? freshKeys = null, (Keys Key, double Elapsed)[]? pressedKeys = null, string[]? freshActions = null, (string Name, double Elapsed)[]? activeActions = null)
 		{
-			var pressed = (pressedKeys ?? []).Select(e => new ElapsedTimeExtender<Keys> { Subject = e.Key, ElapsedTime = e.Elapsed })
+			var pressed = (pressedKeys ?? []).Select(e => new ElapsedTimeExtender<Keys> { Subject = e.Key, ElapsedTime = e.Elapsed, PriorElapsedTime = 0 })
 											 .ToList();
 			var fresh = (freshActions ?? []).Select(e => CreateAction(e))
 											.ToList();
-			var active = (activeActions ?? []).Select(e => new ElapsedTimeExtender<ActionControlConfiguration> { Subject = CreateAction(e.Name), ElapsedTime = e.Elapsed })
+			var active = (activeActions ?? []).Select(e => new ElapsedTimeExtender<ActionControlConfiguration> { Subject = CreateAction(e.Name), ElapsedTime = e.Elapsed, PriorElapsedTime = 0 })
 											  .ToList();
 			var result = new ControlState
 			{

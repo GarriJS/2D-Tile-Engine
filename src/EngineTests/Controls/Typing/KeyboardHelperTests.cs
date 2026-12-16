@@ -43,6 +43,8 @@ namespace EngineTests.Controls.Typing
 		[InlineData(Keys.OemCloseBrackets, false, ']')]
 		[InlineData(Keys.OemCloseBrackets, true, '}')]
 		[InlineData(Keys.OemPipe, true, '|')]
+		[InlineData(Keys.OemBackslash, false, '\\')]
+		[InlineData(Keys.OemBackslash, true, '|')]
 		[InlineData(Keys.Add, false, '+')]
 		[InlineData(Keys.Subtract, false, '-')]
 		[InlineData(Keys.Multiply, false, '*')]
@@ -147,6 +149,50 @@ namespace EngineTests.Controls.Typing
 			var result = KeyboardHelper.KeyIsActive(Keys.A, fresh, pressed);
 
 			Assert.True(result);
+		}
+
+		[Fact]
+		public void KeyIsActive_ReturnsFalse_BetweenRepeats()
+		{
+			var priorElapsed = KeyboardHelper.LongPressTime + KeyboardHelper.RepeatInterval + 10;
+			var (fresh, pressed) = HoldBetween(priorElapsed, priorElapsed + 10, Keys.A);
+
+			var result = KeyboardHelper.KeyIsActive(Keys.A, fresh, pressed);
+
+			Assert.False(result);
+		}
+
+		[Fact]
+		public void KeyIsActive_ReturnsTrue_OnTheFrameARepeatFallsDue()
+		{
+			var repeatTime = KeyboardHelper.LongPressTime + (2 * KeyboardHelper.RepeatInterval) + 1;
+			var (fresh, pressed) = HoldBetween(repeatTime - 5, repeatTime, Keys.A);
+
+			var result = KeyboardHelper.KeyIsActive(Keys.A, fresh, pressed);
+
+			Assert.True(result);
+		}
+
+		[Theory]
+		[InlineData(4)]
+		[InlineData(16)]
+		[InlineData(33)]
+		public void KeyIsActive_RepeatsAtTheSameRate_AtAnyFrameRate(double frameMilliseconds)
+		{
+			var heldTime = 0d;
+			var repeatCount = 0;
+
+			while (heldTime + frameMilliseconds <= 1000)
+			{
+				var (fresh, pressed) = HoldBetween(heldTime, heldTime + frameMilliseconds, Keys.A);
+				heldTime += frameMilliseconds;
+
+				if (true == KeyboardHelper.KeyIsActive(Keys.A, fresh, pressed))
+					repeatCount++;
+			}
+
+			var expected = 1 + (int)((heldTime - KeyboardHelper.LongPressTime) / KeyboardHelper.RepeatInterval);
+			Assert.Equal(expected, repeatCount);
 		}
 
 		[Fact]
