@@ -1,4 +1,5 @@
 ﻿using Engine.Controls.Typing;
+using EngineTests.Graphics;
 using Microsoft.Xna.Framework.Input;
 using static EngineTests.Controls.Typing.TypingTestHelpers;
 
@@ -6,86 +7,12 @@ namespace EngineTests.Controls.Typing
 {
 	public class KeyboardHelperTests
 	{
-		[Theory]
-		[InlineData(Keys.A, false, 'a')]
-		[InlineData(Keys.A, true, 'A')]
-		[InlineData(Keys.Z, false, 'z')]
-		[InlineData(Keys.Z, true, 'Z')]
-		[InlineData(Keys.D0, false, '0')]
-		[InlineData(Keys.D5, false, '5')]
-		[InlineData(Keys.NumPad7, false, '7')]
-		[InlineData(Keys.NumPad7, true, '7')]
-		[InlineData(Keys.D1, true, '!')]
-		[InlineData(Keys.D2, true, '@')]
-		[InlineData(Keys.D8, true, '*')]
-		[InlineData(Keys.D9, true, '(')]
-		[InlineData(Keys.D0, true, ')')]
-		[InlineData(Keys.Space, false, ' ')]
-		[InlineData(Keys.Tab, false, '\t')]
-		[InlineData(Keys.OemComma, false, ',')]
-		[InlineData(Keys.OemComma, true, '<')]
-		[InlineData(Keys.OemPeriod, false, '.')]
-		[InlineData(Keys.OemPeriod, true, '>')]
-		[InlineData(Keys.OemMinus, false, '-')]
-		[InlineData(Keys.OemMinus, true, '_')]
-		[InlineData(Keys.OemPlus, false, '=')]
-		[InlineData(Keys.OemPlus, true, '+')]
-		[InlineData(Keys.OemQuestion, false, '/')]
-		[InlineData(Keys.OemQuestion, true, '?')]
-		[InlineData(Keys.OemQuotes, false, '\'')]
-		[InlineData(Keys.OemQuotes, true, '"')]
-		[InlineData(Keys.OemSemicolon, false, ';')]
-		[InlineData(Keys.OemSemicolon, true, ':')]
-		[InlineData(Keys.OemTilde, false, '`')]
-		[InlineData(Keys.OemTilde, true, '~')]
-		[InlineData(Keys.OemOpenBrackets, false, '[')]
-		[InlineData(Keys.OemOpenBrackets, true, '{')]
-		[InlineData(Keys.OemCloseBrackets, false, ']')]
-		[InlineData(Keys.OemCloseBrackets, true, '}')]
-		[InlineData(Keys.OemPipe, true, '|')]
-		[InlineData(Keys.OemBackslash, false, '\\')]
-		[InlineData(Keys.OemBackslash, true, '|')]
-		[InlineData(Keys.Add, false, '+')]
-		[InlineData(Keys.Subtract, false, '-')]
-		[InlineData(Keys.Multiply, false, '*')]
-		[InlineData(Keys.Divide, false, '/')]
-		[InlineData(Keys.Decimal, false, '.')]
-		public void ToChar_ReturnsTheTypedCharacter_ForTextKeys(Keys key, bool isShiftPressed, char expected)
-		{
-			var result = KeyboardHelper.ToChar(key, isShiftPressed);
-
-			Assert.Equal(expected, result);
-		}
-
-		[Theory]
-		[InlineData(Keys.Enter)]
-		[InlineData(Keys.Back)]
-		[InlineData(Keys.Delete)]
-		[InlineData(Keys.Left)]
-		[InlineData(Keys.LeftShift)]
-		[InlineData(Keys.F1)]
-		[InlineData(Keys.Escape)]
-		public void ToChar_ReturnsNull_ForKeysThatTypeNothing(Keys key)
-		{
-			var result = KeyboardHelper.ToChar(key, isShiftPressed: false);
-
-			Assert.Null(result);
-		}
-
 		[Fact]
 		public void FormatForDrawString_ReplacesTabsWithFourSpaces()
 		{
 			var result = KeyboardHelper.FormatForDrawString("a\tb");
 
 			Assert.Equal("a    b", result);
-		}
-
-		[Fact]
-		public void ToString_SkipsKeysThatTypeNothing()
-		{
-			var result = KeyboardHelper.ToString([Keys.H, Keys.Enter, Keys.I, Keys.LeftShift], isShiftPressed: false);
-
-			Assert.Equal("hi", result);
 		}
 
 		[Fact]
@@ -244,66 +171,59 @@ namespace EngineTests.Controls.Typing
 		}
 
 		[Theory]
-		[InlineData(Keys.LeftShift, true)]
-		[InlineData(Keys.RightShift, true)]
-		[InlineData(Keys.A, false)]
-		public void IsShiftPressed_ReflectsTheHeldKeys(Keys heldKey, bool expected)
+		[InlineData('a', true)]
+		[InlineData('A', true)]
+		[InlineData(' ', true)]
+		[InlineData('\u00e9', true)]
+		[InlineData('\t', true)]
+		[InlineData('\b', false)]
+		[InlineData('\r', false)]
+		[InlineData('\n', false)]
+		[InlineData('\u001b', false)]
+		[InlineData('\u007f', false)]
+		public void IsTextCharacter_KeepsTextAndTabs_AndDropsOtherControlCharacters(char character, bool expected)
 		{
-			var (_, pressed) = Hold(0, heldKey);
-
-			var result = KeyboardHelper.IsShiftPressed(pressed);
+			var result = KeyboardHelper.IsTextCharacter(character);
 
 			Assert.Equal(expected, result);
 		}
 
 		[Fact]
-		public void GetTextFromKeys_ReturnsTheFreshlyPressedText()
+		public void GetSupportedText_KeepsEverything_WhenTheFontHasEveryCharacter()
 		{
-			var (fresh, pressed) = Tap(Keys.H, Keys.I);
+			var font = TextTestHelpers.CreateFont();
 
-			var result = KeyboardHelper.GetTextFromKeys(fresh, pressed);
+			var result = KeyboardHelper.GetSupportedText("abc", font);
 
-			Assert.Equal("hi", result);
+			Assert.Equal("abc", result);
 		}
 
 		[Fact]
-		public void GetTextFromKeys_Capitalizes_WhenShiftIsHeld()
+		public void GetSupportedText_DropsTheCharactersTheFontLacks()
 		{
-			var (fresh, pressed) = Tap(Keys.LeftShift, Keys.H);
+			var font = TextTestHelpers.CreateFont();
 
-			var result = KeyboardHelper.GetTextFromKeys(fresh, pressed);
+			var result = KeyboardHelper.GetSupportedText("a\u00e9b\u20acC!c", font);
 
-			Assert.Equal("H", result);
+			Assert.Equal("abc", result);
 		}
 
 		[Fact]
-		public void GetTextFromKeys_RepeatsAKey_HeldPastTheLongPressTime()
+		public void GetSupportedText_KeepsEverything_WhenThereIsNoFont()
 		{
-			var (fresh, pressed) = Hold(KeyboardHelper.LongPressTime + 1, Keys.A);
+			var result = KeyboardHelper.GetSupportedText("a\u00e9", null);
 
-			var result = KeyboardHelper.GetTextFromKeys(fresh, pressed);
-
-			Assert.Equal("a", result);
+			Assert.Equal("a\u00e9", result);
 		}
 
 		[Fact]
-		public void GetTextFromKeys_IgnoresAKeyThatWasJustHeldDown()
+		public void GetSupportedText_ReturnsEmpty_ForNoText()
 		{
-			var (fresh, pressed) = Hold(10, Keys.A);
+			var font = TextTestHelpers.CreateFont();
 
-			var result = KeyboardHelper.GetTextFromKeys(fresh, pressed);
+			var result = KeyboardHelper.GetSupportedText(string.Empty, font);
 
 			Assert.Equal(string.Empty, result);
-		}
-
-		[Fact]
-		public void GetTextFromKeys_ExpandsTabs()
-		{
-			var (fresh, pressed) = Tap(Keys.Tab);
-
-			var result = KeyboardHelper.GetTextFromKeys(fresh, pressed);
-
-			Assert.Equal("    ", result);
 		}
 	}
 }

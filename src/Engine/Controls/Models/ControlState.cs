@@ -31,6 +31,15 @@ namespace Engine.Controls.Models
 		public required float MouseVerticalScrollDelta { get; set; }
 
 		/// <summary>
+		/// Gets or sets the text the keyboard typed since the frame before, as the operating system delivered it.
+		/// </summary>
+		/// <remarks>
+		/// It follows the keyboard layout, Caps Lock and the system's key repeat, which key presses alone cannot tell. It holds
+		/// only text and tabs, never control characters, so keys such as backspace and enter are read from the keys instead.
+		/// </remarks>
+		public string TypedText { get; set; } = string.Empty;
+
+		/// <summary>
 		/// Gets or sets the fresh pressed keys.
 		/// </summary>
 		public required List<Keys> FreshPressedKeys { get; set; }

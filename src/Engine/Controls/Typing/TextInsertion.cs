@@ -76,19 +76,18 @@ namespace Engine.Controls.Typing
 		}
 
 		/// <summary>
-		/// Inserts the text of the keys typed, if any, at the cursor, replacing any highlighted text first.
+		/// Inserts the text typed, if any, at the cursor, replacing any highlighted text first. Tabs are typed as spaces.
 		/// </summary>
 		/// <param name="textLines">The text lines.</param>
 		/// <param name="textEditState">The text edit state.</param>
-		/// <param name="freshKeys">The fresh keys.</param>
-		/// <param name="pressedKeys">The pressed keys.</param>
+		/// <param name="typedText">The text typed since the frame before.</param>
 		/// <returns>The text edit state.</returns>
-		internal static TextEditState ApplyNewText(List<TextLine> textLines, TextEditState textEditState, List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys)
+		internal static TextEditState ApplyNewText(List<TextLine> textLines, TextEditState textEditState, string typedText)
 		{
-			var textFromKeys = KeyboardHelper.GetTextFromKeys(freshKeys, pressedKeys);
-
-			if (true == string.IsNullOrEmpty(textFromKeys))
+			if (true == string.IsNullOrEmpty(typedText))
 				return textEditState;
+
+			var textFromKeys = KeyboardHelper.FormatForDrawString(typedText);
 
 			var textCursorPosition = textEditState.TextCursorPosition;
 			var highlightTextAnchor = textEditState.TextHighlightingState.TextAnchor;

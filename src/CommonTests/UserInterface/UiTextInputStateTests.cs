@@ -13,16 +13,21 @@ namespace CommonTests.UserInterface
 			state.Apply(node, [], []);
 		}
 
+		private static void Type(UiTextInputState state, UiTextInputNode node, string typedText)
+		{
+			state.Apply(node, [], [], typedText);
+		}
+
 		[Fact]
 		public void Typing_AppendsAtTheCaret()
 		{
 			var node = new UiTextInputNode { FontName = "font", MaxCharacters = 10 };
 			var state = new UiTextInputState();
 
-			Press(state, node, Keys.A);
-			Press(state, node, Keys.B);
+			Type(state, node, "a");
+			Type(state, node, "B");
 
-			Assert.Equal("ab", node.Text.ToLowerInvariant());
+			Assert.Equal("aB", node.Text);
 			Assert.Equal(2, node.CaretIndex);
 		}
 
@@ -44,7 +49,7 @@ namespace CommonTests.UserInterface
 			var node = new UiTextInputNode { FontName = "font", MaxCharacters = 2, Text = "ab", CaretIndex = 2 };
 			var state = new UiTextInputState();
 
-			Press(state, node, Keys.C);
+			Type(state, node, "c");
 
 			Assert.Equal("ab", node.Text);
 		}

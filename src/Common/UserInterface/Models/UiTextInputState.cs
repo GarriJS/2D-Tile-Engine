@@ -20,12 +20,13 @@ namespace Common.UserInterface.Models
 		};
 
 		/// <summary>
-		/// Applies the keys to the node's text and moves its caret.
+		/// Applies the keys and typed text to the node's text and moves its caret.
 		/// </summary>
 		/// <param name="node">The node.</param>
 		/// <param name="freshKeys">The keys pressed this frame.</param>
 		/// <param name="pressedKeys">The keys being held.</param>
-		public void Apply(UiTextInputNode node, List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys)
+		/// <param name="typedText">The text typed since the frame before, which is inserted at the caret.</param>
+		public void Apply(UiTextInputNode node, List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys, string typedText = "")
 		{
 			var lines = new List<TextLine>
 			{
@@ -44,7 +45,7 @@ namespace Common.UserInterface.Models
 				Index = cursorIndex
 			};
 			var editor = new TextEditor { TextLines = lines };
-			var result = editor.ModifyTextLines(constraints, cursor, freshKeys, pressedKeys);
+			var result = editor.ModifyTextLines(constraints, cursor, freshKeys, pressedKeys, typedText);
 			this._highlighting = result.TextHighlightingState;
 			node.Text = lines[0].Text;
 			node.CaretIndex = Math.Clamp(result.TextCursorPosition.Index, 0, node.Text.Length);

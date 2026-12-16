@@ -68,6 +68,22 @@ namespace EngineTests.Controls.Managers
 		}
 
 		[Fact]
+		public void CreateControlState_CarriesTheTypedText()
+		{
+			var state = ControlManager.CreateControlState(CreateEmptyState(), [], default, Actions, FrameMilliseconds, "h\u00e9");
+
+			Assert.Equal("h\u00e9", state.TypedText);
+		}
+
+		[Fact]
+		public void CreateControlState_HasNoTypedText_WhenNothingWasTyped()
+		{
+			var state = NextFrame(CreateEmptyState(), []);
+
+			Assert.Equal(string.Empty, state.TypedText);
+		}
+
+		[Fact]
 		public void CreateControlState_MarksANewlyHeldKeyFresh_WithNoTimeHeld()
 		{
 			var state = NextFrame(CreateEmptyState(), [Keys.A]);

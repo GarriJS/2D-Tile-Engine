@@ -1,5 +1,6 @@
 ﻿using Engine.Controls.Typing.Models;
 using Engine.Physics.Models;
+using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
@@ -145,241 +146,58 @@ namespace Engine.Controls.Typing
 		}
 
 		/// <summary>
-		/// Gets the text typed this frame by the held keys.
+		/// Determines whether the character the window reported is text to type.
 		/// </summary>
-		/// <param name="freshKeys">The fresh keys.</param>
-		/// <param name="pressedKeys">The pressed keys.</param>
-		/// <returns>The text, with tabs expanded, or an empty string when nothing was typed.</returns>
-		public static string GetTextFromKeys(List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys)
+		/// <remarks>
+		/// The window reports keys such as backspace, enter and escape as characters too. Those are read from the key state, so
+		/// only a tab, which is typed as spaces, is kept of the control characters.
+		/// </remarks>
+		/// <param name="character">The character.</param>
+		/// <returns>A value indicating whether the character is text.</returns>
+		public static bool IsTextCharacter(char character)
 		{
-			var isShiftPressed = IsShiftPressed(pressedKeys);
-			StringBuilder? text = null;
-
-			// Most frames type nothing, so the builder is only made for a frame that types.
-			foreach (var pressedKey in pressedKeys)
-			{
-				if (false == KeyIsActive(pressedKey.Subject, freshKeys, pressedKeys))
-					continue;
-
-				var keyChar = ToChar(pressedKey.Subject, isShiftPressed);
-
-				if (false == keyChar.HasValue)
-					continue;
-
-				text ??= new StringBuilder();
-				_ = text.Append(keyChar.Value);
-			}
-
-			if (text is null)
-				return string.Empty;
-
-			var rawResult = text.ToString();
-			var result = FormatForDrawString(rawResult);
+			var result = (false == char.IsControl(character)) ||
+						 ('\t' == character);
 
 			return result;
 		}
 
 		/// <summary>
-		/// Gets the keys as a string.
+		/// Gets the part of the typed text the font can draw.
 		/// </summary>
-		/// <param name="keys">The keys.</param>
-		/// <param name="isShiftPressed">A value indicating whether the shift key is pressed.</param>
-		/// <returns>The matching string for the keys.</returns>
-		public static string ToString(IList<Keys> keys, bool isShiftPressed)
+		/// <remarks>
+		/// The operating system delivers any character the keyboard layout produces, but a font draws only the characters it was
+		/// built with and throws on the others, so the rest is dropped.
+		/// </remarks>
+		/// <param name="typedText">The text typed this frame.</param>
+		/// <param name="font">The font the text will be drawn with, or null when it is not known, which keeps all the text.</param>
+		/// <returns>The characters of the text the font has.</returns>
+		public static string GetSupportedText(string typedText, SpriteFont? font)
 		{
-			var text = new StringBuilder();
+			if ((true == string.IsNullOrEmpty(typedText)) ||
+				(font is null))
+				return typedText;
 
-			foreach (var key in keys)
+			StringBuilder? supportedText = null;
+
+			for (var i = 0; i < typedText.Length; i++)
 			{
-				var keyChar = ToChar(key, isShiftPressed);
+				var character = typedText[i];
 
-				if (false == keyChar.HasValue)
+				if (false == font.Characters.Contains(character))
+				{
+					// Copies what was kept so far, and leaves out this character.
+					supportedText ??= new StringBuilder(typedText, 0, i, typedText.Length);
+
 					continue;
+				}
 
-				text.Append(keyChar.Value);
+				_ = supportedText?.Append(character);
 			}
 
-			var result = text.ToString();
+			var result = supportedText?.ToString() ?? typedText;
 
 			return result;
-		}
-
-		/// <summary>
-		/// Determines whether any shift key is being pressed.
-		/// </summary>
-		/// <param name="pressedKeys">The pressed keys.</param>
-		/// <returns>A value indicating whether a shift key is pressed.</returns>
-		public static bool IsShiftPressed(IList<ElapsedTimeExtender<Keys>> pressedKeys)
-		{
-			foreach (var pressedKey in pressedKeys)
-				if ((Keys.LeftShift == pressedKey.Subject) ||
-					(Keys.RightShift == pressedKey.Subject))
-					return true;
-
-			return false;
-		}
-
-		/// <summary>
-		/// Gets the matching char for the key.
-		/// </summary>
-		/// <param name="key">The key.</param>
-		/// <param name="isShiftPressed">A value indicating whether the shift key is pressed.</param>
-		/// <returns>The matching char for the key.</returns>
-		public static char? ToChar(Keys key, bool isShiftPressed)
-		{
-			if (key == Keys.A)
-				return isShiftPressed ? 'A' : 'a';
-			if (key == Keys.B)
-				return isShiftPressed ? 'B' : 'b';
-			if (key == Keys.C)
-				return isShiftPressed ? 'C' : 'c';
-			if (key == Keys.D)
-				return isShiftPressed ? 'D' : 'd';
-			if (key == Keys.E)
-				return isShiftPressed ? 'E' : 'e';
-			if (key == Keys.F)
-				return isShiftPressed ? 'F' : 'f';
-			if (key == Keys.G)
-				return isShiftPressed ? 'G' : 'g';
-			if (key == Keys.H)
-				return isShiftPressed ? 'H' : 'h';
-			if (key == Keys.I)
-				return isShiftPressed ? 'I' : 'i';
-			if (key == Keys.J)
-				return isShiftPressed ? 'J' : 'j';
-			if (key == Keys.K)
-				return isShiftPressed ? 'K' : 'k';
-			if (key == Keys.L)
-				return isShiftPressed ? 'L' : 'l';
-			if (key == Keys.M)
-				return isShiftPressed ? 'M' : 'm';
-			if (key == Keys.N)
-				return isShiftPressed ? 'N' : 'n';
-			if (key == Keys.O)
-				return isShiftPressed ? 'O' : 'o';
-			if (key == Keys.P)
-				return isShiftPressed ? 'P' : 'p';
-			if (key == Keys.Q)
-				return isShiftPressed ? 'Q' : 'q';
-			if (key == Keys.R)
-				return isShiftPressed ? 'R' : 'r';
-			if (key == Keys.S)
-				return isShiftPressed ? 'S' : 's';
-			if (key == Keys.T)
-				return isShiftPressed ? 'T' : 't';
-			if (key == Keys.U)
-				return isShiftPressed ? 'U' : 'u';
-			if (key == Keys.V)
-				return isShiftPressed ? 'V' : 'v';
-			if (key == Keys.W)
-				return isShiftPressed ? 'W' : 'w';
-			if (key == Keys.X)
-				return isShiftPressed ? 'X' : 'x';
-			if (key == Keys.Y)
-				return isShiftPressed ? 'Y' : 'y';
-			if (key == Keys.Z)
-				return isShiftPressed ? 'Z' : 'z';
-			if (((key == Keys.D0) && false == isShiftPressed) || (key == Keys.NumPad0))
-				return '0';
-			if (((key == Keys.D1) && false == isShiftPressed) || (key == Keys.NumPad1))
-				return '1';
-			if (((key == Keys.D2) && false == isShiftPressed) || (key == Keys.NumPad2))
-				return '2';
-			if (((key == Keys.D3) && false == isShiftPressed) || (key == Keys.NumPad3))
-				return '3';
-			if (((key == Keys.D4) && false == isShiftPressed) || (key == Keys.NumPad4))
-				return '4';
-			if (((key == Keys.D5) && false == isShiftPressed) || (key == Keys.NumPad5))
-				return '5';
-			if (((key == Keys.D6) && false == isShiftPressed) || (key == Keys.NumPad6))
-				return '6';
-			if (((key == Keys.D7) && false == isShiftPressed) || (key == Keys.NumPad7))
-				return '7';
-			if (((key == Keys.D8) && false == isShiftPressed) || (key == Keys.NumPad8))
-				return '8';
-			if (((key == Keys.D9) && false == isShiftPressed) || (key == Keys.NumPad9))
-				return '9';
-			if ((key == Keys.D0) && isShiftPressed)
-				return ')';
-			if ((key == Keys.D1) && isShiftPressed)
-				return '!';
-			if ((key == Keys.D2) && isShiftPressed)
-				return '@';
-			if ((key == Keys.D3) && isShiftPressed)
-				return '#';
-			if ((key == Keys.D4) && isShiftPressed)
-				return '$';
-			if ((key == Keys.D5) && isShiftPressed)
-				return '%';
-			if ((key == Keys.D6) && isShiftPressed)
-				return '^';
-			if ((key == Keys.D7) && isShiftPressed)
-				return '&';
-			if ((key == Keys.D8) && isShiftPressed)
-				return '*';
-			if ((key == Keys.D9) && isShiftPressed)
-				return '(';
-			if (key == Keys.Space)
-				return ' ';
-			if (key == Keys.Tab)
-				return '\t';
-			if (key == Keys.Add)
-				return '+';
-			if (key == Keys.Decimal)
-				return '.';
-			if (key == Keys.Divide)
-				return '/';
-			if (key == Keys.Multiply)
-				return '*';
-			if ((key == Keys.OemBackslash) && false == isShiftPressed)
-				return '\\';
-			if ((key == Keys.OemBackslash) && isShiftPressed)
-				return '|';
-			if ((key == Keys.OemComma) && false == isShiftPressed)
-				return ',';
-			if ((key == Keys.OemComma) && isShiftPressed)
-				return '<';
-			if ((key == Keys.OemOpenBrackets) && false == isShiftPressed)
-				return '[';
-			if ((key == Keys.OemOpenBrackets) && isShiftPressed) return '{';
-			if ((key == Keys.OemCloseBrackets) && false == isShiftPressed)
-				return ']';
-			if ((key == Keys.OemCloseBrackets) && isShiftPressed) return '}';
-			if ((key == Keys.OemPeriod) && false == isShiftPressed)
-				return '.';
-			if ((key == Keys.OemPeriod) && isShiftPressed)
-				return '>';
-			if ((key == Keys.OemPipe) && false == isShiftPressed)
-				return '\\';
-			if ((key == Keys.OemPipe) && isShiftPressed)
-				return '|';
-			if ((key == Keys.OemPlus) && false == isShiftPressed)
-				return '=';
-			if ((key == Keys.OemPlus) && isShiftPressed)
-				return '+';
-			if ((key == Keys.OemMinus) && false == isShiftPressed)
-				return '-';
-			if ((key == Keys.OemMinus) && isShiftPressed)
-				return '_';
-			if ((key == Keys.OemQuestion) && false == isShiftPressed)
-				return '/';
-			if ((key == Keys.OemQuestion) && isShiftPressed)
-				return '?';
-			if ((key == Keys.OemQuotes) && false == isShiftPressed)
-				return '\'';
-			if ((key == Keys.OemQuotes) && isShiftPressed)
-				return '"';
-			if ((key == Keys.OemSemicolon) && false == isShiftPressed) return ';';
-			if ((key == Keys.OemSemicolon) && isShiftPressed)
-				return ':';
-			if ((key == Keys.OemTilde) && false == isShiftPressed)
-				return '`';
-			if ((key == Keys.OemTilde) && isShiftPressed)
-				return '~';
-			if (key == Keys.Subtract)
-				return '-';
-
-			return null;
 		}
 	}
 }

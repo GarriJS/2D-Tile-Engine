@@ -1,12 +1,14 @@
 ﻿using Engine.Controls.Enums;
 using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
+using Engine.Controls.Typing;
 using Engine.Physics.Models;
 using Engine.RunTime.Constants;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
+using System.Text;
 
 namespace Engine.Controls.Managers
 {
@@ -23,6 +25,11 @@ namespace Engine.Controls.Managers
 		/// The keys held this frame. It is kept between frames and only grows, so reading the keyboard allocates nothing.
 		/// </summary>
 		private Keys[] _pressedKeysBuffer = [];
+
+		/// <summary>
+		/// The text typed since the last frame, filled by the window's text input event and taken by the next update.
+		/// </summary>
+		private readonly StringBuilder _typedTextBuffer = new();
 
 		private List<ActionControlConfiguration> ActionControlConfigurations { get; set; } = [];
 
@@ -43,7 +50,32 @@ namespace Engine.Controls.Managers
 			this.UpdateOrder = ManagerOrderConstants.ControlManagerUpdateOrder;
 			this.ActionControlConfigurations = this._actionControlService.GetActionControls();
 			this.ControlState = CreateEmptyControlState();
+			this.Game.Window.TextInput += this.OnTextInput;
 			base.Initialize();
+		}
+
+		/// <summary>
+		/// Keeps the typed character for the next update, unless it is a control character (see
+		/// <see cref="KeyboardHelper.IsTextCharacter"/>).
+		/// </summary>
+		/// <param name="sender">The window.</param>
+		/// <param name="eventArgs">The event arguments, holding the character.</param>
+		private void OnTextInput(object? sender, TextInputEventArgs eventArgs)
+		{
+			if (false == KeyboardHelper.IsTextCharacter(eventArgs.Character))
+				return;
+
+			_ = this._typedTextBuffer.Append(eventArgs.Character);
+		}
+
+		/// <inheritdoc />
+		/// <remarks>Stops listening to the window, which outlives the manager.</remarks>
+		protected override void Dispose(bool disposing)
+		{
+			if (true == disposing)
+				this.Game.Window.TextInput -= this.OnTextInput;
+
+			base.Dispose(disposing);
 		}
 
 		/// <summary>
@@ -102,7 +134,10 @@ namespace Engine.Controls.Managers
 
 			var activeKeys = new ReadOnlySpan<Keys>(this._pressedKeysBuffer, 0, pressedKeyCount);
 			var mouseState = Mouse.GetState();
-			var result = CreateControlState(this.PriorControlState, activeKeys, mouseState, this.ActionControlConfigurations, gameTime.ElapsedGameTime.TotalMilliseconds);
+			var typedText = this._typedTextBuffer.ToString();
+			_ = this._typedTextBuffer.Clear();
+
+			var result = CreateControlState(this.PriorControlState, activeKeys, mouseState, this.ActionControlConfigurations, gameTime.ElapsedGameTime.TotalMilliseconds, typedText);
 
 			return result;
 		}
@@ -118,8 +153,9 @@ namespace Engine.Controls.Managers
 		/// <param name="mouseState">The mouse state now.</param>
 		/// <param name="actionControlConfigurations">The action controls that can be triggered.</param>
 		/// <param name="elapsedMilliseconds">The time since the frame before, in milliseconds.</param>
+		/// <param name="typedText">The text typed since the frame before.</param>
 		/// <returns>The control state.</returns>
-		internal static ControlState CreateControlState(ControlState priorControlState, ReadOnlySpan<Keys> activeKeys, MouseState mouseState, List<ActionControlConfiguration> actionControlConfigurations, double elapsedMilliseconds)
+		internal static ControlState CreateControlState(ControlState priorControlState, ReadOnlySpan<Keys> activeKeys, MouseState mouseState, List<ActionControlConfiguration> actionControlConfigurations, double elapsedMilliseconds, string typedText = "")
 		{
 			var mouseVerticalScrollDelta = GetMouseVerticalScrollDelta(mouseState, priorControlState.MouseState);
 			var activeActionControls = new List<ElapsedTimeExtender<ActionControlConfiguration>>(priorControlState.ActiveActionControls.Count);
@@ -202,6 +238,7 @@ namespace Engine.Controls.Managers
 				MouseState = mouseState,
 				MouseVerticalScrollDelta = mouseVerticalScrollDelta,
 				FreshPressedKeys = freshPressedKeys,
+				TypedText = typedText,
 				PressedKeys = pressedKeys,
 				FreshActionControls = freshActionControls,
 				ActiveActionControls = activeActionControls

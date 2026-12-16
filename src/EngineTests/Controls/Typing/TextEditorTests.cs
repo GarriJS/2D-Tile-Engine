@@ -45,23 +45,42 @@ namespace EngineTests.Controls.Typing
 		public void ModifyTextLines_InsertsTypedTextAtTheCursor()
 		{
 			var editor = CreateEditor("ac");
-			var (fresh, pressed) = Tap(Keys.B);
 
-			var result = editor.ModifyTextLines(CreateConstraints(), At(0, 1), fresh, pressed);
+			var result = editor.ModifyTextLines(CreateConstraints(), At(0, 1), [], [], "b");
 
 			Assert.Equal(["abc"], GetTexts(editor));
 			Assert.Equal((0, 2), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
 		}
 
 		[Fact]
-		public void ModifyTextLines_TypesCapitals_WhenShiftIsHeld()
+		public void ModifyTextLines_InsertsTheTypedTextAsGiven_WhateverTheKeyboardLayoutMadeOfIt()
 		{
 			var editor = CreateEditor(string.Empty);
-			var (fresh, pressed) = Tap(Keys.LeftShift, Keys.Q);
 
-			_ = editor.ModifyTextLines(CreateConstraints(), At(0, 0), fresh, pressed);
+			_ = editor.ModifyTextLines(CreateConstraints(), At(0, 0), [], [], "Q\u00e9!");
 
-			Assert.Equal(["Q"], GetTexts(editor));
+			Assert.Equal(["Q\u00e9!"], GetTexts(editor));
+		}
+
+		[Fact]
+		public void ModifyTextLines_TypesATabAsSpaces()
+		{
+			var editor = CreateEditor("ab");
+
+			_ = editor.ModifyTextLines(CreateConstraints(), At(0, 1), [], [], "\t");
+
+			Assert.Equal(["a    b"], GetTexts(editor));
+		}
+
+		[Fact]
+		public void ModifyTextLines_IgnoresHeldKeys_ThatTypeNothingOfTheirOwn()
+		{
+			var editor = CreateEditor("ab");
+			var (fresh, pressed) = Tap(Keys.A);
+
+			_ = editor.ModifyTextLines(CreateConstraints(), At(0, 1), fresh, pressed);
+
+			Assert.Equal(["ab"], GetTexts(editor));
 		}
 
 		[Fact]
@@ -404,9 +423,8 @@ namespace EngineTests.Controls.Typing
 		public void ModifyTextLines_ReplacesTheHighlightedText_WhenTyping()
 		{
 			var editor = CreateEditor("hello world");
-			var (fresh, pressed) = Tap(Keys.X);
 
-			var result = editor.ModifyTextLines(CreateConstraints(anchor: At(0, 0)), At(0, 5), fresh, pressed);
+			var result = editor.ModifyTextLines(CreateConstraints(anchor: At(0, 0)), At(0, 5), [], [], "x");
 
 			Assert.Equal(["x world"], GetTexts(editor));
 			Assert.Equal((0, 1), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
@@ -429,9 +447,8 @@ namespace EngineTests.Controls.Typing
 		public void ModifyTextLines_WrapsOverflowingTextOntoANewLine_WhenTheLineIsFull()
 		{
 			var editor = CreateEditor("abc");
-			var (fresh, pressed) = Tap(Keys.D);
 
-			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(0, 3), fresh, pressed);
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(0, 3), [], [], "d");
 
 			Assert.Equal(["abc", "d"], GetTexts(editor));
 			Assert.Equal((1, 1), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
@@ -448,9 +465,8 @@ namespace EngineTests.Controls.Typing
 					new TextLine { IsManualBreak = true, Text = "de" },
 				],
 			};
-			var (fresh, pressed) = Tap(Keys.X);
 
-			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(0, 1), fresh, pressed);
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(0, 1), [], [], "x");
 
 			Assert.Equal(["axb", "cde"], GetTexts(editor));
 			Assert.Equal((0, 2), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
@@ -460,9 +476,8 @@ namespace EngineTests.Controls.Typing
 		public void ModifyTextLines_RejectsTypedText_WhenEveryAllowedLineIsFull()
 		{
 			var editor = CreateEditor("abc");
-			var (fresh, pressed) = Tap(Keys.D);
 
-			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3, maxLinesCount: 1), At(0, 3), fresh, pressed);
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3, maxLinesCount: 1), At(0, 3), [], [], "d");
 
 			Assert.Equal(["abc"], GetTexts(editor));
 			Assert.Equal((0, 3), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
@@ -472,9 +487,8 @@ namespace EngineTests.Controls.Typing
 		public void ModifyTextLines_TypesOverTrailingWhitespace_WhenTheLineIsFull()
 		{
 			var editor = CreateEditor("ab ");
-			var (fresh, pressed) = Tap(Keys.C);
 
-			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(0, 2), fresh, pressed);
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(0, 2), [], [], "c");
 
 			Assert.Equal(["abc"], GetTexts(editor));
 			Assert.Equal((0, 3), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
@@ -520,9 +534,8 @@ namespace EngineTests.Controls.Typing
 		public void ModifyTextLines_InsertsTypedText_WhenTheLineHasALimitButStillHasRoom()
 		{
 			var editor = CreateEditor("ab");
-			var (fresh, pressed) = Tap(Keys.X);
 
-			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 5), At(0, 1), fresh, pressed);
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 5), At(0, 1), [], [], "x");
 
 			Assert.Equal(["axb"], GetTexts(editor));
 			Assert.Equal((0, 2), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
@@ -532,9 +545,8 @@ namespace EngineTests.Controls.Typing
 		public void ModifyTextLines_WrapsOntoANewLine_WhenTheLineIsFullButMoreLinesAreAllowed()
 		{
 			var editor = CreateEditor("abc");
-			var (fresh, pressed) = Tap(Keys.D);
 
-			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3, maxLinesCount: 2), At(0, 3), fresh, pressed);
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3, maxLinesCount: 2), At(0, 3), [], [], "d");
 
 			Assert.Equal(["abc", "d"], GetTexts(editor));
 			Assert.Equal((1, 1), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
@@ -551,9 +563,8 @@ namespace EngineTests.Controls.Typing
 					new TextLine { IsManualBreak = true, Text = "d" },
 				],
 			};
-			var (fresh, pressed) = Tap(Keys.X);
 
-			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3, maxLinesCount: 2), At(0, 1), fresh, pressed);
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3, maxLinesCount: 2), At(0, 1), [], [], "x");
 
 			Assert.Equal(["axb", "cd"], GetTexts(editor));
 			Assert.Equal((0, 2), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
@@ -571,9 +582,8 @@ namespace EngineTests.Controls.Typing
 					new TextLine { IsManualBreak = true, Text = "g" },
 				],
 			};
-			var (fresh, pressed) = Tap(Keys.X);
 
-			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(0, 1), fresh, pressed);
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(0, 1), [], [], "x");
 
 			Assert.Equal(["axb", "cde", "fg"], GetTexts(editor));
 			Assert.Equal((0, 2), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
@@ -617,9 +627,8 @@ namespace EngineTests.Controls.Typing
 		public void ModifyTextLines_KeepsOverflowInItsParagraph_WhenTypingInAFullLineEndedByEnter()
 		{
 			var editor = CreateEditor("abc", "xy");
-			var (fresh, pressed) = Tap(Keys.D);
 
-			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(0, 1), fresh, pressed);
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(0, 1), [], [], "d");
 
 			Assert.Equal(["adb", "c", "xy"], GetTexts(editor));
 			Assert.Equal([false, true, true], editor.TextLines.Select(e => e.IsManualBreak));

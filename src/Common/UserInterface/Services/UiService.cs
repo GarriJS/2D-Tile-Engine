@@ -30,6 +30,7 @@ namespace Common.UserInterface.Services
 
 		private readonly IGraphicsDeviceService _graphicsDeviceService;
 		private readonly IControlService _controlService;
+		private readonly IFontService _fontService;
 		private readonly ICursorService _cursorService;
 		private readonly IRuntimeOverlaidDrawService _runtimeOverlaidDrawService;
 		private readonly UiTextMeasurer _textMeasurer;
@@ -51,6 +52,7 @@ namespace Common.UserInterface.Services
 		{
 			this._graphicsDeviceService = graphicsDeviceService;
 			this._controlService = controlService;
+			this._fontService = fontService;
 			this._cursorService = cursorService;
 			this._runtimeOverlaidDrawService = runtimeOverlaidDrawService;
 			this._textMeasurer = new UiTextMeasurer(graphicTextService);
@@ -162,7 +164,7 @@ namespace Common.UserInterface.Services
 				return;
 
 			textInput.IsActive = true;
-			this._controlService.SetControlContext(new UiTextInputControlContext(this._cursorService, this._controlService, textInput));
+			this._controlService.SetControlContext(new UiTextInputControlContext(this._cursorService, this._controlService, this._fontService, textInput));
 		}
 
 		/// <summary>

@@ -1,4 +1,5 @@
-﻿using Engine.Controls.Typing.Models;
+﻿using Engine.Controls.Typing;
+using Engine.Controls.Typing.Models;
 using Engine.Controls.Typing.Models.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.Physics.Models;
@@ -42,7 +43,8 @@ namespace Engine.Graphics.Models
 		/// </summary>
 		/// <param name="freshKeys">The fresh keys.</param>
 		/// <param name="pressedKeys">The pressed keys.</param>
-		public void UpdateText(List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys)
+		/// <param name="typedText">The text typed since the frame before, of which only what the font can draw is used.</param>
+		public void UpdateText(List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys, string typedText = "")
 		{
 			var textConstraints = new TextConstraints
 			{
@@ -54,7 +56,8 @@ namespace Engine.Graphics.Models
 			{
 				TextLines = this.TextLines
 			};
-			var typingResult = textEditor.ModifyTextLines(textConstraints, this.TextCursor.Position, freshKeys, pressedKeys);
+			var supportedText = KeyboardHelper.GetSupportedText(typedText, this.Font);
+			var typingResult = textEditor.ModifyTextLines(textConstraints, this.TextCursor.Position, freshKeys, pressedKeys, supportedText);
 			this.TextHighlightingState = typingResult.TextHighlightingState;
 			this.StartAnchor = typingResult.StartAnchor;
 			this.EndAnchor = typingResult.EndAnchor;

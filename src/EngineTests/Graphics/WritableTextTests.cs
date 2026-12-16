@@ -3,7 +3,6 @@ using Engine.Graphics.Models;
 using Engine.Physics.Models.SubAreas;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
 using Moq;
 using static EngineTests.Controls.Typing.TypingTestHelpers;
 using static EngineTests.Graphics.TextTestHelpers;
@@ -122,12 +121,21 @@ namespace EngineTests.Graphics
 		}
 
 		[Fact]
+		public void UpdateText_DropsTheCharactersTheFontCannotDraw()
+		{
+			var text = CreateText(At(0, 1), null, "ac");
+
+			text.UpdateText([], [], "b\u00e9\u20ac");
+
+			Assert.Equal("abc", text.TextLines[0].Text);
+		}
+
+		[Fact]
 		public void UpdateText_TypesAtTheCursor_AndMovesIt()
 		{
 			var text = CreateText(At(0, 1), null, "ac");
-			var (fresh, pressed) = Tap(Keys.B);
 
-			text.UpdateText(fresh, pressed);
+			text.UpdateText([], [], "b");
 
 			Assert.Equal("abc", text.TextLines[0].Text);
 			Assert.Equal((0, 2), (text.TextCursor.Position.Line, text.TextCursor.Position.Index));

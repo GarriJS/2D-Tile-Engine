@@ -20,14 +20,15 @@ namespace Engine.Controls.Typing.Models
 		public required List<TextLine> TextLines { get; init; }
 
 		/// <summary>
-		/// Modifies the text from the keys.
+		/// Modifies the text from the keys held and the text typed.
 		/// </summary>
 		/// <param name="textState">The text constraints and highlighting.</param>
 		/// <param name="textCursorPosition">The text cursor position.</param>
 		/// <param name="freshKeys">The fresh keys.</param>
 		/// <param name="pressedKeys">The pressed keys.</param>
+		/// <param name="typedText">The text typed since the frame before, which is inserted at the cursor.</param>
 		/// <returns>The text edit state, or the default when there are no lines.</returns>
-		public TextEditState ModifyTextLines(TextConstraints textState, TextPosition textCursorPosition, List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys)
+		public TextEditState ModifyTextLines(TextConstraints textState, TextPosition textCursorPosition, List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys, string typedText = "")
 		{
 			if (0 == this.TextLines.Count)
 				return default;
@@ -44,7 +45,7 @@ namespace Engine.Controls.Typing.Models
 			var movementResult = TextCursorMovement.Apply(this.TextLines, textEditState, freshKeys, pressedKeys);
 			var deleteResult = TextDeletion.Apply(this.TextLines, movementResult, freshKeys, pressedKeys);
 			var newLineResult = TextInsertion.ApplyNewLine(this.TextLines, deleteResult, freshKeys, pressedKeys);
-			var result = TextInsertion.ApplyNewText(this.TextLines, newLineResult, freshKeys, pressedKeys);
+			var result = TextInsertion.ApplyNewText(this.TextLines, newLineResult, typedText);
 			TextWrapping.RewrapSoftBreaks(this.TextLines, result.MaxLineCharacterCount);
 
 			return result;
