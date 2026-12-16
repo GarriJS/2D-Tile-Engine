@@ -22,9 +22,9 @@ namespace Engine.Physics.Models.SubAreas
 		public float Height { get; set; }
 
 		/// <summary>
-		/// Gets the sub area as a vector.
+		/// Gets the width and height as a vector.
 		/// </summary>
-		public Vector2 ToVector => new() { X = this.Width, Y = this.Height };
+		public Vector2 Size => new() { X = this.Width, Y = this.Height };
 
 		/// <summary>
 		/// Draws a one pixel wide outline of the sub area.

@@ -48,11 +48,11 @@ namespace EngineTests.Physics
 		}
 
 		[Fact]
-		public void ToRectangle_IsShiftedByTheOffsets()
+		public void Bounds_IsShiftedByTheOffsets()
 		{
 			var area = CreateArea();
 
-			Assert.Equal(new Rectangle(15, 15, 30, 40), area.ToRectangle);
+			Assert.Equal(new Rectangle(15, 15, 30, 40), area.Bounds);
 		}
 
 		[Fact]

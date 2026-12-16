@@ -13,7 +13,7 @@ namespace Engine.RunTime.Models.Contracts
 		/// <param name="gameTime">The game time.</param>
 		/// <param name="drawContext">The draw context.</param>
 		/// <param name="coordinates">The coordinates.</param>
-		/// <param name="color">The color.</param>
+		/// <param name="color">The color to tint with. White draws the sub drawable unchanged.</param>
 		/// <param name="offset">The offset.</param>
 		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default);
 	}

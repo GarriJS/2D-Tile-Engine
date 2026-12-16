@@ -18,9 +18,9 @@ namespace EngineTests.Graphics
 		{
 			var positionService = new Mock<IPositionService>();
 			positionService.Setup(e => e.GetPositionFromModel(It.IsAny<PositionModel>())).Returns(new Position { Coordinates = Vector2.Zero });
-			var imageService = new Mock<IImageService>();
-			imageService.Setup(e => e.GetImageFromModel(It.IsAny<ImageBaseModel>())).Returns(new Mock<IAmAImage>().Object);
-			var result = new IndependentGraphicService(positionService.Object, new Mock<IAnimationService>().Object, imageService.Object);
+			var graphicService = new Mock<IGraphicService>();
+			graphicService.Setup(e => e.GetGraphicFromModel(It.IsAny<GraphicBaseModel>())).Returns(new Mock<IAmAImage>().Object);
+			var result = new IndependentGraphicService(positionService.Object, graphicService.Object);
 
 			return result;
 		}
@@ -35,6 +35,15 @@ namespace EngineTests.Graphics
 			};
 
 			return result;
+		}
+
+		[Fact]
+		public void GetIndependentGraphicFromModel_Throws_WhenNoGraphicCanBeBuiltFromTheModel()
+		{
+			var graphicService = new Mock<IGraphicService>();
+			var service = new IndependentGraphicService(new Mock<IPositionService>().Object, graphicService.Object);
+
+			Assert.Throws<ArgumentException>(() => service.GetIndependentGraphicFromModel(CreateModel(1)));
 		}
 
 		[Fact]

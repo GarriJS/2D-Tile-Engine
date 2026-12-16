@@ -8,6 +8,26 @@ namespace EngineTests.Core.State
 	public class GameStateServiceTests
 	{
 		[Fact]
+		public void ChangeGameStateFlagState_NotifiesEveryListener_WhenAListenerUnsubscribesWhileBeingNotified()
+		{
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
+			_ = service.CreateGameStateFlag("Paused", false);
+			var notified = new List<string>();
+			Action<bool>? first = null;
+			first = value =>
+			{
+				notified.Add("first");
+				service.UnsubscribeToFlag("Paused", first!);
+			};
+			service.SubscribeToFlag("Paused", first);
+			service.SubscribeToFlag("Paused", value => notified.Add("second"));
+
+			_ = service.ChangeGameStateFlagState("Paused", true);
+
+			Assert.Equal(["first", "second"], notified);
+		}
+
+		[Fact]
 		public void CreateGameStateFlag_ReturnsTrue_AndStoresTheInitialValue()
 		{
 			var service = new GameStateService(new Mock<ILoggingService>().Object);

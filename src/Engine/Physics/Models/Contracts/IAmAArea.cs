@@ -20,14 +20,14 @@ namespace Engine.Physics.Models.Contracts
 		public float Height { get; }
 
 		/// <summary>
-		/// The area to its dimensions.
+		/// Gets the width and height as a vector.
 		/// </summary>
-		public Vector2 ToVectorDimensions { get => new() { X = this.Width, Y = this.Height }; }
+		public Vector2 Size { get => new() { X = this.Width, Y = this.Height }; }
 
 		/// <summary>
-		/// The area to a rectangle.
+		/// Gets the bounds as a rectangle, cut to whole pixels.
 		/// </summary>
-		public Rectangle ToRectangle { get => new() { X = (int)this.Position.X, Y = (int)this.Position.Y, Width = (int)this.Width, Height = (int)this.Height }; }
+		public Rectangle Bounds { get => new() { X = (int)this.Position.X, Y = (int)this.Position.Y, Width = (int)this.Width, Height = (int)this.Height }; }
 
 		/// <summary>
 		/// The area to a sub area.

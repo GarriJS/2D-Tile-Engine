@@ -1,10 +1,10 @@
 ﻿using Engine.Controls.Services.Contracts;
 using Engine.Core.Initialization.Services;
 using Engine.Core.Initialization.Services.Contracts;
+using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels;
 using Engine.DiskModels.Controls;
 using Engine.DiskModels.Drawing;
-using Engine.DiskModels.Drawing.Abstract;
 using Engine.DiskModels.Physics;
 using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Services.Contracts;
@@ -17,7 +17,7 @@ namespace EngineTests.DiskModels
 	{
 		private static GameServiceContainer CreateGameServices(out ModelProcessingService modelProcessingService)
 		{
-			modelProcessingService = new ModelProcessingService();
+			modelProcessingService = new ModelProcessingService(new Mock<ILoggingService>().Object);
 			var gameServices = new GameServiceContainer();
 			gameServices.AddService(typeof(IModelProcessingService), modelProcessingService);
 			gameServices.AddService(typeof(IPositionService), new Mock<IPositionService>().Object);
@@ -56,7 +56,6 @@ namespace EngineTests.DiskModels
 		[InlineData(typeof(AreaCollectionModel))]
 		[InlineData(typeof(SubAreaModel))]
 		[InlineData(typeof(OffsetSubAreaModel))]
-		[InlineData(typeof(GraphicBaseModel))]
 		[InlineData(typeof(TextureRegionModel))]
 		[InlineData(typeof(SimpleImageModel))]
 		[InlineData(typeof(CompositeImageModel))]

@@ -30,14 +30,20 @@ namespace Engine.Graphics.Models
 		/// <inheritdoc />
 		public void SetDrawDimensions(SubArea dimensions)
 		{
-			this.TextureRegion.DisplayArea = dimensions;
+			// Copied, so a caller that reuses or changes its object, such as an animation passing one to every frame, does not resize the image.
+			var displayArea = new SubArea
+			{
+				Width = dimensions.Width,
+				Height = dimensions.Height,
+			};
+			this.TextureRegion.DisplayArea = displayArea;
 		}
 
 		/// <inheritdoc />
 		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			var drawCoordinates = coordinates + offset;
-			this.TextureRegion.Draw(drawContext.DrawingService, this.Texture, drawCoordinates);
+			this.TextureRegion.Draw(drawContext.DrawingService, this.Texture, drawCoordinates, color);
 		}
 
 		/// <inheritdoc />

@@ -37,12 +37,12 @@ namespace Engine.Debugging.Services
 		/// <summary>
 		/// Gets or sets the FPS counter;
 		/// </summary>
-		private FpsCounter FpsCounter { get; set; } = null!;
+		private FpsCounter? FpsCounter { get; set; }
 
 		/// <summary>
 		/// Gets or sets TPS counter.
 		/// </summary>
-		private TpsCounter TpsCounter { get; set; } = null!;
+		private TpsCounter? TpsCounter { get; set; }
 
 		/// <inheritdoc />
 		public DebugDrawRuntime DebugDrawRuntime { get; private set; } = null!;
@@ -54,10 +54,9 @@ namespace Engine.Debugging.Services
 		public DebugUpdateRuntime DebugUpdateRuntime { get; private set; } = null!;
 
 		/// <inheritdoc />
-		/// <remarks>Creates the debug flag with its starting value and adds the debug runtimes.</remarks>
 		/// <remarks>
-		/// The flag is created while configuring, so it exists before any content loads or module starts and anything that reads
-		/// it sees the starting value.
+		/// Creates the debug flag with its starting value and adds the debug runtimes. The flag is created while configuring, so
+		/// it exists before any content loads or module starts and anything that reads it sees the starting value.
 		/// </remarks>
 		public void ConfigureService()
 		{
@@ -134,6 +133,11 @@ namespace Engine.Debugging.Services
 		public void SetPerformanceRateCounterEnabled(bool enable)
 		{
 			if (enable == this.PerformanceCountersActive)
+				return;
+
+			// Without a debug font there are no counters to show.
+			if ((this.FpsCounter is null) ||
+				(this.TpsCounter is null))
 				return;
 
 			if (false == this.PerformanceCountersActive)

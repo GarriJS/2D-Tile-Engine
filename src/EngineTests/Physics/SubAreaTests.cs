@@ -29,11 +29,11 @@ namespace EngineTests.Physics
 		}
 
 		[Fact]
-		public void ToVector_ReturnsTheSize()
+		public void Size_ReturnsTheSize()
 		{
 			var subArea = new SubArea { Width = 10, Height = 20 };
 
-			Assert.Equal(new Vector2(10, 20), subArea.ToVector);
+			Assert.Equal(new Vector2(10, 20), subArea.Size);
 		}
 
 		[Fact]

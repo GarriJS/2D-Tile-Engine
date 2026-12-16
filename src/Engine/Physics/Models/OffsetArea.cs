@@ -3,7 +3,6 @@ using Engine.DiskModels.Physics;
 using Engine.Monogame;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
-using System.Linq;
 
 namespace Engine.Physics.Models
 {
@@ -34,10 +33,8 @@ namespace Engine.Physics.Models
 		/// </summary>
 		public required float HorizontalOffset { get; set; }
 
-		/// <summary>
-		/// The area to a rectangle.
-		/// </summary>
-		public override Rectangle ToRectangle { get => new() { X = (int)(this.Position.X + this.HorizontalOffset), Y = (int)(this.Position.Y + this.VerticalOffset), Width = (int)this.Width, Height = (int)this.Height }; }
+		/// <inheritdoc />
+		public override Rectangle Bounds { get => new() { X = (int)(this.Position.X + this.HorizontalOffset), Y = (int)(this.Position.Y + this.VerticalOffset), Width = (int)this.Width, Height = (int)this.Height }; }
 
 		/// <summary>
 		/// Determines if a the area contains the coordinate.
@@ -70,10 +67,9 @@ namespace Engine.Physics.Models
 				Width = (int)this.Width,
 				Height = (int)this.Height
 			};
-			var sideRectangles = thisRectangle.GetEdgeRectangles(1)
-											  .ToArray();
+			var sideRectangles = thisRectangle.GetEdgeRectangles(1);
 
-			foreach (var sideRectangle in sideRectangles ?? [])
+			foreach (var sideRectangle in sideRectangles)
 				drawContext.DrawingService.DrawRectangle(sideRectangle, color);
 		}
 

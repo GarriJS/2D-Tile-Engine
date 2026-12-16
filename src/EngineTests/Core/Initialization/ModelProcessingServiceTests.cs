@@ -1,4 +1,7 @@
 ﻿using Engine.Core.Initialization.Services;
+using Engine.Debugging.Enums;
+using Engine.Debugging.Services.Contracts;
+using Moq;
 
 namespace EngineTests.Core.Initialization
 {
@@ -10,7 +13,7 @@ namespace EngineTests.Core.Initialization
 
 		private static ModelProcessingService CreateService()
 		{
-			var result = new ModelProcessingService();
+			var result = new ModelProcessingService(new Mock<ILoggingService>().Object);
 			result.AddModelProcessor(typeof(Input), (Input e) => $"processed {e.Value}");
 
 			return result;
@@ -128,12 +131,34 @@ namespace EngineTests.Core.Initialization
 		public void ProcessInitialModels_ProcessesMappedModels_AndSkipsTheRest()
 		{
 			var processed = new List<int>();
-			var service = new ModelProcessingService();
+			var service = new ModelProcessingService(new Mock<ILoggingService>().Object);
 			service.AddModelProcessor(typeof(Input), (Input e) => { processed.Add(e.Value); return e; });
 
 			service.ProcessInitialModels([new Input(1), null!, new Unmapped(), new Input(2)]);
 
 			Assert.Equal([1, 2], processed);
+		}
+
+		[Fact]
+		public void ProcessInitialModels_LogsAWarning_ForAModelWithNoProcessor()
+		{
+			var loggingService = new Mock<ILoggingService>();
+			var service = new ModelProcessingService(loggingService.Object);
+
+			service.ProcessInitialModels([new Unmapped()]);
+
+			loggingService.Verify(e => e.Log(LogLevel.Warn, nameof(ModelProcessingService), It.Is<string>(message => message.Contains(nameof(Unmapped)))), Times.Once);
+		}
+
+		[Fact]
+		public void TryInvokeModel_RethrowsTheProcessorsException_WithoutWrappingIt()
+		{
+			var service = new ModelProcessingService(new Mock<ILoggingService>().Object);
+			service.AddModelProcessor(typeof(Input), new Func<Input, int>(e => throw new ArgumentException("bad input")));
+
+			var exception = Assert.Throws<ArgumentException>(() => service.TryInvokeModel(new Input(1), out _));
+
+			Assert.Equal("bad input", exception.Message);
 		}
 
 		[Fact]

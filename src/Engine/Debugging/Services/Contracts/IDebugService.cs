@@ -24,7 +24,7 @@ namespace Engine.Debugging.Services.Contracts
 		public DebugUpdateRuntime DebugUpdateRuntime { get; }
 
 		/// <summary>
-		/// Sets the performance rate counter activity.
+		/// Shows or hides the FPS and TPS counters. Does nothing when there is no debug font, as there are no counters to show.
 		/// </summary>
 		/// <param name="enable">A value indicating whether to enable the performance counters.</param>
 		public void SetPerformanceRateCounterEnabled(bool enable);

@@ -1,16 +1,22 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
+using Engine.Debugging.Enums;
+using Engine.Debugging.Services.Contracts;
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
-using System.Linq;
+using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
+using System.Runtime.ExceptionServices;
 
 namespace Engine.Core.Initialization.Services
 {
 	/// <summary>
 	/// Represents a model processing service.
 	/// </summary>
-	public sealed class ModelProcessingService : IModelProcessingService
+	/// <param name="loggingService">The logging service.</param>
+	public sealed class ModelProcessingService(ILoggingService loggingService) : IModelProcessingService
 	{
+		private readonly ILoggingService _loggingService = loggingService;
+
 		/// <summary>
 		/// The model processing mappings.
 		/// </summary>
@@ -30,10 +36,14 @@ namespace Engine.Core.Initialization.Services
 				if (model is null)
 					continue;
 
-				if (false == this._modelProcessingMappings.TryGetValue(model.GetType(), out var func))
-					continue;
+				if (false == this._modelProcessingMappings.TryGetValue(model.GetType(), out var processor))
+				{
+					this._loggingService.Log(LogLevel.Warn, nameof(ModelProcessingService), $"No processor is registered for the initial model {model.GetType().Name}, so it was skipped.");
 
-				_ = func.DynamicInvoke(model);
+					continue;
+				}
+
+				_ = Invoke(processor, model);
 			}
 		}
 
@@ -56,7 +66,7 @@ namespace Engine.Core.Initialization.Services
 				return false;
 			}
 
-			result = modelProcessor.DynamicInvoke(model);
+			result = Invoke(modelProcessor, model);
 
 			return true;
 		}
@@ -94,9 +104,35 @@ namespace Engine.Core.Initialization.Services
 		/// <inheritdoc />
 		public Delegate? GetModelProcessorsForType(Type type)
 		{
-			var result = this._modelProcessingMappings.FirstOrDefault(e => e.Key == type);
+			_ = this._modelProcessingMappings.TryGetValue(type, out var result);
 
-			return result.Value;
+			return result;
+		}
+
+		/// <summary>
+		/// Invokes the processor with the model.
+		/// </summary>
+		/// <remarks>
+		/// <see cref="Delegate.DynamicInvoke"/> wraps whatever the processor throws in a <see cref="TargetInvocationException"/>,
+		/// so the processor's own exception is rethrown instead, with its stack trace kept.
+		/// </remarks>
+		/// <param name="processor">The processor.</param>
+		/// <param name="model">The model.</param>
+		/// <returns>The processor's result.</returns>
+		private static object? Invoke(Delegate processor, object model)
+		{
+			try
+			{
+				var result = processor.DynamicInvoke(model);
+
+				return result;
+			}
+			catch (TargetInvocationException exception) when (exception.InnerException is not null)
+			{
+				ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+
+				throw;
+			}
 		}
 	}
 }

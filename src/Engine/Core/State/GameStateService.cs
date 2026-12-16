@@ -61,9 +61,14 @@ namespace Engine.Core.State
 
 			this._gameStateFlags[flagName] = newValue;
 
-			if (true == this._flagListeners.TryGetValue(flagName, out var listeners))
-				foreach (var listener in listeners ?? [])
-					listener.Invoke(newValue);
+			if (false == this._flagListeners.TryGetValue(flagName, out var listeners))
+				return true;
+
+			// Notified from a copy, so a listener can subscribe or unsubscribe while being notified.
+			var listenersToNotify = listeners.ToArray();
+
+			foreach (var listener in listenersToNotify)
+				listener.Invoke(newValue);
 
 			return true;
 		}

@@ -49,19 +49,19 @@ namespace EngineTests.Physics
 		}
 
 		[Fact]
-		public void ToRectangle_UsesThePositionAndSize()
+		public void Bounds_UsesThePositionAndSize()
 		{
 			var area = CreateArea();
 
-			Assert.Equal(new Rectangle(10, 20, 30, 40), area.ToRectangle);
+			Assert.Equal(new Rectangle(10, 20, 30, 40), area.Bounds);
 		}
 
 		[Fact]
-		public void ToVectorDimensions_ReturnsTheSize()
+		public void Size_ReturnsTheSize()
 		{
 			var area = CreateArea();
 
-			Assert.Equal(new Vector2(30, 40), area.ToVectorDimensions);
+			Assert.Equal(new Vector2(30, 40), area.Size);
 		}
 
 		[Fact]

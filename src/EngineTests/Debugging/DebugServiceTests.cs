@@ -50,5 +50,18 @@ namespace EngineTests.Debugging
 
 			Assert.Null(exception);
 		}
+
+		[Fact]
+		public void ToggleDebugFlag_DoesNotThrow_WhenThereIsNoDebugFont()
+		{
+			var gameStateService = new GameStateService(new Mock<ILoggingService>().Object);
+			var service = CreateService(gameStateService, startInDebugMode: false);
+			service.ConfigureService();
+			service.PostLoadInitialize();
+
+			var exception = Record.Exception(() => gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, true));
+
+			Assert.Null(exception);
+		}
 	}
 }

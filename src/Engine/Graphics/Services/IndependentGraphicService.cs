@@ -1,6 +1,5 @@
 ﻿using Engine.DiskModels.Drawing;
 using Engine.Graphics.Models;
-using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Services.Contracts;
 using System;
@@ -11,27 +10,16 @@ namespace Engine.Graphics.Services
 	/// Represents a independent graphic service.
 	/// </summary>
 	/// <param name="positionService">The position service.</param>
-	/// <param name="animationService">The animation service.</param>
-	/// <param name="imageService">The image service.</param>
-	public sealed class IndependentGraphicService(IPositionService positionService, IAnimationService animationService, IImageService imageService) : IIndependentGraphicService
+	/// <param name="graphicService">The graphic service, which builds the graphic of any graphic model.</param>
+	public sealed class IndependentGraphicService(IPositionService positionService, IGraphicService graphicService) : IIndependentGraphicService
 	{
 		private readonly IPositionService _positionService = positionService;
-		private readonly IAnimationService _animationService = animationService;
-		private readonly IImageService _imageService = imageService;
+		private readonly IGraphicService _graphicService = graphicService;
 
 		/// <inheritdoc />
 		public IndependentGraphic GetIndependentGraphicFromModel(IndependentGraphicModel independentGraphicModel, int? drawLayer = null)
 		{
-			IAmAGraphic? graphic = null;
-
-			if (independentGraphicModel.Graphic is AnimationModel animationModel)
-			{
-				graphic = this._animationService.GetAnimationFromModel(animationModel);
-			}
-			else if (independentGraphicModel.Graphic is SimpleImageModel imageModel)
-			{
-				graphic = this._imageService.GetImageFromModel(imageModel);
-			}
+			var graphic = this._graphicService.GetGraphicFromModel(independentGraphicModel.Graphic);
 
 			if (graphic is null)
 				throw new ArgumentException($"No graphic can be made from a {independentGraphicModel.Graphic.GetType().Name}.", nameof(independentGraphicModel));

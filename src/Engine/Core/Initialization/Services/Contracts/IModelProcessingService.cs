@@ -17,7 +17,7 @@ namespace Engine.Core.Initialization.Services.Contracts
 		public void AddModelProcessor(Type type, Delegate processor);
 
 		/// <summary>
-		/// Processes the initial models.
+		/// Processes the initial models. A model with no processor is skipped and logged.
 		/// </summary>
 		/// <param name="initialModels">The initial models.</param>
 		public void ProcessInitialModels(IList<object>? initialModels);
@@ -28,6 +28,7 @@ namespace Engine.Core.Initialization.Services.Contracts
 		/// <param name="model">The initial model.</param>
 		/// <param name="result">The result of invoking the model.</param>
 		/// <returns>A value indicating whether the model processor was found for the provided model.</returns>
+		/// <remarks>An exception the processor throws is rethrown as it is, not wrapped.</remarks>
 		public bool TryInvokeModel(object model, out object? result);
 
 		/// <summary>

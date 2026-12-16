@@ -27,13 +27,29 @@ namespace EngineTests.Graphics
 			drawingService.Verify(e => e.Draw(It.IsAny<Texture2D>(), position, source, Color.White), Times.Once);
 		}
 
+		[Theory]
+		[InlineData(TextureRegionType.Simple)]
+		[InlineData(TextureRegionType.Fill)]
+		[InlineData(TextureRegionType.Tile)]
+		public void Draw_TintsWithTheColor_ForEveryRegionType(TextureRegionType type)
+		{
+			var drawingService = new Mock<IDrawingService>();
+			var region = CreateRegion(type, 40, 40);
+
+			region.Draw(drawingService.Object, null!, Vector2.Zero, Color.Red);
+
+			drawingService.Verify(e => e.Draw(It.IsAny<Texture2D>(), It.IsAny<Vector2>(), It.IsAny<Rectangle>(), It.Is<Color>(c => c != Color.Red)), Times.Never);
+			drawingService.Verify(e => e.Draw(It.IsAny<Texture2D>(), It.IsAny<Vector2>(), It.IsAny<Rectangle>(), It.IsAny<Vector2>(), It.Is<Color>(c => c != Color.Red)), Times.Never);
+			drawingService.Verify(e => e.Draw(It.IsAny<Texture2D>(), It.IsAny<Vector2>(), It.IsAny<Rectangle>(), Color.Red), type == TextureRegionType.Fill ? Times.Never() : Times.AtLeastOnce());
+		}
+
 		[Fact]
 		public void Draw_DrawsTheTextureBoxOnce_ForASimpleRegion()
 		{
 			var drawingService = new Mock<IDrawingService>();
 			var region = CreateRegion(TextureRegionType.Simple, 100, 100);
 
-			region.Draw(drawingService.Object, null!, new Vector2(10, 20));
+			region.Draw(drawingService.Object, null!, new Vector2(10, 20), Color.White);
 
 			VerifyTileDrawn(drawingService, new Vector2(10, 20), new Rectangle(4, 8, 16, 16));
 			drawingService.Verify(e => e.Draw(It.IsAny<Texture2D>(), It.IsAny<Vector2>(), It.IsAny<Rectangle>(), It.IsAny<Color>()), Times.Once);
@@ -45,7 +61,7 @@ namespace EngineTests.Graphics
 			var drawingService = new Mock<IDrawingService>();
 			var region = CreateRegion(TextureRegionType.Fill, 50, 60);
 
-			region.Draw(drawingService.Object, null!, new Vector2(10, 20));
+			region.Draw(drawingService.Object, null!, new Vector2(10, 20), Color.White);
 
 			drawingService.Verify(e => e.Draw(It.IsAny<Texture2D>(), new Vector2(10, 20), new Rectangle(4, 8, 16, 16), new Vector2(50, 60), Color.White), Times.Once);
 		}
@@ -56,7 +72,7 @@ namespace EngineTests.Graphics
 			var drawingService = new Mock<IDrawingService>();
 			var region = CreateRegion(TextureRegionType.Tile, 32, 32);
 
-			region.Draw(drawingService.Object, null!, new Vector2(100, 200));
+			region.Draw(drawingService.Object, null!, new Vector2(100, 200), Color.White);
 
 			var source = new Rectangle(4, 8, 16, 16);
 			VerifyTileDrawn(drawingService, new Vector2(100, 200), source);
@@ -72,7 +88,7 @@ namespace EngineTests.Graphics
 			var drawingService = new Mock<IDrawingService>();
 			var region = CreateRegion(TextureRegionType.Tile, 40, 16);
 
-			region.Draw(drawingService.Object, null!, Vector2.Zero);
+			region.Draw(drawingService.Object, null!, Vector2.Zero, Color.White);
 
 			VerifyTileDrawn(drawingService, new Vector2(0, 0), new Rectangle(4, 8, 16, 16));
 			VerifyTileDrawn(drawingService, new Vector2(16, 0), new Rectangle(4, 8, 16, 16));
@@ -86,7 +102,7 @@ namespace EngineTests.Graphics
 			var drawingService = new Mock<IDrawingService>();
 			var region = CreateRegion(TextureRegionType.Tile, 16, 20);
 
-			region.Draw(drawingService.Object, null!, Vector2.Zero);
+			region.Draw(drawingService.Object, null!, Vector2.Zero, Color.White);
 
 			VerifyTileDrawn(drawingService, new Vector2(0, 0), new Rectangle(4, 8, 16, 16));
 			VerifyTileDrawn(drawingService, new Vector2(0, 16), new Rectangle(4, 8, 16, 4));
@@ -99,7 +115,7 @@ namespace EngineTests.Graphics
 			var drawingService = new Mock<IDrawingService>();
 			var region = CreateRegion(TextureRegionType.Tile, 40, 20);
 
-			region.Draw(drawingService.Object, null!, Vector2.Zero);
+			region.Draw(drawingService.Object, null!, Vector2.Zero, Color.White);
 
 			VerifyTileDrawn(drawingService, new Vector2(0, 0), new Rectangle(4, 8, 16, 16));
 			VerifyTileDrawn(drawingService, new Vector2(16, 0), new Rectangle(4, 8, 16, 16));
@@ -116,7 +132,7 @@ namespace EngineTests.Graphics
 			var drawingService = new Mock<IDrawingService>();
 			var region = CreateRegion(TextureRegionType.Tile, 0, 0);
 
-			region.Draw(drawingService.Object, null!, Vector2.Zero);
+			region.Draw(drawingService.Object, null!, Vector2.Zero, Color.White);
 
 			drawingService.Verify(e => e.Draw(It.IsAny<Texture2D>(), It.IsAny<Vector2>(), It.IsAny<Rectangle>(), It.IsAny<Color>()), Times.Never);
 		}

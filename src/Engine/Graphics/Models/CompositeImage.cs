@@ -77,7 +77,7 @@ namespace Engine.Graphics.Models
 						X = horizontalRowOffset,
 						Y = verticalRowOffset
 					};
-					textureRegion.Draw(drawContext.DrawingService, this.Texture, textureRegionOffset + drawCoordinates);
+					textureRegion.Draw(drawContext.DrawingService, this.Texture, textureRegionOffset + drawCoordinates, color);
 					horizontalRowOffset += textureRegion.DisplayArea.Width;
 				}
 

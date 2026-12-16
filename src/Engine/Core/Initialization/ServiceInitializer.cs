@@ -116,7 +116,7 @@ namespace Engine.Core.Initialization
 			var jsonService = new JsonService();
 			var actionControlService = new ActionControlService(jsonService, loadingInstructionsService);
 			var controlService = new ControlManager(engine, actionControlService);
-			var modelProcessingService = new ModelProcessingService();
+			var modelProcessingService = new ModelProcessingService(loggingService);
 			var functionService = new FunctionService();
 			var gameStateService = new GameStateService(loggingService);
 			var positionService = new PositionService();
@@ -127,7 +127,7 @@ namespace Engine.Core.Initialization
 			var graphicService = new GraphicService(areaService, modelProcessingService, loggingService);
 			var imageService = new ImageService(textureService, graphicService);
 			var animationService = new AnimationService(imageService, randomService);
-			var independentGraphicService = new IndependentGraphicService(positionService, animationService, imageService);
+			var independentGraphicService = new IndependentGraphicService(positionService, graphicService);
 			var graphicTextService = new GraphicTextService(fontService, loggingService);
 
 			// The lifecycle phases run each service before the ones it depends on, whatever the order here (see IDoConfiguration)

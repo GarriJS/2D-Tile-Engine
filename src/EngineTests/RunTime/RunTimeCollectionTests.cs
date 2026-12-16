@@ -42,6 +42,46 @@ namespace EngineTests.RunTime
 		}
 
 		[Fact]
+		public void RemoveModel_RemovesTheModel_WhenItsKeyChangedSinceItWasAdded()
+		{
+			var item = new Item("item", 1);
+			var collection = CreateCollection(item);
+			item.Key = 5;
+
+			collection.RemoveModel(item);
+
+			Assert.Empty(Visit(collection));
+		}
+
+		[Fact]
+		public void AddModel_MovesTheModel_WhenItsKeyChangedSinceItWasAdded()
+		{
+			var item = new Item("item", 1);
+			var other = new Item("other", 3);
+			var collection = CreateCollection(item, other);
+			item.Key = 5;
+
+			collection.AddModel(item);
+
+			Assert.Equal([other, item], Visit(collection));
+		}
+
+		[Fact]
+		public void RemoveModel_RemovesTheModel_WhenItsKeyChangedDuringTheVisit()
+		{
+			var item = new Item("item", 1);
+			var collection = CreateCollection(item);
+
+			_ = Visit(collection, e =>
+			{
+				e.Key = 5;
+				collection.RemoveModel(e);
+			});
+
+			Assert.Empty(Visit(collection));
+		}
+
+		[Fact]
 		public void ForEachActive_VisitsModelsInKeyOrder()
 		{
 			var first = new Item("first", 1);

@@ -15,9 +15,9 @@ namespace Engine.Physics.Models
 		public required Vector2 Coordinates { get; set; }
 
 		/// <summary>
-		/// Get the position as a point.
+		/// Gets the position as a point, cut to whole pixels.
 		/// </summary>
-		public Point ToPoint { get => this.Coordinates.ToPoint(); }
+		public Point Point { get => this.Coordinates.ToPoint(); }
 
 		/// <summary>
 		/// Gets or sets the X coordinate.

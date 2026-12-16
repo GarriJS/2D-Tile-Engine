@@ -13,7 +13,7 @@ namespace Engine.RunTime.Models
 	/// visit has not reached yet.
 	/// </remarks>
 	/// <typeparam name="T">The model type.</typeparam>
-	public sealed class RunTimeCollection<T>
+	public sealed class RunTimeCollection<T> where T : notnull
 	{
 		/// <summary>
 		/// The models of each key, in key order.
@@ -41,6 +41,12 @@ namespace Engine.RunTime.Models
 		private readonly HashSet<T> _pendingRemovals = [];
 
 		/// <summary>
+		/// The key each model was added under. Removal uses it rather than the model's current key, which can have been
+		/// changed since, so a model can always be removed.
+		/// </summary>
+		private readonly Dictionary<T, int> _keys = [];
+
+		/// <summary>
 		/// The key being visited, or null when no visit is under way.
 		/// </summary>
 		private int? _currentKey;
@@ -60,6 +66,13 @@ namespace Engine.RunTime.Models
 				return;
 
 			var key = this.KeyFunction(model);
+
+			// A model whose key changed since it was added is moved, so it is never listed under two keys.
+			if ((true == this._keys.TryGetValue(model, out var addedKey)) &&
+				(addedKey != key))
+				this.RemoveModel(model);
+
+			this._keys[model] = key;
 
 			if (false == this._activeModels.TryGetValue(key, out var modelList))
 			{
@@ -99,7 +112,8 @@ namespace Engine.RunTime.Models
 			if (true == this._pendingRemovals.Contains(model))
 				return;
 
-			var key = this.KeyFunction(model);
+			if (false == this._keys.Remove(model, out var key))
+				return;
 
 			if (false == this._activeModels.TryGetValue(key, out var modelList))
 			{
