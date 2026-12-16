@@ -24,9 +24,6 @@ namespace Engine.Controls.Managers
 		/// </summary>
 		private Keys[] _pressedKeysBuffer = [];
 
-		/// <summary>
-		/// Gets or sets the action control configurations.
-		/// </summary>
 		private List<ActionControlConfiguration> ActionControlConfigurations { get; set; } = [];
 
 		/// <inheritdoc />

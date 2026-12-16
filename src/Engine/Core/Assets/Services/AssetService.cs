@@ -46,6 +46,9 @@ namespace Engine.Core.Assets.Services
 			if (false == this._collections.TryGetValue(typeof(TAsset), out var collection))
 				return false;
 
+			foreach (var conflictingAssetName in provider.GetConflictingAssetNames())
+				this._loggingService.Log(LogLevel.Warn, nameof(AssetService), $"The {typeof(TAsset).Name} '{conflictingAssetName}' is offered more than once by the provider, so the first was kept.");
+
 			foreach (var assetName in provider.GetAssetNames())
 			{
 				var name = assetName;

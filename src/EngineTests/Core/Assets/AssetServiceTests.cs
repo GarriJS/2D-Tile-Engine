@@ -32,9 +32,16 @@ namespace EngineTests.Core.Assets
 
 			public List<string> Unloaded { get; } = [];
 
+			public IList<string> Conflicts { get; set; } = [];
+
 			public IList<string> GetAssetNames()
 			{
 				return assetNames;
+			}
+
+			public IList<string> GetConflictingAssetNames()
+			{
+				return this.Conflicts;
 			}
 
 			public FakeAsset Load(string assetName)
@@ -538,6 +545,22 @@ namespace EngineTests.Core.Assets
 			_ = service.AddProvider(new FakeProvider("grass"));
 
 			loggingService.Verify(e => e.Log(LogLevel.Warn, nameof(AssetService), It.Is<string>(message => message.Contains("'grass'"))), Times.Once);
+		}
+
+		[Fact]
+		public void AddProvider_LogsAWarningNamingTheAsset_WhenTheProviderReportsAConflict()
+		{
+			var loggingService = new Mock<ILoggingService>();
+			var service = new AssetService(loggingService.Object);
+			_ = service.AddAssetType<FakeAsset>();
+			var provider = new FakeProvider("hero")
+			{
+				Conflicts = ["hero"],
+			};
+
+			_ = service.AddProvider(provider);
+
+			loggingService.Verify(e => e.Log(LogLevel.Warn, nameof(AssetService), It.Is<string>(message => message.Contains("'hero'"))), Times.Once);
 		}
 
 		[Fact]

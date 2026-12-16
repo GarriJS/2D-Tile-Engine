@@ -9,7 +9,7 @@ namespace Engine.Core.Fonts.Services.Contracts
 	public interface IFontService : ILoadContent
 	{
 		/// <summary>
-		/// Gets or sets the debug sprite font.
+		/// Gets the font used when a font is missing, or null when no font matches the debug font name.
 		/// </summary>
 		public SpriteFont? DebugSpriteFont { get; }
 

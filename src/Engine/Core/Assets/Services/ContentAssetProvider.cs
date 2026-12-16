@@ -1,8 +1,6 @@
 ﻿using Engine.Core.Assets.Models;
 using Engine.Core.Assets.Services.Contracts;
 using Engine.Core.Initialization.Services.Contracts;
-using Engine.Debugging.Enums;
-using Engine.Debugging.Services.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,19 +13,16 @@ namespace Engine.Core.Assets.Services
 	/// <typeparam name="TAsset">The asset type.</typeparam>
 	/// <typeparam name="TContent">The class the content pipeline loads, such as a texture.</typeparam>
 	/// <param name="loadingInstructionsService">The loading instructions service.</param>
-	/// <param name="loggingService">The logging service.</param>
 	/// <param name="getAssetNamesForContentManager">Gets the names of the assets a content manager has, by content manager name.</param>
 	/// <param name="contentFolder">The folder the assets are in, inside each content manager.</param>
 	/// <param name="createAsset">Creates the asset from the loaded content.</param>
 	public sealed class ContentAssetProvider<TAsset, TContent>(
 		ILoadingInstructionsService loadingInstructionsService,
-		ILoggingService loggingService,
 		Func<string, IList<string>> getAssetNamesForContentManager,
 		string contentFolder,
 		Func<TContent, TAsset> createAsset) : IAssetProvider<TAsset> where TAsset : AssetType where TContent : class
 	{
 		private readonly ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
-		private readonly ILoggingService _loggingService = loggingService;
 		private readonly Func<string, IList<string>> _getAssetNamesForContentManager = getAssetNamesForContentManager;
 		private readonly string _contentFolder = contentFolder;
 		private readonly Func<TContent, TAsset> _createAsset = createAsset;
@@ -37,10 +32,26 @@ namespace Engine.Core.Assets.Services
 		/// </summary>
 		private Dictionary<string, AssetSource>? _sources;
 
+		/// <summary>
+		/// The names of the assets more than one content manager has, found along with the sources.
+		/// </summary>
+		private readonly List<string> _conflictingAssetNames = [];
+
 		/// <inheritdoc />
 		public IList<string> GetAssetNames()
 		{
 			var result = this.GetSources().Keys.ToList();
+
+			return result;
+		}
+
+		/// <inheritdoc />
+		/// <remarks>An asset is in conflict when more than one content manager has it. The first content manager's one is kept.</remarks>
+		public IList<string> GetConflictingAssetNames()
+		{
+			_ = this.GetSources();
+
+			var result = this._conflictingAssetNames.ToList();
 
 			return result;
 		}
@@ -105,7 +116,7 @@ namespace Engine.Core.Assets.Services
 					};
 
 					if (false == sources.TryAdd(assetName, source))
-						this._loggingService.Log(LogLevel.Warn, nameof(ContentAssetProvider<TAsset, TContent>), $"The {this._contentFolder} asset '{assetName}' is in more than one content manager, so the first was kept.");
+						this._conflictingAssetNames.Add(assetName);
 				}
 			}
 

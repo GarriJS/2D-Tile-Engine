@@ -93,13 +93,12 @@ namespace Common.Core.Initialization
 		public ModuleRegistrations GetRegistrations(GameServiceContainer gameServices)
 		{
 			var loadingInstructionsService = gameServices.GetRequiredService<ILoadingInstructionsService>();
-			var loggingService = gameServices.GetRequiredService<ILoggingService>();
 			var tileService = gameServices.GetRequiredService<ITileService>();
 			var uiService = gameServices.GetRequiredService<IUiService>();
 			var cursorService = gameServices.GetRequiredService<ICursorService>();
 
 			// Tile sets are textures too, so a texture name can refer to either.
-			var tilesetProvider = new ContentAssetProvider<TextureAsset, Texture2D>(loadingInstructionsService, loggingService, loadingInstructionsService.GetTileSetNamesForContentManager, "TileSets", texture => new TextureAsset { Texture = texture });
+			var tilesetProvider = new ContentAssetProvider<TextureAsset, Texture2D>(loadingInstructionsService, loadingInstructionsService.GetTileSetNamesForContentManager, "TileSets", texture => new TextureAsset { Texture = texture });
 			var tileGridCursorUpdater = (Action<Cursor, GameTime>)tileService.TileGridCursorUpdater;
 
 			var result = new ModuleRegistrations

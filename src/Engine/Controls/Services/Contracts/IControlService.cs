@@ -8,18 +8,12 @@ namespace Engine.Controls.Services.Contracts
 	public interface IControlService
 	{
 		/// <summary>
-		/// Gets or sets the control context.
+		/// Gets the control context the control state is handed to, or null before one is set.
 		/// </summary>
 		public ControlContext? ControlContext { get; }
 
-		/// <summary>
-		/// Gets or sets the prior control state.
-		/// </summary>
 		public ControlState PriorControlState { get; }
 
-		/// <summary>
-		/// Gets or sets the control state.
-		/// </summary>
 		public ControlState ControlState { get; }
 
 		/// <summary>

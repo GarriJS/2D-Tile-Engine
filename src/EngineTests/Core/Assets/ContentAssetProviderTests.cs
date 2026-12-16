@@ -2,10 +2,8 @@
 using Engine.Core.Assets.Services;
 using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services;
-using Engine.Debugging.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
-using Moq;
 using System.Text;
 
 namespace EngineTests.Core.Assets
@@ -57,7 +55,7 @@ namespace EngineTests.Core.Assets
 				ImageLinkages = [Link("Game", "Hero"), Link("Editor", "Cursor"), Link("Editor", "Hero")],
 			};
 			var loadingInstructionsService = new LoadingInstructionsService(instructions);
-			var result = new ContentAssetProvider<FakeAsset, object>(loadingInstructionsService, new Mock<ILoggingService>().Object, loadingInstructionsService.GetImageNamesForContentManager, "Images", _ => new FakeAsset());
+			var result = new ContentAssetProvider<FakeAsset, object>(loadingInstructionsService, loadingInstructionsService.GetImageNamesForContentManager, "Images", _ => new FakeAsset());
 
 			return result;
 		}
@@ -103,7 +101,7 @@ namespace EngineTests.Core.Assets
 				ImageLinkages = [Link(ContentManagerName, assetName)],
 			};
 			var loadingInstructionsService = new LoadingInstructionsService(instructions);
-			var result = new ContentAssetProvider<TextAsset, string>(loadingInstructionsService, new Mock<ILoggingService>().Object, loadingInstructionsService.GetImageNamesForContentManager, ContentFolder, text => new TextAsset { Text = text });
+			var result = new ContentAssetProvider<TextAsset, string>(loadingInstructionsService, loadingInstructionsService.GetImageNamesForContentManager, ContentFolder, text => new TextAsset { Text = text });
 
 			return result;
 		}
@@ -116,6 +114,16 @@ namespace EngineTests.Core.Assets
 			var result = provider.GetAssetNames();
 
 			Assert.Equal(["Hero", "Cursor"], result.OrderByDescending(e => e));
+		}
+
+		[Fact]
+		public void GetConflictingAssetNames_ReturnsTheAssetsMoreThanOneContentManagerHas()
+		{
+			var provider = CreateProvider();
+
+			var result = provider.GetConflictingAssetNames();
+
+			Assert.Equal(["Hero"], result);
 		}
 
 		[Fact]

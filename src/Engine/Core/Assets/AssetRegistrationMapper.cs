@@ -3,7 +3,6 @@ using Engine.Core.Assets.Models.BuiltIn;
 using Engine.Core.Assets.Services;
 using Engine.Core.Assets.Services.Contracts;
 using Engine.Core.Initialization.Services.Contracts;
-using Engine.Debugging.Services.Contracts;
 using Engine.Monogame;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -47,9 +46,8 @@ namespace Engine.Core.Assets
 		private static AssetRegistration[] GetAssetRegistrations(GameServiceContainer gameServices)
 		{
 			var loadingInstructionsService = gameServices.GetRequiredService<ILoadingInstructionsService>();
-			var loggingService = gameServices.GetRequiredService<ILoggingService>();
-			var imageProvider = new ContentAssetProvider<TextureAsset, Texture2D>(loadingInstructionsService, loggingService, loadingInstructionsService.GetImageNamesForContentManager, "Images", texture => new TextureAsset { Texture = texture });
-			var fontProvider = new ContentAssetProvider<SpriteFontAsset, SpriteFont>(loadingInstructionsService, loggingService, loadingInstructionsService.GetFontNamesForContentManager, "Fonts", spriteFont => new SpriteFontAsset { SpriteFont = spriteFont });
+			var imageProvider = new ContentAssetProvider<TextureAsset, Texture2D>(loadingInstructionsService, loadingInstructionsService.GetImageNamesForContentManager, "Images", texture => new TextureAsset { Texture = texture });
+			var fontProvider = new ContentAssetProvider<SpriteFontAsset, SpriteFont>(loadingInstructionsService, loadingInstructionsService.GetFontNamesForContentManager, "Fonts", spriteFont => new SpriteFontAsset { SpriteFont = spriteFont });
 
 			// Sound effects, songs and shaders have no content to load from yet.
 			AssetRegistration[] result =

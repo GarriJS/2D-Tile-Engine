@@ -49,9 +49,6 @@ namespace Engine
 		/// </summary>
 		private ILoggingService _loggingService = null!;
 
-		/// <summary>
-		/// Gets or sets the loading instructions.
-		/// </summary>
 		internal LoadingInstructions LoadingInstructions { get; private set; } = null!;
 
 		/// <summary>
@@ -64,14 +61,8 @@ namespace Engine
 		/// </summary>
 		internal List<IDoConfiguration> Configurables { get; } = [];
 
-		/// <summary>
-		/// Gets the loadables.
-		/// </summary>
 		internal List<ILoadContent> Loadables { get; } = [];
 
-		/// <summary>
-		/// Gets the post load initializer.
-		/// </summary>
 		internal List<IPostLoadInitialize> PostLoadInitializers { get; } = [];
 
 		/// <inheritdoc />

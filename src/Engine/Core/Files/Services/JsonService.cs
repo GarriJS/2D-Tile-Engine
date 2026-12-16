@@ -21,9 +21,6 @@ namespace Engine.Core.Files.Services
 		{
 		}
 
-		/// <summary>
-		/// Initializes a new instance of the JSON service.
-		/// </summary>
 		/// <param name="rootDirectory">The directory the content folders are created in.</param>
 		public JsonService(string rootDirectory)
 		{

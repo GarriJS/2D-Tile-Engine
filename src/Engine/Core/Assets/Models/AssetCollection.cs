@@ -19,9 +19,6 @@ namespace Engine.Core.Assets.Models
 		/// </summary>
 		public IReadOnlyCollection<string> Names { get => this._entries.Keys; }
 
-		/// <summary>
-		/// Gets the entries.
-		/// </summary>
 		public IEnumerable<AssetEntry> Entries { get => this._entries.Values; }
 
 		/// <summary>

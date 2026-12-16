@@ -16,6 +16,15 @@ namespace Engine.Core.Assets.Services.Contracts
 		public IList<string> GetAssetNames();
 
 		/// <summary>
+		/// Gets the names of the assets the provider found more than once, of which it offers only the first.
+		/// </summary>
+		/// <returns>The conflicting asset names, or none when nothing conflicts.</returns>
+		public IList<string> GetConflictingAssetNames()
+		{
+			return [];
+		}
+
+		/// <summary>
 		/// Loads the asset.
 		/// </summary>
 		/// <param name="assetName">The asset name.</param>

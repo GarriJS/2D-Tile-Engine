@@ -20,9 +20,6 @@ namespace Engine.Controls.Services
 		private readonly IJsonService _jsonService = jsonService;
 		private readonly ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
 
-		/// <summary>
-		/// Gets the controls file name.
-		/// </summary>
 		private readonly string _controlsFileName = "Controls";
 
 		/// <inheritdoc />

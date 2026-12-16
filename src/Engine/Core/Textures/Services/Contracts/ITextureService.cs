@@ -10,9 +10,6 @@ namespace Engine.Core.Textures.Services.Contracts
 	/// </summary>
 	public interface ITextureService : ILoadContent
 	{
-		/// <summary>
-		/// Gets the debug texture.
-		/// </summary>
 		public Texture2D DebugTexture { get; }
 
 		/// <summary>
