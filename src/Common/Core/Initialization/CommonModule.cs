@@ -6,9 +6,11 @@ using Common.Debugging.Services;
 using Common.Debugging.Services.Contracts;
 using Common.DiskModels.Controls;
 using Common.DiskModels.Tiling;
+using Common.Tiling.Models;
 using Common.Tiling.Services;
 using Common.Tiling.Services.Contracts;
 using Common.UserInterface.Models;
+using Common.UserInterface.Nodes;
 using Common.UserInterface.Services;
 using Common.UserInterface.Services.Contracts;
 using Engine.Controls.Services.Contracts;
@@ -16,6 +18,7 @@ using Engine.Core.Assets.Models;
 using Engine.Core.Assets.Models.BuiltIn;
 using Engine.Core.Assets.Services;
 using Engine.Core.Fonts.Services.Contracts;
+using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.Modules.Contracts;
 using Engine.Core.Modules.Models;
@@ -101,16 +104,22 @@ namespace Common.Core.Initialization
 			var tilesetProvider = new ContentAssetProvider<TextureAsset, Texture2D>(loadingInstructionsService, loadingInstructionsService.GetTileSetNamesForContentManager, "TileSets", texture => new TextureAsset { Texture = texture });
 			var tileGridCursorUpdater = (Action<Cursor, GameTime>)tileService.TileGridCursorUpdater;
 
+			var tileMapProcessor = ModelProcessor.For<TileMapModel, TileMap>(model => tileService.GetTileMapFromModel(model));
+			var tileMapLayerProcessor = ModelProcessor.For<TileMapLayerModel, TileMapLayer>(model => tileService.GetTileMapLayerFromModel(model));
+			var tileProcessor = ModelProcessor.For<TileModel, Tile>(model => tileService.GetTileFromModel(model));
+			var panelProcessor = ModelProcessor.For<PanelNodeModel, UiNode>(model => uiService.AddPanel(model));
+			var cursorProcessor = ModelProcessor.For<CursorModel, Cursor>(model => cursorService.GetCursorFromModel(model));
+
 			var result = new ModuleRegistrations
 			{
 				DiskModelAssemblies = [typeof(CommonModule).Assembly],
 				ModelProcessors =
 				[
-					(typeof(TileMapModel), tileService.GetTileMapFromModel),
-					(typeof(TileMapLayerModel), tileService.GetTileMapLayerFromModel),
-					(typeof(TileModel), tileService.GetTileFromModel),
-					(typeof(PanelNodeModel), uiService.AddPanel),
-					(typeof(CursorModel), cursorService.GetCursorFromModel),
+					tileMapProcessor,
+					tileMapLayerProcessor,
+					tileProcessor,
+					panelProcessor,
+					cursorProcessor,
 				],
 				AssetRegistrations =
 				[

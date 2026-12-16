@@ -1,4 +1,5 @@
 ﻿using Engine.Controls.Services.Contracts;
+using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.Debugging.Services.Contracts;
@@ -6,7 +7,9 @@ using Engine.DiskModels;
 using Engine.DiskModels.Controls;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
+using Engine.DiskModels.Physics.Contracts;
 using Engine.Graphics.Services.Contracts;
+using Engine.Physics.Models;
 using Engine.Physics.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Moq;
@@ -15,13 +18,13 @@ namespace EngineTests.DiskModels
 {
 	public class ModelMapperTests
 	{
-		private static GameServiceContainer CreateGameServices(out ModelProcessingService modelProcessingService)
+		private static GameServiceContainer CreateGameServices(out ModelProcessingService modelProcessingService, IAreaService? areaService = null)
 		{
 			modelProcessingService = new ModelProcessingService(new Mock<ILoggingService>().Object);
 			var gameServices = new GameServiceContainer();
 			gameServices.AddService(typeof(IModelProcessingService), modelProcessingService);
 			gameServices.AddService(typeof(IPositionService), new Mock<IPositionService>().Object);
-			gameServices.AddService(typeof(IAreaService), new Mock<IAreaService>().Object);
+			gameServices.AddService(typeof(IAreaService), areaService ?? new Mock<IAreaService>().Object);
 			gameServices.AddService(typeof(IGraphicService), new Mock<IGraphicService>().Object);
 			gameServices.AddService(typeof(IImageService), new Mock<IImageService>().Object);
 			gameServices.AddService(typeof(IIndependentGraphicService), new Mock<IIndependentGraphicService>().Object);
@@ -39,8 +42,8 @@ namespace EngineTests.DiskModels
 
 			ModelMapper.LoadModelProcessingMappings(gameServices,
 			[
-				(typeof(PositionModel), (Func<PositionModel, string>)(e => $"{e.X},{e.Y}")),
-				(typeof(SubAreaModel), (Func<SubAreaModel, float>)(e => e.Width)),
+				ModelProcessor.For<PositionModel, string>(e => $"{e.X},{e.Y}"),
+				ModelProcessor.For<SubAreaModel, float>(e => e.Width),
 			]);
 
 			Assert.True(modelProcessingService.TryInvokeModel<string>(new PositionModel { X = 1, Y = 2 }, out var position));
@@ -72,7 +75,22 @@ namespace EngineTests.DiskModels
 
 			ModelMapper.LoadEngineModelProcessingMappings(gameServices);
 
-			Assert.NotNull(modelProcessingService.GetModelProcessorsForType(modelType));
+			Assert.NotNull(modelProcessingService.GetModelProcessorForType(modelType));
+		}
+
+		[Fact]
+		public void LoadEngineModelProcessingMappings_ProcessesAnAreaModel_ThroughTheAreaService()
+		{
+			var area = new SimpleArea { Position = new Position { Coordinates = Vector2.Zero }, Width = 3, Height = 4 };
+			var areaService = new Mock<IAreaService>();
+			_ = areaService.Setup(e => e.GetAreaFromModel<SimpleArea>(It.IsAny<IAmAAreaModel>(), null)).Returns(area);
+			var gameServices = CreateGameServices(out var modelProcessingService, areaService.Object);
+			ModelMapper.LoadEngineModelProcessingMappings(gameServices);
+
+			var processed = modelProcessingService.TryInvokeModel<SimpleArea>(new AreaModel { Position = new PositionModel() }, out var result);
+
+			Assert.True(processed);
+			Assert.Same(area, result);
 		}
 
 		[Fact]

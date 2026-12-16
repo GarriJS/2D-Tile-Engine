@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Engine.Core.Initialization.Models;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 
@@ -10,11 +11,11 @@ namespace Engine.Core.Initialization.Services.Contracts
 	public interface IModelProcessingService
 	{
 		/// <summary>
-		/// Adds the model processor for the type.
+		/// Adds the model processor, for the type of models it processes.
 		/// </summary>
-		/// <param name="type">The model type.</param>
 		/// <param name="processor">The model processor.</param>
-		public void AddModelProcessor(Type type, Delegate processor);
+		/// <exception cref="ArgumentException">Thrown when a processor is already added for the type.</exception>
+		public void AddModelProcessor(ModelProcessor processor);
 
 		/// <summary>
 		/// Processes the initial models. A model with no processor is skipped and logged.
@@ -23,12 +24,11 @@ namespace Engine.Core.Initialization.Services.Contracts
 		public void ProcessInitialModels(IList<object>? initialModels);
 
 		/// <summary>
-		/// Tries to invokes the model.
+		/// Tries to invoke the model. An exception the processor throws is not caught.
 		/// </summary>
 		/// <param name="model">The initial model.</param>
 		/// <param name="result">The result of invoking the model.</param>
 		/// <returns>A value indicating whether the model processor was found for the provided model.</returns>
-		/// <remarks>An exception the processor throws is rethrown as it is, not wrapped.</remarks>
 		public bool TryInvokeModel(object model, out object? result);
 
 		/// <summary>
@@ -51,10 +51,10 @@ namespace Engine.Core.Initialization.Services.Contracts
 		public bool TryInvokeModelOrThrow<TResult>(object model, out TResult result);
 
 		/// <summary>
-		/// Gets the model processors for the given type.
+		/// Gets the model processor for models of the type.
 		/// </summary>
-		/// <param name="type">The type.</param>
-		/// <returns>A dictionary of the processors for the type.</returns>
-		public Delegate? GetModelProcessorsForType(Type type);
+		/// <param name="type">The model type.</param>
+		/// <returns>The processor, or null when there is none for the type.</returns>
+		public ModelProcessor? GetModelProcessorForType(Type type);
 	}
 }

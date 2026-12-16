@@ -1,4 +1,5 @@
-﻿using Engine.Core.Initialization.Services;
+﻿using Engine.Core.Initialization.Models;
+using Engine.Core.Initialization.Services;
 using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Moq;
@@ -14,9 +15,23 @@ namespace EngineTests.Core.Initialization
 		private static ModelProcessingService CreateService()
 		{
 			var result = new ModelProcessingService(new Mock<ILoggingService>().Object);
-			result.AddModelProcessor(typeof(Input), (Input e) => $"processed {e.Value}");
+			result.AddModelProcessor(ModelProcessor.For<Input, string>(e => $"processed {e.Value}"));
 
 			return result;
+		}
+
+		[Fact]
+		public void ModelProcessorFor_Throws_WhenThereIsNoFunction()
+		{
+			Assert.Throws<ArgumentNullException>(() => ModelProcessor.For<Input, string>(null!));
+		}
+
+		[Fact]
+		public void ModelProcessorProcess_Throws_WhenTheModelIsOfAnotherType()
+		{
+			var processor = ModelProcessor.For<Input, string>(e => $"processed {e.Value}");
+
+			Assert.Throws<InvalidCastException>(() => processor.Process(new Unmapped()));
 		}
 
 		[Fact]
@@ -24,25 +39,26 @@ namespace EngineTests.Core.Initialization
 		{
 			var service = CreateService();
 
-			Assert.Throws<ArgumentException>(() => service.AddModelProcessor(typeof(Input), (Input e) => e.Value));
+			Assert.Throws<ArgumentException>(() => service.AddModelProcessor(ModelProcessor.For<Input, int>(e => e.Value)));
 		}
 
 		[Fact]
-		public void GetModelProcessorsForType_ReturnsTheProcessor_ForAMappedType()
+		public void GetModelProcessorForType_ReturnsTheProcessor_ForAMappedType()
 		{
 			var service = CreateService();
 
-			var result = service.GetModelProcessorsForType(typeof(Input));
+			var result = service.GetModelProcessorForType(typeof(Input));
 
-			Assert.Equal("processed 4", result!.DynamicInvoke(new Input(4)));
+			Assert.Equal(typeof(Input), result!.ModelType);
+			Assert.Equal("processed 4", result.Process(new Input(4)));
 		}
 
 		[Fact]
-		public void GetModelProcessorsForType_ReturnsNull_ForAnUnmappedType()
+		public void GetModelProcessorForType_ReturnsNull_ForAnUnmappedType()
 		{
 			var service = CreateService();
 
-			Assert.Null(service.GetModelProcessorsForType(typeof(Unmapped)));
+			Assert.Null(service.GetModelProcessorForType(typeof(Unmapped)));
 		}
 
 		[Fact]
@@ -132,7 +148,7 @@ namespace EngineTests.Core.Initialization
 		{
 			var processed = new List<int>();
 			var service = new ModelProcessingService(new Mock<ILoggingService>().Object);
-			service.AddModelProcessor(typeof(Input), (Input e) => { processed.Add(e.Value); return e; });
+			service.AddModelProcessor(ModelProcessor.For<Input, Input>(e => { processed.Add(e.Value); return e; }));
 
 			service.ProcessInitialModels([new Input(1), null!, new Unmapped(), new Input(2)]);
 
@@ -154,7 +170,7 @@ namespace EngineTests.Core.Initialization
 		public void TryInvokeModel_RethrowsTheProcessorsException_WithoutWrappingIt()
 		{
 			var service = new ModelProcessingService(new Mock<ILoggingService>().Object);
-			service.AddModelProcessor(typeof(Input), new Func<Input, int>(e => throw new ArgumentException("bad input")));
+			service.AddModelProcessor(ModelProcessor.For<Input, int>(e => throw new ArgumentException("bad input")));
 
 			var exception = Assert.Throws<ArgumentException>(() => service.TryInvokeModel(new Input(1), out _));
 

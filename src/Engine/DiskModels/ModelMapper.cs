@@ -1,4 +1,7 @@
-﻿using Engine.Controls.Services.Contracts;
+﻿using Engine.Controls.Models;
+using Engine.Controls.Services.Contracts;
+using Engine.Controls.Typing.Models;
+using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.DiskModels.Controls;
 using Engine.DiskModels.Drawing;
@@ -7,9 +10,9 @@ using Engine.Graphics.Models;
 using Engine.Graphics.Services.Contracts;
 using Engine.Monogame;
 using Engine.Physics.Models;
+using Engine.Physics.Models.SubAreas;
 using Engine.Physics.Services.Contracts;
 using Microsoft.Xna.Framework;
-using System;
 
 namespace Engine.DiskModels
 {
@@ -34,12 +37,12 @@ namespace Engine.DiskModels
 		/// </summary>
 		/// <param name="gameServices">The game services.</param>
 		/// <param name="modelProcessingMappings">The model processing mappings.</param>
-		internal static void LoadModelProcessingMappings(GameServiceContainer gameServices, (Type type, Delegate processor)[] modelProcessingMappings)
+		internal static void LoadModelProcessingMappings(GameServiceContainer gameServices, ModelProcessor[]? modelProcessingMappings)
 		{
 			var modelProcessingService = gameServices.GetRequiredService<IModelProcessingService>();
 
-			foreach (var (type, processor) in modelProcessingMappings ?? [])
-				modelProcessingService.AddModelProcessor(type, processor);
+			foreach (var processor in modelProcessingMappings ?? [])
+				modelProcessingService.AddModelProcessor(processor);
 		}
 
 		/// <summary>
@@ -47,7 +50,7 @@ namespace Engine.DiskModels
 		/// </summary>
 		/// <param name="gameServices">The game services.</param>
 		/// <returns>The model processing mappings.</returns>
-		private static (Type type, Delegate factory)[] GetModelProcessingMappings(GameServiceContainer gameServices)
+		private static ModelProcessor[] GetModelProcessingMappings(GameServiceContainer gameServices)
 		{
 			var positionService = gameServices.GetRequiredService<IPositionService>();
 			var areaService = gameServices.GetRequiredService<IAreaService>();
@@ -57,27 +60,43 @@ namespace Engine.DiskModels
 			var graphicTextService = gameServices.GetRequiredService<IGraphicTextService>();
 			var animationService = gameServices.GetRequiredService<IAnimationService>();
 			var actionControlService = gameServices.GetRequiredService<IActionControlService>();
-			(Type type, Delegate factory)[] pairs =
+			var positionProcessor = ModelProcessor.For<PositionModel, Position>(model => positionService.GetPositionFromModel(model));
+			var areaProcessor = ModelProcessor.For<AreaModel, SimpleArea>(model => areaService.GetAreaFromModel<SimpleArea>(model));
+			var offsetAreaProcessor = ModelProcessor.For<OffsetAreaModel, OffsetArea>(model => areaService.GetAreaFromModel<OffsetArea>(model));
+			var areaCollectionProcessor = ModelProcessor.For<AreaCollectionModel, AreaCollection>(model => areaService.GetAreaFromModel<AreaCollection>(model));
+			var subAreaProcessor = ModelProcessor.For<SubAreaModel, SubArea>(model => areaService.GetSubAreaFromModel(model));
+			var offsetSubAreaProcessor = ModelProcessor.For<OffsetSubAreaModel, OffsetSubArea>(model => areaService.GetOffsetSubAreaFromModel(model));
+			var textureRegionProcessor = ModelProcessor.For<TextureRegionModel, TextureRegion>(model => graphicService.GetTextureRegionFromModel(model));
+			var simpleImageProcessor = ModelProcessor.For<SimpleImageModel, SimpleImage>(model => imageService.GetImageFromModel<SimpleImage>(model));
+			var compositeImageProcessor = ModelProcessor.For<CompositeImageModel, CompositeImage>(model => imageService.GetImageFromModel<CompositeImage>(model));
+			var independentGraphicProcessor = ModelProcessor.For<IndependentGraphicModel, IndependentGraphic>(model => independentGraphicService.GetIndependentGraphicFromModel(model));
+			var textLineProcessor = ModelProcessor.For<TextLineModel, TextLine?>(model => graphicTextService.GetTextLineFromModel(model));
+			var simpleTextProcessor = ModelProcessor.For<SimpleTextModel, SimpleText?>(model => graphicTextService.GetGraphicTextFromModel<SimpleText>(model));
+			var writableTextProcessor = ModelProcessor.For<WritableTextModel, WritableText?>(model => graphicTextService.GetGraphicTextFromModel<WritableText>(model));
+			var animationProcessor = ModelProcessor.For<AnimationModel, Animation>(model => animationService.GetAnimationFromModel(model));
+			var triggeredAnimationProcessor = ModelProcessor.For<TriggeredAnimationModel, Animation>(model => animationService.GetAnimationFromModel(model));
+			var actionControlProcessor = ModelProcessor.For<ActionControlModel, ActionControlConfiguration>(model => actionControlService.GetActionControlFromModel(model));
+			ModelProcessor[] result =
 			[
-				(typeof(PositionModel), positionService.GetPositionFromModel),
-				(typeof(AreaModel), areaService.GetAreaFromModel<SimpleArea>),
-				(typeof(OffsetAreaModel), areaService.GetAreaFromModel<OffsetArea>),
-				(typeof(AreaCollectionModel), areaService.GetAreaFromModel<AreaCollection>),
-				(typeof(SubAreaModel), areaService.GetSubAreaFromModel),
-				(typeof(OffsetSubAreaModel), areaService.GetOffsetSubAreaFromModel),
-				(typeof(TextureRegionModel), graphicService.GetTextureRegionFromModel),
-				(typeof(SimpleImageModel), imageService.GetImageFromModel<SimpleImage>),
-				(typeof(CompositeImageModel), imageService.GetImageFromModel<CompositeImage>),
-				(typeof(IndependentGraphicModel), independentGraphicService.GetIndependentGraphicFromModel),
-				(typeof(TextLineModel), graphicTextService.GetTextLineFromModel),
-				(typeof(SimpleTextModel), graphicTextService.GetGraphicTextFromModel<SimpleText>),
-				(typeof(WritableTextModel), graphicTextService.GetGraphicTextFromModel<WritableText>),
-				(typeof(AnimationModel), animationService.GetAnimationFromModel),
-				(typeof(TriggeredAnimationModel), animationService.GetAnimationFromModel),
-				(typeof(ActionControlModel), actionControlService.GetActionControlFromModel),
+				positionProcessor,
+				areaProcessor,
+				offsetAreaProcessor,
+				areaCollectionProcessor,
+				subAreaProcessor,
+				offsetSubAreaProcessor,
+				textureRegionProcessor,
+				simpleImageProcessor,
+				compositeImageProcessor,
+				independentGraphicProcessor,
+				textLineProcessor,
+				simpleTextProcessor,
+				writableTextProcessor,
+				animationProcessor,
+				triggeredAnimationProcessor,
+				actionControlProcessor,
 			];
 
-			return pairs;
+			return result;
 		}
 	}
 }

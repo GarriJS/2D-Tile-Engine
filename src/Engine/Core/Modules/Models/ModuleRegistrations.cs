@@ -1,4 +1,5 @@
 ﻿using Engine.Core.Assets.Models;
+using Engine.Core.Initialization.Models;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -16,9 +17,9 @@ namespace Engine.Core.Modules.Models
 		public required Assembly[] DiskModelAssemblies { get; set; }
 
 		/// <summary>
-		/// Gets or sets the model processors, keyed by the model type they process.
+		/// Gets or sets the model processors, one for each model type.
 		/// </summary>
-		public required (Type type, Delegate processor)[] ModelProcessors { get; set; }
+		public required ModelProcessor[] ModelProcessors { get; set; }
 
 		/// <summary>
 		/// Gets or sets the asset registrations.
