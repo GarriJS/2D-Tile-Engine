@@ -1,4 +1,5 @@
 ﻿using Engine.Controls.Models;
+using Engine.Debugging.Enums;
 using Microsoft.Xna.Framework.Input;
 
 namespace Engine.Core.Settings.Models
@@ -53,6 +54,17 @@ namespace Engine.Core.Settings.Models
 		/// Gets or sets the name of the font the debug counters are written in, or null for no debug counters.
 		/// </summary>
 		public required string DebugSpriteFontName { get; set; }
+
+		/// <summary>
+		/// Gets or sets the folder the log files go in, or null to log to the debugger only. Each run writes its own file, and
+		/// only the newest few are kept.
+		/// </summary>
+		public required string LogDirectory { get; set; }
+
+		/// <summary>
+		/// Gets or sets the lowest level that is logged, such as <see cref="LogLevel.Info"/> to skip trace and debug messages.
+		/// </summary>
+		public required LogLevel MinimumLogLevel { get; set; }
 
 		/// <summary>
 		/// Determines if the player is asking to quit, by holding the quit key or the quit button.

@@ -1,4 +1,5 @@
 ﻿using Engine.Core.Fonts.Services.Contracts;
+using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Services;
 using Microsoft.Xna.Framework;
@@ -8,7 +9,7 @@ namespace EngineTests.Graphics
 {
 	public class GraphicTextTests
 	{
-		private readonly GraphicTextService _graphicTextService = new(new Mock<IFontService>().Object);
+		private readonly GraphicTextService _graphicTextService = new(new Mock<IFontService>().Object, new Mock<ILoggingService>().Object);
 
 		private static T CreateModel<T>() where T : GraphicalTextModel, new()
 		{

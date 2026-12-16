@@ -1,4 +1,5 @@
 ﻿using Engine.Core.Settings.Models;
+using Engine.Debugging.Enums;
 using Microsoft.Xna.Framework.Input;
 
 namespace EngineTests.Core.Settings
@@ -18,6 +19,8 @@ namespace EngineTests.Core.Settings
 				DebugToggleKey = Keys.F1,
 				StartInDebugMode = false,
 				DebugSpriteFontName = "Monolight",
+				LogDirectory = null,
+				MinimumLogLevel = LogLevel.Trace,
 			};
 
 			return result;

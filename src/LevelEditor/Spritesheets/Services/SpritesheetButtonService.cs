@@ -9,6 +9,8 @@ using Common.UserInterface.Models;
 using Common.UserInterface.Nodes;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Textures.Services.Contracts;
+using Engine.Debugging.Enums;
+using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Enum;
 using LevelEditor.Controls.Constants;
@@ -29,13 +31,15 @@ namespace LevelEditor.Spritesheets.Services
 	/// <param name="controlService">The control service.</param>
 	/// <param name="editorState">The editor state.</param>
 	/// <param name="textureService">The texture service.</param>
-	public sealed class SpritesheetButtonService(ICursorService cursorService, ITileService tileService, IControlService controlService, EditorState editorState, ITextureService textureService) : ISpritesheetButtonService
+	/// <param name="loggingService">The logging service.</param>
+	public sealed class SpritesheetButtonService(ICursorService cursorService, ITileService tileService, IControlService controlService, EditorState editorState, ITextureService textureService, ILoggingService loggingService) : ISpritesheetButtonService
 	{
 		private readonly ICursorService _cursorService = cursorService;
 		private readonly ITileService _tileService = tileService;
 		private readonly IControlService _controlService = controlService;
 		private readonly EditorState _editorState = editorState;
 		private readonly ITextureService _textureService = textureService;
+		private readonly ILoggingService _loggingService = loggingService;
 
 		/// <summary>
 		/// The spritesheet buttons panel name.
@@ -47,13 +51,15 @@ namespace LevelEditor.Spritesheets.Services
 		{
 			if (node.Background is null)
 			{
-				// LOGGING
+				this._loggingService.Log(LogLevel.Warn, nameof(SpritesheetButtonService), "A spritesheet button was clicked that has no background to make a cursor from.");
+
 				return;
 			}
 
 			if (false == this._cursorService.Cursors.TryGetValue(CommonCursorNames.TileGridCursorName, out var tileGridCursor))
 			{
-				// LOGGING
+				this._loggingService.Log(LogLevel.Error, nameof(SpritesheetButtonService), $"The cursor '{CommonCursorNames.TileGridCursorName}' does not exist.");
+
 				return;
 			}
 
@@ -78,7 +84,8 @@ namespace LevelEditor.Spritesheets.Services
 
 			if (false == this._cursorService.Cursors.TryGetValue(CommonCursorNames.BasicCursorName, out var primaryCursor))
 			{
-				// LOGGING
+				this._loggingService.Log(LogLevel.Error, nameof(SpritesheetButtonService), $"The cursor '{CommonCursorNames.BasicCursorName}' does not exist.");
+
 				return;
 			}
 

@@ -34,12 +34,50 @@ namespace EngineTests.Core.Initialization
 			Assert.Equal([engineLayerService, moduleLayerService], engine.PostLoadInitializers);
 		}
 
+		[Fact]
+		public void StartServices_QueuesEachLifecyclePhase_ForADependentBeforeItsDependency_WithinALayer()
+		{
+			using var engine = new Engine.Engine(CreateEngineSettings());
+			var dependency = new LifecycleService();
+			var dependent = new DependentLifecycleService(dependency);
+
+			ServiceInitializer.StartServices(engine, [(typeof(IEngineLayerService), dependency), (typeof(DependentLifecycleService), dependent)]);
+
+			Assert.Equal([dependent, dependency], engine.Configurables);
+			Assert.Equal([dependent, dependency], engine.Loadables);
+			Assert.Equal([dependent, dependency], engine.PostLoadInitializers);
+		}
+
+		[Fact]
+		public void StartServices_KeepsLayerOrder_WhenALaterLayerDependsOnAnEarlierOne()
+		{
+			using var engine = new Engine.Engine(CreateEngineSettings());
+			var engineLayerService = new LifecycleService();
+			var moduleLayerService = new DependentLifecycleService(engineLayerService);
+
+			ServiceInitializer.StartServices(engine, [(typeof(IEngineLayerService), engineLayerService)]);
+			ServiceInitializer.StartServices(engine, [(typeof(DependentLifecycleService), moduleLayerService)]);
+
+			Assert.Equal([engineLayerService, moduleLayerService], engine.Loadables);
+		}
+
 		private interface IEngineLayerService;
 
 		private interface IModuleLayerService;
 
 		private sealed class LifecycleService : IEngineLayerService, IModuleLayerService, IDoConfiguration, ILoadContent, IPostLoadInitialize
 		{
+			public void ConfigureService() { }
+
+			public void LoadContent() { }
+
+			public void PostLoadInitialize() { }
+		}
+
+		private sealed class DependentLifecycleService(IEngineLayerService dependency) : IDoConfiguration, ILoadContent, IPostLoadInitialize
+		{
+			public IEngineLayerService Dependency { get; } = dependency;
+
 			public void ConfigureService() { }
 
 			public void LoadContent() { }

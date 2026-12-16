@@ -1,5 +1,7 @@
 ﻿using Engine.Controls.Typing.Models;
 using Engine.Core.Fonts.Services.Contracts;
+using Engine.Debugging.Enums;
+using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
@@ -16,9 +18,11 @@ namespace Engine.Graphics.Services
 	/// Represents a graphic text service.
 	/// </summary>
 	/// <param name="fontService">The font service.</param>
-	public sealed class GraphicTextService(IFontService fontService) : IGraphicTextService
+	/// <param name="loggingService">The logging service.</param>
+	public sealed class GraphicTextService(IFontService fontService, ILoggingService loggingService) : IGraphicTextService
 	{
 		private readonly IFontService _fontService = fontService;
+		private readonly ILoggingService _loggingService = loggingService;
 
 		/// <inheritdoc />
 		public Vector2 MeasureString(string fontName, string text)
@@ -96,7 +100,7 @@ namespace Engine.Graphics.Services
 
 			if (text is null)
 			{
-				// LOGGING
+				this._loggingService.Log(LogLevel.Error, nameof(GraphicTextService), $"No text could be made from a {model?.GetType().Name ?? "null model"}.");
 
 				return default;
 			}

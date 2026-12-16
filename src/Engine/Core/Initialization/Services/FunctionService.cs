@@ -1,4 +1,6 @@
-﻿using Engine.Core.Initialization.Services.Contracts;
+﻿using Engine.Core.Initialization.Models;
+using Engine.Core.Initialization.Models.Contracts;
+using Engine.Core.Initialization.Services.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,85 +13,122 @@ namespace Engine.Core.Initialization.Services
 	public sealed class FunctionService : IFunctionService
 	{
 		/// <summary>
-		/// Gets the functions.
+		/// Gets the groups of functions, one for each delegate type.
 		/// </summary>
-		private readonly Dictionary<string, Delegate> _functions = [];
+		/// <remarks>
+		/// A group only holds functions of its own type, and the group for a type is always a
+		/// <see cref="FunctionGroup{T}"/> of that type, so a lookup is two dictionary reads and no per-function cast.
+		/// </remarks>
+		private readonly Dictionary<Type, IFunctionGroup> _functionGroups = [];
 
 		/// <inheritdoc />
-		public bool TryAddFunction(string functionName, Delegate function)
+		/// <remarks>
+		/// The function is grouped by its own delegate type rather than <typeparamref name="T"/>, so a function passed as a
+		/// plain <see cref="Delegate"/>, as module registrations are, is still found by its signature.
+		/// </remarks>
+		public bool TryAddFunction<T>(string functionName, T function)
+			where T : Delegate
 		{
 			ArgumentException.ThrowIfNullOrEmpty(functionName);
 			ArgumentNullException.ThrowIfNull(function);
 
-			var result = this._functions.TryAdd(functionName, function);
+			var signature = function.GetType();
+
+			if (false == this._functionGroups.TryGetValue(signature, out var group))
+			{
+				group = CreateGroup(signature);
+				this._functionGroups.Add(signature, group);
+			}
+
+			var result = group.TryAdd(functionName, function);
 
 			return result;
 		}
 
 		/// <inheritdoc />
-		public void AddFunction(string functionName, Delegate function)
-		{
-			if (false == this.TryAddFunction(functionName, function))
-				throw new InvalidOperationException($"A function named '{functionName}' is already registered. Function names must be unique across modules.");
-		}
-
-		/// <inheritdoc />
-		public bool TryGetFunction(string functionName, out Delegate function)
-		{
-			var result = this._functions.TryGetValue(functionName, out function);
-
-			return result;
-		}
-
-		/// <inheritdoc />
-		public bool TryGetFunction<T>(string functionName, out T typedFunction)
+		public void AddFunction<T>(string functionName, T function)
 			where T : Delegate
 		{
+			if (false == this.TryAddFunction(functionName, function))
+			{
+				var typeName = GetReadableTypeName(function.GetType());
+
+				throw new InvalidOperationException($"A {typeName} named '{functionName}' is already registered. Names must be unique among functions of the same type, across modules.");
+			}
+		}
+
+		/// <inheritdoc />
+		public bool TryGetFunction<T>(string functionName, out T function)
+			where T : Delegate
+		{
+			function = null;
+
 			if (true == string.IsNullOrEmpty(functionName))
-			{
-				typedFunction = null;
-
 				return false;
-			}
 
-			var found = this._functions.TryGetValue(functionName, out var function);
+			if (false == this._functionGroups.TryGetValue(typeof(T), out var group))
+				return false;
 
-			if ((true == found) &&
-				(function is T))
-			{
-				typedFunction = function as T;
+			var typedGroup = (FunctionGroup<T>)group;
+			var result = typedGroup.TryGet(functionName, out function);
 
-				return true;
-			}
-
-			// LOGGING
-
-			typedFunction = null;
-
-			return false;
+			return result;
 		}
 
 		/// <inheritdoc />
 		/// <remarks>
-		/// Use this where a missing or mistyped function is a mistake, so it fails with a message saying which, instead of
-		/// leaving something that silently does nothing.
+		/// Use this where a missing function is a mistake, so it fails with a message saying what was asked for and what
+		/// exists under the name, instead of leaving something that silently does nothing.
 		/// </remarks>
 		public T GetFunction<T>(string functionName)
 			where T : Delegate
 		{
-			if ((true == string.IsNullOrEmpty(functionName)) ||
-				(false == this._functions.TryGetValue(functionName, out var function)))
-				throw new InvalidOperationException($"No function named '{functionName}' is registered.");
+			if (true == this.TryGetFunction<T>(functionName, out var function))
+				return function;
 
-			if (function is not T typedFunction)
+			var expectedTypeName = GetReadableTypeName(typeof(T));
+			var otherTypeNames = this.GetTypeNamesOfFunctionsNamed(functionName);
+
+			if (0 == otherTypeNames.Length)
+				throw new InvalidOperationException($"No {expectedTypeName} named '{functionName}' is registered.");
+
+			var joinedTypeNames = string.Join(", ", otherTypeNames);
+
+			throw new InvalidOperationException($"The function '{functionName}' is a {joinedTypeNames}, but a {expectedTypeName} was expected.");
+		}
+
+		/// <summary>
+		/// Gets the readable names of the types of the functions with the name. Only used to explain a failed lookup.
+		/// </summary>
+		/// <param name="functionName">The function name.</param>
+		/// <returns>The type names.</returns>
+		private string[] GetTypeNamesOfFunctionsNamed(string functionName)
+		{
+			if (true == string.IsNullOrEmpty(functionName))
 			{
-				var actualTypeName = GetReadableTypeName(function.GetType());
-				var expectedTypeName = GetReadableTypeName(typeof(T));
+				string[] noTypeNames = [];
 
-				throw new InvalidOperationException($"The function '{functionName}' is a {actualTypeName}, but a {expectedTypeName} was expected.");
+				return noTypeNames;
 			}
 
-			return typedFunction;
+			var result = this._functionGroups.Where(e => e.Value.Contains(functionName))
+											 .Select(e => GetReadableTypeName(e.Key))
+											 .ToArray();
+
+			return result;
+		}
+
+		/// <summary>
+		/// Creates an empty group for functions of the delegate type.
+		/// </summary>
+		/// <param name="signature">The delegate type.</param>
+		/// <returns>The group.</returns>
+		private static IFunctionGroup CreateGroup(Type signature)
+		{
+			var groupType = typeof(FunctionGroup<>).MakeGenericType(signature);
+			var result = (IFunctionGroup)Activator.CreateInstance(groupType);
+
+			return result;
 		}
 
 		/// <summary>

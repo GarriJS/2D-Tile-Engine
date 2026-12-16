@@ -1,6 +1,8 @@
 ﻿using Engine.Core.Assets.Models;
 using Engine.Core.Assets.Services;
 using Engine.Core.Assets.Services.Contracts;
+using Engine.Debugging.Services.Contracts;
+using Moq;
 
 namespace EngineTests.Core.Assets
 {
@@ -28,7 +30,7 @@ namespace EngineTests.Core.Assets
 		[Fact]
 		public void Apply_AddsTheAssetType_AndRegistersEveryAssetOfTheProvider()
 		{
-			var assetService = new AssetService();
+			var assetService = new AssetService(new Mock<ILoggingService>().Object);
 			var registration = AssetRegistration.For(new FakeProvider("grass", "stone"));
 
 			registration.Apply(assetService);
@@ -40,7 +42,7 @@ namespace EngineTests.Core.Assets
 		[Fact]
 		public void Apply_AddsTheAssetType_WhenThereIsNoProvider()
 		{
-			var assetService = new AssetService();
+			var assetService = new AssetService(new Mock<ILoggingService>().Object);
 			var registration = AssetRegistration.For<FakeAsset>();
 
 			registration.Apply(assetService);
@@ -52,7 +54,7 @@ namespace EngineTests.Core.Assets
 		[Fact]
 		public void Apply_CanBeDoneTwice_WithoutRegisteringAnAssetTwice()
 		{
-			var assetService = new AssetService();
+			var assetService = new AssetService(new Mock<ILoggingService>().Object);
 			var registration = AssetRegistration.For(new FakeProvider("grass"));
 
 			registration.Apply(assetService);

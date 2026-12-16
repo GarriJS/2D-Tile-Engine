@@ -1,5 +1,6 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.Textures.Services.Contracts;
+using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
 using Engine.DiskModels.Physics;
@@ -32,7 +33,7 @@ namespace EngineTests.Graphics
 			var areaService = new Mock<IAreaService>();
 			areaService.Setup(e => e.GetSubAreaFromModel(It.IsAny<SubAreaModel>()))
 					   .Returns((SubAreaModel e) => new SubArea { Width = e.Width, Height = e.Height });
-			var graphicService = new GraphicService(areaService.Object, new Mock<IModelProcessingService>().Object);
+			var graphicService = new GraphicService(areaService.Object, new Mock<IModelProcessingService>().Object, new Mock<ILoggingService>().Object);
 			var result = new ImageService(textureService.Object, graphicService);
 
 			return result;

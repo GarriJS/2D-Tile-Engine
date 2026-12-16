@@ -5,14 +5,15 @@ namespace EngineTests.Core.Initialization
 	public class FunctionServiceTests
 	{
 		[Fact]
-		public void AddFunction_Throws_ForADuplicateName()
+		public void AddFunction_Throws_ForADuplicateNameOfTheSameType()
 		{
 			var service = new FunctionService();
-			service.AddFunction("Greet", () => "first");
+			service.AddFunction<Func<string>>("Greet", () => "first");
 
-			var exception = Assert.Throws<InvalidOperationException>(() => service.AddFunction("Greet", () => "second"));
+			var exception = Assert.Throws<InvalidOperationException>(() => service.AddFunction<Func<string>>("Greet", () => "second"));
 
-			Assert.Contains("Greet", exception.Message);
+			Assert.Contains("'Greet'", exception.Message);
+			Assert.Contains("Func<String>", exception.Message);
 		}
 
 		[Fact]
@@ -20,9 +21,35 @@ namespace EngineTests.Core.Initialization
 		{
 			var service = new FunctionService();
 
-			service.AddFunction("Greet", () => "hi");
+			service.AddFunction<Func<string>>("Greet", () => "hi");
 
-			Assert.True(service.TryGetFunction("Greet", out var _));
+			Assert.True(service.TryGetFunction<Func<string>>("Greet", out _));
+		}
+
+		[Fact]
+		public void AddFunction_AllowsTheSameName_ForFunctionsOfDifferentTypes()
+		{
+			var service = new FunctionService();
+			Func<string> greet = () => "hi";
+			Func<int, int> triple = e => e * 3;
+
+			service.AddFunction("Shared", greet);
+			service.AddFunction("Shared", triple);
+
+			Assert.Same(greet, service.GetFunction<Func<string>>("Shared"));
+			Assert.Same(triple, service.GetFunction<Func<int, int>>("Shared"));
+		}
+
+		[Fact]
+		public void AddFunction_GroupsAFunctionPassedAsADelegate_ByItsOwnType()
+		{
+			var service = new FunctionService();
+			Func<int, int> triple = e => e * 3;
+			Delegate untyped = triple;
+
+			service.AddFunction("Triple", untyped);
+
+			Assert.Same(triple, service.GetFunction<Func<int, int>>("Triple"));
 		}
 
 		[Fact]
@@ -30,7 +57,7 @@ namespace EngineTests.Core.Initialization
 		{
 			var service = new FunctionService();
 
-			Assert.True(service.TryAddFunction("Greet", () => "hi"));
+			Assert.True(service.TryAddFunction<Func<string>>("Greet", () => "hi"));
 		}
 
 		[Fact]
@@ -44,67 +71,8 @@ namespace EngineTests.Core.Initialization
 			var added = service.TryAddFunction("Greet", second);
 
 			Assert.False(added);
-			_ = service.TryGetFunction("Greet", out Func<string>? stored);
+			_ = service.TryGetFunction<Func<string>>("Greet", out var stored);
 			Assert.Same(first, stored);
-		}
-
-		[Fact]
-		public void TryGetFunction_ReturnsTheStoredDelegate()
-		{
-			var service = new FunctionService();
-			Func<int, int> double_ = e => e * 2;
-			_ = service.TryAddFunction("Double", double_);
-
-			var found = service.TryGetFunction("Double", out var function);
-
-			Assert.True(found);
-			Assert.Equal(6, function.DynamicInvoke(3));
-		}
-
-		[Fact]
-		public void TryGetFunction_ReturnsFalse_ForAnUnknownName()
-		{
-			var service = new FunctionService();
-
-			Assert.False(service.TryGetFunction("Missing", out var _));
-		}
-
-		[Fact]
-		public void TryGetFunctionOfT_ReturnsTheTypedDelegate()
-		{
-			var service = new FunctionService();
-			Func<int, int> triple = e => e * 3;
-			_ = service.TryAddFunction("Triple", triple);
-
-			var found = service.TryGetFunction("Triple", out Func<int, int>? typed);
-
-			Assert.True(found);
-			Assert.Equal(9, typed!(3));
-		}
-
-		[Fact]
-		public void TryGetFunctionOfT_ReturnsFalse_WhenTheDelegateHasADifferentType()
-		{
-			var service = new FunctionService();
-			_ = service.TryAddFunction("Triple", (Func<int, int>)(e => e * 3));
-
-			var found = service.TryGetFunction("Triple", out Func<string>? typed);
-
-			Assert.False(found);
-			Assert.Null(typed);
-		}
-
-		[Theory]
-		[InlineData(null)]
-		[InlineData("")]
-		public void TryGetFunctionOfT_ReturnsFalse_ForAMissingName(string? name)
-		{
-			var service = new FunctionService();
-
-			var found = service.TryGetFunction(name!, out Func<int>? typed);
-
-			Assert.False(found);
-			Assert.Null(typed);
 		}
 
 		[Theory]
@@ -114,7 +82,7 @@ namespace EngineTests.Core.Initialization
 		{
 			var service = new FunctionService();
 
-			Assert.ThrowsAny<ArgumentException>(() => service.TryAddFunction(name!, () => "hi"));
+			Assert.ThrowsAny<ArgumentException>(() => service.TryAddFunction<Func<string>>(name!, () => "hi"));
 		}
 
 		[Fact]
@@ -122,7 +90,47 @@ namespace EngineTests.Core.Initialization
 		{
 			var service = new FunctionService();
 
-			Assert.Throws<ArgumentNullException>(() => service.TryAddFunction("Greet", null!));
+			Assert.Throws<ArgumentNullException>(() => service.TryAddFunction<Func<string>>("Greet", null!));
+		}
+
+		[Fact]
+		public void TryGetFunction_ReturnsTheTypedFunction()
+		{
+			var service = new FunctionService();
+			Func<int, int> triple = e => e * 3;
+			_ = service.TryAddFunction("Triple", triple);
+
+			var found = service.TryGetFunction<Func<int, int>>("Triple", out var typed);
+
+			Assert.True(found);
+			Assert.Equal(9, typed!(3));
+		}
+
+		[Fact]
+		public void TryGetFunction_ReturnsFalse_WhenTheFunctionHasADifferentType()
+		{
+			var service = new FunctionService();
+			_ = service.TryAddFunction<Func<int, int>>("Triple", e => e * 3);
+
+			var found = service.TryGetFunction<Func<string>>("Triple", out var typed);
+
+			Assert.False(found);
+			Assert.Null(typed);
+		}
+
+		[Theory]
+		[InlineData("Missing")]
+		[InlineData("")]
+		[InlineData(null)]
+		public void TryGetFunction_ReturnsFalse_ForAMissingName(string? name)
+		{
+			var service = new FunctionService();
+			_ = service.TryAddFunction<Func<int>>("Present", () => 1);
+
+			var found = service.TryGetFunction<Func<int>>(name!, out var typed);
+
+			Assert.False(found);
+			Assert.Null(typed);
 		}
 
 		[Fact]
@@ -141,21 +149,21 @@ namespace EngineTests.Core.Initialization
 		[InlineData("Missing")]
 		[InlineData("")]
 		[InlineData(null)]
-		public void GetFunction_ThrowsNamingTheFunction_WhenNoneIsRegistered(string? name)
+		public void GetFunction_ThrowsNamingTheFunctionAndType_WhenNoneIsRegistered(string? name)
 		{
 			var service = new FunctionService();
 
 			var exception = Assert.Throws<InvalidOperationException>(() => service.GetFunction<Func<int>>(name!));
 
 			Assert.Contains($"'{name}'", exception.Message);
-			Assert.Contains("No function", exception.Message);
+			Assert.Contains("No Func<Int32>", exception.Message);
 		}
 
 		[Fact]
 		public void GetFunction_ThrowsNamingBothTypes_WhenTheFunctionHasADifferentType()
 		{
 			var service = new FunctionService();
-			service.AddFunction("Triple", (Func<int, int>)(e => e * 3));
+			service.AddFunction<Func<int, int>>("Triple", e => e * 3);
 
 			var exception = Assert.Throws<InvalidOperationException>(() => service.GetFunction<Action<string>>("Triple"));
 

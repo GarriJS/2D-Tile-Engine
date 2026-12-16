@@ -2,9 +2,12 @@
 using BaseContent.BaseContentConstants.Fonts;
 using Common.Core.Initialization;
 using Engine.Core.Settings.Models;
+using Engine.Debugging.Enums;
 using LevelEditor.Core.Initialization;
 using Microsoft.Xna.Framework.Input;
+using System;
 using System.Collections.Generic;
+using System.IO;
 
 // Choose how the engine runs. The editor draws its own cursor, so the system one is hidden.
 var settings = new EngineSettings
@@ -18,6 +21,8 @@ var settings = new EngineSettings
 	DebugToggleKey = Keys.F1,
 	StartInDebugMode = false,
 	DebugSpriteFontName = FontNames.MonoLight,
+	LogDirectory = Path.Combine(AppContext.BaseDirectory, "logs"),
+	MinimumLogLevel = LogLevel.Info,
 };
 
 // Create the game object

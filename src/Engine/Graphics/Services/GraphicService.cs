@@ -1,4 +1,6 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
+using Engine.Debugging.Enums;
+using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Models;
@@ -14,10 +16,12 @@ namespace Engine.Graphics.Services
 	/// </summary>
 	/// <param name="areaService">The area service.</param>
 	/// <param name="modelProcessingService">The model processing service.</param>
-	public sealed class GraphicService(IAreaService areaService, IModelProcessingService modelProcessingService) : IGraphicService
+	/// <param name="loggingService">The logging service.</param>
+	public sealed class GraphicService(IAreaService areaService, IModelProcessingService modelProcessingService, ILoggingService loggingService) : IGraphicService
 	{
 		private readonly IAreaService _areaService = areaService;
 		private readonly IModelProcessingService _modelProcessingService = modelProcessingService;
+		private readonly ILoggingService _loggingService = loggingService;
 
 		/// <inheritdoc />
 		public IAmAGraphic GetGraphicFromModel(GraphicBaseModel model)
@@ -27,7 +31,7 @@ namespace Engine.Graphics.Services
 
 			if (false == this._modelProcessingService.TryInvokeModel<IAmAGraphic>(model, out var result))
 			{
-				// LOGGING
+				this._loggingService.Log(LogLevel.Error, nameof(GraphicService), $"No graphic could be made from a {model.GetType().Name}.");
 
 				return null;
 			}

@@ -50,10 +50,14 @@ namespace Engine.Core.Initialization
 		}
 
 		/// <summary>
-		/// Starts the services, registering each with the engine and with the lifecycle it takes part in.
+		/// Starts the services of one layer, registering each with the engine and with the lifecycle phases it takes part in.
 		/// </summary>
+		/// <remarks>
+		/// Within the layer, the phases run each service before the services it depends on (see
+		/// <see cref="ServiceLifecycleOrder"/>), so a service that relies on one of them having finished a phase fails at once.
+		/// </remarks>
 		/// <param name="engine">The engine.</param>
-		/// <param name="serviceContractPairs">The service contract pairs.</param>
+		/// <param name="serviceContractPairs">The service contract pairs of the layer.</param>
 		/// <exception cref="InvalidOperationException">Thrown when a service cannot be registered.</exception>
 		internal static void StartServices(Engine engine, (Type type, object provider)[] serviceContractPairs)
 		{
@@ -65,20 +69,25 @@ namespace Engine.Core.Initialization
 
 					if (provider is GameComponent gameComponent)
 						engine.Components.Add(gameComponent);
-
-					if (provider is IDoConfiguration initializations)
-						engine.Configurables.Add(initializations);
-
-					if (provider is ILoadContent loadable)
-						engine.Loadables.Add(loadable);
-
-					if (provider is IPostLoadInitialize postInitialize)
-						engine.PostLoadInitializers.Add(postInitialize);
 				}
 				catch (Exception ex)
 				{
 					throw new InvalidOperationException($"Service initialization failed for {type}: {ex.Message}", ex);
 				}
+			}
+
+			var lifecycleOrder = ServiceLifecycleOrder.GetDependentsFirst(serviceContractPairs);
+
+			foreach (var provider in lifecycleOrder)
+			{
+				if (provider is IDoConfiguration configurable)
+					engine.Configurables.Add(configurable);
+
+				if (provider is ILoadContent loadable)
+					engine.Loadables.Add(loadable);
+
+				if (provider is IPostLoadInitialize postLoadInitializer)
+					engine.PostLoadInitializers.Add(postLoadInitializer);
 			}
 		}
 
@@ -93,8 +102,9 @@ namespace Engine.Core.Initialization
 			var graphicsDeviceService = engine.Services.GetRequiredService<IGraphicsDeviceService>();
 
 			// Built in dependency order
-			var assetService = new AssetService();
-			var fontService = new FontService(assetService, engine.Settings.DebugSpriteFontName);
+			var loggingService = new LoggingService(engine.Settings.LogDirectory, engine.Settings.MinimumLogLevel);
+			var assetService = new AssetService(loggingService);
+			var fontService = new FontService(assetService, loggingService, engine.Settings.DebugSpriteFontName);
 			var drawingService = new DrawingService(graphicsDeviceService);
 			var writingService = new WritingService(drawingService, fontService);
 			var drawContext = new DrawContext(drawingService, writingService, graphicsDeviceService);
@@ -108,22 +118,23 @@ namespace Engine.Core.Initialization
 			var controlService = new ControlManager(engine, actionControlService);
 			var modelProcessingService = new ModelProcessingService();
 			var functionService = new FunctionService();
-			var gameStateService = new GameStateService();
+			var gameStateService = new GameStateService(loggingService);
 			var positionService = new PositionService();
 			var randomService = new RandomService();
 			var debugService = new DebugService(runtimeDrawService, runtimeOverlaidDrawService, runtimeUpdateService, gameStateService, fontService, positionService, engine.Settings.StartInDebugMode);
 			var textureService = new TextureService(graphicsDeviceService, assetService);
 			var areaService = new AreaService(positionService);
-			var graphicService = new GraphicService(areaService, modelProcessingService);
+			var graphicService = new GraphicService(areaService, modelProcessingService, loggingService);
 			var imageService = new ImageService(textureService, graphicService);
 			var animationService = new AnimationService(imageService, randomService);
 			var independentGraphicService = new IndependentGraphicService(positionService, animationService, imageService);
-			var graphicTextService = new GraphicTextService(fontService);
+			var graphicTextService = new GraphicTextService(fontService, loggingService);
 
-			// Services in one layer must not depend on each other's lifecycle order (see IDoConfiguration)
+			// The lifecycle phases run each service before the ones it depends on, whatever the order here (see IDoConfiguration)
 			(Type type, object provider)[] pairs =
 			[
 				(typeof(ContentManager), engine.Content),
+				(typeof(ILoggingService), loggingService),
 				(typeof(IPreRenderService), preRenderService),
 				(typeof(IRuntimeUpdateService), runtimeUpdateService),
 				(typeof(IRuntimeDrawService), runtimeDrawService),

@@ -1,6 +1,7 @@
 ﻿using Engine.Core.Assets.Models.BuiltIn;
 using Engine.Core.Assets.Services;
 using Engine.Core.Textures.Services;
+using Engine.Debugging.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Moq;
@@ -20,7 +21,7 @@ namespace EngineTests.Core.Textures
 
 		private static (TextureService service, AssetService assetService) CreateService()
 		{
-			var assetService = new AssetService();
+			var assetService = new AssetService(new Mock<ILoggingService>().Object);
 			_ = assetService.AddAssetType<TextureAsset>();
 			var service = new TextureService(new Mock<IGraphicsDeviceService>().Object, assetService);
 

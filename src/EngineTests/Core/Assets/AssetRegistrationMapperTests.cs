@@ -6,8 +6,10 @@ using Engine.Core.Assets.Services.Contracts;
 using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services;
 using Engine.Core.Initialization.Services.Contracts;
+using Engine.Debugging.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
+using Moq;
 
 namespace EngineTests.Core.Assets
 {
@@ -28,7 +30,7 @@ namespace EngineTests.Core.Assets
 
 		private static GameServiceContainer CreateGameServices(out AssetService assetService)
 		{
-			assetService = new AssetService();
+			assetService = new AssetService(new Mock<ILoggingService>().Object);
 			var instructions = new LoadingInstructions
 			{
 				ContentManagers = new Dictionary<string, ContentManager> { ["Game"] = new ContentManager(new GameServiceContainer()) },
@@ -39,6 +41,7 @@ namespace EngineTests.Core.Assets
 			};
 			var gameServices = new GameServiceContainer();
 			gameServices.AddService(typeof(IAssetService), assetService);
+			gameServices.AddService(typeof(ILoggingService), new Mock<ILoggingService>().Object);
 			gameServices.AddService(typeof(ILoadingInstructionsService), new LoadingInstructionsService(instructions));
 
 			return gameServices;

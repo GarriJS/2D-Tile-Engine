@@ -33,7 +33,7 @@ namespace LevelEditorTests.Core.Initialization
 		}
 
 		[Fact]
-		public void VerifyClickHandlers_NamesEveryHandlerOfTheWrongType_SeparatelyFromMissingOnes()
+		public void VerifyClickHandlers_NamesHandlersOfTheWrongType_AlongWithMissingOnes()
 		{
 			var functionService = new FunctionService();
 			Action<UiNode> handler = _ => { };
@@ -52,9 +52,9 @@ namespace LevelEditorTests.Core.Initialization
 
 			var exception = Assert.Throws<InvalidOperationException>(() => LevelEditorModule.VerifyClickHandlers(functionService));
 
-			Assert.Contains($"No click handler is registered for: {UiEventName.LoadSceneClick}.", exception.Message);
-			Assert.Contains($"{UiEventName.SaveSceneClick} (Action)", exception.Message);
-			Assert.Contains("Action<UiNode>", exception.Message);
+			Assert.Contains("No Action<UiNode> click handler", exception.Message);
+			Assert.Contains(UiEventName.SaveSceneClick, exception.Message);
+			Assert.Contains(UiEventName.LoadSceneClick, exception.Message);
 		}
 	}
 }

@@ -1,4 +1,6 @@
 ﻿using Engine.Core.State.Contracts;
+using Engine.Debugging.Enums;
+using Engine.Debugging.Services.Contracts;
 using System;
 using System.Collections.Generic;
 
@@ -7,8 +9,11 @@ namespace Engine.Core.State
 	/// <summary>
 	/// Represents a game state service.
 	/// </summary>
-	public sealed class GameStateService : IGameStateService
+	/// <param name="loggingService">The logging service.</param>
+	public sealed class GameStateService(ILoggingService loggingService) : IGameStateService
 	{
+		private readonly ILoggingService _loggingService = loggingService;
+
 		/// <summary>
 		/// The game state flags.
 		/// </summary>
@@ -24,7 +29,7 @@ namespace Engine.Core.State
 		{
 			if (true == this._gameStateFlags.ContainsKey(flagName))
 			{
-				// LOGGING
+				this._loggingService.Log(LogLevel.Warn, nameof(GameStateService), $"The flag '{flagName}' already exists, so it was not created again.");
 
 				return false;
 			}
@@ -49,7 +54,7 @@ namespace Engine.Core.State
 				return false;
 			else if (this._gameStateFlags[flagName] == newValue)
 			{
-				// LOGGING
+				this._loggingService.Log(LogLevel.Debug, nameof(GameStateService), $"The flag '{flagName}' is already {newValue}, so nothing changed.");
 
 				return false;
 			}

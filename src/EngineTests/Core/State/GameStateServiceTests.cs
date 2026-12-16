@@ -1,4 +1,7 @@
 ﻿using Engine.Core.State;
+using Engine.Debugging.Enums;
+using Engine.Debugging.Services.Contracts;
+using Moq;
 
 namespace EngineTests.Core.State
 {
@@ -7,7 +10,7 @@ namespace EngineTests.Core.State
 		[Fact]
 		public void CreateGameStateFlag_ReturnsTrue_AndStoresTheInitialValue()
 		{
-			var service = new GameStateService();
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
 
 			var created = service.CreateGameStateFlag("Paused", true);
 
@@ -17,9 +20,21 @@ namespace EngineTests.Core.State
 		}
 
 		[Fact]
+		public void CreateGameStateFlag_LogsAWarningNamingTheFlag_WhenTheFlagExists()
+		{
+			var loggingService = new Mock<ILoggingService>();
+			var service = new GameStateService(loggingService.Object);
+			_ = service.CreateGameStateFlag("Paused", true);
+
+			_ = service.CreateGameStateFlag("Paused", false);
+
+			loggingService.Verify(e => e.Log(LogLevel.Warn, nameof(GameStateService), It.Is<string>(message => message.Contains("'Paused'"))), Times.Once);
+		}
+
+		[Fact]
 		public void CreateGameStateFlag_ReturnsFalse_AndKeepsTheValue_WhenTheFlagExists()
 		{
-			var service = new GameStateService();
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
 			_ = service.CreateGameStateFlag("Paused", true);
 
 			var created = service.CreateGameStateFlag("Paused", false);
@@ -32,7 +47,7 @@ namespace EngineTests.Core.State
 		[Fact]
 		public void CheckGameStateFlagValue_ReturnsFalse_ForAnUnknownFlag()
 		{
-			var service = new GameStateService();
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
 
 			var found = service.CheckGameStateFlagValue("Missing", out var value);
 
@@ -43,7 +58,7 @@ namespace EngineTests.Core.State
 		[Fact]
 		public void FlagNames_AreNotCaseSensitive()
 		{
-			var service = new GameStateService();
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
 			_ = service.CreateGameStateFlag("Paused", true);
 
 			Assert.True(service.CheckGameStateFlagValue("PAUSED", out var value));
@@ -54,7 +69,7 @@ namespace EngineTests.Core.State
 		[Fact]
 		public void ChangeGameStateFlagState_UpdatesTheValue()
 		{
-			var service = new GameStateService();
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
 			_ = service.CreateGameStateFlag("Paused", false);
 
 			var changed = service.ChangeGameStateFlagState("Paused", true);
@@ -67,7 +82,7 @@ namespace EngineTests.Core.State
 		[Fact]
 		public void ChangeGameStateFlagState_NotifiesSubscribers_WhenTheNameUsesDifferentCasing()
 		{
-			var service = new GameStateService();
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
 			_ = service.CreateGameStateFlag("Paused", false);
 			var count = 0;
 			service.SubscribeToFlag("Paused", _ => count++);
@@ -80,7 +95,7 @@ namespace EngineTests.Core.State
 		[Fact]
 		public void ChangeGameStateFlagState_ReturnsFalse_ForAnUnknownFlag()
 		{
-			var service = new GameStateService();
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
 
 			Assert.False(service.ChangeGameStateFlagState("Missing", true));
 		}
@@ -88,7 +103,7 @@ namespace EngineTests.Core.State
 		[Fact]
 		public void ChangeGameStateFlagState_ReturnsFalse_WhenTheValueIsUnchanged()
 		{
-			var service = new GameStateService();
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
 			_ = service.CreateGameStateFlag("Paused", true);
 
 			Assert.False(service.ChangeGameStateFlagState("Paused", true));
@@ -97,7 +112,7 @@ namespace EngineTests.Core.State
 		[Fact]
 		public void ChangeGameStateFlagState_NotifiesSubscribersWithTheNewValue()
 		{
-			var service = new GameStateService();
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
 			_ = service.CreateGameStateFlag("Paused", false);
 			var received = new List<bool>();
 			service.SubscribeToFlag("Paused", received.Add);
@@ -111,7 +126,7 @@ namespace EngineTests.Core.State
 		[Fact]
 		public void ChangeGameStateFlagState_DoesNotNotify_WhenTheValueIsUnchanged()
 		{
-			var service = new GameStateService();
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
 			_ = service.CreateGameStateFlag("Paused", false);
 			var received = new List<bool>();
 			service.SubscribeToFlag("Paused", received.Add);
@@ -124,7 +139,7 @@ namespace EngineTests.Core.State
 		[Fact]
 		public void ChangeGameStateFlagState_NotifiesEverySubscriber_ButNotOtherFlags()
 		{
-			var service = new GameStateService();
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
 			_ = service.CreateGameStateFlag("Paused", false);
 			_ = service.CreateGameStateFlag("Muted", false);
 			var firstCount = 0;
@@ -142,7 +157,7 @@ namespace EngineTests.Core.State
 		[Fact]
 		public void UnsubscribeToFlag_StopsNotifyingThatCallback()
 		{
-			var service = new GameStateService();
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
 			_ = service.CreateGameStateFlag("Paused", false);
 			var removedCount = 0;
 			var keptCount = 0;
@@ -159,7 +174,7 @@ namespace EngineTests.Core.State
 		[Fact]
 		public void UnsubscribeToFlag_DoesNothing_ForAFlagWithoutSubscribers()
 		{
-			var service = new GameStateService();
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
 
 			var exception = Record.Exception(() => service.UnsubscribeToFlag("Missing", _ => { }));
 
@@ -169,7 +184,7 @@ namespace EngineTests.Core.State
 		[Fact]
 		public void ClearSubscriptions_StopsNotifyingEverySubscriber()
 		{
-			var service = new GameStateService();
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
 			_ = service.CreateGameStateFlag("Paused", false);
 			var count = 0;
 			service.SubscribeToFlag("Paused", _ => count++);
@@ -184,7 +199,7 @@ namespace EngineTests.Core.State
 		[Fact]
 		public void ClearSubscriptions_DoesNothing_ForAFlagWithoutSubscribers()
 		{
-			var service = new GameStateService();
+			var service = new GameStateService(new Mock<ILoggingService>().Object);
 
 			var exception = Record.Exception(() => service.ClearSubscriptions("Missing"));
 

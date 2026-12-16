@@ -77,11 +77,11 @@ The engine starts in phases. Each phase finishes for every service before the ne
 5. Each module starts (`GetStartup`).
 6. Services that implement `IPostLoadInitialize` finish initializing.
 
-Within a phase the engine goes layer by layer: engine services first, then each module in the order it was added. A service may rely on earlier phases being finished for every service, and on earlier layers having finished the current phase. It must not rely on another service in its own layer having finished the current phase: the order within a layer is not part of the contract. Work that needs that belongs in a later phase, usually `IPostLoadInitialize`.
+Within a phase the engine goes layer by layer: engine services first, then each module in the order it was added. A service may rely on earlier phases being finished for every service, and on earlier layers having finished the current phase. It must not rely on another service in its own layer having finished the current phase: the order within a layer is not part of the contract. The engine enforces this by running each phase for a service before the services of its layer that it takes in its constructor, so relying on one of them fails on the first run rather than by luck. Work that needs that belongs in a later phase, usually `IPostLoadInitialize`.
 
 ### Settings
 
-`EngineSettings` holds the choices a game makes about how the engine runs: the starting window size, whether the window can be resized, whether the system cursor shows, the quit key and gamepad button, the debug key, whether debug mode is on at start, and the debug font. Any key or button can be `null` to turn it off.
+`EngineSettings` holds the choices a game makes about how the engine runs: the starting window size, whether the window can be resized, whether the system cursor shows, the quit key and gamepad button, the debug key, whether debug mode is on at start, the debug font, the log folder and the minimum log level. Any key or button can be `null` to turn it off.
 
 ### Assets
 
@@ -95,7 +95,15 @@ A missing texture is drawn with a visible debug texture rather than crashing.
 
 ### Named functions
 
-Click handlers and cursor updaters are referred to by name in models, so modules register them under a name in `GetRegistrations`. Registering the same name twice stops start-up. Looking one up with `GetFunction<T>` says whether no function has the name or it has a different type, naming both types. The level editor checks every click handler name it uses at start-up, so a mistake shows straight away rather than when a panel first opens.
+Click handlers and cursor updaters are referred to by name in models, so modules register them under a name in `GetRegistrations`. Functions are stored by their delegate type and then by name, and looked up with `GetFunction<T>(name)`, so a name only has to be unique among functions of the same type. Registering a name twice for the same type stops start-up. When a lookup fails, the message says whether nothing has the name or a function of another type does, naming both types. The level editor checks every click handler name it uses at start-up, so a mistake shows straight away rather than when a panel first opens.
+
+### Logging
+
+`ILoggingService.Log(level, source, message)` records something that went wrong or is worth knowing, such as a duplicate asset name or a font that is not loaded. The level is a `LogLevel` (`Trace`, `Debug`, `Info`, `Warn`, `Error`), and messages below `EngineSettings.MinimumLogLevel` are skipped. The source is the name of the class logging.
+
+Every message goes to the debugger. When `EngineSettings.LogDirectory` is not `null`, it also goes to a file for the run in that folder, named after the start time and process id (`game-20261215-104201-123-4567.log`), so two copies of the game never share a file. Only the newest 5 files are kept. The level editor logs `Info` and above to `logs/` next to the program.
+
+`Log` never waits on the disk and never throws. It queues the line, and a background task writes the queue in order to the open file, which other programs can read while the game runs. If messages come faster than they can be written, the extra ones are dropped and the count is logged. The engine writes out the queue when it is disposed, and when the game crashes it logs the exception first.
 
 ### Drawing and updating
 

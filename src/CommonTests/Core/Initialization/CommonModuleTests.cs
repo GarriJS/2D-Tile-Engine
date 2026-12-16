@@ -7,6 +7,7 @@ using Engine.Core.Assets.Services;
 using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services;
 using Engine.Core.Initialization.Services.Contracts;
+using Engine.Debugging.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Moq;
@@ -27,6 +28,7 @@ namespace CommonTests.Core.Initialization
 			};
 			var gameServices = new GameServiceContainer();
 			gameServices.AddService(typeof(ILoadingInstructionsService), new LoadingInstructionsService(instructions));
+			gameServices.AddService(typeof(ILoggingService), new Mock<ILoggingService>().Object);
 			gameServices.AddService(typeof(ITileService), new Mock<ITileService>().Object);
 			gameServices.AddService(typeof(IUiService), new Mock<IUiService>().Object);
 			gameServices.AddService(typeof(ICursorService), new Mock<ICursorService>().Object);
@@ -37,7 +39,7 @@ namespace CommonTests.Core.Initialization
 		[Fact]
 		public void GetRegistrations_RegistersTheTilesetsOfTheContentAsTextures_WithoutLoadingThem()
 		{
-			var assetService = new AssetService();
+			var assetService = new AssetService(new Mock<ILoggingService>().Object);
 			var module = new CommonModule();
 
 			foreach (var registration in module.GetRegistrations(CreateGameServices()).AssetRegistrations)

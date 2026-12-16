@@ -9,11 +9,11 @@ using Engine.Controls.Services.Contracts;
 using Engine.Core.Assets.Services.Contracts;
 using Engine.Core.Files.Services;
 using Engine.Core.Files.Services.Contracts;
-using Engine.Core.Initialization.Services;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.Modules.Contracts;
 using Engine.Core.Modules.Models;
 using Engine.Core.Textures.Services.Contracts;
+using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels;
 using Engine.Graphics.Services.Contracts;
 using Engine.Monogame;
@@ -62,10 +62,11 @@ namespace LevelEditor.Core.Initialization
 			var uiService = gameServices.GetRequiredService<IUiService>();
 			var diskModelTypeResolver = gameServices.GetRequiredService<DiskModelTypeResolver>();
 			var assetService = gameServices.GetRequiredService<IAssetService>();
+			var loggingService = gameServices.GetRequiredService<ILoggingService>();
 
 			// Built in dependency order
 			var editorState = new EditorState();
-			var spritesheetButtonService = new SpritesheetButtonService(cursorService, tileService, controlService, editorState, textureService);
+			var spritesheetButtonService = new SpritesheetButtonService(cursorService, tileService, controlService, editorState, textureService, loggingService);
 			var levelDirectoryService = new LevelDirectoryService(AppContext.BaseDirectory, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Game", "Levels"));
 			var levelsDirectory = levelDirectoryService.GetLevelsDirectory();
 			var levelJsonService = new JsonService(levelsDirectory);
@@ -74,7 +75,7 @@ namespace LevelEditor.Core.Initialization
 			var sceneEditService = new SceneEditService(areaService, runtimeDrawService, sceneEditorPanelService, controlService, graphicsDeviceService, editorState, cursorService, hoverStateService, tileService, independentGraphicService, runtimeOverlaidDrawService, assetService);
 			var sceneCursorInteractionService = new SceneCursorInteractionService(sceneEditService, tileMapStorageService, sceneEditorPanelService, tileService, uiService, jsonService);
 
-			// Services in one layer must not depend on each other's lifecycle order (see IDoConfiguration)
+			// The lifecycle phases run each service before the ones it depends on, whatever the order here (see IDoConfiguration)
 			(Type type, object provider)[] result =
 			[
 				(typeof(ILevelDirectoryService), levelDirectoryService),
@@ -168,59 +169,27 @@ namespace LevelEditor.Core.Initialization
 		}
 
 		/// <summary>
-		/// Verifies that every name in <see cref="UiEventName"/> has a click handler of the right type. Some user interface
-		/// is only built when first opened, so without this a missing or mistyped handler would not show until then.
+		/// Verifies that every name in <see cref="UiEventName"/> has a click handler, an Action&lt;UiNode&gt;. Some user
+		/// interface is only built when first opened, so without this a missing or mistyped handler would not show until then.
 		/// </summary>
 		/// <param name="functionService">The function service.</param>
 		/// <exception cref="InvalidOperationException">
-		/// Thrown when any click event name has no handler, or a handler that is not an Action&lt;UiNode&gt;. The message
-		/// lists every problem, not only the first.
+		/// Thrown when any click event name has no Action&lt;UiNode&gt; registered under it. The message lists every such
+		/// name, not only the first.
 		/// </exception>
 		public static void VerifyClickHandlers(IFunctionService functionService)
 		{
-			var eventNames = typeof(UiEventName).GetProperties()
-												.Select(e => (string)e.GetValue(null))
-												.ToArray();
-			var missingNames = new List<string>();
-			var wrongTypeNames = new List<string>();
+			var missingNames = typeof(UiEventName).GetProperties()
+												  .Select(e => (string)e.GetValue(null))
+												  .Where(e => false == functionService.TryGetFunction<Action<UiNode>>(e, out _))
+												  .ToArray();
 
-			foreach (var eventName in eventNames)
-			{
-				if (false == functionService.TryGetFunction(eventName, out var function))
-				{
-					missingNames.Add(eventName);
-
-					continue;
-				}
-
-				if (function is Action<UiNode>)
-					continue;
-
-				var typeName = FunctionService.GetReadableTypeName(function.GetType());
-				wrongTypeNames.Add($"{eventName} ({typeName})");
-			}
-
-			if ((0 == missingNames.Count) &&
-				(0 == wrongTypeNames.Count))
+			if (0 == missingNames.Length)
 				return;
 
-			var problems = new List<string>();
+			var missing = string.Join(", ", missingNames);
 
-			if (0 < missingNames.Count)
-			{
-				var missing = string.Join(", ", missingNames);
-				problems.Add($"No click handler is registered for: {missing}.");
-			}
-
-			if (0 < wrongTypeNames.Count)
-			{
-				var wrongTypes = string.Join(", ", wrongTypeNames);
-				problems.Add($"These click handlers are not an Action<UiNode>: {wrongTypes}.");
-			}
-
-			var message = string.Join(" ", problems);
-
-			throw new InvalidOperationException(message);
+			throw new InvalidOperationException($"No Action<UiNode> click handler is registered for: {missing}.");
 		}
 	}
 }

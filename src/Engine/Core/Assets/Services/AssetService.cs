@@ -1,5 +1,7 @@
 ﻿using Engine.Core.Assets.Models;
 using Engine.Core.Assets.Services.Contracts;
+using Engine.Debugging.Enums;
+using Engine.Debugging.Services.Contracts;
 using System;
 using System.Collections.Generic;
 
@@ -8,8 +10,11 @@ namespace Engine.Core.Assets.Services
 	/// <summary>
 	/// Represents an asset service.
 	/// </summary>
-	public sealed class AssetService : IAssetService
+	/// <param name="loggingService">The logging service.</param>
+	public sealed class AssetService(ILoggingService loggingService) : IAssetService
 	{
+		private readonly ILoggingService _loggingService = loggingService;
+
 		/// <summary>
 		/// The assets of each asset type, kept separately so names never collide across types.
 		/// </summary>
@@ -45,9 +50,7 @@ namespace Engine.Core.Assets.Services
 				var name = assetName;
 
 				if (false == collection.TryAdd(name, () => provider.Load(name), asset => provider.Unload(name, asset)))
-				{
-					// LOGGING
-				}
+					this._loggingService.Log(LogLevel.Warn, nameof(AssetService), $"The {typeof(TAsset).Name} '{name}' is already registered, so the provider's one was skipped.");
 			}
 
 			return true;

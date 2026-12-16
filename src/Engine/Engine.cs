@@ -8,10 +8,13 @@ using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.Modules.Contracts;
 using Engine.Core.State.Contracts;
 using Engine.Debugging.Constants;
+using Engine.Debugging.Enums;
+using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels;
 using Engine.Monogame;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
+using System;
 using System.Collections.Generic;
 
 namespace Engine
@@ -40,6 +43,11 @@ namespace Engine
 		/// The model processing service, resolved once the engine services have started.
 		/// </summary>
 		private IModelProcessingService _modelProcessingService;
+
+		/// <summary>
+		/// The logging service, resolved once the engine services have started.
+		/// </summary>
+		private ILoggingService _loggingService;
 
 		/// <summary>
 		/// Gets or sets the loading instructions.
@@ -109,6 +117,10 @@ namespace Engine
 			this._functionService = this.Services.GetRequiredService<IFunctionService>();
 			this._gameStateService = this.Services.GetRequiredService<IGameStateService>();
 			this._modelProcessingService = this.Services.GetRequiredService<IModelProcessingService>();
+			this._loggingService = this.Services.GetRequiredService<ILoggingService>();
+
+			// A crash is when the log matters most, and it would otherwise lose the lines still waiting to be written.
+			AppDomain.CurrentDomain.UnhandledException += this.LogUnhandledException;
 
 			foreach (var module in this.Modules)
 			{
@@ -177,6 +189,34 @@ namespace Engine
 			}
 
 			base.Update(gameTime);
+		}
+
+		/// <summary>
+		/// Logs an exception nothing caught, then writes out the log before the process ends.
+		/// </summary>
+		/// <param name="sender">The sender.</param>
+		/// <param name="eventArgs">The event arguments, holding the exception.</param>
+		private void LogUnhandledException(object sender, UnhandledExceptionEventArgs eventArgs)
+		{
+			this._loggingService.Log(LogLevel.Error, nameof(Engine), $"The game crashed: {eventArgs.ExceptionObject}");
+
+			if (this._loggingService is IDisposable disposableLoggingService)
+				disposableLoggingService.Dispose();
+		}
+
+		/// <inheritdoc />
+		/// <remarks>Also writes out the log, as nothing can be logged once the engine is gone.</remarks>
+		protected override void Dispose(bool disposing)
+		{
+			if (true == disposing)
+			{
+				AppDomain.CurrentDomain.UnhandledException -= this.LogUnhandledException;
+
+				if (this._loggingService is IDisposable disposableLoggingService)
+					disposableLoggingService.Dispose();
+			}
+
+			base.Dispose(disposing);
 		}
 	}
 }

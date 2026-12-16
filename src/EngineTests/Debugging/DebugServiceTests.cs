@@ -2,6 +2,7 @@
 using Engine.Core.State;
 using Engine.Debugging.Constants;
 using Engine.Debugging.Services;
+using Engine.Debugging.Services.Contracts;
 using Engine.Physics.Services.Contracts;
 using Engine.RunTime.Services.Contracts;
 using Moq;
@@ -29,7 +30,7 @@ namespace EngineTests.Debugging
 		[InlineData(false)]
 		public void ConfigureService_CreatesTheDebugFlag_WithTheStartingValue(bool startInDebugMode)
 		{
-			var gameStateService = new GameStateService();
+			var gameStateService = new GameStateService(new Mock<ILoggingService>().Object);
 			var service = CreateService(gameStateService, startInDebugMode);
 
 			service.ConfigureService();
@@ -41,7 +42,7 @@ namespace EngineTests.Debugging
 		[Fact]
 		public void PostLoadInitialize_DoesNothing_WhenThereIsNoDebugFont()
 		{
-			var gameStateService = new GameStateService();
+			var gameStateService = new GameStateService(new Mock<ILoggingService>().Object);
 			var service = CreateService(gameStateService, startInDebugMode: true);
 			service.ConfigureService();
 
