@@ -13,6 +13,6 @@
 		/// <summary>
 		/// Gets the name the asset is looked up by, which the asset service sets when the asset is loaded.
 		/// </summary>
-		public string Name { get; internal set; }
+		public string Name { get; internal set; } = string.Empty;
 	}
 }

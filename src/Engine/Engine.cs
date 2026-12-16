@@ -27,32 +27,32 @@ namespace Engine
 		/// <summary>
 		/// The control service, resolved once the engine services have started.
 		/// </summary>
-		private IControlService _controlService;
+		private IControlService _controlService = null!;
 
 		/// <summary>
 		/// The function service, resolved once the engine services have started.
 		/// </summary>
-		private IFunctionService _functionService;
+		private IFunctionService _functionService = null!;
 
 		/// <summary>
 		/// The game state service, resolved once the engine services have started.
 		/// </summary>
-		private IGameStateService _gameStateService;
+		private IGameStateService _gameStateService = null!;
 
 		/// <summary>
 		/// The model processing service, resolved once the engine services have started.
 		/// </summary>
-		private IModelProcessingService _modelProcessingService;
+		private IModelProcessingService _modelProcessingService = null!;
 
 		/// <summary>
 		/// The logging service, resolved once the engine services have started.
 		/// </summary>
-		private ILoggingService _loggingService;
+		private ILoggingService _loggingService = null!;
 
 		/// <summary>
 		/// Gets or sets the loading instructions.
 		/// </summary>
-		internal LoadingInstructions LoadingInstructions { get; private set; }
+		internal LoadingInstructions LoadingInstructions { get; private set; } = null!;
 
 		/// <summary>
 		/// Gets the modules, in layer order.
@@ -159,7 +159,7 @@ namespace Engine
 		/// </summary>
 		private void StartModules()
 		{
-			ControlContext initialControlContext = null;
+			ControlContext? initialControlContext = null;
 
 			foreach (var module in this.Modules)
 			{

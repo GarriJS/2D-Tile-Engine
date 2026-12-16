@@ -8,6 +8,6 @@ namespace Engine.DiskModels.Drawing
 		public bool IsManualBreak { get; set; }
 
 		[JsonPropertyName("text")]
-		public string Text { get; set; }
+		public string Text { get; set; } = null!;
 	}
 }

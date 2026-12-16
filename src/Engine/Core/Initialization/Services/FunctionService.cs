@@ -2,6 +2,7 @@
 using Engine.Core.Initialization.Models.Contracts;
 using Engine.Core.Initialization.Services.Contracts;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -58,10 +59,10 @@ namespace Engine.Core.Initialization.Services
 		}
 
 		/// <inheritdoc />
-		public bool TryGetFunction<T>(string functionName, out T function)
+		public bool TryGetFunction<T>(string functionName, [MaybeNullWhen(false)] out T function)
 			where T : Delegate
 		{
-			function = null;
+			function = default!;
 
 			if (true == string.IsNullOrEmpty(functionName))
 				return false;
@@ -126,7 +127,7 @@ namespace Engine.Core.Initialization.Services
 		private static IFunctionGroup CreateGroup(Type signature)
 		{
 			var groupType = typeof(FunctionGroup<>).MakeGenericType(signature);
-			var result = (IFunctionGroup)Activator.CreateInstance(groupType);
+			var result = (IFunctionGroup?)Activator.CreateInstance(groupType) ?? throw new InvalidOperationException($"The function group for {signature} could not be created.");
 
 			return result;
 		}

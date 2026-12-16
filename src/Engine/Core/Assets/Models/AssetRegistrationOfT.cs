@@ -12,7 +12,7 @@ namespace Engine.Core.Assets.Models
 		/// <summary>
 		/// Gets or sets the provider of the assets, or null when there are none to provide yet.
 		/// </summary>
-		public IAssetProvider<TAsset> Provider { get; set; }
+		public IAssetProvider<TAsset>? Provider { get; set; }
 
 		/// <summary>
 		/// Adds the asset type to the asset service, and registers every asset of the provider.

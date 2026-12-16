@@ -59,8 +59,8 @@ namespace EngineTests.DiskModels
 
 			var image = Assert.IsType<SimpleImageModel>(result);
 			Assert.Equal("grass", image.TextureName);
-			Assert.Equal(new Rectangle(1, 2, 3, 4), image.TextureRegion.TextureBox);
-			Assert.Equal((5f, 6f), (image.TextureRegion.DisplayArea.Width, image.TextureRegion.DisplayArea.Height));
+			Assert.Equal(new Rectangle(1, 2, 3, 4), image.TextureRegion!.TextureBox);
+			Assert.Equal((5f, 6f), (image.TextureRegion.DisplayArea!.Width, image.TextureRegion.DisplayArea.Height));
 		}
 
 		[Fact]

@@ -153,7 +153,7 @@ namespace Engine.Controls.Typing
 		public static string GetTextFromKeys(List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys)
 		{
 			var isShiftPressed = IsShiftPressed(pressedKeys);
-			StringBuilder text = null;
+			StringBuilder? text = null;
 
 			// Most frames type nothing, so the builder is only made for a frame that types.
 			foreach (var pressedKey in pressedKeys)

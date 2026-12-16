@@ -1,5 +1,6 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -22,7 +23,7 @@ namespace Engine.Core.Initialization.Services
 		}
 
 		/// <inheritdoc />
-		public void ProcessInitialModels(IList<object> initialModels)
+		public void ProcessInitialModels(IList<object>? initialModels)
 		{
 			foreach (var model in initialModels ?? [])
 			{
@@ -37,7 +38,7 @@ namespace Engine.Core.Initialization.Services
 		}
 
 		/// <inheritdoc />
-		public bool TryInvokeModel(object model, out object result)
+		public bool TryInvokeModel(object model, out object? result)
 		{
 			if (model is null)
 			{
@@ -61,7 +62,7 @@ namespace Engine.Core.Initialization.Services
 		}
 
 		/// <inheritdoc />
-		public bool TryInvokeModel<TResult>(object model, out TResult result)
+		public bool TryInvokeModel<TResult>(object model, [MaybeNullWhen(false)] out TResult result)
 		{
 			if ((true == this.TryInvokeModel(model, out var typelessResult)) &&
 				(typelessResult is TResult typedResult))
@@ -71,7 +72,7 @@ namespace Engine.Core.Initialization.Services
 				return true;
 			}
 
-			result = default;
+			result = default!;
 
 			return false;
 		}
@@ -91,7 +92,7 @@ namespace Engine.Core.Initialization.Services
 		}
 
 		/// <inheritdoc />
-		public Delegate GetModelProcessorsForType(Type type)
+		public Delegate? GetModelProcessorsForType(Type type)
 		{
 			var result = this._modelProcessingMappings.FirstOrDefault(e => e.Key == type);
 

@@ -9,6 +9,7 @@ using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Models.SubAreas;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -27,7 +28,7 @@ namespace Engine.Graphics.Services
 		/// <inheritdoc />
 		public Vector2 MeasureString(string fontName, string text)
 		{
-			var font = this._fontService.GetSpriteFont(fontName);
+			var font = this._fontService.GetSpriteFont(fontName) ?? throw new InvalidOperationException($"No font named '{fontName}' is loaded.");
 			var result = font.MeasureString(text);
 
 			return result;
@@ -44,7 +45,7 @@ namespace Engine.Graphics.Services
 		/// <inheritdoc />
 		public Vector2 MeasureTextLines(string fontName, IList<string> textLines)
 		{
-			var font = this._fontService.GetSpriteFont(fontName);
+			var font = this._fontService.GetSpriteFont(fontName) ?? throw new InvalidOperationException($"No font named '{fontName}' is loaded.");
 			var result = this.MeasureTextLines(font, textLines);
 
 			return result;
@@ -66,7 +67,7 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <inheritdoc />
-		public TextLine GetTextLineFromModel(TextLineModel model)
+		public TextLine? GetTextLineFromModel(TextLineModel? model)
 		{
 			if (model is null)
 				return null;
@@ -81,7 +82,7 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <inheritdoc />
-		public IAmGraphicText GetGraphicTextFromModel(GraphicalTextModel model)
+		public IAmGraphicText? GetGraphicTextFromModel(GraphicalTextModel? model)
 		{
 			var result = this.GetGraphicTextFromModel<IAmGraphicText>(model);
 
@@ -89,9 +90,9 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <inheritdoc />
-		public T GetGraphicTextFromModel<T>(GraphicalTextModel model) where T : IAmGraphicText
+		public T? GetGraphicTextFromModel<T>(GraphicalTextModel? model) where T : IAmGraphicText
 		{
-			IAmGraphicText text = model switch
+			IAmGraphicText? text = model switch
 			{
 				WritableTextModel writableTextModel => this.GetWritableTextFromModel(writableTextModel),
 				SimpleTextModel simpleTextModel => this.GetSimpleTextFromModel(simpleTextModel),
@@ -109,17 +110,21 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <inheritdoc />
-		public SimpleText GetSimpleTextFromModel(SimpleTextModel model)
+		public SimpleText? GetSimpleTextFromModel(SimpleTextModel? model)
 		{
 			if (model is null)
 				return null;
 
-			var font = this._fontService.GetSpriteFont(model.FontName);
-			font ??= this._fontService.DebugSpriteFont;
+			var font = this.GetFontOrDebugFont(model.FontName);
 			var textLines = new List<TextLine>(model.TextLines.Length);
 
 			for (var i = 0; i < model.TextLines.Length; i++)
-				textLines.Add(this.GetTextLineFromModel(model.TextLines[i]));
+			{
+				var textLine = this.GetTextLineFromModel(model.TextLines[i]);
+
+				if (textLine is not null)
+					textLines.Add(textLine);
+			}
 
 			var result = new SimpleText
 			{
@@ -135,17 +140,21 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <inheritdoc />
-		public WritableText GetWritableTextFromModel(WritableTextModel model, int? maxLineWidth = null)
+		public WritableText? GetWritableTextFromModel(WritableTextModel? model, int? maxLineWidth = null)
 		{
 			if (model is null)
 				return null;
 
-			var font = this._fontService.GetSpriteFont(model.FontName);
-			font ??= this._fontService.DebugSpriteFont;
+			var font = this.GetFontOrDebugFont(model.FontName);
 			var textLines = new List<TextLine>(model.TextLines.Length);
 
 			for (var i = 0; i < model.TextLines.Length; i++)
-				textLines.Add(this.GetTextLineFromModel(model.TextLines[i]));
+			{
+				var textLine = this.GetTextLineFromModel(model.TextLines[i]);
+
+				if (textLine is not null)
+					textLines.Add(textLine);
+			}
 
 			var lastLineLength = textLines.LastOrDefault()?.Text.Length ?? 0;
 			var result = new WritableText
@@ -186,6 +195,18 @@ namespace Engine.Graphics.Services
 					}
 				}
 			};
+
+			return result;
+		}
+
+		/// <summary>
+		/// Gets the font with the name, or the debug font when there is none by that name.
+		/// </summary>
+		/// <param name="fontName">The font name.</param>
+		/// <returns>The font. It is only null when no debug font is loaded either, which text can be built without but not drawn.</returns>
+				private SpriteFont GetFontOrDebugFont(string fontName)
+		{
+			var result = this._fontService.GetSpriteFont(fontName) ?? this._fontService.DebugSpriteFont!;
 
 			return result;
 		}

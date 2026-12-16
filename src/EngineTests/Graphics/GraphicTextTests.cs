@@ -44,7 +44,7 @@ namespace EngineTests.Graphics
 			var model = CreateModel<SimpleTextModel>();
 			var text = this._graphicTextService.GetSimpleTextFromModel(model);
 
-			var result = text.ToModel();
+			var result = text!.ToModel();
 
 			Assert.IsType<SimpleTextModel>(result);
 			AssertMatches(model, result);
@@ -56,7 +56,7 @@ namespace EngineTests.Graphics
 			var model = CreateModel<WritableTextModel>();
 			var text = this._graphicTextService.GetWritableTextFromModel(model);
 
-			var result = text.ToModel();
+			var result = text!.ToModel();
 
 			Assert.IsType<WritableTextModel>(result);
 			AssertMatches(model, result);

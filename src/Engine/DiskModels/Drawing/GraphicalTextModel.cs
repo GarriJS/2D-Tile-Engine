@@ -9,7 +9,7 @@ namespace Engine.DiskModels.Drawing
 		public Color TextColor { get; set; }
 
 		[JsonPropertyName("fontName")]
-		public string FontName { get; set; }
+		public string FontName { get; set; } = null!;
 
 		[JsonPropertyName("maxLineCharacterCount")]
 		public int? MaxLineCharacterCount { get; set; }
@@ -18,6 +18,6 @@ namespace Engine.DiskModels.Drawing
 		public int? MaxLinesCount { get; set; }
 
 		[JsonPropertyName("textLines")]
-		public TextLineModel[] TextLines { get; set; }
+		public TextLineModel[] TextLines { get; set; } = null!;
 	}
 }

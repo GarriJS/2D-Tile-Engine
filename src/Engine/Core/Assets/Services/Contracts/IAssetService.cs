@@ -1,6 +1,7 @@
 ﻿using Engine.Core.Assets.Models;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Engine.Core.Assets.Services.Contracts
 {
@@ -55,7 +56,7 @@ namespace Engine.Core.Assets.Services.Contracts
 		/// <param name="holder">The object using the asset. The asset stays loaded while it is alive.</param>
 		/// <param name="asset">The asset.</param>
 		/// <returns>A value indicating whether the asset is registered.</returns>
-		public bool TryCheckout<TAsset>(string assetName, object holder, out TAsset asset) where TAsset : AssetType;
+		public bool TryCheckout<TAsset>(string assetName, object holder, [MaybeNullWhen(false)] out TAsset asset) where TAsset : AssetType;
 
 		/// <summary>
 		/// Creates a scope, which the service keeps alive until it is destroyed.

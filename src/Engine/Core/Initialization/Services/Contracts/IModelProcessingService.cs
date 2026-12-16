@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Engine.Core.Initialization.Services.Contracts
 {
@@ -19,7 +20,7 @@ namespace Engine.Core.Initialization.Services.Contracts
 		/// Processes the initial models.
 		/// </summary>
 		/// <param name="initialModels">The initial models.</param>
-		public void ProcessInitialModels(IList<object> initialModels);
+		public void ProcessInitialModels(IList<object>? initialModels);
 
 		/// <summary>
 		/// Tries to invokes the model.
@@ -27,7 +28,7 @@ namespace Engine.Core.Initialization.Services.Contracts
 		/// <param name="model">The initial model.</param>
 		/// <param name="result">The result of invoking the model.</param>
 		/// <returns>A value indicating whether the model processor was found for the provided model.</returns>
-		public bool TryInvokeModel(object model, out object result);
+		public bool TryInvokeModel(object model, out object? result);
 
 		/// <summary>
 		/// Tries to invoke the model to the explicit type.
@@ -36,7 +37,7 @@ namespace Engine.Core.Initialization.Services.Contracts
 		/// <param name="model">The initial model.</param>
 		/// <param name="result">The result of invoking the model..</param>
 		/// <returns>A value indicating whether the model processor was found for the provided model to the desired type.</returns>
-		public bool TryInvokeModel<TResult>(object model, out TResult result);
+		public bool TryInvokeModel<TResult>(object model, [MaybeNullWhen(false)] out TResult result);
 
 		/// <summary>
 		/// Tries to invoke the model to the explicit type or throws.
@@ -53,6 +54,6 @@ namespace Engine.Core.Initialization.Services.Contracts
 		/// </summary>
 		/// <param name="type">The type.</param>
 		/// <returns>A dictionary of the processors for the type.</returns>
-		public Delegate GetModelProcessorsForType(Type type);
+		public Delegate? GetModelProcessorsForType(Type type);
 	}
 }

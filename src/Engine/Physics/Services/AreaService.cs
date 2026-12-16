@@ -25,7 +25,7 @@ namespace Engine.Physics.Services
 		}
 
 		/// <inheritdoc />
-		public T GetAreaFromModel<T>(IAmAAreaModel areaModel, Position position = null) where T : IAmAArea
+		public T GetAreaFromModel<T>(IAmAAreaModel areaModel, Position? position = null) where T : IAmAArea
 		{
 			position ??= this._positionService.GetPositionFromModel(areaModel.Position);
 
@@ -35,12 +35,13 @@ namespace Engine.Physics.Services
 
 					var width = 0f;
 					var height = 0f;
-					var areas = new OffsetSubArea[areaCollectionModel.SubAreas?.Length ?? 0];
+					var subAreaModels = areaCollectionModel.SubAreas ?? [];
+					var areas = new OffsetSubArea[subAreaModels.Length];
 
 					// The collection reaches from its position to the furthest right and bottom edges of its sub areas.
 					for (var i = 0; i < areas.Length; i++)
 					{
-						var area = this.GetOffsetSubAreaFromModel(areaCollectionModel.SubAreas[i]);
+						var area = this.GetOffsetSubAreaFromModel(subAreaModels[i]);
 						width = Math.Max(width, area.HorizontalOffset + area.Width);
 						height = Math.Max(height, area.VerticalOffset + area.Height);
 						areas[i] = area;

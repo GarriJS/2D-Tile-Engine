@@ -10,9 +10,9 @@ namespace Engine.DiskModels.Drawing
 		public int DrawLayer { get; set; }
 
 		[JsonPropertyName("position")]
-		public PositionModel Position { get; set; }
+		public PositionModel Position { get; set; } = null!;
 
 		[JsonPropertyName("graphic")]
-		public GraphicBaseModel Graphic { get; set; }
+		public GraphicBaseModel Graphic { get; set; } = null!;
 	}
 }

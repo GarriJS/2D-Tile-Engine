@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Engine.Core.Initialization.Services.Contracts
 {
@@ -42,7 +43,7 @@ namespace Engine.Core.Initialization.Services.Contracts
 		/// <param name="functionName">The function name.</param>
 		/// <param name="function">The function, or null when it was not found.</param>
 		/// <returns>A value indicating whether a function of the type has the name.</returns>
-		public bool TryGetFunction<T>(string functionName, out T function) where T : Delegate;
+		public bool TryGetFunction<T>(string functionName, [MaybeNullWhen(false)] out T function) where T : Delegate;
 
 		/// <summary>
 		/// Gets the function, which must be registered under the name with the type.

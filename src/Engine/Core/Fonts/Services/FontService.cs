@@ -26,7 +26,7 @@ namespace Engine.Core.Fonts.Services
 		private readonly Dictionary<string, SpriteFont> _spriteFonts = [];
 
 		/// <inheritdoc />
-		public SpriteFont DebugSpriteFont { get; set; }
+		public SpriteFont? DebugSpriteFont { get; set; }
 
 		/// <inheritdoc />
 		/// <remarks>Loads every sprite font, as the service uses all of them for as long as it lives.</remarks>
@@ -49,7 +49,7 @@ namespace Engine.Core.Fonts.Services
 		}
 
 		/// <inheritdoc />
-		public SpriteFont GetSpriteFont(string spriteFontName)
+		public SpriteFont? GetSpriteFont(string? spriteFontName)
 		{
 			if ((spriteFontName is not null) &&
 				(true == this._spriteFonts.TryGetValue(spriteFontName, out var font)))
@@ -63,7 +63,7 @@ namespace Engine.Core.Fonts.Services
 		}
 
 		/// <inheritdoc />
-		public void SetDebugSpriteFont(string spriteFontName)
+		public void SetDebugSpriteFont(string? spriteFontName)
 		{
 			this.DebugSpriteFont = this.GetSpriteFont(spriteFontName);
 		}

@@ -130,7 +130,7 @@ namespace EngineTests.Graphics
 
 			Assert.Equal(TextureRegionType.Fill, model.TextureRegionType);
 			Assert.Equal(new Rectangle(4, 8, 16, 16), model.TextureBox);
-			Assert.Equal((50f, 60f), (model.DisplayArea.Width, model.DisplayArea.Height));
+			Assert.Equal((50f, 60f), (model.DisplayArea!.Width, model.DisplayArea.Height));
 		}
 	}
 }

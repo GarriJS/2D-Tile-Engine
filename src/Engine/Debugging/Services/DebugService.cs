@@ -37,21 +37,21 @@ namespace Engine.Debugging.Services
 		/// <summary>
 		/// Gets or sets the FPS counter;
 		/// </summary>
-		private FpsCounter FpsCounter { get; set; }
+		private FpsCounter FpsCounter { get; set; } = null!;
 
 		/// <summary>
 		/// Gets or sets TPS counter.
 		/// </summary>
-		private TpsCounter TpsCounter { get; set; }
+		private TpsCounter TpsCounter { get; set; } = null!;
 
 		/// <inheritdoc />
-		public DebugDrawRuntime DebugDrawRuntime { get; private set; }
+		public DebugDrawRuntime DebugDrawRuntime { get; private set; } = null!;
 
 		/// <inheritdoc />
-		public DebugOverlaidDrawRuntime DebugOverlaidDrawRuntime { get; private set; }
+		public DebugOverlaidDrawRuntime DebugOverlaidDrawRuntime { get; private set; } = null!;
 
 		/// <inheritdoc />
-		public DebugUpdateRuntime DebugUpdateRuntime { get; private set; }
+		public DebugUpdateRuntime DebugUpdateRuntime { get; private set; } = null!;
 
 		/// <inheritdoc />
 		/// <remarks>Creates the debug flag with its starting value and adds the debug runtimes.</remarks>

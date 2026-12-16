@@ -16,6 +16,6 @@ namespace Engine.Core.Modules.Models
 		/// <summary>
 		/// Gets or sets the initial control context, or null when the module does not start one.
 		/// </summary>
-		public ControlContext InitialControlContext { get; set; }
+		public ControlContext? InitialControlContext { get; set; }
 	}
 }

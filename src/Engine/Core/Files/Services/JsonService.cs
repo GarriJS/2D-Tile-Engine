@@ -33,7 +33,7 @@ namespace Engine.Core.Files.Services
 		}
 
 		/// <inheritdoc />
-		public FileStream GetJsonFileStream(string contentManagerName, string folderName, string fileName)
+		public FileStream? GetJsonFileStream(string contentManagerName, string folderName, string fileName)
 		{
 			var filePath = this.GetJsonFilePath(contentManagerName, folderName, fileName);
 

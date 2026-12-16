@@ -11,19 +11,19 @@ namespace Engine.Core.Fonts.Services.Contracts
 		/// <summary>
 		/// Gets or sets the debug sprite font.
 		/// </summary>
-		public SpriteFont DebugSpriteFont { get; }
+		public SpriteFont? DebugSpriteFont { get; }
 
 		/// <summary>
 		/// Gets the sprite font.
 		/// </summary>
 		/// <param name="spriteFontName">The sprite font name.</param>
 		/// <returns>The sprite font, or null when there is no font with the name.</returns>
-		public SpriteFont GetSpriteFont(string spriteFontName);
+		public SpriteFont? GetSpriteFont(string? spriteFontName);
 
 		/// <summary>
 		/// Sets the debug sprite front.
 		/// </summary>
 		/// <param name="spriteFontName">The sprite font name.</param>
-		public void SetDebugSpriteFont(string spriteFontName);
+		public void SetDebugSpriteFont(string? spriteFontName);
 	}
 }

@@ -16,7 +16,7 @@ namespace Engine.DiskModels.Drawing
 		public Rectangle TextureBox {  get; set; }
 
 		[JsonPropertyName("displayArea")]
-		public SubAreaModel DisplayArea { get; set; }
+		public SubAreaModel? DisplayArea { get; set; }
 
 		public SubArea GetDimensions()
 		{
@@ -29,7 +29,7 @@ namespace Engine.DiskModels.Drawing
 			return result;
 		}
 
-		public override bool Equals(object obj)
+		public override bool Equals(object? obj)
 		{
 			if (obj is not TextureRegionModel textureRegionModel)
 			{

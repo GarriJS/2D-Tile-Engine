@@ -5,7 +5,7 @@ namespace Engine.DiskModels.Drawing.Comparers
 {
 	public sealed class ImageModelComparer : IEqualityComparer<ImageBaseModel>
 	{
-		public bool Equals(ImageBaseModel a, ImageBaseModel b)
+		public bool Equals(ImageBaseModel? a, ImageBaseModel? b)
 		{
 			if (true == ReferenceEquals(a, b))
 				return true;

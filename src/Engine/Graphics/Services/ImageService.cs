@@ -66,7 +66,7 @@ namespace Engine.Graphics.Services
 			var image = new SimpleImage
 			{
 				TextureName = model.TextureName,
-				Texture = null,
+				Texture = null!,
 				TextureRegion = textureRegion,
 			};
 
@@ -86,14 +86,16 @@ namespace Engine.Graphics.Services
 		{
 			ValidateCompositeImageModel(model);
 
-			var textureRegions = new TextureRegion[model.TextureRegions.Length][];
+			// The validation above guarantees the model has texture regions.
+			var modelRegions = model.TextureRegions!;
+			var textureRegions = new TextureRegion[modelRegions.Length][];
 
-			for (var row = 0; row < model.TextureRegions.Length; row++)
+			for (var row = 0; row < modelRegions.Length; row++)
 			{
-				textureRegions[row] = new TextureRegion[model.TextureRegions[row].Length];
+				textureRegions[row] = new TextureRegion[modelRegions[row].Length];
 
-				for (var column = 0; column < model.TextureRegions[row].Length; column++)
-					textureRegions[row][column] = this._graphicService.GetTextureRegionFromModel(model.TextureRegions[row][column]);
+				for (var column = 0; column < modelRegions[row].Length; column++)
+					textureRegions[row][column] = this._graphicService.GetTextureRegionFromModel(modelRegions[row][column]);
 			}
 
 			ValidateCompositeImageLayout(textureRegions);
@@ -101,7 +103,7 @@ namespace Engine.Graphics.Services
 			var image = new CompositeImage
 			{
 				TextureName = model.TextureName,
-				Texture = null,
+				Texture = null!,
 				TextureRegions = textureRegions,
 			};
 

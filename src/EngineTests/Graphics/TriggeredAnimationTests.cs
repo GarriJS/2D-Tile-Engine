@@ -178,7 +178,7 @@ namespace EngineTests.Graphics
 
 			Assert.Equal(0, model.RestingFrameIndex);
 			Assert.Equal(100, model.FrameDuration);
-			Assert.Empty(model.Frames);
+			Assert.Empty(model.Frames!);
 		}
 	}
 }

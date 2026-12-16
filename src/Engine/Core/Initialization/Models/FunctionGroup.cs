@@ -1,5 +1,6 @@
 ﻿using Engine.Core.Initialization.Models.Contracts;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 
 namespace Engine.Core.Initialization.Models
@@ -37,7 +38,7 @@ namespace Engine.Core.Initialization.Models
 		/// <param name="functionName">The function name.</param>
 		/// <param name="function">The function, or null when it was not found.</param>
 		/// <returns>A value indicating whether a function has the name.</returns>
-		public bool TryGet(string functionName, out T function)
+		public bool TryGet(string functionName, [MaybeNullWhen(false)] out T function)
 		{
 			var result = this._functions.TryGetValue(functionName, out function);
 

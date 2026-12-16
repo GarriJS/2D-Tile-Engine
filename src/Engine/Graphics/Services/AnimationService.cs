@@ -25,10 +25,12 @@ namespace Engine.Graphics.Services
 			ArgumentNullException.ThrowIfNull(animationModel);
 			ValidateAnimationModel(animationModel);
 
-			var frames = new IAmAImage[animationModel.Frames.Length];
+			// The validation above guarantees the model has frames.
+			var frameModels = animationModel.Frames!;
+			var frames = new IAmAImage[frameModels.Length];
 
 			for (var i = 0; i < frames.Length; i++)
-				frames[i] = this._imageService.GetImageFromModel(animationModel.Frames[i]);
+				frames[i] = this._imageService.GetImageFromModel(frameModels[i]);
 
 			var frameDuration = this.GetFirstFrameDuration(animationModel);
 			Animation result = animationModel switch
@@ -69,7 +71,7 @@ namespace Engine.Graphics.Services
 			if (true == animationModel.FrameDuration.HasValue)
 				return animationModel.FrameDuration.Value;
 
-			var result = this._randomService.GetRandomInt(animationModel.FrameMinDuration.Value, animationModel.FrameMaxDuration.Value);
+			var result = this._randomService.GetRandomInt(animationModel.FrameMinDuration!.Value, animationModel.FrameMaxDuration!.Value);
 
 			return result;
 		}
@@ -105,7 +107,7 @@ namespace Engine.Graphics.Services
 
 			if ((true == animationModel.FrameMinDuration.HasValue) &&
 				((0 >= animationModel.FrameMinDuration.Value) ||
-				 (animationModel.FrameMaxDuration.Value < animationModel.FrameMinDuration.Value)))
+				 (animationModel.FrameMaxDuration!.Value < animationModel.FrameMinDuration.Value)))
 				throw new ArgumentException($"Animation frame duration range {animationModel.FrameMinDuration}-{animationModel.FrameMaxDuration} is not valid. The minimum must be above 0 and no more than the maximum.", nameof(animationModel));
 
 			if ((true == animationModel.FrameDuration.HasValue) &&

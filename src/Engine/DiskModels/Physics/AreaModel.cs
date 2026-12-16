@@ -12,6 +12,6 @@ namespace Engine.DiskModels.Physics
 		public float Height { get; set; }
 
 		[JsonPropertyName("position")]
-		public PositionModel Position { get; set; }
+		public PositionModel Position { get; set; } = null!;
 	}
 }

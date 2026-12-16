@@ -9,7 +9,7 @@ namespace Engine.DiskModels.Drawing
 	public sealed class CompositeImageModel : ImageBaseModel
 	{
 		[JsonPropertyName("textureRegions")]
-		public TextureRegionModel[][] TextureRegions { get; set; }
+		public TextureRegionModel[][]? TextureRegions { get; set; }
 
 		public override SubArea GetDimensions()
 		{
@@ -127,7 +127,8 @@ namespace Engine.DiskModels.Drawing
 					}
 					else
 					{
-						this.TextureRegions[i][j].DisplayArea.Width = middleWidth;
+						var displayArea = this.TextureRegions[i][j].DisplayArea!;
+						displayArea.Width = middleWidth;
 					}
 				}
 			}
@@ -155,7 +156,8 @@ namespace Engine.DiskModels.Drawing
 					}
 					else
 					{
-						this.TextureRegions[i][j].DisplayArea.Height = middleHeight;
+						var displayArea = this.TextureRegions[i][j].DisplayArea!;
+						displayArea.Height = middleHeight;
 					}
 				}
 			}

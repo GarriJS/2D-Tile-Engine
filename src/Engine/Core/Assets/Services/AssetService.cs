@@ -4,6 +4,7 @@ using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Engine.Core.Assets.Services
 {
@@ -76,7 +77,7 @@ namespace Engine.Core.Assets.Services
 		{
 			ArgumentNullException.ThrowIfNull(holder);
 
-			asset = null;
+			asset = default!;
 
 			if (false == this.TryGetEntry<TAsset>(assetName, out var entry))
 				return false;
@@ -173,7 +174,7 @@ namespace Engine.Core.Assets.Services
 		/// <param name="assetName">The asset name.</param>
 		/// <param name="entry">The entry.</param>
 		/// <returns>A value indicating whether the asset is registered.</returns>
-		private bool TryGetEntry<TAsset>(string assetName, out AssetEntry entry) where TAsset : AssetType
+		private bool TryGetEntry<TAsset>(string assetName, [NotNullWhen(true)] out AssetEntry? entry) where TAsset : AssetType
 		{
 			entry = null;
 			var result = (true == this._collections.TryGetValue(typeof(TAsset), out var collection)) &&

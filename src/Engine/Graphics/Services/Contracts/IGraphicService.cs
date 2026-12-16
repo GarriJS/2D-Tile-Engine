@@ -15,7 +15,7 @@ namespace Engine.Graphics.Services.Contracts
 		/// </summary>
 		/// <param name="model">The model.</param>
 		/// <returns>The graphic.</returns>
-		public IAmAGraphic GetGraphicFromModel(GraphicBaseModel model);
+		public IAmAGraphic? GetGraphicFromModel(GraphicBaseModel? model);
 
 		/// <summary>
 		/// Gets the texture region from the model.

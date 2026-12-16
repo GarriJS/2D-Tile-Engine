@@ -59,7 +59,7 @@ namespace Engine.Core.Settings.Models
 		/// Gets or sets the folder the log files go in, or null to log to the debugger only. Each run writes its own file, and
 		/// only the newest few are kept.
 		/// </summary>
-		public required string LogDirectory { get; set; }
+		public required string? LogDirectory { get; set; }
 
 		/// <summary>
 		/// Gets or sets the lowest level that is logged, such as <see cref="LogLevel.Info"/> to skip trace and debug messages.

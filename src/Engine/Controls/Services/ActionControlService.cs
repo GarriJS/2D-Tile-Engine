@@ -42,7 +42,14 @@ namespace Engine.Controls.Services
 				foreach (var controlName in controlNames)
 				{
 					using var stream = this._jsonService.GetJsonFileStream(contentManagerName, this._controlsFileName, controlName);
+
+					if (stream is null)
+						continue;
+
 					var actionControlModels = serializer.Deserialize(stream);
+
+					if (actionControlModels is null)
+						continue;
 
 					foreach (var actionControlModel in actionControlModels)
 					{
@@ -58,8 +65,8 @@ namespace Engine.Controls.Services
 		/// <inheritdoc />
 		public ActionControlConfiguration GetActionControlFromModel(ActionControlModel actionControlModel)
 		{
-			Keys[] controlKeys = null;
-			MouseButtonTypes[] controlMouseButtons = null;
+			Keys[]? controlKeys = null;
+			MouseButtonTypes[]? controlMouseButtons = null;
 
 			if ((actionControlModel.ControlKeys is not null) &&
 				(0 < actionControlModel.ControlKeys.Length))
@@ -96,8 +103,8 @@ namespace Engine.Controls.Services
 		/// <returns>The action actionControlModel model.</returns>
 		private ActionControlModel GetActionControlModel(ActionControlConfiguration actionControl)
 		{
-			int[] controlKeys = null;
-			int[] controlMouseButtons = null;
+			int[] controlKeys = [];
+			int[] controlMouseButtons = [];
 
 			if ((actionControl.ControlKeys is not null) &&
 				(0 < actionControl.ControlKeys.Length))

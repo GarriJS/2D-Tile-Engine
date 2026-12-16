@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Engine.Core.Assets.Models
 {
@@ -50,7 +51,7 @@ namespace Engine.Core.Assets.Models
 		/// <param name="assetName">The asset name.</param>
 		/// <param name="entry">The entry.</param>
 		/// <returns>A value indicating whether the asset is registered.</returns>
-		public bool TryGetEntry(string assetName, out AssetEntry entry)
+		public bool TryGetEntry(string assetName, [NotNullWhen(true)] out AssetEntry? entry)
 		{
 			var result = this._entries.TryGetValue(assetName, out entry);
 

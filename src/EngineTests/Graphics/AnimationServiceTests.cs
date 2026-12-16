@@ -60,7 +60,7 @@ namespace EngineTests.Graphics
 			Assert.Equal(120, result.CurrentFrameDuration);
 			Assert.Equal(0, result.ElapsedFrameDuration);
 
-			foreach (var frameModel in model.Frames)
+			foreach (var frameModel in model.Frames!)
 				this._imageService.Verify(e => e.GetImageFromModel(frameModel), Times.Once);
 		}
 

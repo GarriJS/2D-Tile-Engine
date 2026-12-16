@@ -13,8 +13,8 @@ namespace Engine.Core.Files.Services.Contracts
 		/// <param name="contentManagerName">The content manager name.</param>
 		/// <param name="folderName">The folder name.</param>
 		/// <param name="fileName">The file name.</param>
-		/// <returns>The JSON file stream.</returns>
-		public FileStream GetJsonFileStream(string contentManagerName, string folderName, string fileName);
+		/// <returns>The JSON file stream, or <see langword="null" /> when the file does not exist.</returns>
+		public FileStream? GetJsonFileStream(string contentManagerName, string folderName, string fileName);
 
 		/// <summary>
 		/// Gets the JSON file path.

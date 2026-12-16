@@ -68,7 +68,7 @@ namespace CommonTests.UserInterface
 
 			Assert.Equal(json, JsonSerializer.Serialize<UiNodeModel>(loaded, options));
 			Assert.Equal(UiLength.Percent(0.25f), loaded.Width);
-			Assert.Equal(new Rectangle(1, 2, 3, 4), ((SimpleImageModel)loaded.Background).TextureRegion.TextureBox);
+			Assert.Equal(new Rectangle(1, 2, 3, 4), ((SimpleImageModel)loaded.Background).TextureRegion!.TextureBox);
 			var button = Assert.IsType<ButtonNodeModel>(loaded.Children[0]);
 			Assert.Equal(new Color(191, 111, 74, 130), Assert.IsType<TextNodeModel>(button.Children[0]).TextColor);
 			Assert.False(loaded.Children[2].Visible);

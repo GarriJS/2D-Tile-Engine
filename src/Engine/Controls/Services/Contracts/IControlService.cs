@@ -10,7 +10,7 @@ namespace Engine.Controls.Services.Contracts
 		/// <summary>
 		/// Gets or sets the control context.
 		/// </summary>
-		public ControlContext ControlContext { get; }
+		public ControlContext? ControlContext { get; }
 
 		/// <summary>
 		/// Gets or sets the prior control state.

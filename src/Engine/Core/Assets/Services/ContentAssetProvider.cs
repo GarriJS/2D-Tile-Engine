@@ -35,7 +35,7 @@ namespace Engine.Core.Assets.Services
 		/// <summary>
 		/// The source of each asset, built on first use.
 		/// </summary>
-		private Dictionary<string, AssetSource> _sources;
+		private Dictionary<string, AssetSource>? _sources;
 
 		/// <inheritdoc />
 		public IList<string> GetAssetNames()

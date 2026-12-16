@@ -18,7 +18,7 @@ namespace EngineTests.Graphics
 {
 	public class ImageServiceTests
 	{
-		private delegate bool TryCheckoutTextureCallback(string textureName, object holder, out Texture2D texture);
+		private delegate bool TryCheckoutTextureCallback(string textureName, object holder, out Texture2D? texture);
 
 		private static Texture2D CreateTexture()
 		{
@@ -42,7 +42,7 @@ namespace EngineTests.Graphics
 		private static Mock<ITextureService> CreateTextureService(Texture2D texture, List<object> holders)
 		{
 			var result = new Mock<ITextureService>();
-			result.Setup(e => e.TryCheckoutTexture("hero", It.IsAny<object>(), out It.Ref<Texture2D>.IsAny))
+			result.Setup(e => e.TryCheckoutTexture("hero", It.IsAny<object>(), out It.Ref<Texture2D?>.IsAny))
 				  .Returns(new TryCheckoutTextureCallback((textureName, holder, out foundTexture) =>
 				  {
 					  holders.Add(holder);

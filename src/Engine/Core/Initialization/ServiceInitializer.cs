@@ -59,7 +59,7 @@ namespace Engine.Core.Initialization
 		/// <param name="engine">The engine.</param>
 		/// <param name="serviceContractPairs">The service contract pairs of the layer.</param>
 		/// <exception cref="InvalidOperationException">Thrown when a service cannot be registered.</exception>
-		internal static void StartServices(Engine engine, (Type type, object provider)[] serviceContractPairs)
+		internal static void StartServices(Engine engine, (Type type, object provider)[]? serviceContractPairs)
 		{
 			foreach (var (type, provider) in serviceContractPairs ?? [])
 			{

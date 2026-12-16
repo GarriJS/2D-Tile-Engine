@@ -24,7 +24,7 @@ namespace Engine.Graphics.Services
 		private readonly ILoggingService _loggingService = loggingService;
 
 		/// <inheritdoc />
-		public IAmAGraphic GetGraphicFromModel(GraphicBaseModel model)
+		public IAmAGraphic? GetGraphicFromModel(GraphicBaseModel? model)
 		{
 			if (model is null)
 				return null;

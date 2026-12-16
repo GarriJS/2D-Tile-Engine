@@ -50,14 +50,14 @@ namespace Engine.Graphics.Services.Contracts
 		/// </summary>
 		/// <param name="model">The model.</param>
 		/// <returns>The text line.</returns>
-		public TextLine GetTextLineFromModel(TextLineModel model);
+		public TextLine? GetTextLineFromModel(TextLineModel? model);
 
 		/// <summary>
 		/// Gets the graphic text from the model.
 		/// </summary>
 		/// <param name="model">The model.</param>
 		/// <returns></returns>
-		public IAmGraphicText GetGraphicTextFromModel(GraphicalTextModel model);
+		public IAmGraphicText? GetGraphicTextFromModel(GraphicalTextModel? model);
 
 		/// <summary>
 		/// Gets the graphic text from the model.
@@ -65,14 +65,14 @@ namespace Engine.Graphics.Services.Contracts
 		/// <typeparam name="T">The type of graphic text.</typeparam>
 		/// <param name="model">The model.</param>
 		/// <returns>The graphic text.</returns>
-		public T GetGraphicTextFromModel<T>(GraphicalTextModel model) where T : IAmGraphicText;
+		public T? GetGraphicTextFromModel<T>(GraphicalTextModel? model) where T : IAmGraphicText;
 
 		/// <summary>
 		/// Gets the simple text from the model.
 		/// </summary>
 		/// <param name="model">The graphic text model.</param>
 		/// <returns>The simple text.</returns>
-		public SimpleText GetSimpleTextFromModel(SimpleTextModel model);
+		public SimpleText? GetSimpleTextFromModel(SimpleTextModel? model);
 
 		/// <summary>
 		/// Gets the writable text from the model.
@@ -80,6 +80,6 @@ namespace Engine.Graphics.Services.Contracts
 		/// <param name="model">The model.</param>
 		/// <param name="maxLineWidth">The max line width.</param>
 		/// <returns>The writable text.</returns>
-		public WritableText GetWritableTextFromModel(WritableTextModel model, int? maxLineWidth = null);
+		public WritableText? GetWritableTextFromModel(WritableTextModel? model, int? maxLineWidth = null);
 	}
 }

@@ -31,7 +31,7 @@ namespace EngineTests.Core.Initialization
 
 			var result = service.GetModelProcessorsForType(typeof(Input));
 
-			Assert.Equal("processed 4", result.DynamicInvoke(new Input(4)));
+			Assert.Equal("processed 4", result!.DynamicInvoke(new Input(4)));
 		}
 
 		[Fact]

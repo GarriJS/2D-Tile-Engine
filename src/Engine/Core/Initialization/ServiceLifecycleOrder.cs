@@ -23,7 +23,7 @@ namespace Engine.Core.Initialization
 		/// </summary>
 		/// <param name="serviceContractPairs">The service contract pairs of the layer.</param>
 		/// <returns>The distinct services, in the order their lifecycle phases run.</returns>
-		internal static object[] GetDependentsFirst((Type type, object provider)[] serviceContractPairs)
+		internal static object[] GetDependentsFirst((Type type, object provider)[]? serviceContractPairs)
 		{
 			var providers = (serviceContractPairs ?? []).Select(e => e.provider)
 														.Where(e => e is not null)

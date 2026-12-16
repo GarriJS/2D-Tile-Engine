@@ -24,7 +24,7 @@ namespace Engine.Physics.Services.Contracts
 		/// <param name="areaModel">The area model.</param>
 		/// <param name="position">The position</param>
 		/// <returns>The area.</returns>
-		public T GetAreaFromModel<T>(IAmAAreaModel areaModel, Position position = null) where T : IAmAArea;
+		public T GetAreaFromModel<T>(IAmAAreaModel areaModel, Position? position = null) where T : IAmAArea;
 
 		/// <summary>
 		/// Gets the sub area from the model.

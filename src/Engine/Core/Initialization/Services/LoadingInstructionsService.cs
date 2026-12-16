@@ -2,6 +2,7 @@
 using Engine.Core.Initialization.Services.Contracts;
 using Microsoft.Xna.Framework.Content;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 namespace Engine.Core.Initialization.Services
@@ -15,11 +16,18 @@ namespace Engine.Core.Initialization.Services
 		private readonly LoadingInstructions _loadingInstructions = loadingInstructions;
 
 		/// <inheritdoc />
-		public bool TryGetContentManager(string contentManagerName, out ContentManager contentManager)
+		public bool TryGetContentManager(string contentManagerName, [NotNullWhen(true)] out ContentManager? contentManager)
 		{
-			var result = this._loadingInstructions.ContentManagers.TryGetValue(contentManagerName, out contentManager);
+			if (true == this._loadingInstructions.ContentManagers.TryGetValue(contentManagerName, out var foundContentManager))
+			{
+				contentManager = foundContentManager;
 
-			return result;
+				return true;
+			}
+
+			contentManager = null;
+
+			return false;
 		}
 
 		/// <inheritdoc />

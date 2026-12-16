@@ -2,6 +2,7 @@
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 
 namespace Engine.RunTime.Services
 
@@ -18,7 +19,7 @@ namespace Engine.RunTime.Services
 		/// <summary>
 		/// Gets the spritebatch.
 		/// </summary>
-		private SpriteBatch SpriteBatch { get; set; }
+		private SpriteBatch SpriteBatch { get; set; } = null!;
 
 		/// <inheritdoc />
 		public void ConfigureService()
@@ -29,7 +30,7 @@ namespace Engine.RunTime.Services
 		/// <inheritdoc />
 		public void Draw(string fontName, string text, Vector2 position, Color color)
 		{
-			var font = this._fontService.GetSpriteFont(fontName);
+			var font = this._fontService.GetSpriteFont(fontName) ?? throw new InvalidOperationException($"No font named '{fontName}' is loaded.");
 			this.Draw(font, text, position, color);
 		}
 

@@ -16,11 +16,11 @@ namespace Engine.Controls.Models
 		/// <summary>
 		/// Gets or sets the control keys.
 		/// </summary>
-		public required Keys[] ControlKeys { get; set; }
+		public required Keys[]? ControlKeys { get; set; }
 
 		/// <summary>
 		/// Gets or sets the control mouse buttons.
 		/// </summary>
-		public required MouseButtonTypes[] ControlMouseButtons { get; set; }
+		public required MouseButtonTypes[]? ControlMouseButtons { get; set; }
 	}
 }

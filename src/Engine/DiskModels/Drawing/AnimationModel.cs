@@ -21,13 +21,18 @@ namespace Engine.DiskModels.Drawing
 		public int? FrameMaxDuration { get; set; }
 
 		[JsonPropertyName("frames")]
-		public ImageBaseModel[] Frames { get; set; }
+		public ImageBaseModel[]? Frames { get; set; }
 
 		public override SubArea GetDimensions()
 		{
-			var dimensions = this.Frames.FirstOrDefault()?.GetDimensions();
+			var dimensions = this.Frames?.FirstOrDefault()?.GetDimensions();
+			var result = dimensions ?? new SubArea
+			{
+				Width = 0,
+				Height = 0,
+			};
 
-			return dimensions;
+			return result;
 		}
 
 		public override void SetDrawDimensions(SubAreaModel dimensions)

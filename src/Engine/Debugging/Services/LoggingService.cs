@@ -22,9 +22,9 @@ namespace Engine.Debugging.Services
 	/// </remarks>
 	/// <param name="logDirectory">The folder the log files go in, or null to log to the debugger only.</param>
 	/// <param name="minimumLevel">The lowest level that is logged.</param>
-	public sealed class LoggingService(string logDirectory, LogLevel minimumLevel) : ILoggingService, IDisposable
+	public sealed class LoggingService(string? logDirectory, LogLevel minimumLevel) : ILoggingService, IDisposable
 	{
-		private readonly string _logDirectory = logDirectory;
+		private readonly string _logDirectory = logDirectory ?? string.Empty;
 		private readonly LogLevel _minimumLevel = minimumLevel;
 
 		/// <summary>
@@ -69,7 +69,7 @@ namespace Engine.Debugging.Services
 		/// <summary>
 		/// The task that writes the queue to the file, started by the first message.
 		/// </summary>
-		private Task _writerTask;
+		private Task? _writerTask;
 
 		/// <summary>
 		/// The number of messages dropped since the writer last reported them.
@@ -119,7 +119,7 @@ namespace Engine.Debugging.Services
 
 			_ = this._queue.Writer.TryComplete();
 
-			Task writerTask;
+			Task? writerTask;
 
 			lock (this._writerStartLock)
 				writerTask = this._writerTask;
@@ -152,7 +152,7 @@ namespace Engine.Debugging.Services
 		/// <returns>The task.</returns>
 		private async Task WriteQueuedLinesAsync()
 		{
-			StreamWriter writer = null;
+			StreamWriter? writer = null;
 
 			try
 			{

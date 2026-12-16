@@ -9,21 +9,23 @@ namespace Engine.DiskModels.Drawing
 	public sealed class SimpleImageModel : ImageBaseModel
 	{
 		[JsonPropertyName("textureRegion")]
-		public TextureRegionModel TextureRegion { get; set; }
+		public TextureRegionModel? TextureRegion { get; set; }
 
 		public override SubArea GetDimensions()
 		{
-			var result = this.TextureRegion.GetDimensions();
+			var textureRegion = this.TextureRegion ?? throw new InvalidOperationException("The image has no texture region.");
+			var result = textureRegion.GetDimensions();
 
 			return result;
 		}
 
 		public override void SetDrawDimensions(SubAreaModel dimensions)
 		{
-			this.TextureRegion.DisplayArea = dimensions;
+			var textureRegion = this.TextureRegion ?? throw new InvalidOperationException("The image has no texture region.");
+			textureRegion.DisplayArea = dimensions;
 		}
 
-		public override bool Equals(object obj)
+		public override bool Equals(object? obj)
 		{
 			if (obj is not SimpleImageModel simpleImageModel)
 			{

@@ -15,7 +15,7 @@ namespace Engine.DiskModels
 		/// <param name="fileStream">The file stream.</param>
 		/// <param name="options">The serialization options.</param>
 		/// <returns>The deserializes result.</returns>
-		public T Deserialize(FileStream fileStream, JsonSerializerOptions options = null)
+		public T? Deserialize(FileStream fileStream, JsonSerializerOptions? options = null)
 		{
 			var result = JsonSerializer.Deserialize<T>(fileStream, options);
 
@@ -28,7 +28,7 @@ namespace Engine.DiskModels
 		/// <param name="filePath">The JSON file path.</param>
 		/// <param name="options">The serialization options.</param>
 		/// <returns>The deserializes result.</returns>
-		public T Deserialize(string filePath, JsonSerializerOptions options = null)
+		public T? Deserialize(string filePath, JsonSerializerOptions? options = null)
 		{
 			using var stream = File.OpenRead(filePath);
 			{
@@ -47,11 +47,12 @@ namespace Engine.DiskModels
 		/// <param name="filePath">The JSON file path.</param>
 		/// <param name="data">The data to serialize.</param>
 		/// <param name="options">The options.</param>
-		public void Serialize(string filePath, T data, JsonSerializerOptions options = null)
+		public void Serialize(string filePath, T data, JsonSerializerOptions? options = null)
 		{
 			var folder = Path.GetDirectoryName(filePath);
 
-			if (false == Directory.Exists(folder))
+			if ((false == string.IsNullOrEmpty(folder)) &&
+				(false == Directory.Exists(folder)))
 				Directory.CreateDirectory(folder);
 
 			var temporaryFilePath = $"{filePath}.tmp";

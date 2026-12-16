@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework.Content;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Engine.Core.Initialization.Services.Contracts
 {
@@ -14,7 +15,7 @@ namespace Engine.Core.Initialization.Services.Contracts
 		/// <param name="contentManagerName">The content manager name.</param>
 		/// <param name="contentManager">The content manager.</param>
 		/// <returns>A value indicating whether the content manager was returned.</returns>
-		public bool TryGetContentManager(string contentManagerName, out ContentManager contentManager);
+		public bool TryGetContentManager(string contentManagerName, [NotNullWhen(true)] out ContentManager? contentManager);
 
 		/// <summary>
 		/// Gets the content manager names.

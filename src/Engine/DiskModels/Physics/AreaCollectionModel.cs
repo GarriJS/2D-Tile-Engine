@@ -12,9 +12,9 @@ namespace Engine.DiskModels.Physics
 		public float Height { get; set; }
 
 		[JsonPropertyName("position")]
-		public PositionModel Position { get; set; }
+		public PositionModel Position { get; set; } = null!;
 
 		[JsonPropertyName("subAreas")]
-		public OffsetSubAreaModel[] SubAreas { get; set; }
+		public OffsetSubAreaModel[]? SubAreas { get; set; }
 	}
 }

@@ -13,7 +13,7 @@ namespace Engine.Core.Assets.Models
 		/// <typeparam name="TAsset">The asset type.</typeparam>
 		/// <param name="provider">The provider of the assets, or null when there are none to provide yet.</param>
 		/// <returns>The registration.</returns>
-		public static AssetRegistration For<TAsset>(IAssetProvider<TAsset> provider = null) where TAsset : AssetType
+		public static AssetRegistration For<TAsset>(IAssetProvider<TAsset>? provider = null) where TAsset : AssetType
 		{
 			var result = new AssetRegistration<TAsset>
 			{

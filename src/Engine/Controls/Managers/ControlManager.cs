@@ -27,16 +27,16 @@ namespace Engine.Controls.Managers
 		/// <summary>
 		/// Gets or sets the action control configurations.
 		/// </summary>
-		private List<ActionControlConfiguration> ActionControlConfigurations { get; set; }
+		private List<ActionControlConfiguration> ActionControlConfigurations { get; set; } = [];
 
 		/// <inheritdoc />
-		public ControlContext ControlContext { get; private set; }
+		public ControlContext? ControlContext { get; private set; }
 
 		/// <inheritdoc />
-		public ControlState PriorControlState { get; private set; }
+		public ControlState PriorControlState { get; private set; } = CreateEmptyControlState();
 
 		/// <inheritdoc />
-		public ControlState ControlState { get; private set; }
+		public ControlState ControlState { get; private set; } = CreateEmptyControlState();
 
 		/// <summary>
 		/// Initializes the control manager.
@@ -45,7 +45,17 @@ namespace Engine.Controls.Managers
 		{
 			this.UpdateOrder = ManagerOrderConstants.ControlManagerUpdateOrder;
 			this.ActionControlConfigurations = this._actionControlService.GetActionControls();
-			this.ControlState = new ControlState
+			this.ControlState = CreateEmptyControlState();
+			base.Initialize();
+		}
+
+		/// <summary>
+		/// Creates the control state of a frame in which nothing is held.
+		/// </summary>
+		/// <returns>The empty control state.</returns>
+		private static ControlState CreateEmptyControlState()
+		{
+			var result = new ControlState
 			{
 				Direction = null,
 				MouseState = default,
@@ -55,7 +65,8 @@ namespace Engine.Controls.Managers
 				FreshActionControls = [],
 				ActiveActionControls = []
 			};
-			base.Initialize();
+
+			return result;
 		}
 
 		/// <inheritdoc />

@@ -58,7 +58,7 @@ namespace EngineTests.Graphics
 
 			var result = LoadImage(model);
 
-			Assert.Equal(rows, result.TextureRegions.Length);
+			Assert.Equal(rows, result.TextureRegions!.Length);
 			Assert.All(result.TextureRegions, row => Assert.Equal(columns, row.Count(e => e is not null)));
 			Assert.Equal((columns * 10f, rows * 10f), (result.Dimensions.Width, result.Dimensions.Height));
 		}
@@ -105,9 +105,9 @@ namespace EngineTests.Graphics
 			var result = Assert.IsType<CompositeImageModel>(image.ToModel());
 
 			Assert.Equal("panel", result.TextureName);
-			Assert.Equal(2, result.TextureRegions.Length);
+			Assert.Equal(2, result.TextureRegions!.Length);
 			Assert.All(result.TextureRegions, row => Assert.Equal(3, row.Length));
-			Assert.Equal(model.TextureRegions[1][2].TextureBox, result.TextureRegions[1][2].TextureBox);
+			Assert.Equal(model.TextureRegions![1][2].TextureBox, result.TextureRegions![1][2].TextureBox);
 		}
 	}
 }

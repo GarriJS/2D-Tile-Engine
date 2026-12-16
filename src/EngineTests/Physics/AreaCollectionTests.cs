@@ -75,7 +75,7 @@ namespace EngineTests.Physics
 
 			var model = collection.ToModel();
 
-			Assert.Equal(2, model.SubAreas.Length);
+			Assert.Equal(2, model.SubAreas!.Length);
 			Assert.Equal((1, 2, 3, 4), (model.SubAreas[0].HorizontalOffset, model.SubAreas[0].VerticalOffset, model.SubAreas[0].Width, model.SubAreas[0].Height));
 			Assert.Equal((5, 6, 7, 8), (model.SubAreas[1].HorizontalOffset, model.SubAreas[1].VerticalOffset, model.SubAreas[1].Width, model.SubAreas[1].Height));
 			Assert.Equal(100, model.Position.X);

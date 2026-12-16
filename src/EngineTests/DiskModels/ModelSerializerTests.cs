@@ -24,7 +24,7 @@ namespace EngineTests.DiskModels
 			serializer.Serialize(path, new PositionModel { X = 1.5f, Y = -2 });
 			var result = serializer.Deserialize(path);
 
-			Assert.Equal((1.5f, -2f), (result.X, result.Y));
+			Assert.Equal((1.5f, -2f), (result!.X, result.Y));
 		}
 
 		[Fact]
@@ -47,7 +47,7 @@ namespace EngineTests.DiskModels
 
 			serializer.Serialize(path, new PositionModel { X = 2, Y = 2 });
 
-			Assert.Equal(2f, serializer.Deserialize(path).X);
+			Assert.Equal(2f, serializer.Deserialize(path)!.X);
 		}
 
 		[Fact]
@@ -63,7 +63,7 @@ namespace EngineTests.DiskModels
 
 			Assert.Throws<InvalidOperationException>(() => serializer.Serialize(path, new PositionModel { X = 2, Y = 2 }, options));
 
-			Assert.Equal(1f, serializer.Deserialize(path).X);
+			Assert.Equal(1f, serializer.Deserialize(path)!.X);
 			Assert.Empty(Directory.GetFiles(this._directory, "*.tmp"));
 		}
 
@@ -120,7 +120,7 @@ namespace EngineTests.DiskModels
 			using var stream = File.OpenRead(path);
 			var result = serializer.Deserialize(stream);
 
-			Assert.Equal((3f, 4f), (result.X, result.Y));
+			Assert.Equal((3f, 4f), (result!.X, result.Y));
 		}
 
 		[Fact]

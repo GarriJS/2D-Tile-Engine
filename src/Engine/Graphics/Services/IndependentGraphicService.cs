@@ -3,6 +3,7 @@ using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Services.Contracts;
+using System;
 
 namespace Engine.Graphics.Services
 {
@@ -21,7 +22,7 @@ namespace Engine.Graphics.Services
 		/// <inheritdoc />
 		public IndependentGraphic GetIndependentGraphicFromModel(IndependentGraphicModel independentGraphicModel, int? drawLayer = null)
 		{
-			IAmAGraphic graphic = null;
+			IAmAGraphic? graphic = null;
 
 			if (independentGraphicModel.Graphic is AnimationModel animationModel)
 			{
@@ -31,6 +32,9 @@ namespace Engine.Graphics.Services
 			{
 				graphic = this._imageService.GetImageFromModel(imageModel);
 			}
+
+			if (graphic is null)
+				throw new ArgumentException($"No graphic can be made from a {independentGraphicModel.Graphic.GetType().Name}.", nameof(independentGraphicModel));
 
 			var position = this._positionService.GetPositionFromModel(independentGraphicModel.Position);
 			var result = new IndependentGraphic

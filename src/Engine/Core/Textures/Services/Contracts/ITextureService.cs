@@ -1,6 +1,7 @@
 ﻿using Engine.Core.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Engine.Core.Textures.Services.Contracts
 {
@@ -21,7 +22,7 @@ namespace Engine.Core.Textures.Services.Contracts
 		/// <param name="holder">The object using the texture. The texture stays loaded while it is alive.</param>
 		/// <param name="texture">The texture.</param>
 		/// <returns>A value indicating whether the texture was found.</returns>
-		public bool TryCheckoutTexture(string textureName, object holder, out Texture2D texture);
+		public bool TryCheckoutTexture(string textureName, object holder, [NotNullWhen(true)] out Texture2D? texture);
 
 		/// <summary>
 		/// Gets the texture name.

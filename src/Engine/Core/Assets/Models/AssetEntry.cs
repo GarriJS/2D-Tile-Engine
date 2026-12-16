@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace Engine.Core.Assets.Models
@@ -29,7 +30,7 @@ namespace Engine.Core.Assets.Models
 		/// The holders already in <see cref="_holders"/>, so checking out again does not track the same holder twice.
 		/// It looks holders up by reference without keeping them alive, so it stays fast with many holders.
 		/// </summary>
-		private readonly ConditionalWeakTable<object, object> _trackedHolders = new();
+		private readonly ConditionalWeakTable<object, object?> _trackedHolders = new();
 
 		/// <summary>
 		/// Gets or sets the asset name.
@@ -49,11 +50,12 @@ namespace Engine.Core.Assets.Models
 		/// <summary>
 		/// Gets the loaded asset, or null when it is not loaded.
 		/// </summary>
-		public AssetType Asset { get; private set; }
+		public AssetType? Asset { get; private set; }
 
 		/// <summary>
 		/// Gets a value indicating whether the asset is loaded.
 		/// </summary>
+		[MemberNotNullWhen(true, nameof(Asset))]
 		public bool IsLoaded { get => this.Asset is not null; }
 
 		/// <summary>
@@ -132,14 +134,15 @@ namespace Engine.Core.Assets.Models
 		/// <exception cref="InvalidOperationException">Thrown when loading produces no asset.</exception>
 		private AssetType EnsureLoaded()
 		{
-			if (this.Asset is null)
+			var result = this.Asset;
+
+			if (result is null)
 			{
 				var loadedAsset = this.Load() ?? throw new InvalidOperationException($"Loading the asset {this.Name} produced nothing.");
 				loadedAsset.Name = this.Name;
 				this.Asset = loadedAsset;
+				result = loadedAsset;
 			}
-
-			var result = this.Asset;
 
 			return result;
 		}

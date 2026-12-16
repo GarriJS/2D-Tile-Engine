@@ -3,6 +3,7 @@ using Engine.Core.Assets.Services.Contracts;
 using Engine.Core.Textures.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Engine.Core.Textures.Services
 {
@@ -17,7 +18,7 @@ namespace Engine.Core.Textures.Services
 		private readonly IAssetService _assetService = assetService;
 
 		/// <inheritdoc />
-		public Texture2D DebugTexture { get; private set; }
+		public Texture2D DebugTexture { get; private set; } = null!;
 
 		/// <inheritdoc />
 		/// <remarks>Creates the debug texture.</remarks>
@@ -27,12 +28,19 @@ namespace Engine.Core.Textures.Services
 		}
 
 		/// <inheritdoc />
-		public bool TryCheckoutTexture(string textureName, object holder, out Texture2D texture)
+		public bool TryCheckoutTexture(string textureName, object holder, [NotNullWhen(true)] out Texture2D? texture)
 		{
-			var found = this._assetService.TryCheckout<TextureAsset>(textureName, holder, out var textureAsset);
-			texture = true == found ? textureAsset.Texture : null;
 
-			return found;
+			if (false == this._assetService.TryCheckout<TextureAsset>(textureName, holder, out var textureAsset))
+			{
+				texture = null;
+
+				return false;
+			}
+
+			texture = textureAsset.Texture;
+
+			return true;
 		}
 
 		/// <inheritdoc />
