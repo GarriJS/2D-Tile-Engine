@@ -1,4 +1,7 @@
-﻿using Engine.Controls.Managers;
+﻿using Engine.Cameras.Managers;
+using Engine.Cameras.Models;
+using Engine.Cameras.Services.Contracts;
+using Engine.Controls.Managers;
 using Engine.Controls.Services;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Assets.Services;
@@ -20,6 +23,8 @@ using Engine.DiskModels;
 using Engine.Graphics.Services;
 using Engine.Graphics.Services.Contracts;
 using Engine.Monogame;
+using Engine.Physics.Models;
+using Engine.Physics.Models.SubAreas;
 using Engine.Physics.Services;
 using Engine.Physics.Services.Contracts;
 using Engine.RunTime.Managers;
@@ -110,12 +115,14 @@ namespace Engine.Core.Initialization
 			var drawContext = new DrawContext(drawingService, writingService, graphicsDeviceService);
 			var preRenderService = new PreRenderManager(engine, drawContext);
 			var runtimeUpdateService = new RuntimeUpdateManager(engine);
-			var runtimeDrawService = new RuntimeDrawManager(engine, preRenderService, drawContext);
-			var runtimeOverlaidDrawService = new RuntimeOverlaidDrawManager(engine, preRenderService, drawContext);
 			var loadingInstructionsService = new LoadingInstructionsService(engine.LoadingInstructions);
 			var jsonService = new JsonService();
 			var actionControlService = new ActionControlService(jsonService, loadingInstructionsService);
 			var controlService = new ControlManager(engine, actionControlService);
+			var camera = CreateCamera(engine);
+			var cameraService = new CameraManager(engine, graphicsDeviceService, controlService, loggingService, camera);
+			var runtimeDrawService = new RuntimeDrawManager(engine, preRenderService, drawContext, cameraService);
+			var runtimeOverlaidDrawService = new RuntimeOverlaidDrawManager(engine, preRenderService, drawContext);
 			var modelProcessingService = new ModelProcessingService(loggingService);
 			var functionService = new FunctionService();
 			var gameStateService = new GameStateService(loggingService);
@@ -137,6 +144,7 @@ namespace Engine.Core.Initialization
 				(typeof(ILoggingService), loggingService),
 				(typeof(IPreRenderService), preRenderService),
 				(typeof(IRuntimeUpdateService), runtimeUpdateService),
+				(typeof(ICameraService), cameraService),
 				(typeof(IRuntimeDrawService), runtimeDrawService),
 				(typeof(IRuntimeOverlaidDrawService), runtimeOverlaidDrawService),
 				(typeof(IControlService), controlService),
@@ -165,6 +173,32 @@ namespace Engine.Core.Initialization
 			];
 
 			return pairs;
+		}
+
+		/// <summary>
+		/// Creates the camera, looking at the window with the world's origin in the top left corner, so the world is drawn where
+		/// it was before the camera moves.
+		/// </summary>
+		/// <param name="engine">The engine.</param>
+		/// <returns>The camera.</returns>
+		private static Camera CreateCamera(Engine engine)
+		{
+			var viewport = new SubArea
+			{
+				Width = engine.Settings.WindowWidth,
+				Height = engine.Settings.WindowHeight,
+			};
+			var position = new Position
+			{
+				Coordinates = viewport.Size / 2,
+			};
+			var result = new Camera
+			{
+				Position = position,
+				Viewport = viewport,
+			};
+
+			return result;
 		}
 	}
 }

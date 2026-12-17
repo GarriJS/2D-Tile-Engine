@@ -26,6 +26,12 @@
 		public static int UpdateManagerUpdateOrder { get; } = 2;
 
 		/// <summary>
+		/// Gets the camera manager update order. It comes after the update manager, so the camera sees where things moved to
+		/// this frame.
+		/// </summary>
+		public static int CameraManagerUpdateOrder { get; } = 3;
+
+		/// <summary>
 		/// Gets the draw manager draw order.
 		/// </summary>
 		public static int DrawManagerDrawOrder { get; } = 1;

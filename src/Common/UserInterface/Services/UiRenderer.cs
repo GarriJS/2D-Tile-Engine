@@ -260,18 +260,23 @@ namespace Common.UserInterface.Services
 		/// <param name="clip">The clip, or nothing to draw without one.</param>
 		private void ApplyClip(DrawContext drawContext, Rectangle? clip)
 		{
+			// The restarted draw keeps the transform, so a camera's view is not lost part way through.
+			var transform = drawContext.DrawingService.Transform;
 			drawContext.DrawingService.EndDraw();
 
 			if (clip is null)
 			{
-				drawContext.DrawingService.BeginDraw();
+				if (transform is Matrix cameraTransform)
+					drawContext.DrawingService.BeginDraw(cameraTransform);
+				else
+					drawContext.DrawingService.BeginDraw();
 
 				return;
 			}
 
 			var viewport = drawContext.GraphicsDeviceService.GraphicsDevice.Viewport.Bounds;
 			drawContext.GraphicsDeviceService.GraphicsDevice.ScissorRectangle = Rectangle.Intersect(clip.Value, viewport);
-			drawContext.DrawingService.SpriteBatch.Begin(blendState: BlendState.AlphaBlend, samplerState: SamplerState.PointClamp, rasterizerState: ClippedRasterizerState);
+			drawContext.DrawingService.SpriteBatch.Begin(blendState: BlendState.AlphaBlend, samplerState: SamplerState.PointClamp, rasterizerState: ClippedRasterizerState, transformMatrix: transform);
 		}
 	}
 }

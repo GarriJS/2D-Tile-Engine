@@ -1,4 +1,5 @@
-﻿using Engine.RunTime.Constants;
+﻿using Engine.Cameras.Services.Contracts;
+using Engine.RunTime.Constants;
 using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Engine.RunTime.Services.Contracts;
@@ -7,15 +8,17 @@ using Microsoft.Xna.Framework;
 namespace Engine.RunTime.Managers
 {
 	/// <summary>
-	/// Represents a runtime draw manager.
+	/// Represents a runtime draw manager. It draws the world, seen through the camera.
 	/// </summary>
 	/// <param name="game">The game.</param>
 	/// <param name="preRenderService">The pre-render service.</param>
 	/// <param name="drawContext">The draw context.</param>
-	public sealed class RuntimeDrawManager(Game game, IPreRenderService preRenderService, DrawContext drawContext) : DrawableGameComponent(game), IRuntimeDrawService
+	/// <param name="cameraService">The camera service, whose camera the world is drawn through.</param>
+	public sealed class RuntimeDrawManager(Game game, IPreRenderService preRenderService, DrawContext drawContext, ICameraService cameraService) : DrawableGameComponent(game), IRuntimeDrawService
 	{
 		private readonly IPreRenderService _preRenderService = preRenderService;
 		private readonly DrawContext _drawContext = drawContext;
+		private readonly ICameraService _cameraService = cameraService;
 
 		/// <summary>
 		/// The run time collection.
@@ -62,12 +65,13 @@ namespace Engine.RunTime.Managers
 		}
 
 		/// <summary>
-		/// Draws the active drawables.
+		/// Draws the active drawables through the camera.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
 		public override void Draw(GameTime gameTime)
 		{
-			this._drawContext.DrawingService.BeginDraw();
+			var cameraTransform = this._cameraService.Camera.Transform;
+			this._drawContext.DrawingService.BeginDraw(cameraTransform);
 
 			this._runTimeCollection.ForEachActive(drawable => drawable.Draw(gameTime, this._drawContext));
 

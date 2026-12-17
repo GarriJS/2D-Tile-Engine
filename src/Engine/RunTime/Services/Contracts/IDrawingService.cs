@@ -19,9 +19,21 @@ namespace Engine.RunTime.Services.Contracts
 		public Texture2D Pixel { get; }
 
 		/// <summary>
-		/// Begins the draw.
+		/// Gets the transform of the draw begun last, or null when it had none. Code that ends and restarts the draw part way
+		/// through must pass it back, or what it draws next is no longer seen through the camera.
+		/// </summary>
+		public Matrix? Transform { get; }
+
+		/// <summary>
+		/// Begins the draw without a transform, so drawing coordinates are screen coordinates.
 		/// </summary>
 		public void BeginDraw();
+
+		/// <summary>
+		/// Begins the draw with a transform, such as the camera's, which turns drawing coordinates into screen coordinates.
+		/// </summary>
+		/// <param name="transform">The transform.</param>
+		public void BeginDraw(Matrix transform);
 
 		/// <summary>
 		/// Ends the draw.

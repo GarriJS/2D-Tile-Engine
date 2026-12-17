@@ -18,6 +18,9 @@ namespace Engine.RunTime.Services
 		/// <inheritdoc />
 		public Texture2D Pixel { get => this._pixel; }
 
+		/// <inheritdoc />
+		public Matrix? Transform { get; private set; }
+
 		/// <summary>
 		/// Initializes a new instance of the drawing service.
 		/// </summary>
@@ -32,7 +35,15 @@ namespace Engine.RunTime.Services
 		/// <inheritdoc />
 		public void BeginDraw()
 		{
+			this.Transform = null;
 			this.SpriteBatch.Begin(blendState: BlendState.AlphaBlend, samplerState: SamplerState.PointClamp);
+		}
+
+		/// <inheritdoc />
+		public void BeginDraw(Matrix transform)
+		{
+			this.Transform = transform;
+			this.SpriteBatch.Begin(blendState: BlendState.AlphaBlend, samplerState: SamplerState.PointClamp, transformMatrix: transform);
 		}
 
 		/// <inheritdoc />

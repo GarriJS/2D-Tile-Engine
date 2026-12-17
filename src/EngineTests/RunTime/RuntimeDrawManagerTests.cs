@@ -1,4 +1,7 @@
-﻿using Engine.RunTime.Managers;
+﻿using Engine.Cameras.Models;
+using Engine.Cameras.Services.Contracts;
+using EngineTests.Cameras;
+using Engine.RunTime.Managers;
 using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Engine.RunTime.Services.Contracts;
@@ -35,11 +38,14 @@ namespace EngineTests.RunTime
 			}
 		}
 
-		private RuntimeDrawManager CreateManager(DrawContext? drawContext = null, IPreRenderService? preRenderService = null)
+		private RuntimeDrawManager CreateManager(DrawContext? drawContext = null, IPreRenderService? preRenderService = null, Camera? camera = null)
 		{
 			drawContext ??= new DrawContext(new Mock<IDrawingService>().Object, null!, null!);
 			preRenderService ??= new Mock<IPreRenderService>().Object;
-			var manager = new RuntimeDrawManager(this.Game, preRenderService, drawContext);
+			camera ??= CameraTestHelpers.CreateCamera();
+			var cameraService = new Mock<ICameraService>();
+			cameraService.SetupGet(e => e.Camera).Returns(camera);
+			var manager = new RuntimeDrawManager(this.Game, preRenderService, drawContext, cameraService.Object);
 			manager.Initialize();
 
 			return manager;
@@ -163,7 +169,7 @@ namespace EngineTests.RunTime
 
 			manager.Draw(new GameTime());
 
-			drawingServiceMock.Verify(d => d.BeginDraw(), Times.Once);
+			drawingServiceMock.Verify(d => d.BeginDraw(It.IsAny<Matrix>()), Times.Once);
 			drawingServiceMock.Verify(d => d.EndDraw(), Times.Once);
 			drawableMock.Verify(d => d.Draw(It.IsAny<GameTime>(), It.IsAny<DrawContext>()), Times.Once);
 		}
@@ -187,7 +193,7 @@ namespace EngineTests.RunTime
 
 			manager.Draw(new GameTime());
 
-			drawingServiceMock.Verify(d => d.BeginDraw(), Times.Once);
+			drawingServiceMock.Verify(d => d.BeginDraw(It.IsAny<Matrix>()), Times.Once);
 			drawingServiceMock.Verify(d => d.EndDraw(), Times.Once);
 
 			foreach (var mock in drawableMocks)
@@ -248,8 +254,23 @@ namespace EngineTests.RunTime
 
 			manager.Draw(new GameTime());
 
-			drawingServiceMock.Verify(d => d.BeginDraw(), Times.Once);
+			drawingServiceMock.Verify(d => d.BeginDraw(It.IsAny<Matrix>()), Times.Once);
 			drawingServiceMock.Verify(d => d.EndDraw(), Times.Once);
+		}
+
+		[Fact]
+		public void Draw_BeginsWithTheCameraTransform()
+		{
+			var drawingServiceMock = new Mock<IDrawingService>();
+			var camera = CameraTestHelpers.CreateCamera(100, 50);
+			camera.Zoom = 2;
+			var manager = this.CreateManager(new DrawContext(drawingServiceMock.Object, null!, null!), camera: camera);
+			var expectedTransform = camera.Transform;
+
+			manager.Draw(new GameTime());
+
+			drawingServiceMock.Verify(d => d.BeginDraw(expectedTransform), Times.Once);
+			drawingServiceMock.Verify(d => d.BeginDraw(), Times.Never);
 		}
 	}
 }
