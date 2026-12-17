@@ -39,5 +39,25 @@
 		/// The right name.
 		/// </summary>
 		public static string Right { get => "right"; }
+
+		/// <summary>
+		/// The name of the control that moves the camera up.
+		/// </summary>
+		public static string CameraUp { get => "cameraUp"; }
+
+		/// <summary>
+		/// The name of the control that moves the camera down.
+		/// </summary>
+		public static string CameraDown { get => "cameraDown"; }
+
+		/// <summary>
+		/// The name of the control that moves the camera left.
+		/// </summary>
+		public static string CameraLeft { get => "cameraLeft"; }
+
+		/// <summary>
+		/// The name of the control that moves the camera right.
+		/// </summary>
+		public static string CameraRight { get => "cameraRight"; }
 	}
 }

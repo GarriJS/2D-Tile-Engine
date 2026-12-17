@@ -1,16 +1,19 @@
-﻿using Common.Controls.Cursors.Services.Contracts;
+﻿using Common.Controls.Cameras;
+using Common.Controls.Cursors.Services.Contracts;
 using Common.Controls.Models.Contracts;
+using Engine.Cameras.Models;
+using Engine.Cameras.Models.Contracts;
 using Engine.Controls.Models;
 using Microsoft.Xna.Framework;
 
 namespace LevelEditor.Controls.Contexts
 {
 	/// <summary>
-	/// Represents a level editor start control context.
+	/// Represents a level editor start control context. The arrow keys move the camera.
 	/// </summary>
 	/// <param name="cursorService">The cursor service.</param>
 	/// <param name="hoverStateService">The hover state service.</param>
-	public sealed class LevelEditorStartControlContext(ICursorService cursorService, IHoverStateService hoverStateService) : ControlContext
+	public sealed class LevelEditorStartControlContext(ICursorService cursorService, IHoverStateService hoverStateService) : ControlContext, ICanMoveTheCamera
 	{
 		private readonly ICursorService _cursorService = cursorService;
 		private readonly IHoverStateService _hoverStateService = hoverStateService;
@@ -44,6 +47,14 @@ namespace LevelEditor.Controls.Contexts
 
 				component.ConsumeControlState(gameTime, controlState, priorControlState);
 			}
+		}
+
+		/// <inheritdoc />
+		public Vector2 GetCameraMovement(GameTime gameTime, ControlState controlState, ControlState priorControlState, Camera camera)
+		{
+			var result = CameraMovementHelper.GetCameraMovement(gameTime, controlState);
+
+			return result;
 		}
 	}
 }

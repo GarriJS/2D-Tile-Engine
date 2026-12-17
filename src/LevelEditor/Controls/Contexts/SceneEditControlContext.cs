@@ -1,5 +1,8 @@
-﻿using Common.Controls.Cursors.Services.Contracts;
+﻿using Common.Controls.Cameras;
+using Common.Controls.Cursors.Services.Contracts;
 using Common.Controls.Models.Contracts;
+using Engine.Cameras.Models;
+using Engine.Cameras.Models.Contracts;
 using Engine.Controls.Models;
 using LevelEditor.Scenes.Models;
 using Microsoft.Xna.Framework;
@@ -7,12 +10,12 @@ using Microsoft.Xna.Framework;
 namespace LevelEditor.Controls.Contexts
 {
 	/// <summary>
-	/// Represents a scene edit control context.
+	/// Represents a scene edit control context. The arrow keys move the camera.
 	/// </summary>
 	/// <param name="cursorService">The cursor service.</param>
 	/// <param name="hoverStateService">The hover state service.</param>
 	/// <param name="addTileComponent">The add tile component.</param>
-	public sealed class SceneEditControlContext(ICursorService cursorService, IHoverStateService hoverStateService, AddTileComponent addTileComponent) : ControlContext
+	public sealed class SceneEditControlContext(ICursorService cursorService, IHoverStateService hoverStateService, AddTileComponent addTileComponent) : ControlContext, ICanMoveTheCamera
 	{
 		private readonly ICursorService _cursorService = cursorService;
 		private readonly IHoverStateService _hoverStateService = hoverStateService;
@@ -48,6 +51,14 @@ namespace LevelEditor.Controls.Contexts
 
 				component.ConsumeControlState(gameTime, controlState, priorControlState);
 			}
+		}
+
+		/// <inheritdoc />
+		public Vector2 GetCameraMovement(GameTime gameTime, ControlState controlState, ControlState priorControlState, Camera camera)
+		{
+			var result = CameraMovementHelper.GetCameraMovement(gameTime, controlState);
+
+			return result;
 		}
 	}
 }

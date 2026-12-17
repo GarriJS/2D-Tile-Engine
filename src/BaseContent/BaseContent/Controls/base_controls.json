@@ -40,5 +40,29 @@
     "actionName": "right",
     "controlKeys": [ 68 ],
     "controlMouseButtons": null
+  },
+  {
+    "type": "ActionControlModel",
+    "actionName": "cameraLeft",
+    "controlKeys": [ 37 ],
+    "controlMouseButtons": null
+  },
+  {
+    "type": "ActionControlModel",
+    "actionName": "cameraUp",
+    "controlKeys": [ 38 ],
+    "controlMouseButtons": null
+  },
+  {
+    "type": "ActionControlModel",
+    "actionName": "cameraRight",
+    "controlKeys": [ 39 ],
+    "controlMouseButtons": null
+  },
+  {
+    "type": "ActionControlModel",
+    "actionName": "cameraDown",
+    "controlKeys": [ 40 ],
+    "controlMouseButtons": null
   }
 ]

@@ -5,6 +5,7 @@ using Common.UserInterface.Enums;
 using Common.UserInterface.Layout;
 using Common.UserInterface.Nodes;
 using Common.UserInterface.Services.Contracts;
+using Engine.Cameras.Models.Tasks;
 using Engine.Cameras.Services.Contracts;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Assets.Services.Contracts;
@@ -120,15 +121,22 @@ namespace LevelEditor.Core.Initialization
 		}
 
 		/// <inheritdoc />
-		/// <remarks>The startup is the user interface of the module and the control context it opens in.</remarks>
+		/// <remarks>
+		/// The startup is the user interface of the module and the control context it opens in. The camera starts in free
+		/// movement, so the editor's control contexts can move it.
+		/// </remarks>
 		public ModuleStartup GetStartup(GameServiceContainer gameServices)
 		{
 			var functionService = gameServices.GetRequiredService<IFunctionService>();
 			var cursorService = gameServices.GetRequiredService<ICursorService>();
 			var hoverStateService = gameServices.GetRequiredService<IHoverStateService>();
 			var sceneEditorPanelService = gameServices.GetRequiredService<ISceneEditorPanelService>();
+			var cameraService = gameServices.GetRequiredService<ICameraService>();
 
 			VerifyClickHandlers(functionService);
+
+			var freeMovementCameraTask = new FreeMovementCameraTask();
+			cameraService.BaseTask = freeMovementCameraTask;
 
 			var title = LevelEditorUiFactory.Frame(
 				"Level Editor Label Panel",
