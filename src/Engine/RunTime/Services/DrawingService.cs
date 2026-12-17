@@ -33,17 +33,10 @@ namespace Engine.RunTime.Services
 		}
 
 		/// <inheritdoc />
-		public void BeginDraw()
-		{
-			this.Transform = null;
-			this.SpriteBatch.Begin(blendState: BlendState.AlphaBlend, samplerState: SamplerState.PointClamp);
-		}
-
-		/// <inheritdoc />
-		public void BeginDraw(Matrix transform)
+		public void BeginDraw(Matrix? transform = null, RasterizerState? rasterizerState = null)
 		{
 			this.Transform = transform;
-			this.SpriteBatch.Begin(blendState: BlendState.AlphaBlend, samplerState: SamplerState.PointClamp, transformMatrix: transform);
+			this.SpriteBatch.Begin(blendState: BlendState.AlphaBlend, samplerState: SamplerState.PointClamp, rasterizerState: rasterizerState, transformMatrix: transform);
 		}
 
 		/// <inheritdoc />

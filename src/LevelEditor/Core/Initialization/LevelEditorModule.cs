@@ -5,6 +5,7 @@ using Common.UserInterface.Enums;
 using Common.UserInterface.Layout;
 using Common.UserInterface.Nodes;
 using Common.UserInterface.Services.Contracts;
+using Engine.Cameras.Services.Contracts;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Assets.Services.Contracts;
 using Engine.Core.Files.Services;
@@ -30,7 +31,6 @@ using LevelEditor.Spritesheets.Services;
 using LevelEditor.Spritesheets.Services.Contracts;
 using LevelEditor.UserInterface;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -48,7 +48,6 @@ namespace LevelEditor.Core.Initialization
 		public (Type type, object provider)[] GetServices(GameServiceContainer gameServices)
 		{
 			// Services registered by earlier layers
-			var graphicsDeviceService = gameServices.GetRequiredService<IGraphicsDeviceService>();
 			var controlService = gameServices.GetRequiredService<IControlService>();
 			var jsonService = gameServices.GetRequiredService<IJsonService>();
 			var textureService = gameServices.GetRequiredService<ITextureService>();
@@ -56,8 +55,8 @@ namespace LevelEditor.Core.Initialization
 			var runtimeDrawService = gameServices.GetRequiredService<IRuntimeDrawService>();
 			var cursorService = gameServices.GetRequiredService<ICursorService>();
 			var hoverStateService = gameServices.GetRequiredService<IHoverStateService>();
-			var independentGraphicService = gameServices.GetRequiredService<IIndependentGraphicService>();
-			var runtimeOverlaidDrawService = gameServices.GetRequiredService<IRuntimeOverlaidDrawService>();
+			var graphicService = gameServices.GetRequiredService<IGraphicService>();
+			var cameraService = gameServices.GetRequiredService<ICameraService>();
 			var tileService = gameServices.GetRequiredService<ITileService>();
 			var uiService = gameServices.GetRequiredService<IUiService>();
 			var diskModelTypeResolver = gameServices.GetRequiredService<DiskModelTypeResolver>();
@@ -72,7 +71,7 @@ namespace LevelEditor.Core.Initialization
 			var levelJsonService = new JsonService(levelsDirectory);
 			var tileMapStorageService = new TileMapStorageService(levelJsonService, diskModelTypeResolver);
 			var sceneEditorPanelService = new SceneEditorPanelService(uiService, tileMapStorageService, spritesheetButtonService);
-			var sceneEditService = new SceneEditService(areaService, runtimeDrawService, sceneEditorPanelService, controlService, graphicsDeviceService, editorState, cursorService, hoverStateService, tileService, independentGraphicService, runtimeOverlaidDrawService, assetService);
+			var sceneEditService = new SceneEditService(areaService, runtimeDrawService, sceneEditorPanelService, controlService, editorState, cursorService, hoverStateService, tileService, graphicService, cameraService, assetService);
 			var sceneCursorInteractionService = new SceneCursorInteractionService(sceneEditService, tileMapStorageService, sceneEditorPanelService, tileService, uiService, jsonService);
 
 			// The lifecycle phases run each service before the ones it depends on, whatever the order here (see IDoConfiguration)

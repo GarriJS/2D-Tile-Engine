@@ -3,7 +3,6 @@ using Engine.Cameras.Models;
 using Engine.Cameras.Models.Contracts;
 using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
-using Engine.Physics.Models;
 using Engine.Physics.Models.SubAreas;
 using Microsoft.Xna.Framework;
 using Moq;
@@ -20,10 +19,7 @@ namespace EngineTests.Cameras
 		/// </summary>
 		internal static Camera CreateCamera(float centerX = 400, float centerY = 300)
 		{
-			var position = new Position
-			{
-				Coordinates = new Vector2(centerX, centerY),
-			};
+			var center = new Vector2(centerX, centerY);
 			var viewport = new SubArea
 			{
 				Width = 800,
@@ -31,7 +27,10 @@ namespace EngineTests.Cameras
 			};
 			var result = new Camera
 			{
-				Position = position,
+				Position =
+				{
+					Coordinates = center,
+				},
 				Viewport = viewport,
 			};
 

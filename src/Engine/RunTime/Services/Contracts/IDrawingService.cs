@@ -25,15 +25,14 @@ namespace Engine.RunTime.Services.Contracts
 		public Matrix? Transform { get; }
 
 		/// <summary>
-		/// Begins the draw without a transform, so drawing coordinates are screen coordinates.
+		/// Begins the draw, with alpha blending and point sampling.
 		/// </summary>
-		public void BeginDraw();
-
-		/// <summary>
-		/// Begins the draw with a transform, such as the camera's, which turns drawing coordinates into screen coordinates.
-		/// </summary>
-		/// <param name="transform">The transform.</param>
-		public void BeginDraw(Matrix transform);
+		/// <param name="transform">
+		/// The transform, such as the camera's, which turns drawing coordinates into screen coordinates, or null to draw in screen
+		/// coordinates.
+		/// </param>
+		/// <param name="rasterizerState">The rasterizer state, such as one that clips to the scissor rectangle, or null for the default.</param>
+		public void BeginDraw(Matrix? transform = null, RasterizerState? rasterizerState = null);
 
 		/// <summary>
 		/// Ends the draw.

@@ -23,7 +23,6 @@ using Engine.DiskModels;
 using Engine.Graphics.Services;
 using Engine.Graphics.Services.Contracts;
 using Engine.Monogame;
-using Engine.Physics.Models;
 using Engine.Physics.Models.SubAreas;
 using Engine.Physics.Services;
 using Engine.Physics.Services.Contracts;
@@ -188,13 +187,13 @@ namespace Engine.Core.Initialization
 				Width = engine.Settings.WindowWidth,
 				Height = engine.Settings.WindowHeight,
 			};
-			var position = new Position
-			{
-				Coordinates = viewport.Size / 2,
-			};
+			var center = viewport.Size / 2;
 			var result = new Camera
 			{
-				Position = position,
+				Position =
+				{
+					Coordinates = center,
+				},
 				Viewport = viewport,
 			};
 

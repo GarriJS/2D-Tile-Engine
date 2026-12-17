@@ -148,7 +148,7 @@ namespace EngineTests.RunTime
 
 			manager.Draw(new GameTime());
 
-			drawingServiceMock.Verify(d => d.BeginDraw(), Times.Once);
+			drawingServiceMock.Verify(d => d.BeginDraw(null, null), Times.Once);
 			drawingServiceMock.Verify(d => d.EndDraw(), Times.Once);
 			drawableMock.Verify(d => d.Draw(It.IsAny<GameTime>(), It.IsAny<DrawContext>()), Times.Once);
 		}
@@ -172,7 +172,7 @@ namespace EngineTests.RunTime
 
 			manager.Draw(new GameTime());
 
-			drawingServiceMock.Verify(d => d.BeginDraw(), Times.Once);
+			drawingServiceMock.Verify(d => d.BeginDraw(null, null), Times.Once);
 			drawingServiceMock.Verify(d => d.EndDraw(), Times.Once);
 
 			foreach (var mock in drawableMocks)
@@ -233,7 +233,7 @@ namespace EngineTests.RunTime
 
 			manager.Draw(new GameTime());
 
-			drawingServiceMock.Verify(d => d.BeginDraw(), Times.Once);
+			drawingServiceMock.Verify(d => d.BeginDraw(null, null), Times.Once);
 			drawingServiceMock.Verify(d => d.EndDraw(), Times.Once);
 		}
 	}

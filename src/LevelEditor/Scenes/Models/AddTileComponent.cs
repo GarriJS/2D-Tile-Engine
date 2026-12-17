@@ -4,12 +4,10 @@ using Common.Controls.Cursors.Services.Contracts;
 using Common.Controls.Models.Contracts;
 using Common.DiskModels.Tiling;
 using Common.Tiling.Services.Contracts;
+using Engine.Cameras.Services.Contracts;
 using Engine.Controls.Models;
 using Engine.Core.Constants;
-using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
-using Engine.DiskModels.Physics;
-using Engine.Graphics.Models;
 using Engine.Graphics.Services.Contracts;
 using Engine.RunTime.Services.Contracts;
 using LevelEditor.Scenes.Services.Contracts;
@@ -25,27 +23,34 @@ namespace LevelEditor.Scenes.Models
 	/// <param name="cursorService">The cursor service.</param>
 	/// <param name="tileService">The tile service.</param>
 	/// <param name="hoverStateService">The hover state service.</param>
-	/// <param name="independentGraphicService">The independent graphic service.</param>
-	/// <param name="runtimeOverlaidDrawService">The runtime overlaid draw service.</param>
-	public sealed class AddTileComponent(ISceneEditService sceneEditService, EditorState editorState, ICursorService cursorService, ITileService tileService, IHoverStateService hoverStateService, IIndependentGraphicService independentGraphicService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService) : IAmACursorControlContextComponent
+	/// <param name="graphicService">The graphic service.</param>
+	/// <param name="runtimeDrawService">The runtime draw service, which draws the background grid in the world.</param>
+	/// <param name="cameraService">The camera service, whose view the background grid covers.</param>
+	public sealed class AddTileComponent(ISceneEditService sceneEditService, EditorState editorState, ICursorService cursorService, ITileService tileService, IHoverStateService hoverStateService, IGraphicService graphicService, IRuntimeDrawService runtimeDrawService, ICameraService cameraService) : IAmACursorControlContextComponent
 	{
 		private readonly ISceneEditService _sceneEditService = sceneEditService;
 		private readonly EditorState _editorState = editorState;
 		private readonly ICursorService _cursorService = cursorService;
 		private readonly ITileService _tileService = tileService;
 		private readonly IHoverStateService _hoverStateService = hoverStateService;
-		private readonly IIndependentGraphicService _independentGraphicService = independentGraphicService;
-		private readonly IRuntimeOverlaidDrawService _runtimeOverlaidDrawService = runtimeOverlaidDrawService;
+		private readonly IGraphicService _graphicService = graphicService;
+		private readonly IRuntimeDrawService _runtimeDrawService = runtimeDrawService;
+		private readonly ICameraService _cameraService = cameraService;
 
 		/// <summary>
-		/// Gets a value indicating whether the background TileGraphic is active.
+		/// The draw layer of the background grid, above the tiles and below the cursors.
+		/// </summary>
+		private const int BackgroundGraphicDrawLayer = 1;
+
+		/// <summary>
+		/// Gets a value indicating whether the background grid is active.
 		/// </summary>
 		public bool BackgroundGraphicActive { get; private set; }
 
 		/// <summary>
-		/// Gets the background TileGraphic.
+		/// Gets the background grid.
 		/// </summary>
-		public IndependentGraphic BackgroundGraphic { get; private set; }
+		public GridBackground BackgroundGraphic { get; private set; }
 
 		/// <inheritdoc />
 		public void ConsumeControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
@@ -77,40 +82,38 @@ namespace LevelEditor.Scenes.Models
 		}
 
 		/// <summary>
-		/// Sets the background TileGraphic.
+		/// Sets the background grid's graphic.
 		/// </summary>
-		/// <param name="textureRegionImageModel">The texture region image model.</param>
-		public void SetBackgroundGraphic(GraphicBaseModel textureRegionImageModel)
+		/// <param name="graphicModel">The graphic model, which should repeat to fill the size it is drawn at.</param>
+		/// <param name="patternSize">The world distance after which the graphic's pattern repeats.</param>
+		public void SetBackgroundGraphic(GraphicBaseModel graphicModel, int patternSize)
 		{
-			var independentGraphicModel = new IndependentGraphicModel
-			{
-				Position = new PositionModel
-				{
-					X = 0,
-					Y = 0,
-				},
-				Graphic = textureRegionImageModel
-			};
-
 			if ((this.BackgroundGraphic is not null) &&
 				(true == this.BackgroundGraphicActive))
-				this._runtimeOverlaidDrawService.RemoveDrawable(this.BackgroundGraphic);
+				this._runtimeDrawService.RemoveDrawable(this.BackgroundGraphic);
 
-			this.BackgroundGraphic = this._independentGraphicService.GetIndependentGraphicFromModel(independentGraphicModel);
+			var graphic = this._graphicService.GetGraphicFromModel(graphicModel);
+			this.BackgroundGraphic = new GridBackground
+			{
+				DrawLayer = BackgroundGraphicDrawLayer,
+				Camera = this._cameraService.Camera,
+				Graphic = graphic,
+				PatternSize = patternSize,
+			};
 
 			if (true == this.BackgroundGraphicActive)
-				this._runtimeOverlaidDrawService.AddDrawable(this.BackgroundGraphic);
+				this._runtimeDrawService.AddDrawable(this.BackgroundGraphic);
 		}
 
 		/// <summary>
-		/// Toggles the background TileGraphic.
+		/// Toggles the background grid.
 		/// </summary>
 		public void ToggleBackgroundGraphic()
 		{
 			if (true == this.BackgroundGraphicActive)
-				this._runtimeOverlaidDrawService.RemoveDrawable(this.BackgroundGraphic);
+				this._runtimeDrawService.RemoveDrawable(this.BackgroundGraphic);
 			else
-				this._runtimeOverlaidDrawService.AddDrawable(this.BackgroundGraphic);
+				this._runtimeDrawService.AddDrawable(this.BackgroundGraphic);
 
 			this.BackgroundGraphicActive = false == this.BackgroundGraphicActive;
 		}

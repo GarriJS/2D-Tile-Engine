@@ -22,10 +22,18 @@ namespace Engine.Cameras.Models
 		private float _rotation;
 
 		/// <summary>
-		/// Gets or sets the position of the camera, which is the world coordinates at the center of the screen. Unlike the position
-		/// of an area, it is not the top left corner.
+		/// Gets the position of the camera, which is the world coordinates at the center of the screen. Unlike the position of an
+		/// area, it is not the top left corner.
 		/// </summary>
-		public required Position Position { get; set; }
+		/// <remarks>
+		/// The camera owns its position and it cannot be swapped for another, as keeping the camera inside its world limits changes it
+		/// in place, which would move anything sharing it. Set its coordinates instead, or follow something with a
+		/// <see cref="Tasks.FollowCameraTask"/>.
+		/// </remarks>
+		public Position Position { get; } = new Position
+		{
+			Coordinates = Vector2.Zero,
+		};
 
 		/// <summary>
 		/// Gets or sets the size of the screen area the camera draws to, in pixels.

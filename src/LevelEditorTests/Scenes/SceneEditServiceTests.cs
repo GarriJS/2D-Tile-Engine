@@ -1,6 +1,7 @@
 ﻿using Common.Controls.Cursors.Services.Contracts;
 using Common.Tiling.Models;
 using Common.Tiling.Services.Contracts;
+using Engine.Cameras.Services.Contracts;
 using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Assets.Services.Contracts;
@@ -13,7 +14,6 @@ using Engine.RunTime.Services.Contracts;
 using LevelEditor.Scenes.Models;
 using LevelEditor.Scenes.Services;
 using LevelEditor.Scenes.Services.Contracts;
-using Microsoft.Xna.Framework.Graphics;
 using Moq;
 
 namespace LevelEditorTests.Scenes
@@ -24,17 +24,16 @@ namespace LevelEditorTests.Scenes
 		private readonly Mock<IRuntimeDrawService> _runtimeDrawService = new();
 		private readonly Mock<ISceneEditorPanelService> _sceneEditorPanelService = new();
 		private readonly Mock<IControlService> _controlService = new();
-		private readonly Mock<IGraphicsDeviceService> _graphicsDeviceService = new();
 		private readonly Mock<ICursorService> _cursorService = new();
 		private readonly Mock<IHoverStateService> _hoverStateService = new();
 		private readonly Mock<ITileService> _tileService = new();
-		private readonly Mock<IIndependentGraphicService> _independentGraphicService = new();
-		private readonly Mock<IRuntimeOverlaidDrawService> _runtimeOverlaidDrawService = new();
+		private readonly Mock<IGraphicService> _graphicService = new();
+		private readonly Mock<ICameraService> _cameraService = new();
 		private readonly Mock<IAssetService> _assetService = new();
 
 		private SceneEditService CreateService()
 		{
-			var result = new SceneEditService(this._areaService.Object, this._runtimeDrawService.Object, this._sceneEditorPanelService.Object, this._controlService.Object, this._graphicsDeviceService.Object, new EditorState(), this._cursorService.Object, this._hoverStateService.Object, this._tileService.Object, this._independentGraphicService.Object, this._runtimeOverlaidDrawService.Object, this._assetService.Object);
+			var result = new SceneEditService(this._areaService.Object, this._runtimeDrawService.Object, this._sceneEditorPanelService.Object, this._controlService.Object, new EditorState(), this._cursorService.Object, this._hoverStateService.Object, this._tileService.Object, this._graphicService.Object, this._cameraService.Object, this._assetService.Object);
 
 			return result;
 		}

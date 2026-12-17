@@ -3,6 +3,7 @@ using Common.Controls.Cursors.Services.Contracts;
 using Common.Scenes.Models;
 using Common.Tiling.Models;
 using Common.Tiling.Services.Contracts;
+using Engine.Cameras.Services.Contracts;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Assets.Services.Contracts;
 using Engine.DiskModels.Drawing;
@@ -15,7 +16,6 @@ using LevelEditor.Controls.Contexts;
 using LevelEditor.Scenes.Models;
 using LevelEditor.Scenes.Services.Contracts;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace LevelEditor.Scenes.Services
 {
@@ -26,28 +26,31 @@ namespace LevelEditor.Scenes.Services
 	/// <param name="runtimeDrawService">The runtime draw service.</param>
 	/// <param name="sceneEditorPanelService">The scene editor panel service.</param>
 	/// <param name="controlService">The control service.</param>
-	/// <param name="graphicsDeviceService">The graphics device service.</param>
 	/// <param name="editorState">The editor state.</param>
 	/// <param name="cursorService">The cursor service.</param>
 	/// <param name="hoverStateService">The hover state service.</param>
 	/// <param name="tileService">The tile service.</param>
-	/// <param name="independentGraphicService">The independent graphic service.</param>
-	/// <param name="runtimeOverlaidDrawService">The runtime overlaid draw service.</param>
+	/// <param name="graphicService">The graphic service.</param>
+	/// <param name="cameraService">The camera service.</param>
 	/// <param name="assetService">The asset service.</param>
-	public sealed class SceneEditService(IAreaService areaService, IRuntimeDrawService runtimeDrawService, ISceneEditorPanelService sceneEditorPanelService, IControlService controlService, IGraphicsDeviceService graphicsDeviceService, EditorState editorState, ICursorService cursorService, IHoverStateService hoverStateService, ITileService tileService, IIndependentGraphicService independentGraphicService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService, IAssetService assetService) : ISceneEditService
+	public sealed class SceneEditService(IAreaService areaService, IRuntimeDrawService runtimeDrawService, ISceneEditorPanelService sceneEditorPanelService, IControlService controlService, EditorState editorState, ICursorService cursorService, IHoverStateService hoverStateService, ITileService tileService, IGraphicService graphicService, ICameraService cameraService, IAssetService assetService) : ISceneEditService
 	{
 		private readonly IAreaService _areaService = areaService;
 		private readonly IRuntimeDrawService _runtimeDrawService = runtimeDrawService;
 		private readonly ISceneEditorPanelService _sceneEditorPanelService = sceneEditorPanelService;
 		private readonly IControlService _controlService = controlService;
-		private readonly IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
 		private readonly EditorState _editorState = editorState;
 		private readonly ICursorService _cursorService = cursorService;
 		private readonly IHoverStateService _hoverStateService = hoverStateService;
 		private readonly ITileService _tileService = tileService;
-		private readonly IIndependentGraphicService _independentGraphicService = independentGraphicService;
-		private readonly IRuntimeOverlaidDrawService _runtimeOverlaidDrawService = runtimeOverlaidDrawService;
+		private readonly IGraphicService _graphicService = graphicService;
+		private readonly ICameraService _cameraService = cameraService;
 		private readonly IAssetService _assetService = assetService;
+
+		/// <summary>
+		/// The world distance after which the background grid's texture repeats.
+		/// </summary>
+		private const int GridPatternSize = 320;
 
 		/// <inheritdoc />
 		public Scene CurrentScene { get; private set; }
@@ -58,7 +61,7 @@ namespace LevelEditor.Scenes.Services
 		/// <inheritdoc />
 		public void LoadContent()
 		{
-			this.AddTileComponent = new AddTileComponent(this, this._editorState, this._cursorService, this._tileService, this._hoverStateService, this._independentGraphicService, this._runtimeOverlaidDrawService);
+			this.AddTileComponent = new AddTileComponent(this, this._editorState, this._cursorService, this._tileService, this._hoverStateService, this._graphicService, this._runtimeDrawService, this._cameraService);
 		}
 
 		/// <inheritdoc />
@@ -154,6 +157,8 @@ namespace LevelEditor.Scenes.Services
 				this._runtimeDrawService.RemoveDrawable(this.CurrentScene.TileMap);
 
 			this._runtimeDrawService.AddDrawable(scene.TileMap);
+
+			// The grid is resized to the camera's view each draw, so its display area here is only a starting size.
 			var simpleImageModel = new SimpleImageModel
 			{
 				TextureName = "tile_grid_light",
@@ -164,17 +169,17 @@ namespace LevelEditor.Scenes.Services
 					{
 						X = 0,
 						Y = 0,
-						Width = 320,
-						Height = 320
+						Width = GridPatternSize,
+						Height = GridPatternSize
 					},
 					DisplayArea = new SubAreaModel
 					{
-						Width = this._graphicsDeviceService.GraphicsDevice.Viewport.Width,
-						Height = this._graphicsDeviceService.GraphicsDevice.Viewport.Height
+						Width = GridPatternSize,
+						Height = GridPatternSize
 					}
 				}
 			};
-			this.AddTileComponent.SetBackgroundGraphic(simpleImageModel);
+			this.AddTileComponent.SetBackgroundGraphic(simpleImageModel, GridPatternSize);
 
 			if (false == this.AddTileComponent.BackgroundGraphicActive)
 				this.AddTileComponent.ToggleBackgroundGraphic();

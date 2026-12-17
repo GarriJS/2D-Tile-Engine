@@ -266,17 +266,14 @@ namespace Common.UserInterface.Services
 
 			if (clip is null)
 			{
-				if (transform is Matrix cameraTransform)
-					drawContext.DrawingService.BeginDraw(cameraTransform);
-				else
-					drawContext.DrawingService.BeginDraw();
+				drawContext.DrawingService.BeginDraw(transform);
 
 				return;
 			}
 
 			var viewport = drawContext.GraphicsDeviceService.GraphicsDevice.Viewport.Bounds;
 			drawContext.GraphicsDeviceService.GraphicsDevice.ScissorRectangle = Rectangle.Intersect(clip.Value, viewport);
-			drawContext.DrawingService.SpriteBatch.Begin(blendState: BlendState.AlphaBlend, samplerState: SamplerState.PointClamp, rasterizerState: ClippedRasterizerState, transformMatrix: transform);
+			drawContext.DrawingService.BeginDraw(transform, ClippedRasterizerState);
 		}
 	}
 }
