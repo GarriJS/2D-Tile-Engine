@@ -15,15 +15,15 @@ namespace Engine.Debugging.Models
 		/// <summary>
 		/// The real time each average covers, in milliseconds.
 		/// </summary>
-		private const double WindowMilliseconds = 1000;
+		private const double IntervalMilliseconds = 1000;
 
 		/// <summary>
-		/// The real time the current window started at, in milliseconds, or null before the first tick.
+		/// The real time the current interval started at, in milliseconds, or null before the first tick.
 		/// </summary>
-		private double? _windowStart;
+		private double? _intervalStart;
 
 		/// <summary>
-		/// The ticks counted in the current window.
+		/// The ticks counted in the current interval.
 		/// </summary>
 		private int _tickCount;
 
@@ -33,33 +33,33 @@ namespace Engine.Debugging.Models
 		public required Func<double> GetMilliseconds { get; init; }
 
 		/// <summary>
-		/// Gets the rate per second over the last full window, or null until a window has passed.
+		/// Gets the rate per second over the last full interval, or null until an interval has passed.
 		/// </summary>
 		public double? Rate { get; private set; }
 
 		/// <summary>
-		/// Counts one tick, and works out the rate when a window has passed.
+		/// Counts one tick, and works out the rate when an interval has passed.
 		/// </summary>
 		/// <returns>A value indicating whether the rate was worked out again.</returns>
 		public bool Tick()
 		{
 			var now = this.GetMilliseconds();
 
-			if (this._windowStart is not double windowStart)
+			if (this._intervalStart is not double intervalStart)
 			{
-				this._windowStart = now;
+				this._intervalStart = now;
 
 				return false;
 			}
 
 			this._tickCount++;
-			var elapsed = now - windowStart;
+			var elapsed = now - intervalStart;
 
-			if (WindowMilliseconds > elapsed)
+			if (IntervalMilliseconds > elapsed)
 				return false;
 
 			this.Rate = this._tickCount * 1000 / elapsed;
-			this._windowStart = now;
+			this._intervalStart = now;
 			this._tickCount = 0;
 
 			return true;
