@@ -44,11 +44,14 @@ namespace Engine
 		}
 
 		/// <summary>
-		/// Sets the loading instructions.
+		/// Sets the loading instructions. They must be set before the engine runs, and they are set here rather than in the
+		/// constructor because building them needs <see cref="Graphics"/>.
 		/// </summary>
 		/// <param name="loadingInstructions">The loading instructions.</param>
 		public void SetLoadingInstructions(LoadingInstructions loadingInstructions)
 		{
+			ArgumentNullException.ThrowIfNull(loadingInstructions);
+
 			this.LoadingInstructions = loadingInstructions;
 		}
 

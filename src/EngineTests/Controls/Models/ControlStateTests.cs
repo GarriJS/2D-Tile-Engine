@@ -1,5 +1,4 @@
 ﻿using Engine.Controls.Models;
-using Engine.Physics.Models;
 using Microsoft.Xna.Framework.Input;
 
 namespace EngineTests.Controls.Models
@@ -28,7 +27,6 @@ namespace EngineTests.Controls.Models
 											  .ToList();
 			var result = new ControlState
 			{
-				Direction = null,
 				MouseState = new MouseState(12, 34, 0, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released),
 				MouseVerticalScrollDelta = 0,
 				FreshPressedKeys = [.. (freshKeys ?? [])],
@@ -70,21 +68,21 @@ namespace EngineTests.Controls.Models
 		[InlineData(99, false)]
 		[InlineData(100, true)]
 		[InlineData(101, true)]
-		public void KeyIsActiveForGiveTime_RequiresTheKeyToHaveBeenHeldLongEnough(double elapsed, bool expected)
+		public void KeyIsActiveForGivenTime_RequiresTheKeyToHaveBeenHeldLongEnough(double elapsed, bool expected)
 		{
 			var state = CreateState(pressedKeys: [(Keys.A, elapsed)]);
 
-			var result = state.KeyIsActiveForGiveTime(Keys.A, 100);
+			var result = state.KeyIsActiveForGivenTime(Keys.A, 100);
 
 			Assert.Equal(expected, result);
 		}
 
 		[Fact]
-		public void KeyIsActiveForGiveTime_ReturnsFalse_ForAKeyThatIsNotPressed()
+		public void KeyIsActiveForGivenTime_ReturnsFalse_ForAKeyThatIsNotPressed()
 		{
 			var state = CreateState(pressedKeys: [(Keys.B, 500)]);
 
-			Assert.False(state.KeyIsActiveForGiveTime(Keys.A, 100));
+			Assert.False(state.KeyIsActiveForGivenTime(Keys.A, 100));
 		}
 
 		[Fact]
@@ -108,30 +106,26 @@ namespace EngineTests.Controls.Models
 		[Theory]
 		[InlineData(49, false)]
 		[InlineData(50, true)]
-		public void ActionNameIsActiveForGiveTime_RequiresTheActionToHaveBeenHeldLongEnough(double elapsed, bool expected)
+		public void ActionNameIsActiveForGivenTime_RequiresTheActionToHaveBeenHeldLongEnough(double elapsed, bool expected)
 		{
 			var state = CreateState(activeActions: [("Run", elapsed)]);
 
-			var result = state.ActionNameIsActiveForGiveTime("Run", 50);
+			var result = state.ActionNameIsActiveForGivenTime("Run", 50);
 
 			Assert.Equal(expected, result);
 		}
 
 		[Fact]
-		public void Queries_ReturnFalse_WhenTheListsAreNull()
+		public void Queries_ReturnFalse_WhenNothingIsHeld()
 		{
 			var state = CreateState();
-			state.FreshPressedKeys = null!;
-			state.PressedKeys = null!;
-			state.FreshActionControls = null!;
-			state.ActiveActionControls = null!;
 
 			Assert.False(state.KeyIsFresh(Keys.A));
 			Assert.False(state.KeyIsActive(Keys.A));
-			Assert.False(state.KeyIsActiveForGiveTime(Keys.A, 0));
+			Assert.False(state.KeyIsActiveForGivenTime(Keys.A, 0));
 			Assert.False(state.ActionNameIsFresh("Jump"));
 			Assert.False(state.ActionNameIsActive("Jump"));
-			Assert.False(state.ActionNameIsActiveForGiveTime("Jump", 0));
+			Assert.False(state.ActionNameIsActiveForGivenTime("Jump", 0));
 		}
 	}
 }

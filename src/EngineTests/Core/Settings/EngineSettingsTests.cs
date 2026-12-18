@@ -1,6 +1,7 @@
 ﻿using Engine.Controls.Models;
 using Engine.Core.Settings.Models;
 using Engine.Debugging.Enums;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
 namespace EngineTests.Core.Settings
@@ -13,6 +14,7 @@ namespace EngineTests.Core.Settings
 			{
 				WindowWidth = 1080,
 				WindowHeight = 720,
+				BackgroundColor = Color.CornflowerBlue,
 				AllowWindowResizing = true,
 				ShowSystemCursor = false,
 				QuitKey = quitKey,
@@ -39,7 +41,6 @@ namespace EngineTests.Core.Settings
 		{
 			var result = new ControlState
 			{
-				Direction = null,
 				MouseState = default,
 				MouseVerticalScrollDelta = 0,
 				FreshPressedKeys = [.. freshKeys],
@@ -126,16 +127,6 @@ namespace EngineTests.Core.Settings
 			var settings = CreateSettings(debugToggleKey: null);
 
 			var result = settings.IsDebugToggleRequested(CreateControlState(Keys.F1));
-
-			Assert.False(result);
-		}
-
-		[Fact]
-		public void IsDebugToggleRequested_ReturnsFalse_WhenThereIsNoControlStateYet()
-		{
-			var settings = CreateSettings();
-
-			var result = settings.IsDebugToggleRequested(null!);
 
 			Assert.False(result);
 		}

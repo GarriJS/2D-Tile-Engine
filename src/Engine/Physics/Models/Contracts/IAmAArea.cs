@@ -1,5 +1,4 @@
-﻿using Engine.Physics.Models.SubAreas;
-using Engine.RunTime.Models;
+﻿using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 
 namespace Engine.Physics.Models.Contracts
@@ -30,12 +29,8 @@ namespace Engine.Physics.Models.Contracts
 		public Rectangle Bounds { get => new() { X = (int)this.Position.X, Y = (int)this.Position.Y, Width = (int)this.Width, Height = (int)this.Height }; }
 
 		/// <summary>
-		/// The area to a sub area.
-		/// </summary>
-		public SubArea ToSubArea { get => new() { Width = this.Width, Height = this.Height }; }
-
-		/// <summary>
-		/// Determines if a the area contains the coordinate.
+		/// Determines if the area contains the coordinate. The left and top edges are inside and the right and bottom edges are
+		/// not, like <see cref="Rectangle"/> and <see cref="Bounds"/>, so areas side by side never both contain a point.
 		/// </summary>
 		/// <param name="coordinate">The coordinate.</param>
 		/// <returns>A value indicating whether the area contains the coordinate.</returns>

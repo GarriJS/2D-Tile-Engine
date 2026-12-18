@@ -31,19 +31,8 @@ namespace Engine.Physics.Models
 		public bool Contains(Vector2 coordinate)
 		{
 			foreach (var area in this.SubAreas)
-			{
-				var truePosition = this.Position.Coordinates + new Vector2
-				{
-					X = area.HorizontalOffset,
-					Y = area.VerticalOffset
-				};
-
-				if (truePosition.X <= coordinate.X &&
-					truePosition.X + area.Width >= coordinate.X &&
-					truePosition.Y <= coordinate.Y &&
-					truePosition.Y + area.Height >= coordinate.Y)
+				if (true == area.Contains(this.Position.Coordinates, coordinate))
 					return true;
-			}
 
 			return false;
 		}

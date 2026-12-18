@@ -1,8 +1,8 @@
-﻿using Engine.Controls.Typing;
+﻿using Engine.Controls.Models;
+using Engine.Controls.Typing;
 using Engine.Controls.Typing.Models;
 using Engine.Controls.Typing.Models.Contracts;
 using Engine.DiskModels.Drawing;
-using Engine.Physics.Models;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -24,12 +24,12 @@ namespace Engine.Graphics.Models
 		public required TextHighlightingState TextHighlightingState { get; set; }
 
 		/// <summary>
-		/// Gets the start anchor.
+		/// Gets or sets where the highlighted text starts.
 		/// </summary>
 		public required TextPosition StartAnchor { get; set; }
 
 		/// <summary>
-		/// Gets the end anchor.
+		/// Gets or sets where the highlighted text ends.
 		/// </summary>
 		public required TextPosition EndAnchor { get; set; }
 
@@ -64,13 +64,8 @@ namespace Engine.Graphics.Models
 			this.TextCursor.Position = typingResult.TextCursorPosition;
 		}
 
-		/// <summary>
-		/// Writes the sub writable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
-		/// <param name="coordinates">The coordinates.</param>
-		/// <param name="offset">The offset.</param>
+		/// <inheritdoc />
+		/// <remarks>Also draws the highlighting, and the text cursor while the text is being edited.</remarks>
 		public override void Write(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Vector2 offset = default)
 		{
 			if (0 == this.TextLines.Count)
@@ -102,11 +97,8 @@ namespace Engine.Graphics.Models
 				this.DrawTextEditingState(gameTime, drawContext, coordinates, offset);
 		}
 
-		/// <summary>
-		/// Converts the object to a serialization model.
-		/// </summary>
+		/// <inheritdoc />
 		/// <remarks>The cursor and highlighting are editing state, so they are not saved.</remarks>
-		/// <returns>The serialization model.</returns>
 		public override GraphicalTextModel ToModel()
 		{
 			var textLineModels = this.GetTextLineModels();

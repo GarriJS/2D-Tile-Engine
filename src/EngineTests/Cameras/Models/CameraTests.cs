@@ -1,5 +1,4 @@
-﻿using Engine.Physics.Models.SubAreas;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using static EngineTests.Cameras.CameraTestHelpers;
 
 namespace EngineTests.Cameras.Models
@@ -77,7 +76,8 @@ namespace EngineTests.Cameras.Models
 		public void VisibleArea_HoldsEveryCornerOfTheScreen_WhenRotated()
 		{
 			var camera = CreateCamera(0, 0);
-			camera.Viewport = new SubArea { Width = 100, Height = 100 };
+			camera.Viewport.Width = 100;
+			camera.Viewport.Height = 100;
 			camera.Rotation = MathHelper.PiOver4;
 
 			var visibleArea = camera.VisibleArea;
@@ -134,7 +134,8 @@ namespace EngineTests.Cameras.Models
 		public void KeepInsideWorldLimits_StopsTheViewAtTheEdge()
 		{
 			var camera = CreateCamera(-50, 500);
-			camera.Viewport = new SubArea { Width = 200, Height = 100 };
+			camera.Viewport.Width = 200;
+			camera.Viewport.Height = 100;
 			camera.WorldLimits = new Rectangle(0, 0, 1000, 1000);
 
 			camera.KeepInsideWorldLimits();

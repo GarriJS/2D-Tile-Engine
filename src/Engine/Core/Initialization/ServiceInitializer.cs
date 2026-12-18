@@ -11,6 +11,7 @@ using Engine.Core.Files.Services;
 using Engine.Core.Files.Services.Contracts;
 using Engine.Core.Fonts.Services;
 using Engine.Core.Fonts.Services.Contracts;
+using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.State;
@@ -23,7 +24,6 @@ using Engine.DiskModels;
 using Engine.Graphics.Services;
 using Engine.Graphics.Services.Contracts;
 using Engine.Monogame;
-using Engine.Physics.Models.SubAreas;
 using Engine.Physics.Services;
 using Engine.Physics.Services.Contracts;
 using Engine.RunTime.Managers;
@@ -46,9 +46,10 @@ namespace Engine.Core.Initialization
 		/// Starts the engine services.
 		/// </summary>
 		/// <param name="engine">The engine.</param>
-		internal static void StartEngineServices(Engine engine)
+		/// <param name="loadingInstructions">The loading instructions.</param>
+		internal static void StartEngineServices(Engine engine, LoadingInstructions loadingInstructions)
 		{
-			var serviceContractPairs = GetEngineServiceContractPairs(engine);
+			var serviceContractPairs = GetEngineServiceContractPairs(engine, loadingInstructions);
 
 			StartServices(engine, serviceContractPairs);
 		}
@@ -99,8 +100,9 @@ namespace Engine.Core.Initialization
 		/// Gets the service contract pairs.
 		/// </summary>
 		/// <param name="engine">The engine.</param>
+		/// <param name="loadingInstructions">The loading instructions.</param>
 		/// <returns>The service contract pairs.</returns>
-		private static (Type type, object provider)[] GetEngineServiceContractPairs(Engine engine)
+		private static (Type type, object provider)[] GetEngineServiceContractPairs(Engine engine, LoadingInstructions loadingInstructions)
 		{
 			// Services registered by earlier layers
 			var graphicsDeviceService = engine.Services.GetRequiredService<IGraphicsDeviceService>();
@@ -112,9 +114,9 @@ namespace Engine.Core.Initialization
 			var drawingService = new DrawingService(graphicsDeviceService);
 			var writingService = new WritingService(drawingService, fontService);
 			var drawContext = new DrawContext(drawingService, writingService, graphicsDeviceService);
-			var preRenderService = new PreRenderManager(engine, drawContext);
+			var preRenderService = new PreRenderManager(engine, drawContext, engine.Settings.BackgroundColor);
 			var runtimeUpdateService = new RuntimeUpdateManager(engine);
-			var loadingInstructionsService = new LoadingInstructionsService(engine.LoadingInstructions);
+			var loadingInstructionsService = new LoadingInstructionsService(loadingInstructions);
 			var jsonService = new JsonService();
 			var actionControlService = new ActionControlService(jsonService, loadingInstructionsService);
 			var controlService = new ControlManager(engine, actionControlService);
@@ -182,19 +184,23 @@ namespace Engine.Core.Initialization
 		/// <returns>The camera.</returns>
 		private static Camera CreateCamera(Engine engine)
 		{
-			var viewport = new SubArea
+			var windowSize = new Vector2
 			{
-				Width = engine.Settings.WindowWidth,
-				Height = engine.Settings.WindowHeight,
+				X = engine.Settings.WindowWidth,
+				Y = engine.Settings.WindowHeight,
 			};
-			var center = viewport.Size / 2;
+			var center = windowSize / 2;
 			var result = new Camera
 			{
 				Position =
 				{
 					Coordinates = center,
 				},
-				Viewport = viewport,
+				Viewport =
+				{
+					Width = windowSize.X,
+					Height = windowSize.Y,
+				},
 			};
 
 			return result;

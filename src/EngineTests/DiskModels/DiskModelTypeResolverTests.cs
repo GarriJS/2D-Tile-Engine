@@ -98,5 +98,34 @@ namespace EngineTests.DiskModels
 
 			Assert.DoesNotContain("Type", json);
 		}
+
+		[Fact]
+		public void RegisterType_Throws_WhenADifferentTypeHasTheSameName()
+		{
+			var resolver = new DiskModelTypeResolver();
+			resolver.RegisterType<SimpleImageModel>();
+
+			var exception = Assert.Throws<InvalidOperationException>(resolver.RegisterType<Clashing.SimpleImageModel>);
+
+			Assert.Contains("'SimpleImageModel'", exception.Message);
+		}
+
+		[Fact]
+		public void RegisterType_DoesNothing_WhenTheSameTypeIsRegisteredAgain()
+		{
+			var resolver = new DiskModelTypeResolver();
+			resolver.RegisterAssembly(typeof(BaseDiskModel).Assembly);
+
+			resolver.RegisterType<SimpleImageModel>();
+			resolver.RegisterAssembly(typeof(BaseDiskModel).Assembly);
+		}
 	}
+}
+
+namespace EngineTests.DiskModels.Clashing
+{
+	/// <summary>
+	/// A disk model with the same name as one of the engine's.
+	/// </summary>
+	internal sealed class SimpleImageModel : BaseDiskModel;
 }

@@ -1,4 +1,4 @@
-﻿namespace Engine.Physics.Models
+﻿namespace Engine.Controls.Models
 {
 	/// <summary>
 	/// Represents something that has been active for a time, such as a held key.

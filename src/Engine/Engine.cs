@@ -49,7 +49,10 @@ namespace Engine
 		/// </summary>
 		private ILoggingService _loggingService = null!;
 
-		internal LoadingInstructions LoadingInstructions { get; private set; } = null!;
+		/// <summary>
+		/// Gets the loading instructions, or null until <see cref="SetLoadingInstructions"/> is called.
+		/// </summary>
+		internal LoadingInstructions? LoadingInstructions { get; private set; }
 
 		/// <summary>
 		/// Gets the modules, in layer order.
@@ -101,9 +104,14 @@ namespace Engine
 		/// <summary>
 		/// Starts the engine services, then the services of each module in layer order.
 		/// </summary>
+		/// <exception cref="InvalidOperationException">Thrown when the loading instructions were never set.</exception>
 		private void StartServices()
 		{
-			ServiceInitializer.StartEngineServices(this);
+			// Without this check, a missing call only fails later, deep inside whichever service first reads content.
+			if (this.LoadingInstructions is null)
+				throw new InvalidOperationException($"The loading instructions were not set. Call {nameof(this.SetLoadingInstructions)} before running the engine.");
+
+			ServiceInitializer.StartEngineServices(this, this.LoadingInstructions);
 			this._controlService = this.Services.GetRequiredService<IControlService>();
 			this._functionService = this.Services.GetRequiredService<IFunctionService>();
 			this._gameStateService = this.Services.GetRequiredService<IGameStateService>();

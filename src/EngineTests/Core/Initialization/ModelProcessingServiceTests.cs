@@ -39,7 +39,9 @@ namespace EngineTests.Core.Initialization
 		{
 			var service = CreateService();
 
-			Assert.Throws<ArgumentException>(() => service.AddModelProcessor(ModelProcessor.For<Input, int>(e => e.Value)));
+			var exception = Assert.Throws<ArgumentException>(() => service.AddModelProcessor(ModelProcessor.For<Input, int>(e => e.Value)));
+
+			Assert.Contains(nameof(Input), exception.Message);
 		}
 
 		[Fact]
@@ -117,30 +119,34 @@ namespace EngineTests.Core.Initialization
 		}
 
 		[Fact]
-		public void TryInvokeModelOrThrow_ReturnsTheTypedResult()
+		public void InvokeModel_ReturnsTheTypedResult()
 		{
 			var service = CreateService();
 
-			var invoked = service.TryInvokeModelOrThrow<string>(new Input(2), out var result);
+			var result = service.InvokeModel<string>(new Input(2));
 
-			Assert.True(invoked);
 			Assert.Equal("processed 2", result);
 		}
 
 		[Fact]
-		public void TryInvokeModelOrThrow_Throws_WhenTheModelIsUnmapped()
+		public void InvokeModel_Throws_WhenTheModelIsUnmapped()
 		{
 			var service = CreateService();
 
-			Assert.Throws<Exception>(() => service.TryInvokeModelOrThrow<string>(new Unmapped(), out _));
+			var exception = Assert.Throws<InvalidOperationException>(() => service.InvokeModel<string>(new Unmapped()));
+
+			Assert.Contains(nameof(Unmapped), exception.Message);
 		}
 
 		[Fact]
-		public void TryInvokeModelOrThrow_Throws_WhenTheResultHasAnotherType()
+		public void InvokeModel_Throws_WhenTheResultHasAnotherType()
 		{
 			var service = CreateService();
 
-			Assert.Throws<Exception>(() => service.TryInvokeModelOrThrow<int>(new Input(2), out _));
+			var exception = Assert.Throws<InvalidOperationException>(() => service.InvokeModel<int>(new Input(2)));
+
+			Assert.Contains(nameof(String), exception.Message);
+			Assert.Contains(nameof(Int32), exception.Message);
 		}
 
 		[Fact]

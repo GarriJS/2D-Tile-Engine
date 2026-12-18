@@ -33,9 +33,9 @@ namespace Engine.Debugging.Models
 		public string TpsText { get; set; } = string.Empty;
 
 		/// <summary>
-		/// Gets or sets the last tick time.
+		/// Gets the meter that counts the updates in real time.
 		/// </summary>
-		public required double? LastTickTime { get; set; }
+		public required RateMeter RateMeter { get; init; }
 
 		/// <summary>
 		/// Gets or sets the position.
@@ -54,16 +54,12 @@ namespace Engine.Debugging.Models
 		}
 
 		/// <inheritdoc />
+		/// <remarks>Counts the update, and changes the text about once a second.</remarks>
 		public void UpdateDebug(GameTime gameTime)
 		{
-			if (false == this.LastTickTime.HasValue)
-				this.LastTickTime = gameTime.TotalGameTime.TotalMilliseconds;
-			else
-			{
-				var updateDelta = gameTime.TotalGameTime.TotalMilliseconds - this.LastTickTime.Value;
-				this.LastTickTime = gameTime.TotalGameTime.TotalMilliseconds;
-				this.TpsText = $"TPS: {Math.Round(1000.0 / updateDelta)}";
-			}
+			if ((true == this.RateMeter.Tick()) &&
+				(this.RateMeter.Rate is double rate))
+				this.TpsText = $"TPS: {Math.Round(rate)}";
 		}
 	}
 }

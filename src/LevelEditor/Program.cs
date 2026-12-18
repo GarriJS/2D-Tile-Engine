@@ -4,6 +4,7 @@ using Common.Core.Initialization;
 using Engine.Core.Settings.Models;
 using Engine.Debugging.Enums;
 using LevelEditor.Core.Initialization;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
@@ -14,6 +15,7 @@ var settings = new EngineSettings
 {
 	WindowWidth = 1080,
 	WindowHeight = 720,
+	BackgroundColor = Color.CornflowerBlue,
 	AllowWindowResizing = true,
 	ShowSystemCursor = false,
 	QuitKey = Keys.OemTilde,

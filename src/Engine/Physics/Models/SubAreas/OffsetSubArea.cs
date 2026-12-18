@@ -38,6 +38,20 @@ namespace Engine.Physics.Models.SubAreas
 			base.Draw(gameTime, drawContext, coordinates, color, subAreaOffset);
 		}
 
+		/// <inheritdoc />
+		/// <remarks>The sub area is moved by its own offsets from the location.</remarks>
+		public override bool Contains(Vector2 location, Vector2 coordinate)
+		{
+			var topLeft = new Vector2
+			{
+				X = location.X + this.HorizontalOffset,
+				Y = location.Y + this.VerticalOffset,
+			};
+			var result = AreaContains(topLeft, this.Size, coordinate);
+
+			return result;
+		}
+
 		/// <summary>
 		/// Converts the offset sub area to a rectangle.
 		/// </summary>

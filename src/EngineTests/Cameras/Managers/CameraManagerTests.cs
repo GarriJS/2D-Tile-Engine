@@ -1,6 +1,7 @@
 ﻿using Engine.Cameras.Enums;
 using Engine.Cameras.Managers;
 using Engine.Cameras.Models;
+using Engine.Cameras.Models.Contracts;
 using Engine.Cameras.Models.Tasks;
 using Engine.Controls.Models;
 using Engine.Debugging.Enums;
@@ -248,9 +249,49 @@ namespace EngineTests.Cameras.Managers
 			loggingService.Verify(e => e.Log(LogLevel.Warn, nameof(CameraManager), It.IsAny<string>()), Times.Exactly(2));
 		}
 
+		[Fact]
+		public void RunTasks_EndsTheFrame_WhenTasksKeepQueuingTasksThatFinishAtOnce()
+		{
+			var loggingService = new Mock<ILoggingService>();
+			var manager = this.CreateManager(loggingService: loggingService.Object);
+			var updates = new List<string>();
+			manager.Enqueue(new RequeuingTask(manager, updates));
+
+			manager.RunTasks(Frame(16));
+			manager.RunTasks(Frame(16));
+
+			Assert.Equal(64, updates.Count);
+			Assert.False(manager.IsIdle);
+			loggingService.Verify(e => e.Log(LogLevel.Warn, nameof(CameraManager), It.IsAny<string>()), Times.Once);
+		}
+
 		private sealed class TestTarget(float x, float y) : IHavePosition
 		{
 			public Position Position { get; } = new() { Coordinates = new Vector2(x, y) };
+		}
+
+		/// <summary>
+		/// A camera task that finishes at once, after queuing a copy of itself.
+		/// </summary>
+		private sealed class RequeuingTask(CameraManager manager, List<string> updates) : IAmACameraTask
+		{
+			public IReadOnlyList<CameraControl> AllowedControls { get; } = [];
+
+			public void Start(Camera camera)
+			{
+			}
+
+			public bool Update(GameTime gameTime, Camera camera)
+			{
+				updates.Add("update");
+				manager.Enqueue(new RequeuingTask(manager, updates));
+
+				return true;
+			}
+
+			public void Stop(Camera camera)
+			{
+			}
 		}
 	}
 }

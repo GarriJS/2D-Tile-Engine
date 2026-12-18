@@ -23,9 +23,10 @@ namespace Engine.DiskModels
 		private readonly Dictionary<string, Type> _typeMap = [];
 
 		/// <summary>
-		/// Registers the assembly base disk models.
+		/// Registers the disk models of the assembly.
 		/// </summary>
 		/// <param name="assembly">The assembly.</param>
+		/// <exception cref="InvalidOperationException">Thrown when a disk model has the same name as a different one already registered.</exception>
 		public void RegisterAssembly(Assembly assembly)
 		{
 			var types = assembly.GetTypes()
@@ -34,16 +35,39 @@ namespace Engine.DiskModels
 								.ToArray();
 
 			foreach (var type in types)
-				this._typeMap[type.Name] = type;
+				this.Register(type);
 		}
 
 		/// <summary>
 		/// Registers the type.
 		/// </summary>
 		/// <typeparam name="T">The base disk model type.</typeparam>
+		/// <exception cref="InvalidOperationException">Thrown when a different disk model with the same name is already registered.</exception>
 		public void RegisterType<T>() where T : BaseDiskModel
 		{
-			this._typeMap[typeof(T).Name] = typeof(T);
+			this.Register(typeof(T));
+		}
+
+		/// <summary>
+		/// Registers the type under its name. Registering the same type again does nothing.
+		/// </summary>
+		/// <remarks>
+		/// The name is what is saved to disk, so two types sharing it cannot both be read back. Replacing one with the other would
+		/// load the wrong type with no message, so it fails at start-up instead.
+		/// </remarks>
+		/// <param name="type">The disk model type.</param>
+		/// <exception cref="InvalidOperationException">Thrown when a different disk model with the same name is already registered.</exception>
+		private void Register(Type type)
+		{
+			if (true == this._typeMap.TryGetValue(type.Name, out var registeredType))
+			{
+				if (registeredType == type)
+					return;
+
+				throw new InvalidOperationException($"The disk models {registeredType.FullName} and {type.FullName} share the name '{type.Name}', which is saved as their type. Rename one of them.");
+			}
+
+			this._typeMap[type.Name] = type;
 		}
 
 		/// <summary>

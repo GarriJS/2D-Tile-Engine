@@ -1,6 +1,7 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Physics;
 using Engine.Monogame;
+using Engine.Physics.Models.SubAreas;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 
@@ -36,28 +37,17 @@ namespace Engine.Physics.Models
 		/// <inheritdoc />
 		public override Rectangle Bounds { get => new() { X = (int)(this.Position.X + this.HorizontalOffset), Y = (int)(this.Position.Y + this.VerticalOffset), Width = (int)this.Width, Height = (int)this.Height }; }
 
-		/// <summary>
-		/// Determines if a the area contains the coordinate.
-		/// </summary>
-		/// <param name="coordinate">The coordinate.</param>
-		/// <returns>A value indicating whether the area contains the coordinate.</returns>
+		/// <inheritdoc />
+		/// <remarks>The area is moved by its offsets from its position.</remarks>
 		public override bool Contains(Vector2 coordinate)
 		{
-			var result = this.Position.X + this.HorizontalOffset <= coordinate.X &&
-						 this.Position.X + this.HorizontalOffset + this.Width >= coordinate.X &&
-						 this.Position.Y + this.VerticalOffset <= coordinate.Y &&
-						 this.Position.Y + this.VerticalOffset + this.Height >= coordinate.Y;
+			var result = SubArea.AreaContains(this.OffsetPosition, this.Size, coordinate);
 
 			return result;
 		}
 
-		/// <summary>
-		/// Draws the sub drawable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
-		/// <param name="color">The color.</param>
-		/// <param name="offset">The offset.</param>
+		/// <inheritdoc />
+		/// <remarks>The area is moved by its offsets from its position.</remarks>
 		public override void Draw(GameTime gameTime, DrawContext drawContext, Color color, Vector2 offset = default)
 		{
 			var thisRectangle = new Rectangle
@@ -73,10 +63,7 @@ namespace Engine.Physics.Models
 				drawContext.DrawingService.DrawRectangle(sideRectangle, color);
 		}
 
-		/// <summary>
-		/// Converts the object to a serialization model.
-		/// </summary>
-		/// <returns>The serialization model.</returns>
+		/// <inheritdoc />
 		public override OffsetAreaModel ToModel()
 		{
 			var positionModel = this.Position.ToModel();

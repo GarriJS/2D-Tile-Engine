@@ -31,11 +31,9 @@ namespace Engine.DiskModels
 		public T? Deserialize(string filePath, JsonSerializerOptions? options = null)
 		{
 			using var stream = File.OpenRead(filePath);
-			{
-				var result = this.Deserialize(stream, options);
+			var result = this.Deserialize(stream, options);
 
-				return result;
-			}
+			return result;
 		}
 
 		/// <summary>

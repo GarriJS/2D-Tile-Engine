@@ -1,4 +1,4 @@
-﻿using Engine.Physics.Models;
+﻿using Engine.Controls.Models;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
 

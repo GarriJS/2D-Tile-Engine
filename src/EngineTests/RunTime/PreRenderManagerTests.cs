@@ -2,6 +2,7 @@
 using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Engine.RunTime.Services.Contracts;
+using Microsoft.Xna.Framework;
 using Moq;
 
 namespace EngineTests.RunTime
@@ -12,7 +13,7 @@ namespace EngineTests.RunTime
 		private PreRenderManager CreateManager()
 		{
 			var drawContext = new DrawContext(new Mock<IDrawingService>().Object, null!, null!);
-			var manager = new PreRenderManager(this.Game, drawContext);
+			var manager = new PreRenderManager(this.Game, drawContext, Color.CornflowerBlue);
 
 			return manager;
 		}

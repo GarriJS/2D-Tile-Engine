@@ -97,7 +97,10 @@ namespace Engine.Debugging.Services
 			this.FpsCounter = new FpsCounter
 			{
 				DrawLayer = DebugConstants.DEBUG_DRAW_LAYER,
-				LastFrameTime = null,
+				RateMeter = new RateMeter
+				{
+					GetMilliseconds = RateMeter.GetRealMilliseconds,
+				},
 				Font = spriteFont,
 				Position = fpsPosition
 			};
@@ -112,7 +115,10 @@ namespace Engine.Debugging.Services
 				DrawLayer = DebugConstants.DEBUG_DRAW_LAYER,
 				UpdateOrder = DebugConstants.DEBUG_UPDATE_ORDER,
 				Font = spriteFont,
-				LastTickTime = null,
+				RateMeter = new RateMeter
+				{
+					GetMilliseconds = RateMeter.GetRealMilliseconds,
+				},
 				Position = tpsPosition
 			};
 

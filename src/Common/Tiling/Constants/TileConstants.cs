@@ -1,6 +1,6 @@
 ﻿using Engine.Physics.Models.SubAreas;
 
-namespace Engine.Core.Constants
+namespace Common.Tiling.Constants
 {
 	/// <summary>
 	/// Constants for tiles.
@@ -15,10 +15,14 @@ namespace Engine.Core.Constants
 		/// <summary>
 		/// Gets the tile area.
 		/// </summary>
-		public static SubArea TILE_AREA { get; } = new SubArea
+		/// <remarks>Each read gets a new area, as areas can be changed and one shared area would change every tile's.</remarks>
+		public static SubArea TILE_AREA
 		{
-			Width = TILE_SIZE,
-			Height = TILE_SIZE,
-		};
+			get => new()
+			{
+				Width = TILE_SIZE,
+				Height = TILE_SIZE,
+			};
+		}
 	}
 }

@@ -36,6 +36,18 @@ namespace Engine.Cameras.Managers
 		private readonly ILoggingService _loggingService = loggingService;
 
 		/// <summary>
+		/// The most queued tasks that can finish in one frame. Past it, the frame ends and the rest wait for the next one, so a
+		/// task that keeps queuing tasks that finish at once cannot stop the frame from ending.
+		/// </summary>
+		private const int MaxTasksFinishedPerFrame = 32;
+
+		/// <summary>
+		/// A value indicating whether the warning about reaching <see cref="MaxTasksFinishedPerFrame"/> has been logged, so it
+		/// is logged once rather than every frame.
+		/// </summary>
+		private bool _hasWarnedAboutFinishedTasks;
+
+		/// <summary>
 		/// The queued tasks, the first of which runs.
 		/// </summary>
 		private readonly Queue<IAmACameraTask> _queue = new();
@@ -113,17 +125,39 @@ namespace Engine.Cameras.Managers
 
 		/// <summary>
 		/// Runs the task that should run, then keeps the camera inside its world limits. When a queued task finishes, the next
-		/// task starts and runs in the same frame, so the camera never stands still for a frame between tasks.
+		/// task starts and runs in the same frame, so the camera never stands still for a frame between tasks, up to
+		/// <see cref="MaxTasksFinishedPerFrame"/> tasks.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
 		internal void RunTasks(GameTime gameTime)
 		{
-			var runNextTask = true;
+			var finishedTaskCount = 0;
 
-			while (true == runNextTask)
-				runNextTask = this.RunTask(gameTime);
+			while (true == this.RunTask(gameTime))
+			{
+				finishedTaskCount++;
+
+				if (MaxTasksFinishedPerFrame <= finishedTaskCount)
+				{
+					this.WarnAboutFinishedTasks();
+
+					break;
+				}
+			}
 
 			this.Camera.KeepInsideWorldLimits();
+		}
+
+		/// <summary>
+		/// Logs a warning that too many queued tasks finished in one frame, the first time it happens.
+		/// </summary>
+		private void WarnAboutFinishedTasks()
+		{
+			if (true == this._hasWarnedAboutFinishedTasks)
+				return;
+
+			this._hasWarnedAboutFinishedTasks = true;
+			this._loggingService.Log(LogLevel.Warn, nameof(CameraManager), $"{MaxTasksFinishedPerFrame} queued camera tasks finished in one frame, so the rest wait for the next frame. A task may be queuing tasks that finish at once.");
 		}
 
 		/// <summary>

@@ -5,7 +5,6 @@ using Engine.Physics.Models.Contracts;
 using Engine.Physics.Models.SubAreas;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
-using System.Linq;
 
 namespace Engine.Physics.Models
 {
@@ -30,15 +29,9 @@ namespace Engine.Physics.Models
 		public virtual Rectangle Bounds { get => new() { X = (int)this.Position.X, Y = (int)this.Position.Y, Width = (int)this.Width, Height = (int)this.Height }; }
 
 		/// <inheritdoc />
-		public SubArea ToSubArea { get => new() { Width = this.Width, Height = this.Height }; }
-
-		/// <inheritdoc />
 		public virtual bool Contains(Vector2 coordinate)
 		{
-			var result = this.Position.X <= coordinate.X &&
-						 this.Position.X + this.Width >= coordinate.X &&
-						 this.Position.Y <= coordinate.Y &&
-						 this.Position.Y + this.Height >= coordinate.Y;
+			var result = SubArea.AreaContains(this.Position.Coordinates, this.Size, coordinate);
 
 			return result;
 		}
@@ -53,10 +46,9 @@ namespace Engine.Physics.Models
 				Width = (int)this.Width,
 				Height = (int)this.Height
 			};
-			var sideRectangles = thisRectangle.GetEdgeRectangles(1)
-											  .ToArray();
+			var sideRectangles = thisRectangle.GetEdgeRectangles(1);
 
-			foreach (var sideRectangle in sideRectangles ?? [])
+			foreach (var sideRectangle in sideRectangles)
 				drawContext.DrawingService.DrawRectangle(sideRectangle, color);
 		}
 

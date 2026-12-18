@@ -1,6 +1,6 @@
 ﻿using Common.UserInterface.Models;
 using Common.UserInterface.Nodes;
-using Engine.Physics.Models;
+using Engine.Controls.Models;
 using Microsoft.Xna.Framework.Input;
 
 namespace CommonTests.UserInterface

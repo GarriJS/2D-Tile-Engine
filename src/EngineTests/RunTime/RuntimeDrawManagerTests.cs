@@ -132,7 +132,7 @@ namespace EngineTests.RunTime
 		[Fact]
 		public void RemoveDrawable_RemovesThePrerender_WhenTheDrawableWasAddedTwice()
 		{
-			var preRenderManager = new PreRenderManager(this.Game, new DrawContext(new Mock<IDrawingService>().Object, null!, null!));
+			var preRenderManager = new PreRenderManager(this.Game, new DrawContext(new Mock<IDrawingService>().Object, null!, null!), Color.CornflowerBlue);
 			var manager = this.CreateManager(preRenderService: preRenderManager);
 			var drawableMock = new Mock<IAmDrawable>();
 			_ = drawableMock.As<IAmPreRenderable>();

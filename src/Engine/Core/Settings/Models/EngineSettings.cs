@@ -1,5 +1,6 @@
 ﻿using Engine.Controls.Models;
 using Engine.Debugging.Enums;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
 namespace Engine.Core.Settings.Models
@@ -18,6 +19,11 @@ namespace Engine.Core.Settings.Models
 		/// Gets or sets the starting height of the window, in pixels.
 		/// </summary>
 		public required int WindowHeight { get; set; }
+
+		/// <summary>
+		/// Gets or sets the color the screen is cleared to each frame, before the world is drawn.
+		/// </summary>
+		public required Color BackgroundColor { get; set; }
 
 		/// <summary>
 		/// Gets or sets a value indicating whether the user can resize the window.
@@ -53,7 +59,7 @@ namespace Engine.Core.Settings.Models
 		/// <summary>
 		/// Gets or sets the name of the font the debug counters are written in, or null for no debug counters.
 		/// </summary>
-		public required string DebugSpriteFontName { get; set; }
+		public required string? DebugSpriteFontName { get; set; }
 
 		/// <summary>
 		/// Gets or sets the folder the log files go in, or null to log to the debugger only. Each run writes its own file, and
@@ -91,7 +97,7 @@ namespace Engine.Core.Settings.Models
 		public bool IsDebugToggleRequested(ControlState controlState)
 		{
 			var result = (this.DebugToggleKey is Keys debugToggleKey) &&
-						 (true == controlState?.KeyIsFresh(debugToggleKey));
+						 (true == controlState.KeyIsFresh(debugToggleKey));
 
 			return result;
 		}

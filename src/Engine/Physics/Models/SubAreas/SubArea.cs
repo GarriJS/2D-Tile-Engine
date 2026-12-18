@@ -50,6 +50,38 @@ namespace Engine.Physics.Models.SubAreas
 		}
 
 		/// <summary>
+		/// Determines if the sub area, placed at the location, contains the coordinate. The left and top edges are inside and the
+		/// right and bottom edges are not, like <see cref="Rectangle"/>, so areas side by side never both contain a point.
+		/// </summary>
+		/// <param name="location">The location the sub area is placed at.</param>
+		/// <param name="coordinate">The coordinate.</param>
+		/// <returns>A value indicating whether the sub area contains the coordinate.</returns>
+		public virtual bool Contains(Vector2 location, Vector2 coordinate)
+		{
+			var result = AreaContains(location, this.Size, coordinate);
+
+			return result;
+		}
+
+		/// <summary>
+		/// Determines if the area with the top left corner and size contains the coordinate. The left and top edges are inside and
+		/// the right and bottom edges are not.
+		/// </summary>
+		/// <param name="topLeft">The top left corner.</param>
+		/// <param name="size">The width and height.</param>
+		/// <param name="coordinate">The coordinate.</param>
+		/// <returns>A value indicating whether the area contains the coordinate.</returns>
+		internal static bool AreaContains(Vector2 topLeft, Vector2 size, Vector2 coordinate)
+		{
+			var result = (topLeft.X <= coordinate.X) &&
+						 (topLeft.X + size.X > coordinate.X) &&
+						 (topLeft.Y <= coordinate.Y) &&
+						 (topLeft.Y + size.Y > coordinate.Y);
+
+			return result;
+		}
+
+		/// <summary>
 		/// Converts the sub area to a rectangle.
 		/// </summary>
 		/// <param name="location">The location of the rectangle.</param>

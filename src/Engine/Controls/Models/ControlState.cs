@@ -1,5 +1,4 @@
-﻿using Engine.Physics.Models;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
 
@@ -10,11 +9,6 @@ namespace Engine.Controls.Models
 	/// </summary>
 	public sealed class ControlState
 	{
-		/// <summary>
-		/// Gets or sets the direction.
-		/// </summary>
-		public required float? Direction { get; set; }
-
 		/// <summary>
 		/// Gets the mouse position.
 		/// </summary>
@@ -40,22 +34,22 @@ namespace Engine.Controls.Models
 		public string TypedText { get; set; } = string.Empty;
 
 		/// <summary>
-		/// Gets or sets the fresh pressed keys.
+		/// Gets or sets the keys first pressed this frame.
 		/// </summary>
 		public required List<Keys> FreshPressedKeys { get; set; }
 
 		/// <summary>
-		/// Gets or sets the pressed keys.
+		/// Gets or sets the keys held this frame, with how long each has been held.
 		/// </summary>
 		public required List<ElapsedTimeExtender<Keys>> PressedKeys { get; set; }
 
 		/// <summary>
-		/// Gets or sets the fresh action names.
+		/// Gets or sets the action controls first triggered this frame.
 		/// </summary>
 		public required List<ActionControlConfiguration> FreshActionControls { get; set; }
 
 		/// <summary>
-		/// Gets or sets the active action names.
+		/// Gets or sets the action controls triggered this frame, with how long each has been triggered.
 		/// </summary>
 		public required List<ElapsedTimeExtender<ActionControlConfiguration>> ActiveActionControls { get; set; }
 
@@ -66,7 +60,7 @@ namespace Engine.Controls.Models
 		/// <returns>A value indicating whether the key is fresh.</returns>
 		public bool KeyIsFresh(Keys key)
 		{
-			var result = true == this.FreshPressedKeys?.Contains(key);
+			var result = this.FreshPressedKeys.Contains(key);
 
 			return result;
 		}
@@ -78,7 +72,7 @@ namespace Engine.Controls.Models
 		/// <returns>A value indicating whether the key is active.</returns>
 		public bool KeyIsActive(Keys key)
 		{
-			var result = this.KeyIsActiveForGiveTime(key, 0);
+			var result = this.KeyIsActiveForGivenTime(key, 0);
 
 			return result;
 		}
@@ -89,11 +83,8 @@ namespace Engine.Controls.Models
 		/// <param name="key">The key.</param>
 		/// <param name="time">The time in milliseconds.</param>
 		/// <returns>A value indicating whether the key has been active for the given amount of time.</returns>
-		public bool KeyIsActiveForGiveTime(Keys key, double time)
+		public bool KeyIsActiveForGivenTime(Keys key, double time)
 		{
-			if (this.PressedKeys is null)
-				return false;
-
 			foreach (var pressedKey in this.PressedKeys)
 				if ((pressedKey.Subject == key) &&
 					(pressedKey.ElapsedTime >= time))
@@ -109,9 +100,6 @@ namespace Engine.Controls.Models
 		/// <returns>A value indicating whether the action name is fresh.</returns>
 		public bool ActionNameIsFresh(string actionName)
 		{
-			if (this.FreshActionControls is null)
-				return false;
-
 			foreach (var freshActionControl in this.FreshActionControls)
 				if (freshActionControl.ActionName == actionName)
 					return true;
@@ -126,7 +114,7 @@ namespace Engine.Controls.Models
 		/// <returns>A value indicating whether the action name is active.</returns>
 		public bool ActionNameIsActive(string actionName)
 		{
-			var result = this.ActionNameIsActiveForGiveTime(actionName, 0);
+			var result = this.ActionNameIsActiveForGivenTime(actionName, 0);
 
 			return result;
 		}
@@ -137,11 +125,8 @@ namespace Engine.Controls.Models
 		/// <param name="actionName">The action name.</param>
 		/// <param name="time">The time in milliseconds.</param>
 		/// <returns>A value indicating whether the action name has been active for the given amount of time.</returns>
-		public bool ActionNameIsActiveForGiveTime(string actionName, double time)
+		public bool ActionNameIsActiveForGivenTime(string actionName, double time)
 		{
-			if (this.ActiveActionControls is null)
-				return false;
-
 			foreach (var activeActionControl in this.ActiveActionControls)
 				if ((activeActionControl.Subject.ActionName == actionName) &&
 					(activeActionControl.ElapsedTime >= time))

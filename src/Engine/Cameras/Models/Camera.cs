@@ -36,9 +36,13 @@ namespace Engine.Cameras.Models
 		};
 
 		/// <summary>
-		/// Gets or sets the size of the screen area the camera draws to, in pixels.
+		/// Gets the size of the screen area the camera draws to, in pixels.
 		/// </summary>
-		public required SubArea Viewport { get; set; }
+		/// <remarks>
+		/// The camera owns its viewport and it cannot be swapped for another, as the camera manager writes the window size into
+		/// it each frame, which would resize anything sharing it. Set its width and height instead.
+		/// </remarks>
+		public SubArea Viewport { get; } = new SubArea();
 
 		/// <summary>
 		/// Gets or sets the smallest zoom allowed.

@@ -1,7 +1,6 @@
 ﻿using BaseContent.BaseContentConstants.Controls;
 using Common.Controls.Cameras;
 using Engine.Controls.Models;
-using Engine.Physics.Models;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
@@ -25,7 +24,6 @@ namespace CommonTests.Controls.Cameras
 														.ToList();
 			var result = new ControlState
 			{
-				Direction = null,
 				MouseState = new MouseState(),
 				MouseVerticalScrollDelta = 0,
 				FreshPressedKeys = [],

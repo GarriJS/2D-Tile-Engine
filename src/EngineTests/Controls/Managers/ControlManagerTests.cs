@@ -36,7 +36,6 @@ namespace EngineTests.Controls.Managers
 		{
 			var result = new ControlState
 			{
-				Direction = null,
 				MouseState = default,
 				MouseVerticalScrollDelta = 0,
 				FreshPressedKeys = [],

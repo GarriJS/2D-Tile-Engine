@@ -26,7 +26,8 @@ namespace Engine.Core.Initialization.Services
 		{
 			ArgumentNullException.ThrowIfNull(processor);
 
-			this._modelProcessingMappings.Add(processor.ModelType, processor);
+			if (false == this._modelProcessingMappings.TryAdd(processor.ModelType, processor))
+				throw new ArgumentException($"A processor for the model {processor.ModelType.Name} is already added. Each model type can have one processor, across modules.", nameof(processor));
 		}
 
 		/// <inheritdoc />
@@ -89,17 +90,23 @@ namespace Engine.Core.Initialization.Services
 		}
 
 		/// <inheritdoc />
-		public bool TryInvokeModelOrThrow<TResult>(object model, out TResult result)
+		public TResult InvokeModel<TResult>(object model)
 		{
-			if ((true == this.TryInvokeModel(model, out var typelessResult)) &&
-				(typelessResult is TResult typedResult))
-			{
-				result = typedResult;
+			ArgumentNullException.ThrowIfNull(model);
 
-				return true;
+			var modelTypeName = model.GetType().Name;
+
+			if (false == this.TryInvokeModel(model, out var typelessResult))
+				throw new InvalidOperationException($"No processor is added for the model {modelTypeName}.");
+
+			if (typelessResult is not TResult result)
+			{
+				var resultTypeName = typelessResult?.GetType().Name ?? "null";
+
+				throw new InvalidOperationException($"The model {modelTypeName} produced {resultTypeName}, but a {typeof(TResult).Name} was expected.");
 			}
 
-			throw new Exception("Could not produced desired type from the provided model.");
+			return result;
 		}
 
 		/// <inheritdoc />

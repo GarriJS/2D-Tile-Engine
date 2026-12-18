@@ -14,11 +14,11 @@ namespace Engine.Core.Fonts.Services
 	/// <param name="assetService">The asset service.</param>
 	/// <param name="loggingService">The logging service.</param>
 	/// <param name="debugSpriteFontName">The name of the font the debug counters are written in, or null for none.</param>
-	public sealed class FontService(IAssetService assetService, ILoggingService loggingService, string debugSpriteFontName) : IFontService
+	public sealed class FontService(IAssetService assetService, ILoggingService loggingService, string? debugSpriteFontName) : IFontService
 	{
 		private readonly IAssetService _assetService = assetService;
 		private readonly ILoggingService _loggingService = loggingService;
-		private readonly string _debugSpriteFontName = debugSpriteFontName;
+		private readonly string? _debugSpriteFontName = debugSpriteFontName;
 
 		/// <summary>
 		/// The sprite fonts.

@@ -23,12 +23,14 @@ namespace EngineTests.Physics
 		[Theory]
 		[InlineData(25, 40, true)]
 		[InlineData(10, 20, true)]
-		[InlineData(40, 60, true)]
+		[InlineData(39.9f, 59.9f, true)]
+		[InlineData(40, 40, false)]
+		[InlineData(25, 60, false)]
 		[InlineData(9.9f, 40, false)]
 		[InlineData(40.1f, 40, false)]
 		[InlineData(25, 19.9f, false)]
 		[InlineData(25, 60.1f, false)]
-		public void Contains_IncludesTheEdges_AndExcludesOutsidePoints(float x, float y, bool expected)
+		public void Contains_IncludesTheLeftAndTopEdges_AndExcludesTheRightAndBottomEdges(float x, float y, bool expected)
 		{
 			var area = CreateArea();
 
@@ -62,17 +64,6 @@ namespace EngineTests.Physics
 			var area = CreateArea();
 
 			Assert.Equal(new Vector2(30, 40), area.Size);
-		}
-
-		[Fact]
-		public void ToSubArea_ReturnsTheSize()
-		{
-			var area = CreateArea();
-
-			var subArea = area.ToSubArea;
-
-			Assert.Equal(30, subArea.Width);
-			Assert.Equal(40, subArea.Height);
 		}
 
 		[Fact]

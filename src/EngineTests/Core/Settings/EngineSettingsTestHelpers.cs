@@ -1,5 +1,6 @@
 ﻿using Engine.Core.Settings.Models;
 using Engine.Debugging.Enums;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
 namespace EngineTests.Core.Settings
@@ -12,6 +13,7 @@ namespace EngineTests.Core.Settings
 			{
 				WindowWidth = 1080,
 				WindowHeight = 720,
+				BackgroundColor = Color.CornflowerBlue,
 				AllowWindowResizing = allowWindowResizing,
 				ShowSystemCursor = showSystemCursor,
 				QuitKey = Keys.OemTilde,

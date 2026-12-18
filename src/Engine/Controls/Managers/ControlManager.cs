@@ -2,7 +2,6 @@
 using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
 using Engine.Controls.Typing;
-using Engine.Physics.Models;
 using Engine.RunTime.Constants;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -86,7 +85,6 @@ namespace Engine.Controls.Managers
 		{
 			var result = new ControlState
 			{
-				Direction = null,
 				MouseState = default,
 				MouseVerticalScrollDelta = default,
 				FreshPressedKeys = [],
@@ -234,7 +232,6 @@ namespace Engine.Controls.Managers
 
 			var result = new ControlState
 			{
-				Direction = null,
 				MouseState = mouseState,
 				MouseVerticalScrollDelta = mouseVerticalScrollDelta,
 				FreshPressedKeys = freshPressedKeys,

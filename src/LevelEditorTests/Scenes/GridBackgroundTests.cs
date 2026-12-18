@@ -22,7 +22,7 @@ namespace LevelEditorTests.Scenes
 				{
 					Coordinates = new Vector2(centerX, centerY),
 				},
-				Viewport = new SubArea
+				Viewport =
 				{
 					Width = 800,
 					Height = 600,

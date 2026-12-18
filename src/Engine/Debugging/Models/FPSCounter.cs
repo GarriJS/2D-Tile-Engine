@@ -21,9 +21,9 @@ namespace Engine.Debugging.Models
 		public string FpsText { get; set; } = string.Empty;
 
 		/// <summary>
-		/// Gets or sets the last frame time.
+		/// Gets the meter that counts the draws in real time.
 		/// </summary>
-		public required double? LastFrameTime { get; set; }
+		public required RateMeter RateMeter { get; init; }
 
 		/// <summary>
 		/// Gets or sets the position.
@@ -36,16 +36,12 @@ namespace Engine.Debugging.Models
 		public required SpriteFont Font { get; set; }
 
 		/// <inheritdoc />
+		/// <remarks>Counts the draw, and changes the text about once a second.</remarks>
 		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
 		{
-			if (false == this.LastFrameTime.HasValue)
-				this.LastFrameTime = gameTime.TotalGameTime.TotalMilliseconds;
-			else
-			{
-				var frameDelta = gameTime.TotalGameTime.TotalMilliseconds - this.LastFrameTime.Value;
-				this.LastFrameTime = gameTime.TotalGameTime.TotalMilliseconds;
-				this.FpsText = $"FPS: {Math.Round(1000.0 / frameDelta)}";
-			}
+			if ((true == this.RateMeter.Tick()) &&
+				(this.RateMeter.Rate is double rate))
+				this.FpsText = $"FPS: {Math.Round(rate)}";
 
 			drawContext.WritingService.Draw(this.Font, this.FpsText, this.Position.Coordinates, Color.MonoGameOrange);
 		}

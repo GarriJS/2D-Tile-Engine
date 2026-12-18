@@ -7,13 +7,19 @@ using System.Collections.Generic;
 namespace Engine.RunTime.Managers
 {
 	/// <summary>
-	/// Represents a prerender manager.
+	/// Represents a prerender manager. It draws first each frame, then clears the screen for the world to be drawn on.
 	/// </summary>
+	/// <remarks>
+	/// The screen is cleared here, after the pre-renders, because drawing to a render target and switching back can throw
+	/// away what the screen held, so a clear before the pre-renders would not last.
+	/// </remarks>
 	/// <param name="game">The game.</param>
 	/// <param name="drawContext">The draw context.</param>
-	public sealed class PreRenderManager(Game game, DrawContext drawContext) : DrawableGameComponent(game), IPreRenderService
+	/// <param name="backgroundColor">The color the screen is cleared to.</param>
+	public sealed class PreRenderManager(Game game, DrawContext drawContext, Color backgroundColor) : DrawableGameComponent(game), IPreRenderService
 	{
 		private readonly DrawContext _drawContext = drawContext;
+		private readonly Color _backgroundColor = backgroundColor;
 
 		/// <summary>
 		/// The prerenders.
@@ -77,7 +83,7 @@ namespace Engine.RunTime.Managers
 		}
 
 		/// <summary>
-		/// Draws the prerenders.
+		/// Draws the prerenders, then clears the screen to the background color.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
 		public override void Draw(GameTime gameTime)
@@ -90,7 +96,7 @@ namespace Engine.RunTime.Managers
 				if (true == subRender.ShouldPreRender())
 					subRender.PreRender(gameTime, this._drawContext);
 
-			this.GraphicsDevice.Clear(Color.CornflowerBlue);
+			this.GraphicsDevice.Clear(this._backgroundColor);
 			base.Draw(gameTime);
 		}
 	}

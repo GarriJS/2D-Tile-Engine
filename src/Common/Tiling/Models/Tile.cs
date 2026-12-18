@@ -1,5 +1,5 @@
 ﻿using Common.DiskModels.Tiling;
-using Engine.Core.Constants;
+using Common.Tiling.Constants;
 using Engine.Graphics.Models.Contracts;
 using Engine.Physics.Models.SubAreas;
 using Engine.RunTime.Models;

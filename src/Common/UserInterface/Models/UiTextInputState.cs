@@ -1,6 +1,6 @@
 ﻿using Common.UserInterface.Nodes;
+using Engine.Controls.Models;
 using Engine.Controls.Typing.Models;
-using Engine.Physics.Models;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System;
