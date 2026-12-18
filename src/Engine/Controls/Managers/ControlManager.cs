@@ -99,6 +99,10 @@ namespace Engine.Controls.Managers
 		/// <inheritdoc />
 		public void SetControlContext(ControlContext controlContext)
 		{
+			ArgumentNullException.ThrowIfNull(controlContext);
+
+			// Before the switch, so the context can still read the one it replaces.
+			controlContext.EnsureInitialized();
 			this.ControlContext = controlContext;
 		}
 

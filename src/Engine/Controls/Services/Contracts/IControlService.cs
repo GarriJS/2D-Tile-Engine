@@ -17,7 +17,7 @@ namespace Engine.Controls.Services.Contracts
 		public ControlState ControlState { get; }
 
 		/// <summary>
-		/// Sets the control context.
+		/// Makes the control context the active one, setting it up first if this is the first time it is made active.
 		/// </summary>
 		/// <param name="controlContext">The control context.</param>
 		public void SetControlContext(ControlContext controlContext);

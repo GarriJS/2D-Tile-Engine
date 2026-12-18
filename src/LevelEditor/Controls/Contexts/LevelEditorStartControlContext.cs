@@ -18,10 +18,8 @@ namespace LevelEditor.Controls.Contexts
 		private readonly ICursorService _cursorService = cursorService;
 		private readonly IHoverStateService _hoverStateService = hoverStateService;
 
-		/// <summary>
-		/// Initializes the control context.
-		/// </summary>
-		public override void Initialize()
+		/// <inheritdoc />
+		protected override void Initialize()
 		{
 			this.ControlContextComponents.Add(this._cursorService.CursorControlComponent);
 		}

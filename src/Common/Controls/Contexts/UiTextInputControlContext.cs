@@ -30,10 +30,8 @@ namespace Common.Controls.Contexts
 		/// </summary>
 		public UiTextInputNode TextInput { get; } = textInput;
 
-		/// <summary>
-		/// Initializes the control context.
-		/// </summary>
-		public override void Initialize()
+		/// <inheritdoc />
+		protected override void Initialize()
 		{
 			this._initialControlContext = this._controlService.ControlContext;
 			this.TextInput.CaretIndex = this.TextInput.Text?.Length ?? 0;

@@ -5,27 +5,45 @@ using System.Collections.Generic;
 namespace Engine.Controls.Models
 {
 	/// <summary>
-	/// Represents a control context.
+	/// Represents a control context, which decides what the controls do while it is the active one.
 	/// </summary>
 	public abstract class ControlContext
 	{
+		/// <summary>
+		/// A value indicating whether <see cref="Initialize"/> has run.
+		/// </summary>
+		private bool _isInitialized;
+
 		/// <summary>
 		/// Gets or sets the control context components.
 		/// </summary>
 		public List<IAmAControlContextComponent> ControlContextComponents { get; set; } = [];
 
 		/// <summary>
-		/// Initializes a new instance of the control context.
+		/// Runs <see cref="Initialize"/>, unless it has already run.
 		/// </summary>
-		protected ControlContext()
+		/// <remarks>
+		/// The control service calls this when the control context is about to become the active one, so a context that is
+		/// made active again, as it is when a context returns to the one before it, is not set up twice.
+		/// </remarks>
+		internal void EnsureInitialized()
 		{
+			if (true == this._isInitialized)
+				return;
+
+			this._isInitialized = true;
 			this.Initialize();
 		}
 
 		/// <summary>
-		/// Initializes the control context.
+		/// Sets the control context up, such as adding its components. It runs once, the first time the context is about to
+		/// become the active one.
 		/// </summary>
-		public abstract void Initialize();
+		/// <remarks>
+		/// It runs after every constructor has finished, and while the context that was active before is still the active
+		/// one, so it can read which context to return to.
+		/// </remarks>
+		protected abstract void Initialize();
 
 		/// <summary>
 		/// Processes the control state.

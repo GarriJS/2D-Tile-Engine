@@ -76,7 +76,7 @@ namespace EngineTests.Cameras
 		/// </summary>
 		internal sealed class PlainControlContext : ControlContext
 		{
-			public override void Initialize()
+			protected override void Initialize()
 			{
 			}
 
@@ -96,7 +96,7 @@ namespace EngineTests.Cameras
 
 			public float RotationChange { get; set; }
 
-			public override void Initialize()
+			protected override void Initialize()
 			{
 			}
 

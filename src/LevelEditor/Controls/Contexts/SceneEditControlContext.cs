@@ -21,10 +21,8 @@ namespace LevelEditor.Controls.Contexts
 		private readonly IHoverStateService _hoverStateService = hoverStateService;
 		private readonly AddTileComponent _addTileComponent = addTileComponent;
 
-		/// <summary>
-		/// Initializes the control context.
-		/// </summary>
-		public override void Initialize()
+		/// <inheritdoc />
+		protected override void Initialize()
 		{
 			this.ControlContextComponents.Add(this._cursorService.CursorControlComponent);
 			this.ControlContextComponents.Add(this._addTileComponent);
