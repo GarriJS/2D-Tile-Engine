@@ -4,20 +4,23 @@ using Engine.Physics.Models.Contracts;
 using Engine.Physics.Models.SubAreas;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
+using System;
 using System.Linq;
 
 namespace Engine.Physics.Models
 {
 	/// <summary>
-	/// Represents a area collection
+	/// Represents an area made of sub areas, each placed at its own offset from the collection's position.
 	/// </summary>
 	public sealed class AreaCollection : IAmAArea, ICanBeSerialized<AreaCollectionModel>
 	{
 		/// <inheritdoc />
-		public required float Width { get; set; }
+		/// <remarks>It reaches from the position to the furthest right edge of the sub areas, so it follows them as they change.</remarks>
+		public float Width { get => this.GetFurthestRightEdge(); }
 
 		/// <inheritdoc />
-		public required float Height { get; set; }
+		/// <remarks>It reaches from the position to the furthest bottom edge of the sub areas, so it follows them as they change.</remarks>
+		public float Height { get => this.GetFurthestBottomEdge(); }
 
 		/// <inheritdoc />
 		public required Position Position { get; set; }
@@ -42,6 +45,34 @@ namespace Engine.Physics.Models
 		{
 			foreach (var subArea in this.SubAreas)
 				subArea.Draw(gameTime, drawContext, this.Position.Coordinates, color, offset);
+		}
+
+		/// <summary>
+		/// Gets the furthest right edge of the sub areas, measured from the position.
+		/// </summary>
+		/// <returns>The edge, or 0 when there are no sub areas.</returns>
+		private float GetFurthestRightEdge()
+		{
+			var result = 0f;
+
+			foreach (var subArea in this.SubAreas)
+				result = Math.Max(result, subArea.HorizontalOffset + subArea.Width);
+
+			return result;
+		}
+
+		/// <summary>
+		/// Gets the furthest bottom edge of the sub areas, measured from the position.
+		/// </summary>
+		/// <returns>The edge, or 0 when there are no sub areas.</returns>
+		private float GetFurthestBottomEdge()
+		{
+			var result = 0f;
+
+			foreach (var subArea in this.SubAreas)
+				result = Math.Max(result, subArea.VerticalOffset + subArea.Height);
+
+			return result;
 		}
 
 		/// <inheritdoc />

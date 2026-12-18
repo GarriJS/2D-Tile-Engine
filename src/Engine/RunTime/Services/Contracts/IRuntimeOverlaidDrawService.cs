@@ -20,10 +20,10 @@ namespace Engine.RunTime.Services.Contracts
 		public void RemoveDrawable(IAmDrawable drawable);
 
 		/// <summary>
-		/// Changes the drawable layer.
+		/// Moves the drawable to another draw layer.
 		/// </summary>
-		/// <param name="layer">The layer.</param>
+		/// <param name="newDrawLayer">The draw layer to move it to.</param>
 		/// <param name="drawable">The drawable.</param>
-		public void ChangeDrawableLayer(int layer, IAmDrawable drawable);
+		public void ChangeDrawableLayer(int newDrawLayer, IAmDrawable drawable);
 	}
 }

@@ -11,7 +11,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Engine.Graphics.Services
 {
@@ -116,16 +115,7 @@ namespace Engine.Graphics.Services
 				return null;
 
 			var font = this.GetFontOrDebugFont(model.FontName);
-			var textLines = new List<TextLine>(model.TextLines.Length);
-
-			for (var i = 0; i < model.TextLines.Length; i++)
-			{
-				var textLine = this.GetTextLineFromModel(model.TextLines[i]);
-
-				if (textLine is not null)
-					textLines.Add(textLine);
-			}
-
+			var textLines = this.GetTextLinesFromModels(model.TextLines);
 			var result = new SimpleText
 			{
 				MaxLineCharacterCount = model.MaxLineCharacterCount,
@@ -140,23 +130,25 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <inheritdoc />
-		public WritableText? GetWritableTextFromModel(WritableTextModel? model, int? maxLineWidth = null)
+		public WritableText? GetWritableTextFromModel(WritableTextModel? model)
 		{
 			if (model is null)
 				return null;
 
 			var font = this.GetFontOrDebugFont(model.FontName);
-			var textLines = new List<TextLine>(model.TextLines.Length);
+			var textLines = this.GetTextLinesFromModels(model.TextLines);
 
-			for (var i = 0; i < model.TextLines.Length; i++)
+			if (0 == textLines.Count)
 			{
-				var textLine = this.GetTextLineFromModel(model.TextLines[i]);
-
-				if (textLine is not null)
-					textLines.Add(textLine);
+				var emptyLine = new TextLine
+				{
+					IsManualBreak = true,
+					Text = string.Empty,
+				};
+				textLines.Add(emptyLine);
 			}
 
-			var lastLineLength = textLines.LastOrDefault()?.Text.Length ?? 0;
+			var lastLine = textLines[^1];
 			var result = new WritableText
 			{
 				TextIsBeingEdited = false,
@@ -185,8 +177,8 @@ namespace Engine.Graphics.Services
 					Color = Color.DarkSlateGray,
 					Position = new TextPosition
 					{
-						Index = lastLineLength,
-						Line = textLines?.Count - 1 ?? 0
+						Index = lastLine.Text.Length,
+						Line = textLines.Count - 1
 					},
 					SubArea = new SubArea
 					{
@@ -200,13 +192,37 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <summary>
+		/// Gets the text lines from their models, skipping missing ones.
+		/// </summary>
+		/// <param name="models">The text line models.</param>
+		/// <returns>The text lines.</returns>
+		private List<TextLine> GetTextLinesFromModels(TextLineModel[] models)
+		{
+			var result = new List<TextLine>(models.Length);
+
+			foreach (var model in models)
+			{
+				var textLine = this.GetTextLineFromModel(model);
+
+				if (textLine is not null)
+					result.Add(textLine);
+			}
+
+			return result;
+		}
+
+		/// <summary>
 		/// Gets the font with the name, or the debug font when there is none by that name.
 		/// </summary>
 		/// <param name="fontName">The font name.</param>
-		/// <returns>The font. It is only null when no debug font is loaded either, which text can be built without but not drawn.</returns>
-				private SpriteFont GetFontOrDebugFont(string fontName)
+		/// <returns>The font.</returns>
+		/// <exception cref="InvalidOperationException">Thrown when neither the font nor a debug font is loaded.</exception>
+		private SpriteFont GetFontOrDebugFont(string fontName)
 		{
-			var result = this._fontService.GetSpriteFont(fontName) ?? this._fontService.DebugSpriteFont!;
+			// Without this, the text would be built with no font and fail far from here, the first time it is measured or drawn.
+			var result = this._fontService.GetSpriteFont(fontName) ??
+						 this._fontService.DebugSpriteFont ??
+						 throw new InvalidOperationException($"No font named '{fontName}' is loaded, and there is no debug font to use instead.");
 
 			return result;
 		}

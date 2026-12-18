@@ -19,11 +19,14 @@ namespace Engine.Graphics.Models
 		public required string TextureName { get; set; }
 
 		/// <inheritdoc />
-		public SubArea Dimensions => new()
+		public SubArea Dimensions
 		{
-			Width = this.TextureRegions[0].Sum(e => e.DisplayArea.Width),
-			Height = this.TextureRegions.Sum(e => e[0].DisplayArea.Height)
-		};
+			get => new()
+			{
+				Width = this.TextureRegions[0].Sum(e => e.DisplayArea.Width),
+				Height = this.TextureRegions.Sum(e => e[0].DisplayArea.Height)
+			};
+		}
 
 		/// <inheritdoc />
 		public required Texture2D Texture { get; set; }

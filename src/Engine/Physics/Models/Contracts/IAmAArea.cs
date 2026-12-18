@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework;
 namespace Engine.Physics.Models.Contracts
 {
 	/// <summary>
-	/// Represents a area.
+	/// Represents an area: a size at a position.
 	/// </summary>
 	public interface IAmAArea : IHavePosition
 	{
@@ -21,12 +21,28 @@ namespace Engine.Physics.Models.Contracts
 		/// <summary>
 		/// Gets the width and height as a vector.
 		/// </summary>
-		public Vector2 Size { get => new() { X = this.Width, Y = this.Height }; }
+		public Vector2 Size
+		{
+			get => new()
+			{
+				X = this.Width,
+				Y = this.Height,
+			};
+		}
 
 		/// <summary>
 		/// Gets the bounds as a rectangle, cut to whole pixels.
 		/// </summary>
-		public Rectangle Bounds { get => new() { X = (int)this.Position.X, Y = (int)this.Position.Y, Width = (int)this.Width, Height = (int)this.Height }; }
+		public Rectangle Bounds
+		{
+			get => new()
+			{
+				X = (int)this.Position.X,
+				Y = (int)this.Position.Y,
+				Width = (int)this.Width,
+				Height = (int)this.Height,
+			};
+		}
 
 		/// <summary>
 		/// Determines if the area contains the coordinate. The left and top edges are inside and the right and bottom edges are

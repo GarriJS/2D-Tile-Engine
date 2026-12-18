@@ -14,7 +14,7 @@ namespace Engine.DiskModels
 		/// </summary>
 		/// <param name="fileStream">The file stream.</param>
 		/// <param name="options">The serialization options.</param>
-		/// <returns>The deserializes result.</returns>
+		/// <returns>The deserialized result, or null when the JSON is null.</returns>
 		public T? Deserialize(FileStream fileStream, JsonSerializerOptions? options = null)
 		{
 			var result = JsonSerializer.Deserialize<T>(fileStream, options);
@@ -27,7 +27,7 @@ namespace Engine.DiskModels
 		/// </summary>
 		/// <param name="filePath">The JSON file path.</param>
 		/// <param name="options">The serialization options.</param>
-		/// <returns>The deserializes result.</returns>
+		/// <returns>The deserialized result, or null when the JSON is null.</returns>
 		public T? Deserialize(string filePath, JsonSerializerOptions? options = null)
 		{
 			using var stream = File.OpenRead(filePath);

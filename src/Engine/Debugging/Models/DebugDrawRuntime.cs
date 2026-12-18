@@ -14,7 +14,7 @@ namespace Engine.Debugging.Models
 		public required int DrawLayer { get; set; }
 
 		/// <summary>
-		/// The run time collection.
+		/// The drawables, by draw layer.
 		/// </summary>
 		private readonly RunTimeCollection<IAmDebugDrawable> _runTimeCollection = new()
 		{
@@ -42,12 +42,12 @@ namespace Engine.Debugging.Models
 		/// <summary>
 		/// Changes the drawable draw layer.
 		/// </summary>
-		/// <param name="newDrawOrder">The new draw layer.</param>
+		/// <param name="newDrawLayer">The new draw layer.</param>
 		/// <param name="drawable">The drawable.</param>
-		public void ChangeDrawableLayer(int newDrawOrder, IAmDebugDrawable drawable)
+		public void ChangeDrawableLayer(int newDrawLayer, IAmDebugDrawable drawable)
 		{
 			this.RemoveDrawable(drawable);
-			drawable.DrawLayer = newDrawOrder;
+			drawable.DrawLayer = newDrawLayer;
 			this.AddDrawable(drawable);
 		}
 

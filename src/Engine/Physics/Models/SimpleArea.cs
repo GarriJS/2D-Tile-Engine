@@ -23,10 +23,26 @@ namespace Engine.Physics.Models
 		public required Position Position { get; set; }
 
 		/// <inheritdoc />
-		public Vector2 Size { get => new() { X = this.Width, Y = this.Height }; }
+		public Vector2 Size
+		{
+			get => new()
+			{
+				X = this.Width,
+				Y = this.Height,
+			};
+		}
 
 		/// <inheritdoc />
-		public virtual Rectangle Bounds { get => new() { X = (int)this.Position.X, Y = (int)this.Position.Y, Width = (int)this.Width, Height = (int)this.Height }; }
+		public virtual Rectangle Bounds
+		{
+			get => new()
+			{
+				X = (int)this.Position.X,
+				Y = (int)this.Position.Y,
+				Width = (int)this.Width,
+				Height = (int)this.Height,
+			};
+		}
 
 		/// <inheritdoc />
 		public virtual bool Contains(Vector2 coordinate)

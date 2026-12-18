@@ -9,7 +9,7 @@ using Microsoft.Xna.Framework;
 namespace Engine.Graphics.Models
 {
 	/// <summary>
-	/// Represents a independent graphic.
+	/// Represents a graphic with its own position, so it can be drawn on its own.
 	/// </summary>
 	public sealed class IndependentGraphic : IHaveAGraphic, IAmDrawable, ICanBeSerialized<IndependentGraphicModel>
 	{

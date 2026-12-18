@@ -1,5 +1,6 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.Textures.Services.Contracts;
+using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
@@ -28,13 +29,14 @@ namespace EngineTests.Graphics
 			return result;
 		}
 
-		private static ImageService CreateImageService(Mock<ITextureService> textureService)
+		private static ImageService CreateImageService(Mock<ITextureService> textureService, Mock<ILoggingService>? loggingService = null)
 		{
 			var areaService = new Mock<IAreaService>();
 			areaService.Setup(e => e.GetSubAreaFromModel(It.IsAny<SubAreaModel>()))
 					   .Returns((SubAreaModel e) => new SubArea { Width = e.Width, Height = e.Height });
 			var graphicService = new GraphicService(areaService.Object, new Mock<IModelProcessingService>().Object, new Mock<ILoggingService>().Object);
-			var result = new ImageService(textureService.Object, graphicService);
+			loggingService ??= new Mock<ILoggingService>();
+			var result = new ImageService(textureService.Object, graphicService, loggingService.Object);
 
 			return result;
 		}
@@ -266,6 +268,30 @@ namespace EngineTests.Graphics
 			var result = imageService.GetImageFromModel<SimpleImage>(CreateSimpleImageModel("missing"));
 
 			Assert.Same(debugTexture, result.Texture);
+		}
+
+		[Fact]
+		public void GetImageFromModel_LogsTheTextureName_WhenTheTextureIsNotFound()
+		{
+			var textureService = new Mock<ITextureService>();
+			textureService.SetupGet(e => e.DebugTexture).Returns(CreateTexture());
+			var loggingService = new Mock<ILoggingService>();
+			var imageService = CreateImageService(textureService, loggingService);
+
+			_ = imageService.GetImageFromModel<SimpleImage>(CreateSimpleImageModel("missing"));
+
+			loggingService.Verify(e => e.Log(LogLevel.Warn, nameof(ImageService), It.Is<string>(message => message.Contains("'missing'"))), Times.Once);
+		}
+
+		[Fact]
+		public void GetImageFromModel_LogsNothing_WhenTheTextureIsFound()
+		{
+			var loggingService = new Mock<ILoggingService>();
+			var imageService = CreateImageService(CreateTextureService(CreateTexture(), []), loggingService);
+
+			_ = imageService.GetImageFromModel<SimpleImage>(CreateSimpleImageModel("hero"));
+
+			loggingService.VerifyNoOtherCalls();
 		}
 	}
 }

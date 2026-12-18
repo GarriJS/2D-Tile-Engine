@@ -11,7 +11,7 @@ using System.Linq;
 namespace Engine.Graphics.Models
 {
 	/// <summary>
-	/// Represents the animation.
+	/// Represents an animation.
 	/// </summary>
 	/// <remarks>
 	/// The animation follows the game clock rather than counting its draws. Drawing it more than once in a frame does not
@@ -65,7 +65,7 @@ namespace Engine.Graphics.Models
 		/// <summary>
 		/// Gets or sets the frames.
 		/// </summary>
-		public required IAmAImage[] Frames { get; set; } = [];
+		public required IAmAImage[] Frames { get; set; }
 
 		/// <summary>
 		/// Gets a value indicating whether the animation is moving through its frames.
@@ -75,7 +75,7 @@ namespace Engine.Graphics.Models
 		/// <inheritdoc />
 		public void SetDrawDimensions(SubArea dimensions)
 		{
-			foreach (var frame in this.Frames ?? [])
+			foreach (var frame in this.Frames)
 				frame.SetDrawDimensions(dimensions);
 		}
 

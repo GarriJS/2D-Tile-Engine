@@ -168,6 +168,20 @@ namespace EngineTests.Cameras.Managers
 		}
 
 		[Fact]
+		public void RunTasks_AppliesTheControlsOnce_WhenATaskHandsOverToTheNextInTheSameFrame()
+		{
+			var camera = CreateCamera(0, 0);
+			var controlContext = new CameraControlContext { ZoomFactor = 2 };
+			var manager = this.CreateManager(camera, controlContext);
+			manager.BaseTask = new RecordingTask("base", [], allowedControls: [CameraControl.Zoom]);
+			manager.Enqueue(new RecordingTask("a", [], updatesToFinish: 1, allowedControls: [CameraControl.Zoom]));
+
+			manager.RunTasks(Frame(16));
+
+			Assert.Equal(2, camera.Zoom);
+		}
+
+		[Fact]
 		public void RunTasks_AppliesOnlyWhatTheTaskAllows()
 		{
 			var camera = CreateCamera(0, 0);

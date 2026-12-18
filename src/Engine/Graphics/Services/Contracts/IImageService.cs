@@ -5,7 +5,7 @@ using System;
 namespace Engine.Graphics.Services.Contracts
 {
 	/// <summary>
-	/// Represents a image service.
+	/// Represents an image service, which builds images from their models.
 	/// </summary>
 	public interface IImageService
 	{

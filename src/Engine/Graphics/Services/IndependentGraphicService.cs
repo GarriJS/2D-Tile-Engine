@@ -7,7 +7,7 @@ using System;
 namespace Engine.Graphics.Services
 {
 	/// <summary>
-	/// Represents a independent graphic service.
+	/// Represents an independent graphic service.
 	/// </summary>
 	/// <param name="positionService">The position service.</param>
 	/// <param name="graphicService">The graphic service, which builds the graphic of any graphic model.</param>

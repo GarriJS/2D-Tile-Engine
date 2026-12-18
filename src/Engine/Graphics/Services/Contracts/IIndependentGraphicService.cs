@@ -4,7 +4,7 @@ using Engine.Graphics.Models;
 namespace Engine.Graphics.Services.Contracts
 {
 	/// <summary>
-	/// Represents a independent graphic service.
+	/// Represents an independent graphic service.
 	/// </summary>
 	public interface IIndependentGraphicService
 	{

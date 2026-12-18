@@ -1,4 +1,6 @@
 ﻿using Engine.Core.Textures.Services.Contracts;
+using Engine.Debugging.Enums;
+using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Models;
@@ -11,14 +13,16 @@ using System.Linq;
 namespace Engine.Graphics.Services
 {
 	/// <summary>
-	/// Represents a image service.
+	/// Represents an image service.
 	/// </summary>
 	/// <param name="textureService">The texture service.</param>
 	/// <param name="graphicService">The graphic service.</param>
-	public sealed class ImageService(ITextureService textureService, IGraphicService graphicService) : IImageService
+	/// <param name="loggingService">The logging service, to name textures that are not found.</param>
+	public sealed class ImageService(ITextureService textureService, IGraphicService graphicService, ILoggingService loggingService) : IImageService
 	{
 		private readonly ITextureService _textureService = textureService;
 		private readonly IGraphicService _graphicService = graphicService;
+		private readonly ILoggingService _loggingService = loggingService;
 
 		/// <inheritdoc />
 		public IAmAImage GetImageFromModel(ImageBaseModel model)
@@ -164,15 +168,19 @@ namespace Engine.Graphics.Services
 		/// <summary>
 		/// Gets the texture for the holder, which is the debug texture when the texture does not exist.
 		/// </summary>
+		/// <remarks>A missing texture is logged by name, as the debug texture alone does not say which name was wrong.</remarks>
 		/// <param name="textureName">The texture name.</param>
 		/// <param name="holder">The image using the texture.</param>
 		/// <returns>The texture.</returns>
 		private Texture2D GetTexture(string textureName, object holder)
 		{
-			if (false == this._textureService.TryCheckoutTexture(textureName, holder, out var texture))
-				texture = this._textureService.DebugTexture;
+			if (true == this._textureService.TryCheckoutTexture(textureName, holder, out var texture))
+				return texture;
 
-			return texture;
+			this._loggingService.Log(LogLevel.Warn, nameof(ImageService), $"No texture named '{textureName}' is registered, so the debug texture is drawn instead.");
+			var result = this._textureService.DebugTexture;
+
+			return result;
 		}
 	}
 }

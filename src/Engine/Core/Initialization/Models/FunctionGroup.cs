@@ -1,7 +1,7 @@
 ﻿using Engine.Core.Initialization.Models.Contracts;
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Engine.Core.Initialization.Models
 {

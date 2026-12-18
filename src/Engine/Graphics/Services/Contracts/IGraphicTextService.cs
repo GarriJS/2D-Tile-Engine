@@ -4,6 +4,7 @@ using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 using System.Collections.Generic;
 
 namespace Engine.Graphics.Services.Contracts
@@ -56,7 +57,8 @@ namespace Engine.Graphics.Services.Contracts
 		/// Gets the graphic text from the model.
 		/// </summary>
 		/// <param name="model">The model.</param>
-		/// <returns></returns>
+		/// <returns>The graphic text, or null when no text can be made from the model.</returns>
+		/// <exception cref="InvalidOperationException">Thrown when neither the model's font nor a debug font is loaded.</exception>
 		public IAmGraphicText? GetGraphicTextFromModel(GraphicalTextModel? model);
 
 		/// <summary>
@@ -71,15 +73,17 @@ namespace Engine.Graphics.Services.Contracts
 		/// Gets the simple text from the model.
 		/// </summary>
 		/// <param name="model">The graphic text model.</param>
-		/// <returns>The simple text.</returns>
+		/// <returns>The simple text, or null when the model is null.</returns>
+		/// <exception cref="InvalidOperationException">Thrown when neither the model's font nor a debug font is loaded.</exception>
 		public SimpleText? GetSimpleTextFromModel(SimpleTextModel? model);
 
 		/// <summary>
-		/// Gets the writable text from the model.
+		/// Gets the writable text from the model, with the cursor at the end of its last line. A model with no lines gives
+		/// one empty line, so the cursor has a line to sit on.
 		/// </summary>
 		/// <param name="model">The model.</param>
-		/// <param name="maxLineWidth">The max line width.</param>
-		/// <returns>The writable text.</returns>
-		public WritableText? GetWritableTextFromModel(WritableTextModel? model, int? maxLineWidth = null);
+		/// <returns>The writable text, or null when the model is null.</returns>
+		/// <exception cref="InvalidOperationException">Thrown when neither the model's font nor a debug font is loaded.</exception>
+		public WritableText? GetWritableTextFromModel(WritableTextModel? model);
 	}
 }

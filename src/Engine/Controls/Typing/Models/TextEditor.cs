@@ -22,16 +22,27 @@ namespace Engine.Controls.Typing.Models
 		/// <summary>
 		/// Modifies the text from the keys held and the text typed.
 		/// </summary>
+		/// <remarks>
+		/// Text with no lines is given one empty line first, with the cursor at its start, so empty text can be typed into.
+		/// </remarks>
 		/// <param name="textState">The text constraints and highlighting.</param>
 		/// <param name="textCursorPosition">The text cursor position.</param>
 		/// <param name="freshKeys">The fresh keys.</param>
 		/// <param name="pressedKeys">The pressed keys.</param>
 		/// <param name="typedText">The text typed since the frame before, which is inserted at the cursor.</param>
-		/// <returns>The text edit state, or the default when there are no lines.</returns>
+		/// <returns>The text edit state.</returns>
 		public TextEditState ModifyTextLines(TextConstraints textState, TextPosition textCursorPosition, List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys, string typedText = "")
 		{
 			if (0 == this.TextLines.Count)
-				return default;
+			{
+				var emptyLine = new TextLine
+				{
+					IsManualBreak = true,
+					Text = string.Empty,
+				};
+				this.TextLines.Add(emptyLine);
+				textCursorPosition = default;
+			}
 
 			var textEditState = new TextEditState
 			{

@@ -3,7 +3,7 @@
 namespace Engine.Graphics.Models.Contracts
 {
 	/// <summary>
-	/// Represents a image.
+	/// Represents an image drawn from a texture.
 	/// </summary>
 	public interface IAmAImage : IAmAGraphic
 	{

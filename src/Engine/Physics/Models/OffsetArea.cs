@@ -8,7 +8,7 @@ using Microsoft.Xna.Framework;
 namespace Engine.Physics.Models
 {
 	/// <summary>
-	/// Represents a offset area.
+	/// Represents an area drawn and tested at an offset from its position.
 	/// </summary>
 	public sealed class OffsetArea : SimpleArea, ICanBeSerialized<OffsetAreaModel>
 	{
@@ -35,7 +35,16 @@ namespace Engine.Physics.Models
 		public required float HorizontalOffset { get; set; }
 
 		/// <inheritdoc />
-		public override Rectangle Bounds { get => new() { X = (int)(this.Position.X + this.HorizontalOffset), Y = (int)(this.Position.Y + this.VerticalOffset), Width = (int)this.Width, Height = (int)this.Height }; }
+		public override Rectangle Bounds
+		{
+			get => new()
+			{
+				X = (int)(this.Position.X + this.HorizontalOffset),
+				Y = (int)(this.Position.Y + this.VerticalOffset),
+				Width = (int)this.Width,
+				Height = (int)this.Height,
+			};
+		}
 
 		/// <inheritdoc />
 		/// <remarks>The area is moved by its offsets from its position.</remarks>

@@ -2,8 +2,8 @@
 using Engine.Core.Initialization.Models.Contracts;
 using Engine.Core.Initialization.Services.Contracts;
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 namespace Engine.Core.Initialization.Services
@@ -137,7 +137,7 @@ namespace Engine.Core.Initialization.Services
 		/// </summary>
 		/// <param name="type">The type.</param>
 		/// <returns>The readable type name.</returns>
-		public static string GetReadableTypeName(Type type)
+		private static string GetReadableTypeName(Type type)
 		{
 			var name = type.Name;
 

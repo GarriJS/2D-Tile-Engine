@@ -7,7 +7,7 @@ using Engine.Physics.Models.SubAreas;
 namespace Engine.Physics.Services.Contracts
 {
 	/// <summary>
-	/// Represents a area service.
+	/// Represents an area service.
 	/// </summary>
 	public interface IAreaService
 	{

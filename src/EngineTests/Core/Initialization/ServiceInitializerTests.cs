@@ -7,6 +7,16 @@ namespace EngineTests.Core.Initialization
 	public class ServiceInitializerTests
 	{
 		[Fact]
+		public void EngineStartServices_ThrowsNamingSetLoadingInstructions_WhenTheyWereNeverSet()
+		{
+			using var engine = new Engine.Engine(CreateEngineSettings());
+
+			var exception = Assert.Throws<InvalidOperationException>(engine.StartServices);
+
+			Assert.Contains(nameof(Engine.Engine.SetLoadingInstructions), exception.Message);
+		}
+
+		[Fact]
 		public void StartServices_Throws_WhenAServiceTypeIsRegisteredTwice()
 		{
 			using var engine = new Engine.Engine(CreateEngineSettings());

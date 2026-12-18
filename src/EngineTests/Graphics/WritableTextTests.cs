@@ -131,6 +131,18 @@ namespace EngineTests.Graphics
 		}
 
 		[Fact]
+		public void UpdateText_TypesIntoEmptyText_AndKeepsTheHighlightColor()
+		{
+			var text = CreateText(At(0, 0), null);
+
+			text.UpdateText([], [], "ab");
+
+			Assert.Equal("ab", text.TextLines[0].Text);
+			Assert.Equal((0, 2), (text.TextCursor.Position.Line, text.TextCursor.Position.Index));
+			Assert.Equal(Color.Yellow, text.TextHighlightingState.TextHighlightColor);
+		}
+
+		[Fact]
 		public void UpdateText_TypesAtTheCursor_AndMovesIt()
 		{
 			var text = CreateText(At(0, 1), null, "ac");

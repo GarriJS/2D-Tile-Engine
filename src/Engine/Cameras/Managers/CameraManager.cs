@@ -124,10 +124,14 @@ namespace Engine.Cameras.Managers
 		}
 
 		/// <summary>
-		/// Runs the task that should run, then keeps the camera inside its world limits. When a queued task finishes, the next
-		/// task starts and runs in the same frame, so the camera never stands still for a frame between tasks, up to
-		/// <see cref="MaxTasksFinishedPerFrame"/> tasks.
+		/// Runs the task that should run, applies the controls it allows, then keeps the camera inside its world limits. When a
+		/// queued task finishes, the next task starts and runs in the same frame, so the camera never stands still for a frame
+		/// between tasks, up to <see cref="MaxTasksFinishedPerFrame"/> tasks.
 		/// </summary>
+		/// <remarks>
+		/// The controls are applied once, for the task still running after the others finished, so a frame in which tasks hand
+		/// over does not count the player's input twice.
+		/// </remarks>
 		/// <param name="gameTime">The game time.</param>
 		internal void RunTasks(GameTime gameTime)
 		{
@@ -144,6 +148,9 @@ namespace Engine.Cameras.Managers
 					break;
 				}
 			}
+
+			if (this._runningTask is not null)
+				this.ApplyControls(gameTime, this._runningTask.AllowedControls);
 
 			this.Camera.KeepInsideWorldLimits();
 		}
@@ -175,7 +182,6 @@ namespace Engine.Cameras.Managers
 				return false;
 
 			var finished = task.Update(gameTime, this.Camera);
-			this.ApplyControls(gameTime, task.AllowedControls);
 
 			// The task may have changed the queue while it ran, so only remove it if it is still first.
 			if ((false == finished) ||

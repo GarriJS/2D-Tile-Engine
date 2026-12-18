@@ -3,20 +3,30 @@ using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Services;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Moq;
+using static EngineTests.Graphics.TextTestHelpers;
 
 namespace EngineTests.Graphics
 {
 	public class GraphicTextTests
 	{
-		private readonly GraphicTextService _graphicTextService = new(new Mock<IFontService>().Object, new Mock<ILoggingService>().Object);
+		private readonly Mock<IFontService> _fontService = new();
+		private readonly SpriteFont _font = CreateFont();
+		private readonly GraphicTextService _graphicTextService;
 
-		private static T CreateModel<T>() where T : GraphicalTextModel, new()
+		public GraphicTextTests()
+		{
+			this._fontService.Setup(e => e.GetSpriteFont("mono")).Returns(this._font);
+			this._graphicTextService = new GraphicTextService(this._fontService.Object, new Mock<ILoggingService>().Object);
+		}
+
+		private static T CreateModel<T>(string fontName = "mono") where T : GraphicalTextModel, new()
 		{
 			var result = new T
 			{
 				TextColor = Color.Red,
-				FontName = "mono",
+				FontName = fontName,
 				MaxLineCharacterCount = 20,
 				MaxLinesCount = 3,
 				TextLines =
@@ -60,6 +70,50 @@ namespace EngineTests.Graphics
 
 			Assert.IsType<WritableTextModel>(result);
 			AssertMatches(model, result);
+		}
+
+		[Fact]
+		public void GetWritableTextFromModel_PutsTheCursorAtTheEndOfTheLastLine()
+		{
+			var model = CreateModel<WritableTextModel>();
+
+			var result = this._graphicTextService.GetWritableTextFromModel(model);
+
+			Assert.Equal((1, 6), (result!.TextCursor.Position.Line, result.TextCursor.Position.Index));
+		}
+
+		[Fact]
+		public void GetWritableTextFromModel_GivesOneEmptyLine_WhenTheModelHasNoLines()
+		{
+			var model = CreateModel<WritableTextModel>();
+			model.TextLines = [];
+
+			var result = this._graphicTextService.GetWritableTextFromModel(model);
+
+			var textLine = Assert.Single(result!.TextLines);
+			Assert.Equal(string.Empty, textLine.Text);
+			Assert.Equal((0, 0), (result.TextCursor.Position.Line, result.TextCursor.Position.Index));
+		}
+
+		[Fact]
+		public void GetSimpleTextFromModel_UsesTheDebugFont_WhenTheFontIsNotLoaded()
+		{
+			this._fontService.Setup(e => e.DebugSpriteFont).Returns(this._font);
+			var model = CreateModel<SimpleTextModel>("missing");
+
+			var result = this._graphicTextService.GetSimpleTextFromModel(model);
+
+			Assert.Same(this._font, result!.Font);
+		}
+
+		[Fact]
+		public void GetSimpleTextFromModel_Throws_WhenNeitherTheFontNorADebugFontIsLoaded()
+		{
+			var model = CreateModel<SimpleTextModel>("missing");
+
+			var exception = Assert.Throws<InvalidOperationException>(() => this._graphicTextService.GetSimpleTextFromModel(model));
+
+			Assert.Contains("'missing'", exception.Message);
 		}
 	}
 }

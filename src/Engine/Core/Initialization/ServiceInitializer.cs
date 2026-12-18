@@ -133,7 +133,7 @@ namespace Engine.Core.Initialization
 			var textureService = new TextureService(graphicsDeviceService, assetService);
 			var areaService = new AreaService(positionService);
 			var graphicService = new GraphicService(areaService, modelProcessingService, loggingService);
-			var imageService = new ImageService(textureService, graphicService);
+			var imageService = new ImageService(textureService, graphicService, loggingService);
 			var animationService = new AnimationService(imageService, randomService);
 			var independentGraphicService = new IndependentGraphicService(positionService, graphicService);
 			var graphicTextService = new GraphicTextService(fontService, loggingService);

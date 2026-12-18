@@ -34,12 +34,12 @@ namespace Engine.RunTime.Managers
 		/// <summary>
 		/// Gets the prerenders.
 		/// </summary>
-		public IReadOnlyList<IAmPreRenderable> PreRenders => this._preRenders;
+		public IReadOnlyList<IAmPreRenderable> PreRenders { get => this._preRenders; }
 
 		/// <summary>
 		/// Gets the overlaid prerenders.
 		/// </summary>
-		public IReadOnlyList<IAmPreRenderable> OverlaidPrerenders => this._overlaidPrerenders;
+		public IReadOnlyList<IAmPreRenderable> OverlaidPrerenders { get => this._overlaidPrerenders; }
 
 		/// <summary>
 		/// Initializes the prerender manager.

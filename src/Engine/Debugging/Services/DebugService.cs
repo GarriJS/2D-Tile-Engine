@@ -35,12 +35,12 @@ namespace Engine.Debugging.Services
 		private bool PerformanceCountersActive { get; set; } = false;
 
 		/// <summary>
-		/// Gets or sets the FPS counter;
+		/// Gets or sets the FPS counter, or null when there is no debug font.
 		/// </summary>
 		private FpsCounter? FpsCounter { get; set; }
 
 		/// <summary>
-		/// Gets or sets TPS counter.
+		/// Gets or sets the TPS counter, or null when there is no debug font.
 		/// </summary>
 		private TpsCounter? TpsCounter { get; set; }
 

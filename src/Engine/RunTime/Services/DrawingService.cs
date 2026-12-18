@@ -7,30 +7,17 @@ namespace Engine.RunTime.Services
 	/// <summary>
 	/// Represents a drawing service.
 	/// </summary>
-	public sealed class DrawingService : IDrawingService
+	/// <param name="graphicsDeviceService">The graphics device service, to create the sprite batch and the pixel.</param>
+	public sealed class DrawingService(IGraphicsDeviceService graphicsDeviceService) : IDrawingService
 	{
-		private readonly SpriteBatch _spriteBatch;
-		private readonly Texture2D _pixel;
+		/// <inheritdoc />
+		public SpriteBatch SpriteBatch { get; } = new SpriteBatch(graphicsDeviceService.GraphicsDevice);
 
 		/// <inheritdoc />
-		public SpriteBatch SpriteBatch { get => this._spriteBatch; }
-
-		/// <inheritdoc />
-		public Texture2D Pixel { get => this._pixel; }
+		public Texture2D Pixel { get; } = CreatePixel(graphicsDeviceService.GraphicsDevice);
 
 		/// <inheritdoc />
 		public Matrix? Transform { get; private set; }
-
-		/// <summary>
-		/// Initializes a new instance of the drawing service.
-		/// </summary>
-		/// <param name="graphicsDeviceService">The graphics device service.</param>
-		public DrawingService(IGraphicsDeviceService graphicsDeviceService)
-		{
-			this._spriteBatch = new SpriteBatch(graphicsDeviceService.GraphicsDevice);
-			this._pixel = new Texture2D(graphicsDeviceService.GraphicsDevice, 1, 1);
-			this._pixel.SetData([Color.White]);
-		}
 
 		/// <inheritdoc />
 		public void BeginDraw(Matrix? transform = null, RasterizerState? rasterizerState = null)
@@ -68,6 +55,20 @@ namespace Engine.RunTime.Services
 		public void DrawRectangle(Rectangle rectangle, Color color)
 		{
 			this.SpriteBatch.Draw(this.Pixel, rectangle, color);
+		}
+
+		/// <summary>
+		/// Creates a one pixel white texture.
+		/// </summary>
+		/// <param name="graphicsDevice">The graphics device.</param>
+		/// <returns>The pixel.</returns>
+		private static Texture2D CreatePixel(GraphicsDevice graphicsDevice)
+		{
+			var result = new Texture2D(graphicsDevice, 1, 1);
+			Color[] colorData = [Color.White];
+			result.SetData(colorData);
+
+			return result;
 		}
 	}
 }

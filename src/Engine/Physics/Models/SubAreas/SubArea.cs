@@ -24,7 +24,14 @@ namespace Engine.Physics.Models.SubAreas
 		/// <summary>
 		/// Gets the width and height as a vector.
 		/// </summary>
-		public Vector2 Size => new() { X = this.Width, Y = this.Height };
+		public Vector2 Size
+		{
+			get => new()
+			{
+				X = this.Width,
+				Y = this.Height,
+			};
+		}
 
 		/// <summary>
 		/// Draws a one pixel wide outline of the sub area.
@@ -113,9 +120,9 @@ namespace Engine.Physics.Models.SubAreas
 		}
 
 		/// <summary>
-		/// The offset sub area as a string.
+		/// Gets the width and height as text, for debugging.
 		/// </summary>
-		/// <returns>The offset sub area as a string.</returns>
+		/// <returns>The sub area as text.</returns>
 		public override string ToString()
 		{
 			var result = "{Width:" + this.Width + " Height:" + this.Height + "}";

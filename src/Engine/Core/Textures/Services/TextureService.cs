@@ -30,7 +30,6 @@ namespace Engine.Core.Textures.Services
 		/// <inheritdoc />
 		public bool TryCheckoutTexture(string textureName, object holder, [NotNullWhen(true)] out Texture2D? texture)
 		{
-
 			if (false == this._assetService.TryCheckout<TextureAsset>(textureName, holder, out var textureAsset))
 			{
 				texture = null;

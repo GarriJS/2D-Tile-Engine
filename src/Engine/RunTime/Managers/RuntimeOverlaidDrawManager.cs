@@ -18,7 +18,7 @@ namespace Engine.RunTime.Managers
 		private readonly DrawContext _drawContext = drawContext;
 
 		/// <summary>
-		/// The run time collection.
+		/// The drawables, by draw layer.
 		/// </summary>
 		private readonly RunTimeCollection<IAmDrawable> _runTimeCollection = new()
 		{
@@ -26,7 +26,7 @@ namespace Engine.RunTime.Managers
 		};
 
 		/// <summary>
-		/// Initializes the runtime draw manager.
+		/// Initializes the runtime overlaid draw manager.
 		/// </summary>
 		public override void Initialize()
 		{
@@ -54,10 +54,10 @@ namespace Engine.RunTime.Managers
 		}
 
 		/// <inheritdoc />
-		public void ChangeDrawableLayer(int newDrawOrder, IAmDrawable drawable)
+		public void ChangeDrawableLayer(int newDrawLayer, IAmDrawable drawable)
 		{
 			this.RemoveDrawable(drawable);
-			drawable.DrawLayer = newDrawOrder;
+			drawable.DrawLayer = newDrawLayer;
 			this.AddDrawable(drawable);
 		}
 

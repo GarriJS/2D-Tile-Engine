@@ -21,7 +21,7 @@ namespace Engine.RunTime.Managers
 		private readonly ICameraService _cameraService = cameraService;
 
 		/// <summary>
-		/// The run time collection.
+		/// The drawables, by draw layer.
 		/// </summary>
 		private readonly RunTimeCollection<IAmDrawable> _runTimeCollection = new()
 		{
@@ -57,10 +57,10 @@ namespace Engine.RunTime.Managers
 		}
 
 		/// <inheritdoc />
-		public void ChangeDrawableLayer(int newDrawOrder, IAmDrawable drawable)
+		public void ChangeDrawableLayer(int newDrawLayer, IAmDrawable drawable)
 		{
 			this.RemoveDrawable(drawable);
-			drawable.DrawLayer = newDrawOrder;
+			drawable.DrawLayer = newDrawLayer;
 			this.AddDrawable(drawable);
 		}
 

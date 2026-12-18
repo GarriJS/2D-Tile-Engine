@@ -13,8 +13,6 @@ namespace EngineTests.Physics
 		{
 			var result = new AreaCollection
 			{
-				Width = 0,
-				Height = 0,
 				Position = new Position { Coordinates = new Vector2(100, 100) },
 				SubAreas = subAreas,
 			};
@@ -66,6 +64,18 @@ namespace EngineTests.Physics
 
 			Assert.True(collection.Contains(new Vector2(5, 5)));
 			Assert.False(collection.Contains(new Vector2(105, 105)));
+		}
+
+		[Fact]
+		public void Size_FollowsTheSubAreas_WhenTheyChange()
+		{
+			var subArea = CreateSubArea(5, 10, 20, 30);
+			var collection = CreateCollection(subArea, CreateSubArea(0, 0, 10, 10));
+
+			subArea.Width = 40;
+			subArea.VerticalOffset = 0;
+
+			Assert.Equal((45f, 30f), (collection.Width, collection.Height));
 		}
 
 		[Fact]

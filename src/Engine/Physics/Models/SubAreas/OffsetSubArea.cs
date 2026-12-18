@@ -6,7 +6,7 @@ using Microsoft.Xna.Framework;
 namespace Engine.Physics.Models.SubAreas
 {
 	/// <summary>
-	/// Represents a offset sub area.
+	/// Represents a sub area placed at an offset from the location it is given.
 	/// </summary>
 	public sealed class OffsetSubArea : SubArea, ICanBeSerialized<OffsetSubAreaModel>
 	{

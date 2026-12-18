@@ -13,7 +13,7 @@ namespace Engine.RunTime.Managers
 	public sealed class RuntimeUpdateManager(Game game) : GameComponent(game), IRuntimeUpdateService
 	{
 		/// <summary>
-		/// The run time collection.
+		/// The updateables, by update order.
 		/// </summary>
 		private readonly RunTimeCollection<IAmUpdateable> _runTimeCollection = new()
 		{

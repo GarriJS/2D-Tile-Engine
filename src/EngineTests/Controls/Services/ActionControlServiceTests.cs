@@ -64,12 +64,23 @@ namespace EngineTests.Controls.Services
 			Assert.Null(result.ControlMouseButtons);
 		}
 
-		[Fact]
-		public void GetActionControls_LoadsEveryControlFileOfEveryContentManager()
+		[Theory]
+		[InlineData(999, 0)]
+		[InlineData(32, 9)]
+		public void GetActionControlFromModel_ThrowsNamingTheAction_WhenANumberIsNotAKeyOrMouseButton(int key, int mouseButton)
+		{
+			var model = new ActionControlModel { ActionName = "Fire", ControlKeys = [key], ControlMouseButtons = [mouseButton] };
+
+			var exception = Assert.Throws<InvalidOperationException>(() => CreateService().GetActionControlFromModel(model));
+
+			Assert.Contains("'Fire'", exception.Message);
+		}
+
+		private ActionControlService CreateServiceReading(string fileContents)
 		{
 			_ = Directory.CreateDirectory(this._directory);
 			var filePath = Path.Combine(this._directory, "Controls.json");
-			File.WriteAllText(filePath, """[{"actionName":"Jump","controlKeys":[32],"controlMouseButtons":[]},{"actionName":"Click","controlKeys":[],"controlMouseButtons":[0]}]""");
+			File.WriteAllText(filePath, fileContents);
 			var jsonService = new Mock<IJsonService>();
 			_ = jsonService.Setup(e => e.GetJsonFileStream("Content", "Controls", "Controls"))
 						   .Returns(() => File.OpenRead(filePath));
@@ -81,8 +92,28 @@ namespace EngineTests.Controls.Services
 				TilesetLinkages = [],
 				ImageLinkages = [],
 			};
+			var result = CreateService(jsonService.Object, loadingInstructions);
 
-			var result = CreateService(jsonService.Object, loadingInstructions).GetActionControls();
+			return result;
+		}
+
+		[Fact]
+		public void GetActionControls_ThrowsNamingTheFile_WhenAControlsFileIsNotValidJson()
+		{
+			var service = this.CreateServiceReading("""[{"actionName":""");
+
+			var exception = Assert.Throws<InvalidOperationException>(() => service.GetActionControls());
+
+			Assert.Contains("'Controls'", exception.Message);
+			Assert.Contains("'Content'", exception.Message);
+		}
+
+		[Fact]
+		public void GetActionControls_LoadsEveryControlFileOfEveryContentManager()
+		{
+			var service = this.CreateServiceReading("""[{"actionName":"Jump","controlKeys":[32],"controlMouseButtons":[]},{"actionName":"Click","controlKeys":[],"controlMouseButtons":[0]}]""");
+
+			var result = service.GetActionControls();
 
 			Assert.Equal(["Jump", "Click"], result.Select(e => e.ActionName));
 			Assert.Equal([(Keys)32], result[0].ControlKeys);

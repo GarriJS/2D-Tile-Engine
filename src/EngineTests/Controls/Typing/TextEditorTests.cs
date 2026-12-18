@@ -8,15 +8,25 @@ namespace EngineTests.Controls.Typing
 	public class TextEditorTests
 	{
 		[Fact]
-		public void ModifyTextLines_ReturnsDefault_WhenThereAreNoLines()
+		public void ModifyTextLines_TypesIntoAFirstLine_WhenThereAreNoLines()
 		{
 			var editor = CreateEditor();
-			var (fresh, pressed) = Tap(Keys.A);
 
-			var result = editor.ModifyTextLines(CreateConstraints(), At(0, 0), fresh, pressed);
+			var result = editor.ModifyTextLines(CreateConstraints(), At(-1, 0), [], [], "ab");
 
-			Assert.Equal(default, result);
-			Assert.Empty(editor.TextLines);
+			Assert.Equal(["ab"], GetTexts(editor));
+			Assert.Equal((0, 2), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		[Fact]
+		public void ModifyTextLines_KeepsTheHighlighting_WhenThereAreNoLines()
+		{
+			var editor = CreateEditor();
+			var constraints = CreateConstraints();
+
+			var result = editor.ModifyTextLines(constraints, At(0, 0), [], []);
+
+			Assert.Equal(constraints.TextHighlightingState, result.TextHighlightingState);
 		}
 
 		[Fact]

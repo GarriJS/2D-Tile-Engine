@@ -60,12 +60,20 @@ namespace Engine
 		private List<IEngineModule> Modules { get; } = [];
 
 		/// <summary>
-		/// Gets the initializations.
+		/// Gets the services to configure, in the order they are configured: layer by layer, and dependents first within a
+		/// layer (see <see cref="ServiceLifecycleOrder"/>).
 		/// </summary>
 		internal List<IDoConfiguration> Configurables { get; } = [];
 
+		/// <summary>
+		/// Gets the services that load content, in the same order as <see cref="Configurables"/>. It is cleared once the
+		/// content is loaded.
+		/// </summary>
 		internal List<ILoadContent> Loadables { get; } = [];
 
+		/// <summary>
+		/// Gets the services to initialize after the content is loaded, in the same order as <see cref="Configurables"/>.
+		/// </summary>
 		internal List<IPostLoadInitialize> PostLoadInitializers { get; } = [];
 
 		/// <inheritdoc />
@@ -105,7 +113,7 @@ namespace Engine
 		/// Starts the engine services, then the services of each module in layer order.
 		/// </summary>
 		/// <exception cref="InvalidOperationException">Thrown when the loading instructions were never set.</exception>
-		private void StartServices()
+		internal void StartServices()
 		{
 			// Without this check, a missing call only fails later, deep inside whichever service first reads content.
 			if (this.LoadingInstructions is null)

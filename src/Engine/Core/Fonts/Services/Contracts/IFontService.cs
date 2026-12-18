@@ -14,14 +14,14 @@ namespace Engine.Core.Fonts.Services.Contracts
 		public SpriteFont? DebugSpriteFont { get; }
 
 		/// <summary>
-		/// Gets the sprite font.
+		/// Gets the sprite font. A name with no font is logged as a warning, but no name is not.
 		/// </summary>
-		/// <param name="spriteFontName">The sprite font name.</param>
+		/// <param name="spriteFontName">The sprite font name, or null for none.</param>
 		/// <returns>The sprite font, or null when there is no font with the name.</returns>
 		public SpriteFont? GetSpriteFont(string? spriteFontName);
 
 		/// <summary>
-		/// Sets the debug sprite front.
+		/// Sets the debug sprite font.
 		/// </summary>
 		/// <param name="spriteFontName">The sprite font name.</param>
 		public void SetDebugSpriteFont(string? spriteFontName);

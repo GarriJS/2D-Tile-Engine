@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Input;
 namespace Engine.Controls.Models
 {
 	/// <summary>
-	/// Represents a action control configuration.
+	/// Represents an action and the keys and mouse buttons that trigger it.
 	/// </summary>
 	public sealed class ActionControlConfiguration
 	{

@@ -10,7 +10,7 @@ namespace Engine.Controls.Typing.Models
 		/// <summary>
 		/// Gets a value indicating whether the text highlighting state is highlighting text.
 		/// </summary>
-		public readonly bool IsHighlighting => this.TextAnchor is not null;
+		public readonly bool IsHighlighting { get => this.TextAnchor is not null; }
 
 		/// <summary>
 		/// Gets or sets the text anchor.
