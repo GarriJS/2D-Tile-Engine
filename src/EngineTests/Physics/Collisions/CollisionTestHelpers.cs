@@ -4,7 +4,6 @@ using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Physics.Abstract;
 using Engine.Physics.Areas.Models;
 using Engine.Physics.Areas.Services;
-using Engine.Physics.Collisions.Constants;
 using Engine.Physics.Collisions.Models;
 using Engine.Physics.Collisions.Models.Contracts;
 using Engine.Physics.Collisions.Services;
@@ -18,6 +17,8 @@ namespace EngineTests.Physics.Collisions
 {
 	internal static class CollisionTestHelpers
 	{
+		internal const string TestRuleName = "TEST_COLLISION_RULE";
+
 		internal sealed class TestCollisionType : IAmACollisionType
 		{
 			public required string Name { get; set; }
@@ -36,7 +37,7 @@ namespace EngineTests.Physics.Collisions
 			public string Name { get; set; } = null!;
 		}
 
-		internal static CollisionService CreateService(Delegate? collisionRule = null)
+		internal static CollisionService CreateService(Delegate? collisionRule = null, string? collisionRuleName = null)
 		{
 			var functionService = new FunctionService();
 			var positionService = new PositionService();
@@ -44,10 +45,14 @@ namespace EngineTests.Physics.Collisions
 			var modelProcessingService = new ModelProcessingService(new Mock<ILoggingService>().Object);
 			modelProcessingService.AddModelProcessor(ModelProcessor.For<TestCollisionTypeModel, TestCollisionType>(e => new TestCollisionType { Name = e.Name }));
 
+			// Naming a rule without passing a name tests the usual case, where the project registers the rule it names.
 			if (collisionRule is not null)
-				functionService.AddFunction(CollisionFunctionNames.CollisionRule, collisionRule);
+			{
+				collisionRuleName ??= TestRuleName;
+				functionService.AddFunction(TestRuleName, collisionRule);
+			}
 
-			var result = new CollisionService(functionService, positionService, areaService, modelProcessingService);
+			var result = new CollisionService(functionService, positionService, areaService, modelProcessingService, collisionRuleName);
 			result.PostLoadInitialize();
 
 			return result;

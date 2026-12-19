@@ -4,7 +4,6 @@ using Engine.DiskModels.Physics.Abstract;
 using Engine.Physics.Areas;
 using Engine.Physics.Areas.Models.Abstract;
 using Engine.Physics.Areas.Services.Contracts;
-using Engine.Physics.Collisions.Constants;
 using Engine.Physics.Collisions.Models;
 using Engine.Physics.Collisions.Models.Contracts;
 using Engine.Physics.Collisions.Services.Contracts;
@@ -22,7 +21,8 @@ namespace Engine.Physics.Collisions.Services
 	/// <param name="positionService">The position service.</param>
 	/// <param name="areaService">The area service.</param>
 	/// <param name="modelProcessingService">The model processing service.</param>
-	public sealed class CollisionService(IFunctionService functionService, IPositionService positionService, IAreaService areaService, IModelProcessingService modelProcessingService) : ICollisionService
+	/// <param name="collisionRuleName">The name the project registered its collision rule under, or null for no rule.</param>
+	public sealed class CollisionService(IFunctionService functionService, IPositionService positionService, IAreaService areaService, IModelProcessingService modelProcessingService, string? collisionRuleName) : ICollisionService
 	{
 		private readonly IFunctionService _functionService = functionService;
 		private readonly IPositionService _positionService = positionService;
@@ -30,21 +30,27 @@ namespace Engine.Physics.Collisions.Services
 		private readonly IModelProcessingService _modelProcessingService = modelProcessingService;
 
 		/// <summary>
-		/// The collision rule, or null when no module registered one and every overlap is a collision.
+		/// The name the project registered its collision rule under, or null for no rule.
+		/// </summary>
+		private readonly string? _collisionRuleName = collisionRuleName;
+
+		/// <summary>
+		/// The collision rule, or null when the project named none and every overlap is a collision.
 		/// </summary>
 		private Func<CollisionContext, bool>? _collisionRule;
 
 		/// <inheritdoc />
 		/// <remarks>
-		/// Looks up the collision rule, which modules have registered by now. A missing rule is allowed, but one registered with
-		/// the wrong delegate type throws, so the mistake shows at startup instead of every overlap quietly becoming a collision.
+		/// Looks up the collision rule, which modules have registered by now. A rule that is named but missing, or registered
+		/// with the wrong delegate type, throws, so the mistake shows at startup instead of every overlap quietly becoming a
+		/// collision.
 		/// </remarks>
 		public void PostLoadInitialize()
 		{
-			if (false == this._functionService.ContainsFunction(CollisionFunctionNames.CollisionRule))
+			if (this._collisionRuleName is null)
 				return;
 
-			this._collisionRule = this._functionService.GetFunction<Func<CollisionContext, bool>>(CollisionFunctionNames.CollisionRule);
+			this._collisionRule = this._functionService.GetFunction<Func<CollisionContext, bool>>(this._collisionRuleName);
 		}
 
 		/// <inheritdoc />

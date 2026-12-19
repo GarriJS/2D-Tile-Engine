@@ -23,6 +23,7 @@ namespace EngineTests.Core.Settings
 				DebugSpriteFontName = "Monolight",
 				LogDirectory = null,
 				MinimumLogLevel = LogLevel.Trace,
+				CollisionRuleName = null,
 			};
 
 			return result;

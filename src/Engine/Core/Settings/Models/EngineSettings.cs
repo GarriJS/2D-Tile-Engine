@@ -73,6 +73,13 @@ namespace Engine.Core.Settings.Models
 		public required LogLevel MinimumLogLevel { get; set; }
 
 		/// <summary>
+		/// Gets or sets the name of the collision rule, a <c>Func&lt;CollisionContext, bool&gt;</c> a module registers among its
+		/// functions to decide if two overlapping collision areas collide, or null for no rule, so every overlap is a collision.
+		/// A named rule must be registered with that type, or the engine throws at startup.
+		/// </summary>
+		public required string? CollisionRuleName { get; set; }
+
+		/// <summary>
 		/// Determines if the player is asking to quit, by holding the quit key or the quit button.
 		/// </summary>
 		/// <param name="keyboardState">The keyboard state.</param>

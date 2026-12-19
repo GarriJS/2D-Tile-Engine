@@ -171,26 +171,5 @@ namespace EngineTests.Core.Initialization
 			Assert.Contains("Func<Int32, Int32>", exception.Message);
 			Assert.Contains("Action<String>", exception.Message);
 		}
-
-		[Fact]
-		public void ContainsFunction_IsTrue_ForAFunctionOfAnyType()
-		{
-			var service = new FunctionService();
-			service.AddFunction<Func<int>>("Count", () => 1);
-
-			Assert.True(service.ContainsFunction("Count"));
-		}
-
-		[Theory]
-		[InlineData("Missing")]
-		[InlineData("")]
-		[InlineData(null)]
-		public void ContainsFunction_IsFalse_WhenNoFunctionHasTheName(string? functionName)
-		{
-			var service = new FunctionService();
-			service.AddFunction<Func<int>>("Count", () => 1);
-
-			Assert.False(service.ContainsFunction(functionName!));
-		}
 	}
 }

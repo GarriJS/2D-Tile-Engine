@@ -25,6 +25,7 @@ var settings = new EngineSettings
 	DebugSpriteFontName = FontNames.MonoLight,
 	LogDirectory = Path.Combine(AppContext.BaseDirectory, "logs"),
 	MinimumLogLevel = LogLevel.Info,
+	CollisionRuleName = null,
 };
 
 // Create the game object

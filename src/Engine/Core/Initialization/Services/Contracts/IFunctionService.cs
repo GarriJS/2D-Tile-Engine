@@ -55,13 +55,5 @@ namespace Engine.Core.Initialization.Services.Contracts
 		/// Thrown when no function of the type has the name. The message names the types of any functions that have it.
 		/// </exception>
 		public T GetFunction<T>(string functionName) where T : Delegate;
-
-		/// <summary>
-		/// Determines if a function of any type has the name. It tells an optional function that was left out apart from one
-		/// registered with the wrong type, which <see cref="TryGetFunction"/> reports the same way.
-		/// </summary>
-		/// <param name="functionName">The function name.</param>
-		/// <returns>A value indicating whether a function of any type has the name.</returns>
-		public bool ContainsFunction(string functionName);
 	}
 }

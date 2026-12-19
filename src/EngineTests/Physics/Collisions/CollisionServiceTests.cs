@@ -2,7 +2,6 @@
 using Engine.DiskModels.Physics;
 using Engine.DiskModels.Physics.Abstract;
 using Engine.Physics.Areas.Models;
-using Engine.Physics.Collisions.Constants;
 using Engine.Physics.Collisions.Models;
 using Engine.Physics.Collisions.Models.Contracts;
 using Engine.Physics.Positions.Models;
@@ -42,7 +41,7 @@ namespace EngineTests.Physics.Collisions
 		}
 
 		[Fact]
-		public void GetCollisions_ReturnsTheOverlap_WhenNoRuleIsRegistered()
+		public void GetCollisions_ReturnsEveryOverlap_WhenNoRuleIsNamed()
 		{
 			var service = CreateService();
 			var subject = CreateCollisionArea(0, 0, 10, 10);
@@ -228,7 +227,15 @@ namespace EngineTests.Physics.Collisions
 		{
 			var exception = Assert.Throws<InvalidOperationException>(() => CreateService(new Func<CollisionContext, int>(e => 1)));
 
-			Assert.Contains(CollisionFunctionNames.CollisionRule, exception.Message);
+			Assert.Contains(TestRuleName, exception.Message);
+		}
+
+		[Fact]
+		public void PostLoadInitialize_Throws_WhenTheNamedRuleIsNotRegistered()
+		{
+			var exception = Assert.Throws<InvalidOperationException>(() => CreateService(collisionRuleName: "MISSING_RULE"));
+
+			Assert.Contains("MISSING_RULE", exception.Message);
 		}
 
 		[Fact]

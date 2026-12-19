@@ -1,6 +1,6 @@
 ﻿using Engine.Core.Contracts;
+using Engine.Core.Settings.Models;
 using Engine.DiskModels.Physics.Abstract;
-using Engine.Physics.Collisions.Constants;
 using Engine.Physics.Collisions.Models;
 using Engine.Physics.Collisions.Models.Contracts;
 using Engine.Physics.Positions.Models;
@@ -14,9 +14,9 @@ namespace Engine.Physics.Collisions.Services.Contracts
 	/// </summary>
 	/// <remarks>
 	/// A collision is found in two passes. The engine first checks whether two simple collision areas overlap. It then asks
-	/// the collision rule, the <see cref="Func{CollisionContext, Boolean}"/> a module registers under
-	/// <see cref="CollisionFunctionNames.CollisionRule"/>, whether that overlap is a collision. Without a rule, every overlap
-	/// is. The engine only reports collisions; what happens because of one is up to the project.
+	/// the collision rule, the <see cref="Func{CollisionContext, Boolean}"/> a module registers under the name given in
+	/// <see cref="EngineSettings.CollisionRuleName"/>, whether that overlap is a collision. Without a rule, every overlap is.
+	/// The engine only reports collisions; what happens because of one is up to the project.
 	/// </remarks>
 	public interface ICollisionService : IPostLoadInitialize
 	{
