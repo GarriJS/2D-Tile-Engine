@@ -1,7 +1,7 @@
-﻿using Engine.Physics.Models;
+﻿using Engine.Physics.Positions.Models;
 using Microsoft.Xna.Framework;
 
-namespace EngineTests.Physics
+namespace EngineTests.Physics.Positions
 {
 	public class PositionTests
 	{

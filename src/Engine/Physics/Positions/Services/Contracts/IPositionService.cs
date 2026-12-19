@@ -1,7 +1,7 @@
 ﻿using Engine.DiskModels.Physics;
-using Engine.Physics.Models;
+using Engine.Physics.Positions.Models;
 
-namespace Engine.Physics.Services.Contracts
+namespace Engine.Physics.Positions.Services.Contracts
 {
 	/// <summary>
 	/// Represents a position service.

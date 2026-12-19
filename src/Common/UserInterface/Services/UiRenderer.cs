@@ -5,7 +5,7 @@ using Engine.Core.Fonts.Services.Contracts;
 using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
-using Engine.Physics.Models.SubAreas;
+using Engine.Physics.Areas.Models.SubAreas;
 using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;

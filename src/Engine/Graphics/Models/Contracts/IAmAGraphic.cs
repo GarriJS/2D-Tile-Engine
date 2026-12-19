@@ -1,6 +1,6 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Drawing.Abstract;
-using Engine.Physics.Models.SubAreas;
+using Engine.Physics.Areas.Models.SubAreas;
 using Engine.RunTime.Models.Contracts;
 
 namespace Engine.Graphics.Models.Contracts

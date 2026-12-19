@@ -9,9 +9,11 @@ using Engine.DiskModels.Physics;
 using Engine.Graphics.Models;
 using Engine.Graphics.Services.Contracts;
 using Engine.Monogame;
-using Engine.Physics.Models;
-using Engine.Physics.Models.SubAreas;
-using Engine.Physics.Services.Contracts;
+using Engine.Physics.Areas.Models;
+using Engine.Physics.Areas.Models.SubAreas;
+using Engine.Physics.Areas.Services.Contracts;
+using Engine.Physics.Positions.Models;
+using Engine.Physics.Positions.Services.Contracts;
 using Microsoft.Xna.Framework;
 
 namespace Engine.DiskModels

@@ -4,7 +4,7 @@ using Engine.Debugging.Constants;
 using Engine.Debugging.Models;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Physics;
-using Engine.Physics.Services.Contracts;
+using Engine.Physics.Positions.Services.Contracts;
 using Engine.RunTime.Services.Contracts;
 
 namespace Engine.Debugging.Services

@@ -1,7 +1,7 @@
 ﻿using Engine.Cameras.Enums;
 using Engine.Cameras.Models.Tasks;
-using Engine.Physics.Models;
-using Engine.Physics.Models.Contracts;
+using Engine.Physics.Positions.Models;
+using Engine.Physics.Positions.Models.Contracts;
 using Microsoft.Xna.Framework;
 using static EngineTests.Cameras.CameraTestHelpers;
 

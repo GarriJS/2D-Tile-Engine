@@ -1,5 +1,5 @@
 ﻿using Engine.Controls.Typing.Models;
-using Engine.Physics.Models.SubAreas;
+using Engine.Physics.Areas.Models.SubAreas;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Moq;

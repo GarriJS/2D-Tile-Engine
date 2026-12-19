@@ -1,6 +1,6 @@
-﻿using Engine.Physics.Models;
-using Engine.Physics.Models.Contracts;
-using Engine.Physics.Models.SubAreas;
+﻿using Engine.Physics.Areas.Models.SubAreas;
+using Engine.Physics.Positions.Models;
+using Engine.Physics.Positions.Models.Contracts;
 using Microsoft.Xna.Framework;
 using System;
 

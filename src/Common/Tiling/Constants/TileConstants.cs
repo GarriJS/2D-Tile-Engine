@@ -1,4 +1,4 @@
-﻿using Engine.Physics.Models.SubAreas;
+﻿using Engine.Physics.Areas.Models.SubAreas;
 
 namespace Common.Tiling.Constants
 {

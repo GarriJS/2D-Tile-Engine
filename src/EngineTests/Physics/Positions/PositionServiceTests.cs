@@ -1,8 +1,8 @@
 ﻿using Engine.DiskModels.Physics;
-using Engine.Physics.Services;
+using Engine.Physics.Positions.Services;
 using Microsoft.Xna.Framework;
 
-namespace EngineTests.Physics
+namespace EngineTests.Physics.Positions
 {
 	public class PositionServiceTests
 	{

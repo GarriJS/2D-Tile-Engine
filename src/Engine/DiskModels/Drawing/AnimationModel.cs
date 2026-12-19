@@ -1,6 +1,6 @@
 ﻿using Engine.DiskModels.Drawing.Abstract;
 using Engine.DiskModels.Physics;
-using Engine.Physics.Models.SubAreas;
+using Engine.Physics.Areas.Models.SubAreas;
 using System.Linq;
 using System.Text.Json.Serialization;
 

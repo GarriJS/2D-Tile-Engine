@@ -1,6 +1,6 @@
-﻿using Engine.Physics.Models.SubAreas;
+﻿using Engine.Physics.Areas.Models.SubAreas;
 
-namespace Engine.Physics.Models.Contracts
+namespace Engine.Physics.Areas.Models.Contracts
 {
 	/// <summary>
 	/// Represents a sub area.

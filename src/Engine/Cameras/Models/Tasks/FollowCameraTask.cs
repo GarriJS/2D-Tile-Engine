@@ -1,6 +1,6 @@
 ﻿using Engine.Cameras.Enums;
 using Engine.Cameras.Models.Contracts;
-using Engine.Physics.Models.Contracts;
+using Engine.Physics.Positions.Models.Contracts;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
 

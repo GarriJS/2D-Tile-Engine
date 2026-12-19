@@ -1,12 +1,14 @@
 ﻿using Engine.DiskModels.Physics;
 using Engine.DiskModels.Physics.Contracts;
-using Engine.Physics.Models;
-using Engine.Physics.Models.Contracts;
-using Engine.Physics.Models.SubAreas;
-using Engine.Physics.Services.Contracts;
+using Engine.Physics.Areas.Models;
+using Engine.Physics.Areas.Models.Contracts;
+using Engine.Physics.Areas.Models.SubAreas;
+using Engine.Physics.Areas.Services.Contracts;
+using Engine.Physics.Positions.Models;
+using Engine.Physics.Positions.Services.Contracts;
 using System;
 
-namespace Engine.Physics.Services
+namespace Engine.Physics.Areas.Services
 {
 	/// <summary>
 	/// Represents an area service.

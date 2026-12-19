@@ -1,4 +1,4 @@
-﻿namespace Engine.Physics.Models.Contracts
+﻿namespace Engine.Physics.Positions.Models.Contracts
 {
 	/// <summary>
 	/// Represents something that has a position.

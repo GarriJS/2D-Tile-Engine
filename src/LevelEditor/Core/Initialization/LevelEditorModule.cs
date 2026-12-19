@@ -19,7 +19,7 @@ using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels;
 using Engine.Graphics.Services.Contracts;
 using Engine.Monogame;
-using Engine.Physics.Services.Contracts;
+using Engine.Physics.Areas.Services.Contracts;
 using Engine.RunTime.Services.Contracts;
 using LevelEditor.Controls.Constants;
 using LevelEditor.Controls.Contexts;

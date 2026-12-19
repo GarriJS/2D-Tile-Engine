@@ -6,8 +6,8 @@ using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
-using Engine.Physics.Models.SubAreas;
-using Engine.Physics.Services.Contracts;
+using Engine.Physics.Areas.Models.SubAreas;
+using Engine.Physics.Areas.Services.Contracts;
 
 namespace Engine.Graphics.Services
 {

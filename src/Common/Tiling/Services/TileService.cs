@@ -10,7 +10,7 @@ using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
 using Engine.Graphics.Enum;
 using Engine.Graphics.Services.Contracts;
-using Engine.Physics.Services.Contracts;
+using Engine.Physics.Areas.Services.Contracts;
 using Microsoft.Xna.Framework;
 using System.Linq;
 

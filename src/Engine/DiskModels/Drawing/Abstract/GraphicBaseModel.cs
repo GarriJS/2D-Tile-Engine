@@ -1,5 +1,5 @@
 ﻿using Engine.DiskModels.Physics;
-using Engine.Physics.Models.SubAreas;
+using Engine.Physics.Areas.Models.SubAreas;
 
 namespace Engine.DiskModels.Drawing.Abstract
 {

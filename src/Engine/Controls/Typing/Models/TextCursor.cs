@@ -1,5 +1,5 @@
-﻿using Engine.Physics.Models.Contracts;
-using Engine.Physics.Models.SubAreas;
+﻿using Engine.Physics.Areas.Models.Contracts;
+using Engine.Physics.Areas.Models.SubAreas;
 using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;

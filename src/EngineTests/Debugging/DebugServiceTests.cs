@@ -3,7 +3,7 @@ using Engine.Core.State;
 using Engine.Debugging.Constants;
 using Engine.Debugging.Services;
 using Engine.Debugging.Services.Contracts;
-using Engine.Physics.Services.Contracts;
+using Engine.Physics.Positions.Services.Contracts;
 using Engine.RunTime.Services.Contracts;
 using Moq;
 

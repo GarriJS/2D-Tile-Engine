@@ -1,7 +1,7 @@
 ﻿using Engine.DiskModels.Drawing;
 using Engine.Graphics.Models;
 using Engine.Graphics.Services.Contracts;
-using Engine.Physics.Services.Contracts;
+using Engine.Physics.Positions.Services.Contracts;
 using System;
 
 namespace Engine.Graphics.Services

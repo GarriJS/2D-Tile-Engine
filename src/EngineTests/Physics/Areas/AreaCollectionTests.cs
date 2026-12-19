@@ -1,11 +1,12 @@
-﻿using Engine.Physics.Models;
-using Engine.Physics.Models.SubAreas;
+﻿using Engine.Physics.Areas.Models;
+using Engine.Physics.Areas.Models.SubAreas;
+using Engine.Physics.Positions.Models;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Moq;
 using static EngineTests.RunTime.DrawingTestHelpers;
 
-namespace EngineTests.Physics
+namespace EngineTests.Physics.Areas
 {
 	public class AreaCollectionTests
 	{

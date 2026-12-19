@@ -2,7 +2,7 @@
 using Engine.DiskModels.Physics;
 using Microsoft.Xna.Framework;
 
-namespace Engine.Physics.Models
+namespace Engine.Physics.Positions.Models
 {
 	/// <summary>
 	/// Represents a position.

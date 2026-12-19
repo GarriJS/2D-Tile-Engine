@@ -6,7 +6,7 @@ using Common.UserInterface.Services.Contracts;
 using Engine.Controls.Models;
 using Engine.Core.State.Contracts;
 using Engine.Debugging.Constants;
-using Engine.Physics.Models;
+using Engine.Physics.Positions.Models;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;

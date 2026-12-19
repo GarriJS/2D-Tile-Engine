@@ -3,7 +3,7 @@ using Engine.DiskModels.Physics;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 
-namespace Engine.Physics.Models.SubAreas
+namespace Engine.Physics.Areas.Models.SubAreas
 {
 	/// <summary>
 	/// Represents a sub area placed at an offset from the location it is given.

@@ -1,13 +1,14 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Physics;
-using Engine.Physics.Models.Contracts;
-using Engine.Physics.Models.SubAreas;
+using Engine.Physics.Areas.Models.Contracts;
+using Engine.Physics.Areas.Models.SubAreas;
+using Engine.Physics.Positions.Models;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 using System;
 using System.Linq;
 
-namespace Engine.Physics.Models
+namespace Engine.Physics.Areas.Models
 {
 	/// <summary>
 	/// Represents an area made of sub areas, each placed at its own offset from the collection's position.

@@ -1,7 +1,7 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Models.Contracts;
-using Engine.Physics.Models;
+using Engine.Physics.Positions.Models;
 using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;

@@ -1,6 +1,6 @@
 ﻿using Engine.Cameras.Models;
 using Engine.Graphics.Models.Contracts;
-using Engine.Physics.Models.SubAreas;
+using Engine.Physics.Areas.Models.SubAreas;
 using Engine.RunTime.Models;
 using LevelEditor.Scenes.Models;
 using Microsoft.Xna.Framework;

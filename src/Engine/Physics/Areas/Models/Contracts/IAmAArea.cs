@@ -1,7 +1,8 @@
-﻿using Engine.RunTime.Models;
+﻿using Engine.Physics.Positions.Models.Contracts;
+using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 
-namespace Engine.Physics.Models.Contracts
+namespace Engine.Physics.Areas.Models.Contracts
 {
 	/// <summary>
 	/// Represents an area: a size at a position.

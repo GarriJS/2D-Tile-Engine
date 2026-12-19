@@ -1,5 +1,5 @@
 ﻿using Engine.Debugging.Models.Contracts;
-using Engine.Physics.Models;
+using Engine.Physics.Positions.Models;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;

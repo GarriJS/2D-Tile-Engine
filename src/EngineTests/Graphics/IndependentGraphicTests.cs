@@ -5,8 +5,8 @@ using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services;
 using Engine.Graphics.Services.Contracts;
-using Engine.Physics.Models;
-using Engine.Physics.Services.Contracts;
+using Engine.Physics.Positions.Models;
+using Engine.Physics.Positions.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Moq;
 

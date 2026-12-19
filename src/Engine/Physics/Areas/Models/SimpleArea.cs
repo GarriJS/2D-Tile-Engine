@@ -1,12 +1,13 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Physics;
 using Engine.Monogame;
-using Engine.Physics.Models.Contracts;
-using Engine.Physics.Models.SubAreas;
+using Engine.Physics.Areas.Models.Contracts;
+using Engine.Physics.Areas.Models.SubAreas;
+using Engine.Physics.Positions.Models;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 
-namespace Engine.Physics.Models
+namespace Engine.Physics.Areas.Models
 {
 	/// <summary>
 	/// Represents a simple area.

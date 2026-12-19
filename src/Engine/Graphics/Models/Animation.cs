@@ -1,7 +1,7 @@
 ﻿using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Models.Contracts;
-using Engine.Physics.Models.SubAreas;
+using Engine.Physics.Areas.Models.SubAreas;
 using Engine.RunTime.Models;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;

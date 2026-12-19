@@ -1,9 +1,11 @@
 ﻿using Engine.DiskModels.Physics;
-using Engine.Physics.Models;
-using Engine.Physics.Services;
+using Engine.Physics.Areas.Models;
+using Engine.Physics.Areas.Services;
+using Engine.Physics.Positions.Models;
+using Engine.Physics.Positions.Services;
 using Microsoft.Xna.Framework;
 
-namespace EngineTests.Physics
+namespace EngineTests.Physics.Areas
 {
 	public class AreaServiceTests
 	{

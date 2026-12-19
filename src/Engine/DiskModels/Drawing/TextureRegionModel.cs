@@ -1,6 +1,6 @@
 ﻿using Engine.DiskModels.Physics;
 using Engine.Graphics.Enum;
-using Engine.Physics.Models.SubAreas;
+using Engine.Physics.Areas.Models.SubAreas;
 using Microsoft.Xna.Framework;
 using System;
 using System.Text.Json.Serialization;

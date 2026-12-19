@@ -1,9 +1,9 @@
 ﻿using Engine.DiskModels.Physics;
-using Engine.Physics.Models;
-using Engine.Physics.Services.Contracts;
+using Engine.Physics.Positions.Models;
+using Engine.Physics.Positions.Services.Contracts;
 using Microsoft.Xna.Framework;
 
-namespace Engine.Physics.Services
+namespace Engine.Physics.Positions.Services
 {
 	/// <summary>
 	/// Represents a position service.

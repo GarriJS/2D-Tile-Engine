@@ -2,8 +2,8 @@
 using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Drawing.Abstract;
 using Engine.DiskModels.Drawing.Comparers;
-using Engine.Physics.Models;
-using Engine.Physics.Models.Contracts;
+using Engine.Physics.Areas.Models.Contracts;
+using Engine.Physics.Positions.Models;
 using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;
