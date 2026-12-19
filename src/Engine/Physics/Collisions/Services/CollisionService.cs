@@ -1,8 +1,8 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
 using Engine.DiskModels.Physics;
 using Engine.DiskModels.Physics.Abstract;
+using Engine.Physics.Areas;
 using Engine.Physics.Areas.Models.Abstract;
-using Engine.Physics.Areas.Models.SubAreas;
 using Engine.Physics.Areas.Services.Contracts;
 using Engine.Physics.Collisions.Constants;
 using Engine.Physics.Collisions.Models;
@@ -128,7 +128,7 @@ namespace Engine.Physics.Collisions.Services
 			if (true == ReferenceEquals(subjectArea, otherArea))
 				return;
 
-			var overlaps = SubArea.AreasOverlap(subjectArea.Area.TopLeft, subjectArea.Area.Size, otherArea.Area.TopLeft, otherArea.Area.Size);
+			var overlaps = AreaGeometry.Overlaps(subjectArea.Area.TopLeft, subjectArea.Area.Size, otherArea.Area.TopLeft, otherArea.Area.Size);
 
 			if (false == overlaps)
 				return;

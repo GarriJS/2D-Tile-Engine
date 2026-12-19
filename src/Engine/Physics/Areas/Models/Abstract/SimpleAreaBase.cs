@@ -2,7 +2,6 @@
 using Engine.DiskModels.Physics.Abstract;
 using Engine.Monogame;
 using Engine.Physics.Areas.Models.Contracts;
-using Engine.Physics.Areas.Models.SubAreas;
 using Engine.Physics.Positions.Models;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
@@ -54,7 +53,7 @@ namespace Engine.Physics.Areas.Models.Abstract
 		/// <inheritdoc />
 		public bool Contains(Vector2 coordinate)
 		{
-			var result = SubArea.AreaContains(this.TopLeft, this.Size, coordinate);
+			var result = AreaGeometry.Contains(this.TopLeft, this.Size, coordinate);
 
 			return result;
 		}

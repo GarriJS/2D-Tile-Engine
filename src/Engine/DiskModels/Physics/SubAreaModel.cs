@@ -1,16 +1,10 @@
-﻿using System;
-using System.Text.Json.Serialization;
+﻿using Engine.DiskModels.Physics.Abstract;
+using System;
 
 namespace Engine.DiskModels.Physics
 {
-	public class SubAreaModel : BaseDiskModel
+	public sealed class SubAreaModel : SubAreaBaseModel
 	{
-		[JsonPropertyName("width")]
-		public float Width { get; set; }
-
-		[JsonPropertyName("height")]
-		public float Height { get; set; }
-
 		public override bool Equals(object? obj)
 		{
 			if (obj is not SubAreaModel subAreaModel)

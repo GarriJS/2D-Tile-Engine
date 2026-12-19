@@ -18,14 +18,18 @@ namespace EngineTests.Physics.Areas
 			Assert.Equal(new Rectangle(3, 4, 10, 20), result);
 		}
 
-		[Fact]
-		public void ToRectangle_PlacesTheSizeAtTheOrigin_WhenThereIsNoLocation()
+		[Theory]
+		[InlineData(3, 4, true)]
+		[InlineData(12, 23, true)]
+		[InlineData(13, 4, false)]
+		[InlineData(3, 24, false)]
+		public void Contains_TestsTheCoordinate_AgainstTheSubAreaAtTheLocation(float x, float y, bool expected)
 		{
 			var subArea = new SubArea { Width = 10, Height = 20 };
 
-			var result = subArea.ToRectangle(null);
+			var result = subArea.Contains(new Vector2(3, 4), new Vector2(x, y));
 
-			Assert.Equal(new Rectangle(0, 0, 10, 20), result);
+			Assert.Equal(expected, result);
 		}
 
 		[Fact]
@@ -75,14 +79,28 @@ namespace EngineTests.Physics.Areas
 			Assert.Equal(new Rectangle(8, 2, 10, 20), result);
 		}
 
-		[Fact]
-		public void OffsetSubAreaToRectangle_UsesTheOffsetsAlone_WhenThereIsNoLocation()
+		[Theory]
+		[InlineData(8, 2, true)]
+		[InlineData(3, 4, false)]
+		[InlineData(18, 2, false)]
+		public void OffsetSubAreaContains_TestsTheCoordinate_AgainstTheShiftedSubArea(float x, float y, bool expected)
 		{
+			var subArea = new OffsetSubArea { Width = 10, Height = 20, HorizontalOffset = 5, VerticalOffset = -2 };
+
+			var result = subArea.Contains(new Vector2(3, 4), new Vector2(x, y));
+
+			Assert.Equal(expected, result);
+		}
+
+		[Fact]
+		public void OffsetSubAreaDraw_OutlinesTheShiftedSubArea()
+		{
+			var drawingService = new Mock<IDrawingService>();
 			var subArea = new OffsetSubArea { Width = 10, Height = 20, HorizontalOffset = 5, VerticalOffset = 7 };
 
-			var result = subArea.ToRectangle(null);
+			subArea.Draw(CreateGameTime(16), CreateDrawContext(drawingService), new Vector2(100, 200), Color.White, new Vector2(1, 2));
 
-			Assert.Equal(new Rectangle(5, 7, 10, 20), result);
+			VerifyOutlineDrawn(drawingService, new Rectangle(106, 209, 10, 20), Color.White);
 		}
 
 		[Fact]
@@ -100,32 +118,7 @@ namespace EngineTests.Physics.Areas
 		{
 			var subArea = new OffsetSubArea { Width = 10, Height = 20, HorizontalOffset = 5, VerticalOffset = 7 };
 
-			Assert.Equal("{Width:10 Height:20HorizontalOffset:5VerticalOffset:7}", subArea.ToString());
-		}
-
-		[Theory]
-		[InlineData(5, 5, true)]
-		[InlineData(-9.5f, 0, true)]
-		[InlineData(10, 0, false)]
-		[InlineData(0, 10, false)]
-		[InlineData(-10, 0, false)]
-		[InlineData(0, -10, false)]
-		[InlineData(20, 20, false)]
-		public void AreasOverlap_IsTrue_OnlyWhenTheAreasShareMoreThanAnEdge(float x, float y, bool expected)
-		{
-			var size = new Vector2(10, 10);
-
-			var result = SubArea.AreasOverlap(Vector2.Zero, size, new Vector2(x, y), size);
-
-			Assert.Equal(expected, result);
-		}
-
-		[Fact]
-		public void AreasOverlap_IsTrue_WhenOneAreaIsInsideTheOther()
-		{
-			var result = SubArea.AreasOverlap(Vector2.Zero, new Vector2(100, 100), new Vector2(40, 40), new Vector2(5, 5));
-
-			Assert.True(result);
+			Assert.Equal("{Width:10 Height:20 HorizontalOffset:5 VerticalOffset:7}", subArea.ToString());
 		}
 	}
 }

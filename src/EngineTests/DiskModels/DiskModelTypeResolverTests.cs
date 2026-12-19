@@ -151,6 +151,38 @@ namespace EngineTests.DiskModels
 			var offsetAreaModel = Assert.IsType<OffsetAreaModel>(result[1]);
 			Assert.Equal((5f, 6f, 3f), (offsetAreaModel.HorizontalOffset, offsetAreaModel.VerticalOffset, offsetAreaModel.Position.X));
 		}
+
+		[Fact]
+		public void Serialize_WritesNoTypeName_ForATextureRegionsDisplayArea()
+		{
+			var resolver = new DiskModelTypeResolver();
+			resolver.RegisterAssembly(typeof(SubAreaModel).Assembly);
+
+			var json = JsonSerializer.Serialize(CreateImage().TextureRegion, CreateOptions(resolver));
+
+			Assert.Contains("\"displayArea\"", json);
+			Assert.DoesNotContain("\"Type\"", json);
+		}
+
+		[Fact]
+		public void SubAreaBaseModel_KeepsItsActualType_ThroughSerialization()
+		{
+			var resolver = new DiskModelTypeResolver();
+			resolver.RegisterAssembly(typeof(SubAreaModel).Assembly);
+			var options = CreateOptions(resolver);
+			SubAreaBaseModel[] models =
+			[
+				new SubAreaModel { Width = 1, Height = 2 },
+				new OffsetSubAreaModel { Width = 1, Height = 2, HorizontalOffset = 5, VerticalOffset = 6 },
+			];
+
+			var json = JsonSerializer.Serialize(models, options);
+			var result = JsonSerializer.Deserialize<SubAreaBaseModel[]>(json, options)!;
+
+			Assert.IsType<SubAreaModel>(result[0]);
+			var offsetSubAreaModel = Assert.IsType<OffsetSubAreaModel>(result[1]);
+			Assert.Equal((5f, 6f), (offsetSubAreaModel.HorizontalOffset, offsetSubAreaModel.VerticalOffset));
+		}
 	}
 }
 
