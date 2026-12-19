@@ -65,6 +65,7 @@ namespace EngineTests.DiskModels
 		[InlineData(typeof(OffsetSubAreaModel))]
 		[InlineData(typeof(SimpleCollisionAreaModel))]
 		[InlineData(typeof(CollisionAreaCollectionModel))]
+		[InlineData(typeof(SubCollisionAreaModel))]
 		[InlineData(typeof(TextureRegionModel))]
 		[InlineData(typeof(SimpleImageModel))]
 		[InlineData(typeof(CompositeImageModel))]

@@ -10,12 +10,12 @@ using System.Linq;
 namespace Engine.Physics.Collisions.Models
 {
 	/// <summary>
-	/// Represents a collision area made of simple collision areas, each with its own shape and collision type.
+	/// Represents a collision area made of parts, each a shape with its own collision type, placed at offsets from the
+	/// collection's position like the sub areas of an <see cref="Areas.Models.AreaCollection"/>.
 	/// </summary>
 	/// <remarks>
-	/// The parts are expected to share the collection's position and be placed with offsets from it, like the sub areas of an
-	/// <see cref="Areas.Models.AreaCollection"/>, so moving the position moves them all. Collections loaded from a model are
-	/// built that way.
+	/// The parts have no position of their own, so they always move with the collection. Give the collection its owner's
+	/// position to tie the owner's collision to where the owner is.
 	/// </remarks>
 	public sealed class CollisionAreaCollection : IAmACollisionArea, ICanBeSerialized<CollisionAreaCollectionModel>
 	{
@@ -37,13 +37,13 @@ namespace Engine.Physics.Collisions.Models
 		/// <summary>
 		/// Gets or sets the parts.
 		/// </summary>
-		public required SimpleCollisionArea[] CollisionAreas { get; set; }
+		public required SubCollisionArea[] CollisionAreas { get; set; }
 
 		/// <inheritdoc />
 		public bool Contains(Vector2 coordinate)
 		{
 			foreach (var collisionArea in this.CollisionAreas)
-				if (true == collisionArea.Contains(coordinate))
+				if (true == collisionArea.SubArea.Contains(this.Position.Coordinates, coordinate))
 					return true;
 
 			return false;
@@ -53,7 +53,7 @@ namespace Engine.Physics.Collisions.Models
 		public void Draw(GameTime gameTime, DrawContext drawContext, Color color, Vector2 offset = default)
 		{
 			foreach (var collisionArea in this.CollisionAreas)
-				collisionArea.Draw(gameTime, drawContext, color, offset);
+				collisionArea.SubArea.Draw(gameTime, drawContext, this.Position.Coordinates, color, offset);
 		}
 
 		/// <summary>
@@ -65,7 +65,10 @@ namespace Engine.Physics.Collisions.Models
 			var result = 0f;
 
 			foreach (var collisionArea in this.CollisionAreas)
-				result = Math.Max(result, collisionArea.Area.TopLeft.X - this.Position.X + collisionArea.Width);
+			{
+				var topLeft = collisionArea.SubArea.GetTopLeft(Vector2.Zero);
+				result = Math.Max(result, topLeft.X + collisionArea.SubArea.Width);
+			}
 
 			return result;
 		}
@@ -79,7 +82,10 @@ namespace Engine.Physics.Collisions.Models
 			var result = 0f;
 
 			foreach (var collisionArea in this.CollisionAreas)
-				result = Math.Max(result, collisionArea.Area.TopLeft.Y - this.Position.Y + collisionArea.Height);
+			{
+				var topLeft = collisionArea.SubArea.GetTopLeft(Vector2.Zero);
+				result = Math.Max(result, topLeft.Y + collisionArea.SubArea.Height);
+			}
 
 			return result;
 		}

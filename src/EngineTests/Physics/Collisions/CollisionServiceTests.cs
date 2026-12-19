@@ -2,18 +2,30 @@
 using Engine.DiskModels.Physics;
 using Engine.DiskModels.Physics.Abstract;
 using Engine.Physics.Areas.Models;
+using Engine.Physics.Areas.Models.SubAreas;
 using Engine.Physics.Collisions.Models;
 using Engine.Physics.Collisions.Models.Contracts;
 using Engine.Physics.Positions.Models;
 using Microsoft.Xna.Framework;
 using Moq;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using static EngineTests.Physics.Collisions.CollisionTestHelpers;
 
 namespace EngineTests.Physics.Collisions
 {
 	public class CollisionServiceTests
 	{
+		private static JsonSerializerOptions CreateJsonOptions()
+		{
+			var resolver = new DiskModelTypeResolver();
+			resolver.RegisterAssembly(typeof(CollisionAreaBaseModel).Assembly);
+			resolver.RegisterType<TestCollisionTypeModel>();
+			var result = new JsonSerializerOptions { TypeInfoResolver = resolver };
+
+			return result;
+		}
+
 		[Fact]
 		public void GetCollisions_ReturnsNothing_WhenTheAreasDoNotOverlap()
 		{
@@ -44,21 +56,37 @@ namespace EngineTests.Physics.Collisions
 		public void GetCollisions_ReturnsEveryOverlap_WhenNoRuleIsNamed()
 		{
 			var service = CreateService();
-			var subject = CreateCollisionArea(0, 0, 10, 10);
-			var other = CreateCollisionArea(9.5f, 9.5f, 10, 10);
+			var subject = CreateCollisionArea(0, 0, 10, 10, "boat");
+			var other = CreateCollisionArea(9.5f, 9.5f, 10, 10, "water");
 			var results = new List<CollisionContext>();
 
 			service.GetCollisions(subject, [other], results);
 
 			var collision = Assert.Single(results);
-			Assert.Same(subject, collision.SubjectArea);
-			Assert.Same(other, collision.OtherArea);
+			Assert.Same(subject, collision.Subject);
+			Assert.Same(other, collision.Other);
+			Assert.Equal(("boat", "water"), (GetName(collision.SubjectType), GetName(collision.OtherType)));
+		}
+
+		[Fact]
+		public void GetCollisions_GivesEachSidesWorldRectangle()
+		{
+			var service = CreateService();
+			var results = new List<CollisionContext>();
+
+			service.GetCollisions(CreateCollisionArea(1, 2, 10, 20), [CreateCollisionArea(5, 6, 30, 40)], results);
+
+			var collision = Assert.Single(results);
+			Assert.Equal(new Vector2(1, 2), collision.SubjectCoordinate);
+			Assert.Equal((10f, 20f), (collision.SubjectSize.Width, collision.SubjectSize.Height));
+			Assert.Equal(new Vector2(5, 6), collision.OtherCoordinate);
+			Assert.Equal((30f, 40f), (collision.OtherSize.Width, collision.OtherSize.Height));
 		}
 
 		[Fact]
 		public void GetCollisions_SkipsTheOverlap_WhenTheRuleReturnsFalse()
 		{
-			var service = CreateService(new Func<CollisionContext, bool>(e => "water" != GetName(e.OtherArea)));
+			var service = CreateService(new Func<CollisionContext, bool>(e => "water" != GetName(e.OtherType)));
 			var subject = CreateCollisionArea(0, 0, 10, 10);
 			var water = CreateCollisionArea(5, 0, 10, 10, "water");
 			var wall = CreateCollisionArea(0, 5, 10, 10, "wall");
@@ -67,16 +95,16 @@ namespace EngineTests.Physics.Collisions
 			service.GetCollisions(subject, [water, wall], results);
 
 			var collision = Assert.Single(results);
-			Assert.Same(wall, collision.OtherArea);
+			Assert.Same(wall, collision.Other);
 		}
 
 		[Fact]
-		public void GetCollisions_GivesTheRuleBothAreas()
+		public void GetCollisions_GivesTheRuleBothTypes()
 		{
 			var seen = new List<(string, string)>();
 			var service = CreateService(new Func<CollisionContext, bool>(e =>
 			{
-				seen.Add((GetName(e.SubjectArea), GetName(e.OtherArea)));
+				seen.Add((GetName(e.SubjectType), GetName(e.OtherType)));
 
 				return true;
 			}));
@@ -115,40 +143,68 @@ namespace EngineTests.Physics.Collisions
 			service.GetCollisions(subject, [nearPosition, nearOffset], results);
 
 			var collision = Assert.Single(results);
-			Assert.Same(nearOffset, collision.OtherArea);
+			Assert.Same(nearOffset, collision.Other);
 		}
 
 		[Fact]
-		public void GetCollisions_ChecksEachPart_OfASubjectCollection()
+		public void GetCollisions_PlacesEachPart_OfASubjectCollection_AtItsPosition()
 		{
 			var service = CreateService();
-			var position = new Position { Coordinates = Vector2.Zero };
-			var left = CreateOffsetCollisionArea(position, 0, 0, 10, 10, "left");
-			var right = CreateOffsetCollisionArea(position, 30, 0, 10, 10, "right");
-			var subject = new CollisionAreaCollection { Position = position, CollisionAreas = [left, right] };
-			var other = CreateCollisionArea(35, 0, 10, 10);
+			var subject = CreateCollection(100, 0, CreatePart(0, 0, 10, 10, "left"), CreatePart(30, 0, 10, 10, "right"));
+			var other = CreateCollisionArea(135, 0, 10, 10);
 			var results = new List<CollisionContext>();
 
 			service.GetCollisions(subject, [other], results);
 
 			var collision = Assert.Single(results);
-			Assert.Same(right, collision.SubjectArea);
+			Assert.Same(subject, collision.Subject);
+			Assert.Equal("right", GetName(collision.SubjectType));
+			Assert.Equal(new Vector2(130, 0), collision.SubjectCoordinate);
 		}
 
 		[Fact]
 		public void GetCollisions_ChecksEachPart_OfAnOtherCollection()
 		{
 			var service = CreateService();
-			var position = new Position { Coordinates = Vector2.Zero };
-			var top = CreateOffsetCollisionArea(position, 0, 0, 10, 10, "top");
-			var bottom = CreateOffsetCollisionArea(position, 0, 30, 10, 10, "bottom");
-			var other = new CollisionAreaCollection { Position = position, CollisionAreas = [top, bottom] };
+			var other = CreateCollection(0, 0, CreatePart(0, 0, 10, 10, "top"), CreatePart(0, 30, 10, 10, "bottom"));
 			var subject = CreateCollisionArea(0, 0, 10, 40);
 			var results = new List<CollisionContext>();
 
 			service.GetCollisions(subject, [other], results);
 
-			Assert.Equal(["top", "bottom"], results.Select(e => GetName(e.OtherArea)));
+			Assert.Equal(["top", "bottom"], results.Select(e => GetName(e.OtherType)));
+			Assert.All(results, e => Assert.Same(other, e.Other));
+		}
+
+		[Fact]
+		public void GetCollisions_FollowsTheCollection_WhenItsPositionMoves()
+		{
+			var service = CreateService();
+			var subject = CreateCollection(0, 0, CreatePart(5, 5, 10, 10));
+			var other = CreateCollisionArea(100, 100, 10, 10);
+			var results = new List<CollisionContext>();
+
+			service.GetCollisions(subject, [other], results);
+			subject.Position.Coordinates = new Vector2(90, 90);
+			service.GetCollisions(subject, [other], results);
+
+			var collision = Assert.Single(results);
+			Assert.Equal(new Vector2(95, 95), collision.SubjectCoordinate);
+		}
+
+		[Fact]
+		public void GetCollisions_PlacesASharedPart_AtEachCollectionThatHoldsIt()
+		{
+			var service = CreateService();
+			var feet = CreatePart(0, 0, 10, 10);
+			var first = CreateCollection(0, 0, feet);
+			var second = CreateCollection(100, 0, feet);
+			var results = new List<CollisionContext>();
+
+			service.GetCollisions(CreateCollisionArea(105, 0, 10, 10), [first, second], results);
+
+			var collision = Assert.Single(results);
+			Assert.Same(second, collision.Other);
 		}
 
 		[Fact]
@@ -162,26 +218,19 @@ namespace EngineTests.Physics.Collisions
 			service.GetCollisions(subject, [subject, other], results);
 
 			var collision = Assert.Single(results);
-			Assert.Same(other, collision.OtherArea);
+			Assert.Same(other, collision.Other);
 		}
 
 		[Fact]
-		public void GetCollisions_SkipsTheSubjectCollection_WhenItIsAlsoAmongTheOthers()
+		public void GetCollisions_DoesNotCheckTheParts_OfACollectionAgainstEachOther()
 		{
 			var service = CreateService();
-			var position = new Position { Coordinates = Vector2.Zero };
-			var subject = new CollisionAreaCollection
-			{
-				Position = position,
-				CollisionAreas = [CreateOffsetCollisionArea(position, 0, 0, 10, 10), CreateOffsetCollisionArea(position, 5, 0, 10, 10)],
-			};
+			var subject = CreateCollection(0, 0, CreatePart(0, 0, 10, 10), CreatePart(5, 0, 10, 10));
 			var results = new List<CollisionContext>();
 
 			service.GetCollisions(subject, [subject], results);
 
-			// The two parts overlap each other, but a part is never checked against itself.
-			Assert.Equal(2, results.Count);
-			Assert.All(results, e => Assert.NotSame(e.SubjectArea, e.OtherArea));
+			Assert.Empty(results);
 		}
 
 		[Fact]
@@ -253,40 +302,42 @@ namespace EngineTests.Physics.Collisions
 			var area = Assert.IsType<OffsetArea>(collisionArea.Area);
 			Assert.Equal((10f, 20f, 3f, 4f), (area.Width, area.Height, area.HorizontalOffset, area.VerticalOffset));
 			Assert.Equal(new Vector2(1, 2), area.Position.Coordinates);
-			Assert.Equal("water", GetName(collisionArea));
+			Assert.Equal("water", GetName(collisionArea.CollisionType));
 		}
 
 		[Fact]
-		public void GetCollisionAreaFromModel_SharesTheCollectionPosition_WithEveryPart()
+		public void GetCollisionAreaFromModel_BuildsTheParts_OfACollection()
 		{
 			var model = new CollisionAreaCollectionModel
 			{
 				Position = new PositionModel { X = 7, Y = 9 },
 				CollisionAreas =
 				[
-					new SimpleCollisionAreaModel { Area = new OffsetAreaModel { Width = 1, Height = 1, Position = new PositionModel() }, CollisionType = new TestCollisionTypeModel { Name = "a" } },
-					new SimpleCollisionAreaModel { Area = new OffsetAreaModel { Width = 1, Height = 1, HorizontalOffset = 5, Position = new PositionModel() }, CollisionType = new TestCollisionTypeModel { Name = "b" } },
+					new SubCollisionAreaModel { SubArea = new SubAreaModel { Width = 1, Height = 2 }, CollisionType = new TestCollisionTypeModel { Name = "a" } },
+					new SubCollisionAreaModel { SubArea = new OffsetSubAreaModel { Width = 3, Height = 4, HorizontalOffset = 5 }, CollisionType = new TestCollisionTypeModel { Name = "b" } },
 				],
 			};
 
 			var result = CreateService().GetCollisionAreaFromModel<CollisionAreaCollection>(model);
 
 			Assert.Equal(new Vector2(7, 9), result.Position.Coordinates);
-			Assert.All(result.CollisionAreas, e => Assert.Same(result.Position, e.Position));
-			Assert.Equal(new Vector2(12, 9), result.CollisionAreas[1].Area.TopLeft);
+			Assert.IsType<SubArea>(result.CollisionAreas[0].SubArea);
+			var offsetSubArea = Assert.IsType<OffsetSubArea>(result.CollisionAreas[1].SubArea);
+			Assert.Equal(5f, offsetSubArea.HorizontalOffset);
+			Assert.Equal(["a", "b"], result.CollisionAreas.Select(e => GetName(e.CollisionType)));
 		}
 
 		[Fact]
 		public void GetCollisionAreaFromModel_UsesTheGivenPosition_InsteadOfTheModels()
 		{
 			var position = new Position { Coordinates = new Vector2(50, 60) };
-			var model = new SimpleCollisionAreaModel
+			var model = new CollisionAreaCollectionModel
 			{
-				Area = new OffsetAreaModel { Width = 1, Height = 1, Position = new PositionModel { X = 1, Y = 2 } },
-				CollisionType = new TestCollisionTypeModel { Name = "a" },
+				Position = new PositionModel { X = 1, Y = 2 },
+				CollisionAreas = [],
 			};
 
-			var result = CreateService().GetCollisionAreaFromModel<SimpleCollisionArea>(model, position);
+			var result = CreateService().GetCollisionAreaFromModel<CollisionAreaCollection>(model, position);
 
 			Assert.Same(position, result.Position);
 		}
@@ -307,24 +358,41 @@ namespace EngineTests.Physics.Collisions
 		public void CollisionAreaCollection_SurvivesAJsonRoundTrip()
 		{
 			var service = CreateService();
-			var position = new Position { Coordinates = new Vector2(7, 9) };
-			var collection = new CollisionAreaCollection
-			{
-				Position = position,
-				CollisionAreas = [CreateOffsetCollisionArea(position, 0, 0, 10, 10, "wall"), CreateOffsetCollisionArea(position, 10, 0, 10, 10, "water")],
-			};
-			var resolver = new DiskModelTypeResolver();
-			resolver.RegisterAssembly(typeof(CollisionAreaBaseModel).Assembly);
-			resolver.RegisterType<TestCollisionTypeModel>();
-			var options = new JsonSerializerOptions { TypeInfoResolver = resolver };
+			var options = CreateJsonOptions();
+			var collection = CreateCollection(7, 9, CreatePart(0, 0, 10, 10, "wall"), CreatePart(10, 0, 10, 10, "water"));
 
 			var json = JsonSerializer.Serialize<CollisionAreaBaseModel>(collection.ToModel(), options);
 			var model = JsonSerializer.Deserialize<CollisionAreaBaseModel>(json, options)!;
 			var result = service.GetCollisionAreaFromModel<CollisionAreaCollection>(model);
 
 			Assert.Equal(new Vector2(7, 9), result.Position.Coordinates);
-			Assert.Equal(["wall", "water"], result.CollisionAreas.Select(GetName));
-			Assert.Equal(new Vector2(17, 9), result.CollisionAreas[1].Area.TopLeft);
+			Assert.Equal(["wall", "water"], result.CollisionAreas.Select(e => GetName(e.CollisionType)));
+			Assert.Equal(new Vector2(17, 9), result.CollisionAreas[1].SubArea.GetTopLeft(result.Position.Coordinates));
+		}
+
+		[Fact]
+		public void CollisionAreaCollection_SavesItsPositionOnce()
+		{
+			var options = CreateJsonOptions();
+			var collection = CreateCollection(7, 9, CreatePart(0, 0, 10, 10), CreatePart(10, 0, 10, 10));
+
+			var json = JsonSerializer.Serialize<CollisionAreaBaseModel>(collection.ToModel(), options);
+
+			Assert.Single(Regex.Matches(json, "\"position\""));
+		}
+
+		[Fact]
+		public void SimpleCollisionArea_WithASimpleArea_LoadsBackAsASimpleArea()
+		{
+			var service = CreateService();
+			var options = CreateJsonOptions();
+
+			var json = JsonSerializer.Serialize<CollisionAreaBaseModel>(CreateCollisionArea(10, 20, 30, 40).ToModel(), options);
+			var model = JsonSerializer.Deserialize<CollisionAreaBaseModel>(json, options)!;
+			var result = service.GetCollisionAreaFromModel<SimpleCollisionArea>(model);
+
+			Assert.IsType<SimpleArea>(result.Area);
+			Assert.Equal(new Vector2(10, 20), result.Area.TopLeft);
 		}
 
 		private sealed class TypeNameComparer : IComparer<Type>
@@ -335,23 +403,6 @@ namespace EngineTests.Physics.Collisions
 
 				return result;
 			}
-		}
-
-		[Fact]
-		public void SimpleCollisionArea_WithASimpleArea_LoadsBackAsASimpleArea()
-		{
-			var service = CreateService();
-			var resolver = new DiskModelTypeResolver();
-			resolver.RegisterAssembly(typeof(CollisionAreaBaseModel).Assembly);
-			resolver.RegisterType<TestCollisionTypeModel>();
-			var options = new JsonSerializerOptions { TypeInfoResolver = resolver };
-
-			var json = JsonSerializer.Serialize<CollisionAreaBaseModel>(CreateCollisionArea(10, 20, 30, 40).ToModel(), options);
-			var model = JsonSerializer.Deserialize<CollisionAreaBaseModel>(json, options)!;
-			var result = service.GetCollisionAreaFromModel<SimpleCollisionArea>(model);
-
-			Assert.IsType<SimpleArea>(result.Area);
-			Assert.Equal(new Vector2(10, 20), result.Area.TopLeft);
 		}
 	}
 }

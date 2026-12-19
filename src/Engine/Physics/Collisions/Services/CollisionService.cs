@@ -3,12 +3,15 @@ using Engine.DiskModels.Physics;
 using Engine.DiskModels.Physics.Abstract;
 using Engine.Physics.Areas;
 using Engine.Physics.Areas.Models.Abstract;
+using Engine.Physics.Areas.Models.SubAreas;
+using Engine.Physics.Areas.Models.SubAreas.Abstract;
 using Engine.Physics.Areas.Services.Contracts;
 using Engine.Physics.Collisions.Models;
 using Engine.Physics.Collisions.Models.Contracts;
 using Engine.Physics.Collisions.Services.Contracts;
 using Engine.Physics.Positions.Models;
 using Engine.Physics.Positions.Services.Contracts;
+using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 
@@ -62,7 +65,15 @@ namespace Engine.Physics.Collisions.Services
 
 			// Indexed rather than foreach, which would allocate an enumerator through the interface on every check.
 			for (var i = 0; i < others.Count; i++)
-				this.AddCollisions(subject, others[i], results);
+			{
+				var other = others[i];
+
+				// A collision area never collides with itself; the parts of one collection cannot move apart anyway.
+				if (true == ReferenceEquals(subject, other))
+					continue;
+
+				this.AddCollisions(subject, other, results);
+			}
 		}
 
 		/// <summary>
@@ -77,14 +88,18 @@ namespace Engine.Physics.Collisions.Services
 			{
 				case SimpleCollisionArea simpleSubject:
 
-					this.AddCollisionsWithPart(simpleSubject, other, results);
+					var simpleSubjectPart = GetPart(simpleSubject);
+					this.AddCollisionsWithPart(subject, simpleSubjectPart, other, results);
 
 					break;
 
 				case CollisionAreaCollection subjectCollection:
 
-					foreach (var subjectPart in subjectCollection.CollisionAreas)
-						this.AddCollisionsWithPart(subjectPart, other, results);
+					foreach (var subCollisionArea in subjectCollection.CollisionAreas)
+					{
+						var subjectPart = GetPart(subjectCollection, subCollisionArea);
+						this.AddCollisionsWithPart(subject, subjectPart, other, results);
+					}
 
 					break;
 
@@ -97,23 +112,28 @@ namespace Engine.Physics.Collisions.Services
 		/// <summary>
 		/// Adds the collisions between the part of the subject and each part of the other collision area.
 		/// </summary>
-		/// <param name="subjectArea">The part of the subject.</param>
+		/// <param name="subject">The subject.</param>
+		/// <param name="subjectPart">The part of the subject.</param>
 		/// <param name="other">The other collision area.</param>
 		/// <param name="results">The list the collisions are added to.</param>
-		private void AddCollisionsWithPart(SimpleCollisionArea subjectArea, IAmACollisionArea other, List<CollisionContext> results)
+		private void AddCollisionsWithPart(IAmACollisionArea subject, PlacedPart subjectPart, IAmACollisionArea other, List<CollisionContext> results)
 		{
 			switch (other)
 			{
 				case SimpleCollisionArea simpleOther:
 
-					this.AddCollision(subjectArea, simpleOther, results);
+					var simpleOtherPart = GetPart(simpleOther);
+					this.AddCollision(subject, subjectPart, other, simpleOtherPart, results);
 
 					break;
 
 				case CollisionAreaCollection otherCollection:
 
-					foreach (var otherPart in otherCollection.CollisionAreas)
-						this.AddCollision(subjectArea, otherPart, results);
+					foreach (var subCollisionArea in otherCollection.CollisionAreas)
+					{
+						var otherPart = GetPart(otherCollection, subCollisionArea);
+						this.AddCollision(subject, subjectPart, other, otherPart, results);
+					}
 
 					break;
 
@@ -124,25 +144,41 @@ namespace Engine.Physics.Collisions.Services
 		}
 
 		/// <summary>
-		/// Adds the collision between the two simple collision areas, if they overlap and the collision rule agrees.
+		/// Adds the collision between the two parts, if they overlap and the collision rule agrees.
 		/// </summary>
-		/// <param name="subjectArea">The part of the subject.</param>
-		/// <param name="otherArea">The other simple collision area.</param>
+		/// <param name="subject">The subject.</param>
+		/// <param name="subjectPart">The part of the subject.</param>
+		/// <param name="other">The other collision area.</param>
+		/// <param name="otherPart">The part of the other collision area.</param>
 		/// <param name="results">The list the collision is added to.</param>
-		private void AddCollision(SimpleCollisionArea subjectArea, SimpleCollisionArea otherArea, List<CollisionContext> results)
+		private void AddCollision(IAmACollisionArea subject, PlacedPart subjectPart, IAmACollisionArea other, PlacedPart otherPart, List<CollisionContext> results)
 		{
-			if (true == ReferenceEquals(subjectArea, otherArea))
-				return;
-
-			var overlaps = AreaGeometry.Overlaps(subjectArea.Area.TopLeft, subjectArea.Area.Size, otherArea.Area.TopLeft, otherArea.Area.Size);
+			var overlaps = AreaGeometry.Overlaps(subjectPart.Coordinate, subjectPart.Size, otherPart.Coordinate, otherPart.Size);
 
 			if (false == overlaps)
 				return;
 
+			// The sizes are only made once the parts are known to overlap, which few pairs do.
+			var subjectSize = new SubArea
+			{
+				Width = subjectPart.Size.X,
+				Height = subjectPart.Size.Y,
+			};
+			var otherSize = new SubArea
+			{
+				Width = otherPart.Size.X,
+				Height = otherPart.Size.Y,
+			};
 			var context = new CollisionContext
 			{
-				SubjectArea = subjectArea,
-				OtherArea = otherArea,
+				Subject = subject,
+				SubjectType = subjectPart.CollisionType,
+				SubjectCoordinate = subjectPart.Coordinate,
+				SubjectSize = subjectSize,
+				Other = other,
+				OtherType = otherPart.CollisionType,
+				OtherCoordinate = otherPart.Coordinate,
+				OtherSize = otherSize,
 			};
 
 			if ((this._collisionRule is not null) &&
@@ -150,6 +186,42 @@ namespace Engine.Physics.Collisions.Services
 				return;
 
 			results.Add(context);
+		}
+
+		/// <summary>
+		/// Gets the simple collision area as a part placed in the world.
+		/// </summary>
+		/// <param name="simpleCollisionArea">The simple collision area.</param>
+		/// <returns>The placed part.</returns>
+		private static PlacedPart GetPart(SimpleCollisionArea simpleCollisionArea)
+		{
+			var result = new PlacedPart
+			{
+				CollisionType = simpleCollisionArea.CollisionType,
+				Coordinate = simpleCollisionArea.Area.TopLeft,
+				Size = simpleCollisionArea.Area.Size,
+			};
+
+			return result;
+		}
+
+		/// <summary>
+		/// Gets the part of the collection as a part placed in the world, at the collection's position.
+		/// </summary>
+		/// <param name="collisionAreaCollection">The collection.</param>
+		/// <param name="subCollisionArea">The part.</param>
+		/// <returns>The placed part.</returns>
+		private static PlacedPart GetPart(CollisionAreaCollection collisionAreaCollection, SubCollisionArea subCollisionArea)
+		{
+			var coordinate = subCollisionArea.SubArea.GetTopLeft(collisionAreaCollection.Position.Coordinates);
+			var result = new PlacedPart
+			{
+				CollisionType = subCollisionArea.CollisionType,
+				Coordinate = coordinate,
+				Size = subCollisionArea.SubArea.Size,
+			};
+
+			return result;
 		}
 
 		/// <inheritdoc />
@@ -179,10 +251,10 @@ namespace Engine.Physics.Collisions.Services
 					position ??= this._positionService.GetPositionFromModel(collisionAreaCollectionModel.Position);
 
 					var partModels = collisionAreaCollectionModel.CollisionAreas ?? [];
-					var parts = new SimpleCollisionArea[partModels.Length];
+					var parts = new SubCollisionArea[partModels.Length];
 
 					for (var i = 0; i < parts.Length; i++)
-						parts[i] = this.GetSimpleCollisionAreaFromModel(partModels[i], position);
+						parts[i] = this.GetSubCollisionAreaFromModel(partModels[i]);
 
 					var collisionAreaCollection = new CollisionAreaCollection
 					{
@@ -216,6 +288,42 @@ namespace Engine.Physics.Collisions.Services
 			};
 
 			return result;
+		}
+
+		/// <inheritdoc />
+		public SubCollisionArea GetSubCollisionAreaFromModel(SubCollisionAreaModel subCollisionAreaModel)
+		{
+			var subArea = this._areaService.GetSubAreaFromModel<SubAreaBase>(subCollisionAreaModel.SubArea);
+			var collisionType = this._modelProcessingService.InvokeModel<IAmACollisionType>(subCollisionAreaModel.CollisionType);
+			var result = new SubCollisionArea
+			{
+				SubArea = subArea,
+				CollisionType = collisionType,
+			};
+
+			return result;
+		}
+
+		/// <summary>
+		/// Represents one part of a collision area placed in the world: a whole simple collision area, or one part of a collection
+		/// at the collection's position.
+		/// </summary>
+		private readonly struct PlacedPart
+		{
+			/// <summary>
+			/// Gets the collision type.
+			/// </summary>
+			public required IAmACollisionType CollisionType { get; init; }
+
+			/// <summary>
+			/// Gets the top left corner, in the world.
+			/// </summary>
+			public required Vector2 Coordinate { get; init; }
+
+			/// <summary>
+			/// Gets the width and height.
+			/// </summary>
+			public required Vector2 Size { get; init; }
 		}
 	}
 }

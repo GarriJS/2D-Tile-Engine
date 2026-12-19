@@ -3,6 +3,7 @@ using Engine.Core.Initialization.Services;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Physics.Abstract;
 using Engine.Physics.Areas.Models;
+using Engine.Physics.Areas.Models.SubAreas;
 using Engine.Physics.Areas.Services;
 using Engine.Physics.Collisions.Models;
 using Engine.Physics.Collisions.Models.Contracts;
@@ -80,9 +81,31 @@ namespace EngineTests.Physics.Collisions
 			return result;
 		}
 
-		internal static string GetName(SimpleCollisionArea collisionArea)
+		internal static SubCollisionArea CreatePart(float horizontalOffset, float verticalOffset, float width, float height, string name = "solid")
 		{
-			var result = ((TestCollisionType)collisionArea.CollisionType).Name;
+			var result = new SubCollisionArea
+			{
+				SubArea = new OffsetSubArea { Width = width, Height = height, HorizontalOffset = horizontalOffset, VerticalOffset = verticalOffset },
+				CollisionType = new TestCollisionType { Name = name },
+			};
+
+			return result;
+		}
+
+		internal static CollisionAreaCollection CreateCollection(float x, float y, params SubCollisionArea[] parts)
+		{
+			var result = new CollisionAreaCollection
+			{
+				Position = new Position { Coordinates = new Vector2(x, y) },
+				CollisionAreas = parts,
+			};
+
+			return result;
+		}
+
+		internal static string GetName(IAmACollisionType collisionType)
+		{
+			var result = ((TestCollisionType)collisionType).Name;
 
 			return result;
 		}

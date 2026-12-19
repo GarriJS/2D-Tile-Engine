@@ -73,6 +73,7 @@ namespace Engine.DiskModels
 			var offsetSubAreaProcessor = ModelProcessor.For<OffsetSubAreaModel, OffsetSubArea>(model => areaService.GetOffsetSubAreaFromModel(model));
 			var simpleCollisionAreaProcessor = ModelProcessor.For<SimpleCollisionAreaModel, SimpleCollisionArea>(model => collisionService.GetCollisionAreaFromModel<SimpleCollisionArea>(model));
 			var collisionAreaCollectionProcessor = ModelProcessor.For<CollisionAreaCollectionModel, CollisionAreaCollection>(model => collisionService.GetCollisionAreaFromModel<CollisionAreaCollection>(model));
+			var subCollisionAreaProcessor = ModelProcessor.For<SubCollisionAreaModel, SubCollisionArea>(model => collisionService.GetSubCollisionAreaFromModel(model));
 			var textureRegionProcessor = ModelProcessor.For<TextureRegionModel, TextureRegion>(model => graphicService.GetTextureRegionFromModel(model));
 			var simpleImageProcessor = ModelProcessor.For<SimpleImageModel, SimpleImage>(model => imageService.GetImageFromModel<SimpleImage>(model));
 			var compositeImageProcessor = ModelProcessor.For<CompositeImageModel, CompositeImage>(model => imageService.GetImageFromModel<CompositeImage>(model));
@@ -93,6 +94,7 @@ namespace Engine.DiskModels
 				offsetSubAreaProcessor,
 				simpleCollisionAreaProcessor,
 				collisionAreaCollectionProcessor,
+				subCollisionAreaProcessor,
 				textureRegionProcessor,
 				simpleImageProcessor,
 				compositeImageProcessor,

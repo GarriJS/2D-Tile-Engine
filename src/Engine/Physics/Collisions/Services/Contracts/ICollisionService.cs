@@ -1,5 +1,6 @@
 ﻿using Engine.Core.Contracts;
 using Engine.Core.Settings.Models;
+using Engine.DiskModels.Physics;
 using Engine.DiskModels.Physics.Abstract;
 using Engine.Physics.Collisions.Models;
 using Engine.Physics.Collisions.Models.Contracts;
@@ -22,7 +23,8 @@ namespace Engine.Physics.Collisions.Services.Contracts
 	{
 		/// <summary>
 		/// Gets the collisions between the subject and the other collision areas, and adds them to the results. Each part of a
-		/// collection is checked on its own, and a part is never checked against itself, so the subject may be among the others.
+		/// collection is checked on its own. A collision area is never checked against itself, so the subject may be among the
+		/// others, and the parts of one collection are never checked against each other.
 		/// </summary>
 		/// <remarks>
 		/// The engine does no searching of its own: every other collision area is checked, so callers pass only the ones near
@@ -50,5 +52,12 @@ namespace Engine.Physics.Collisions.Services.Contracts
 		/// <returns>The collision area.</returns>
 		/// <exception cref="InvalidCastException">Thrown when the model does not make a collision area of the type.</exception>
 		public T GetCollisionAreaFromModel<T>(CollisionAreaBaseModel collisionAreaModel, Position? position = null) where T : IAmACollisionArea;
+
+		/// <summary>
+		/// Gets the part of a collision area collection from the model.
+		/// </summary>
+		/// <param name="subCollisionAreaModel">The sub collision area model.</param>
+		/// <returns>The sub collision area.</returns>
+		public SubCollisionArea GetSubCollisionAreaFromModel(SubCollisionAreaModel subCollisionAreaModel);
 	}
 }

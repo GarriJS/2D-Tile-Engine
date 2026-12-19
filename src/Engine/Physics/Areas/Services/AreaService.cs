@@ -1,8 +1,10 @@
 ﻿using Engine.DiskModels.Physics;
+using Engine.DiskModels.Physics.Abstract;
 using Engine.DiskModels.Physics.Contracts;
 using Engine.Physics.Areas.Models;
 using Engine.Physics.Areas.Models.Contracts;
 using Engine.Physics.Areas.Models.SubAreas;
+using Engine.Physics.Areas.Models.SubAreas.Abstract;
 using Engine.Physics.Areas.Services.Contracts;
 using Engine.Physics.Positions.Models;
 using Engine.Physics.Positions.Services.Contracts;
@@ -110,6 +112,33 @@ namespace Engine.Physics.Areas.Services
 			};
 
 			return result;
+		}
+
+		/// <inheritdoc />
+		public T GetSubAreaFromModel<T>(SubAreaBaseModel subAreaModel) where T : SubAreaBase
+		{
+			switch (subAreaModel)
+			{
+				case OffsetSubAreaModel offsetSubAreaModel:
+
+					var offsetSubArea = this.GetOffsetSubAreaFromModel(offsetSubAreaModel);
+
+					if (offsetSubArea is T resultOffsetSubArea)
+						return resultOffsetSubArea;
+
+					break;
+
+				case SubAreaModel plainSubAreaModel:
+
+					var subArea = this.GetSubAreaFromModel(plainSubAreaModel);
+
+					if (subArea is T resultSubArea)
+						return resultSubArea;
+
+					break;
+			}
+
+			throw new InvalidCastException($"Cannot cast the sub area model of type {subAreaModel.GetType()} to {typeof(T)}.");
 		}
 	}
 }

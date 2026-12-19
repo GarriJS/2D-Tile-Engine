@@ -1,5 +1,7 @@
 ﻿using Engine.DiskModels.Physics;
 using Engine.Physics.Areas.Models;
+using Engine.Physics.Areas.Models.SubAreas;
+using Engine.Physics.Areas.Models.SubAreas.Abstract;
 using Engine.Physics.Areas.Services;
 using Engine.Physics.Positions.Models;
 using Engine.Physics.Positions.Services;
@@ -142,6 +144,32 @@ namespace EngineTests.Physics.Areas
 			var result = CreateService().GetOffsetSubAreaFromModel(model);
 
 			Assert.Equal((3f, 4f, 5f, 6f), (result.Width, result.Height, result.HorizontalOffset, result.VerticalOffset));
+		}
+
+		[Fact]
+		public void GetSubAreaFromModelOfT_ReturnsASubArea_ForASubAreaModel()
+		{
+			var result = CreateService().GetSubAreaFromModel<SubAreaBase>(new SubAreaModel { Width = 3, Height = 4 });
+
+			var subArea = Assert.IsType<SubArea>(result);
+			Assert.Equal((3f, 4f), (subArea.Width, subArea.Height));
+		}
+
+		[Fact]
+		public void GetSubAreaFromModelOfT_ReturnsAnOffsetSubArea_ForAnOffsetSubAreaModel()
+		{
+			var model = new OffsetSubAreaModel { Width = 3, Height = 4, HorizontalOffset = 5, VerticalOffset = 6 };
+
+			var result = CreateService().GetSubAreaFromModel<SubAreaBase>(model);
+
+			var offsetSubArea = Assert.IsType<OffsetSubArea>(result);
+			Assert.Equal((5f, 6f), (offsetSubArea.HorizontalOffset, offsetSubArea.VerticalOffset));
+		}
+
+		[Fact]
+		public void GetSubAreaFromModelOfT_Throws_WhenTheModelMakesAnotherType()
+		{
+			Assert.Throws<InvalidCastException>(() => CreateService().GetSubAreaFromModel<OffsetSubArea>(new SubAreaModel { Width = 3, Height = 4 }));
 		}
 	}
 }

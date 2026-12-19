@@ -9,6 +9,6 @@ namespace Engine.DiskModels.Physics
 		public PositionModel Position { get; set; } = null!;
 
 		[JsonPropertyName("collisionAreas")]
-		public SimpleCollisionAreaModel[]? CollisionAreas { get; set; }
+		public SubCollisionAreaModel[]? CollisionAreas { get; set; }
 	}
 }
