@@ -89,6 +89,25 @@ namespace Engine.Physics.Areas.Models.SubAreas
 		}
 
 		/// <summary>
+		/// Determines if two areas, each given by its top left corner and size, overlap. Areas that only touch along an edge do
+		/// not overlap, because the right and bottom edges are outside an area, as in <see cref="AreaContains"/>.
+		/// </summary>
+		/// <param name="topLeft">The top left corner of the first area.</param>
+		/// <param name="size">The width and height of the first area.</param>
+		/// <param name="otherTopLeft">The top left corner of the other area.</param>
+		/// <param name="otherSize">The width and height of the other area.</param>
+		/// <returns>A value indicating whether the areas overlap.</returns>
+		internal static bool AreasOverlap(Vector2 topLeft, Vector2 size, Vector2 otherTopLeft, Vector2 otherSize)
+		{
+			var result = (topLeft.X < otherTopLeft.X + otherSize.X) &&
+						 (otherTopLeft.X < topLeft.X + size.X) &&
+						 (topLeft.Y < otherTopLeft.Y + otherSize.Y) &&
+						 (otherTopLeft.Y < topLeft.Y + size.Y);
+
+			return result;
+		}
+
+		/// <summary>
 		/// Converts the sub area to a rectangle.
 		/// </summary>
 		/// <param name="location">The location of the rectangle.</param>

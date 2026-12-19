@@ -11,6 +11,7 @@ using Engine.DiskModels.Physics.Contracts;
 using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Areas.Models;
 using Engine.Physics.Areas.Services.Contracts;
+using Engine.Physics.Collisions.Services.Contracts;
 using Engine.Physics.Positions.Models;
 using Engine.Physics.Positions.Services.Contracts;
 using Microsoft.Xna.Framework;
@@ -27,6 +28,7 @@ namespace EngineTests.DiskModels
 			gameServices.AddService(typeof(IModelProcessingService), modelProcessingService);
 			gameServices.AddService(typeof(IPositionService), new Mock<IPositionService>().Object);
 			gameServices.AddService(typeof(IAreaService), areaService ?? new Mock<IAreaService>().Object);
+			gameServices.AddService(typeof(ICollisionService), new Mock<ICollisionService>().Object);
 			gameServices.AddService(typeof(IGraphicService), new Mock<IGraphicService>().Object);
 			gameServices.AddService(typeof(IImageService), new Mock<IImageService>().Object);
 			gameServices.AddService(typeof(IIndependentGraphicService), new Mock<IIndependentGraphicService>().Object);
@@ -61,6 +63,8 @@ namespace EngineTests.DiskModels
 		[InlineData(typeof(AreaCollectionModel))]
 		[InlineData(typeof(SubAreaModel))]
 		[InlineData(typeof(OffsetSubAreaModel))]
+		[InlineData(typeof(SimpleCollisionAreaModel))]
+		[InlineData(typeof(CollisionAreaCollectionModel))]
 		[InlineData(typeof(TextureRegionModel))]
 		[InlineData(typeof(SimpleImageModel))]
 		[InlineData(typeof(CompositeImageModel))]

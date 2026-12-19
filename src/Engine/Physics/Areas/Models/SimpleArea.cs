@@ -33,6 +33,11 @@ namespace Engine.Physics.Areas.Models
 			};
 		}
 
+		/// <summary>
+		/// Gets the top left corner, without cutting it to whole pixels like <see cref="Bounds"/>.
+		/// </summary>
+		public virtual Vector2 TopLeft { get => this.Position.Coordinates; }
+
 		/// <inheritdoc />
 		public virtual Rectangle Bounds
 		{

@@ -98,6 +98,17 @@ namespace Engine.Core.Initialization.Services
 			throw new InvalidOperationException($"The function '{functionName}' is a {joinedTypeNames}, but a {expectedTypeName} was expected.");
 		}
 
+		/// <inheritdoc />
+		public bool ContainsFunction(string functionName)
+		{
+			if (true == string.IsNullOrEmpty(functionName))
+				return false;
+
+			var result = this._functionGroups.Values.Any(e => e.Contains(functionName));
+
+			return result;
+		}
+
 		/// <summary>
 		/// Gets the readable names of the types of the functions with the name. Only used to explain a failed lookup.
 		/// </summary>

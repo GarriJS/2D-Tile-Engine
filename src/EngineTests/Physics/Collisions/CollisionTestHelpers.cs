@@ -1,0 +1,85 @@
+﻿using Engine.Core.Initialization.Models;
+using Engine.Core.Initialization.Services;
+using Engine.Debugging.Services.Contracts;
+using Engine.DiskModels.Physics;
+using Engine.Physics.Areas.Models;
+using Engine.Physics.Areas.Services;
+using Engine.Physics.Collisions.Constants;
+using Engine.Physics.Collisions.Models;
+using Engine.Physics.Collisions.Models.Contracts;
+using Engine.Physics.Collisions.Services;
+using Engine.Physics.Positions.Models;
+using Engine.Physics.Positions.Services;
+using Microsoft.Xna.Framework;
+using Moq;
+using System.Text.Json.Serialization;
+
+namespace EngineTests.Physics.Collisions
+{
+	internal static class CollisionTestHelpers
+	{
+		internal sealed class TestCollisionType : IAmACollisionType
+		{
+			public required string Name { get; set; }
+
+			public CollisionTypeBaseModel ToModel()
+			{
+				var result = new TestCollisionTypeModel { Name = this.Name };
+
+				return result;
+			}
+		}
+
+		public sealed class TestCollisionTypeModel : CollisionTypeBaseModel
+		{
+			[JsonPropertyName("name")]
+			public string Name { get; set; } = null!;
+		}
+
+		internal static CollisionService CreateService(Delegate? collisionRule = null)
+		{
+			var functionService = new FunctionService();
+			var positionService = new PositionService();
+			var areaService = new AreaService(positionService);
+			var modelProcessingService = new ModelProcessingService(new Mock<ILoggingService>().Object);
+			modelProcessingService.AddModelProcessor(ModelProcessor.For<TestCollisionTypeModel, TestCollisionType>(e => new TestCollisionType { Name = e.Name }));
+
+			if (collisionRule is not null)
+				functionService.AddFunction(CollisionFunctionNames.CollisionRule, collisionRule);
+
+			var result = new CollisionService(functionService, positionService, areaService, modelProcessingService);
+			result.PostLoadInitialize();
+
+			return result;
+		}
+
+		internal static SimpleCollisionArea CreateCollisionArea(float x, float y, float width, float height, string name = "solid")
+		{
+			var result = new SimpleCollisionArea
+			{
+				Area = new SimpleArea { Width = width, Height = height, Position = new Position { Coordinates = new Vector2(x, y) } },
+				CollisionType = new TestCollisionType { Name = name },
+			};
+
+			return result;
+		}
+
+		internal static SimpleCollisionArea CreateOffsetCollisionArea(Position position, float horizontalOffset, float verticalOffset, float width, float height, string name = "solid")
+		{
+			var result = new SimpleCollisionArea
+			{
+				Area = new OffsetArea { Width = width, Height = height, Position = position, HorizontalOffset = horizontalOffset, VerticalOffset = verticalOffset },
+				CollisionType = new TestCollisionType { Name = name },
+			};
+
+			return result;
+		}
+
+		internal static string GetName(SimpleCollisionArea collisionArea)
+		{
+			var result = ((TestCollisionType)collisionArea.CollisionType).Name;
+
+			return result;
+		}
+	}
+}

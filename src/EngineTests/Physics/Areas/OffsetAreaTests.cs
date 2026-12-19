@@ -82,5 +82,13 @@ namespace EngineTests.Physics.Areas
 
 			VerifyOutlineDrawn(drawingService, new Rectangle(16, 17, 30, 40), Color.Blue);
 		}
+
+		[Fact]
+		public void TopLeft_IsTheOffsetPosition()
+		{
+			var area = CreateArea();
+
+			Assert.Equal(area.OffsetPosition, area.TopLeft);
+		}
 	}
 }

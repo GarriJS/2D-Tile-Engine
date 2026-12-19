@@ -40,7 +40,7 @@ Levels are saved as JSON in `Levels/LevelEditorContent/TileMaps/` in the reposit
 
 | Project | Holds |
 |---|---|
-| `Engine` | The engine: start-up, assets, input, drawing and updating, graphics, areas, and disk models |
+| `Engine` | The engine: start-up, assets, input, drawing and updating, graphics, areas, collision, and disk models |
 | `BaseContent` | Shared content (fonts, images, a tileset, input actions) and the content exporter |
 | `Common` | Shared game features built on the engine: the user interface, cursors and tiling |
 | `LevelEditor` | The level editor application |

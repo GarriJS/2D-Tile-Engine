@@ -26,6 +26,8 @@ using Engine.Graphics.Services.Contracts;
 using Engine.Monogame;
 using Engine.Physics.Areas.Services;
 using Engine.Physics.Areas.Services.Contracts;
+using Engine.Physics.Collisions.Services;
+using Engine.Physics.Collisions.Services.Contracts;
 using Engine.Physics.Positions.Services;
 using Engine.Physics.Positions.Services.Contracts;
 using Engine.RunTime.Managers;
@@ -134,6 +136,7 @@ namespace Engine.Core.Initialization
 			var debugService = new DebugService(runtimeDrawService, runtimeOverlaidDrawService, runtimeUpdateService, gameStateService, fontService, positionService, engine.Settings.StartInDebugMode);
 			var textureService = new TextureService(graphicsDeviceService, assetService);
 			var areaService = new AreaService(positionService);
+			var collisionService = new CollisionService(functionService, positionService, areaService, modelProcessingService);
 			var graphicService = new GraphicService(areaService, modelProcessingService, loggingService);
 			var imageService = new ImageService(textureService, graphicService, loggingService);
 			var animationService = new AnimationService(imageService, randomService);
@@ -169,6 +172,7 @@ namespace Engine.Core.Initialization
 				(typeof(IAnimationService), animationService),
 				(typeof(IPositionService), positionService),
 				(typeof(IAreaService), areaService),
+				(typeof(ICollisionService), collisionService),
 				(typeof(IRandomService), randomService),
 				(typeof(ILoadingInstructionsService), loadingInstructionsService),
 				(typeof(IModelProcessingService), modelProcessingService),

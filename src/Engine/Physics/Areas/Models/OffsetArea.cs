@@ -35,6 +35,10 @@ namespace Engine.Physics.Areas.Models
 		public required float HorizontalOffset { get; set; }
 
 		/// <inheritdoc />
+		/// <remarks>The corner is moved by the offsets from the position.</remarks>
+		public override Vector2 TopLeft { get => this.OffsetPosition; }
+
+		/// <inheritdoc />
 		public override Rectangle Bounds
 		{
 			get => new()

@@ -12,6 +12,8 @@ using Engine.Monogame;
 using Engine.Physics.Areas.Models;
 using Engine.Physics.Areas.Models.SubAreas;
 using Engine.Physics.Areas.Services.Contracts;
+using Engine.Physics.Collisions.Models;
+using Engine.Physics.Collisions.Services.Contracts;
 using Engine.Physics.Positions.Models;
 using Engine.Physics.Positions.Services.Contracts;
 using Microsoft.Xna.Framework;
@@ -56,6 +58,7 @@ namespace Engine.DiskModels
 		{
 			var positionService = gameServices.GetRequiredService<IPositionService>();
 			var areaService = gameServices.GetRequiredService<IAreaService>();
+			var collisionService = gameServices.GetRequiredService<ICollisionService>();
 			var graphicService = gameServices.GetRequiredService<IGraphicService>();
 			var imageService = gameServices.GetRequiredService<IImageService>();
 			var independentGraphicService = gameServices.GetRequiredService<IIndependentGraphicService>();
@@ -68,6 +71,8 @@ namespace Engine.DiskModels
 			var areaCollectionProcessor = ModelProcessor.For<AreaCollectionModel, AreaCollection>(model => areaService.GetAreaFromModel<AreaCollection>(model));
 			var subAreaProcessor = ModelProcessor.For<SubAreaModel, SubArea>(model => areaService.GetSubAreaFromModel(model));
 			var offsetSubAreaProcessor = ModelProcessor.For<OffsetSubAreaModel, OffsetSubArea>(model => areaService.GetOffsetSubAreaFromModel(model));
+			var simpleCollisionAreaProcessor = ModelProcessor.For<SimpleCollisionAreaModel, SimpleCollisionArea>(model => collisionService.GetCollisionAreaFromModel<SimpleCollisionArea>(model));
+			var collisionAreaCollectionProcessor = ModelProcessor.For<CollisionAreaCollectionModel, CollisionAreaCollection>(model => collisionService.GetCollisionAreaFromModel<CollisionAreaCollection>(model));
 			var textureRegionProcessor = ModelProcessor.For<TextureRegionModel, TextureRegion>(model => graphicService.GetTextureRegionFromModel(model));
 			var simpleImageProcessor = ModelProcessor.For<SimpleImageModel, SimpleImage>(model => imageService.GetImageFromModel<SimpleImage>(model));
 			var compositeImageProcessor = ModelProcessor.For<CompositeImageModel, CompositeImage>(model => imageService.GetImageFromModel<CompositeImage>(model));
@@ -86,6 +91,8 @@ namespace Engine.DiskModels
 				areaCollectionProcessor,
 				subAreaProcessor,
 				offsetSubAreaProcessor,
+				simpleCollisionAreaProcessor,
+				collisionAreaCollectionProcessor,
 				textureRegionProcessor,
 				simpleImageProcessor,
 				compositeImageProcessor,

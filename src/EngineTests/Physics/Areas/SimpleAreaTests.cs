@@ -90,5 +90,13 @@ namespace EngineTests.Physics.Areas
 
 			VerifyOutlineDrawn(drawingService, new Rectangle(15, 25, 30, 40), Color.Red);
 		}
+
+		[Fact]
+		public void TopLeft_IsThePosition_WithoutCuttingToWholePixels()
+		{
+			var area = new SimpleArea { Width = 1, Height = 1, Position = new Position { Coordinates = new Vector2(1.5f, 2.5f) } };
+
+			Assert.Equal(new Vector2(1.5f, 2.5f), area.TopLeft);
+		}
 	}
 }

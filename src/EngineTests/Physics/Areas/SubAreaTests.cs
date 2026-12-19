@@ -102,5 +102,30 @@ namespace EngineTests.Physics.Areas
 
 			Assert.Equal("{Width:10 Height:20HorizontalOffset:5VerticalOffset:7}", subArea.ToString());
 		}
+
+		[Theory]
+		[InlineData(5, 5, true)]
+		[InlineData(-9.5f, 0, true)]
+		[InlineData(10, 0, false)]
+		[InlineData(0, 10, false)]
+		[InlineData(-10, 0, false)]
+		[InlineData(0, -10, false)]
+		[InlineData(20, 20, false)]
+		public void AreasOverlap_IsTrue_OnlyWhenTheAreasShareMoreThanAnEdge(float x, float y, bool expected)
+		{
+			var size = new Vector2(10, 10);
+
+			var result = SubArea.AreasOverlap(Vector2.Zero, size, new Vector2(x, y), size);
+
+			Assert.Equal(expected, result);
+		}
+
+		[Fact]
+		public void AreasOverlap_IsTrue_WhenOneAreaIsInsideTheOther()
+		{
+			var result = SubArea.AreasOverlap(Vector2.Zero, new Vector2(100, 100), new Vector2(40, 40), new Vector2(5, 5));
+
+			Assert.True(result);
+		}
 	}
 }
