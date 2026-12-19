@@ -11,7 +11,6 @@ using Engine.Physics.Collisions.Models.Contracts;
 using Engine.Physics.Collisions.Services.Contracts;
 using Engine.Physics.Positions.Models;
 using Engine.Physics.Positions.Services.Contracts;
-using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 
@@ -116,7 +115,7 @@ namespace Engine.Physics.Collisions.Services
 		/// <param name="subjectPart">The part of the subject.</param>
 		/// <param name="other">The other collision area.</param>
 		/// <param name="results">The list the collisions are added to.</param>
-		private void AddCollisionsWithPart(IAmACollisionArea subject, PlacedPart subjectPart, IAmACollisionArea other, List<CollisionContext> results)
+		private void AddCollisionsWithPart(IAmACollisionArea subject, PlacedCollisionPart subjectPart, IAmACollisionArea other, List<CollisionContext> results)
 		{
 			switch (other)
 			{
@@ -151,7 +150,7 @@ namespace Engine.Physics.Collisions.Services
 		/// <param name="other">The other collision area.</param>
 		/// <param name="otherPart">The part of the other collision area.</param>
 		/// <param name="results">The list the collision is added to.</param>
-		private void AddCollision(IAmACollisionArea subject, PlacedPart subjectPart, IAmACollisionArea other, PlacedPart otherPart, List<CollisionContext> results)
+		private void AddCollision(IAmACollisionArea subject, PlacedCollisionPart subjectPart, IAmACollisionArea other, PlacedCollisionPart otherPart, List<CollisionContext> results)
 		{
 			var overlaps = AreaGeometry.Overlaps(subjectPart.Coordinate, subjectPart.Size, otherPart.Coordinate, otherPart.Size);
 
@@ -193,9 +192,9 @@ namespace Engine.Physics.Collisions.Services
 		/// </summary>
 		/// <param name="simpleCollisionArea">The simple collision area.</param>
 		/// <returns>The placed part.</returns>
-		private static PlacedPart GetPart(SimpleCollisionArea simpleCollisionArea)
+		private static PlacedCollisionPart GetPart(SimpleCollisionArea simpleCollisionArea)
 		{
-			var result = new PlacedPart
+			var result = new PlacedCollisionPart
 			{
 				CollisionType = simpleCollisionArea.CollisionType,
 				Coordinate = simpleCollisionArea.Area.TopLeft,
@@ -211,10 +210,10 @@ namespace Engine.Physics.Collisions.Services
 		/// <param name="collisionAreaCollection">The collection.</param>
 		/// <param name="subCollisionArea">The part.</param>
 		/// <returns>The placed part.</returns>
-		private static PlacedPart GetPart(CollisionAreaCollection collisionAreaCollection, SubCollisionArea subCollisionArea)
+		private static PlacedCollisionPart GetPart(CollisionAreaCollection collisionAreaCollection, SubCollisionArea subCollisionArea)
 		{
 			var coordinate = subCollisionArea.SubArea.GetTopLeft(collisionAreaCollection.Position.Coordinates);
-			var result = new PlacedPart
+			var result = new PlacedCollisionPart
 			{
 				CollisionType = subCollisionArea.CollisionType,
 				Coordinate = coordinate,
@@ -302,28 +301,6 @@ namespace Engine.Physics.Collisions.Services
 			};
 
 			return result;
-		}
-
-		/// <summary>
-		/// Represents one part of a collision area placed in the world: a whole simple collision area, or one part of a collection
-		/// at the collection's position.
-		/// </summary>
-		private readonly struct PlacedPart
-		{
-			/// <summary>
-			/// Gets the collision type.
-			/// </summary>
-			public required IAmACollisionType CollisionType { get; init; }
-
-			/// <summary>
-			/// Gets the top left corner, in the world.
-			/// </summary>
-			public required Vector2 Coordinate { get; init; }
-
-			/// <summary>
-			/// Gets the width and height.
-			/// </summary>
-			public required Vector2 Size { get; init; }
 		}
 	}
 }
