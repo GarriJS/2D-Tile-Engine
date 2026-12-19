@@ -328,5 +328,22 @@ namespace EngineTests.Physics.Collisions
 				return result;
 			}
 		}
+
+		[Fact]
+		public void SimpleCollisionArea_WithASimpleArea_LoadsBackAsASimpleArea()
+		{
+			var service = CreateService();
+			var resolver = new DiskModelTypeResolver();
+			resolver.RegisterAssembly(typeof(CollisionAreaBaseModel).Assembly);
+			resolver.RegisterType<TestCollisionTypeModel>();
+			var options = new JsonSerializerOptions { TypeInfoResolver = resolver };
+
+			var json = JsonSerializer.Serialize<CollisionAreaBaseModel>(CreateCollisionArea(10, 20, 30, 40).ToModel(), options);
+			var model = JsonSerializer.Deserialize<CollisionAreaBaseModel>(json, options)!;
+			var result = service.GetCollisionAreaFromModel<SimpleCollisionArea>(model);
+
+			Assert.IsType<SimpleArea>(result.Area);
+			Assert.Equal(new Vector2(10, 20), result.Area.TopLeft);
+		}
 	}
 }

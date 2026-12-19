@@ -119,6 +119,37 @@ namespace EngineTests.DiskModels
 			resolver.RegisterType<SimpleImageModel>();
 			resolver.RegisterAssembly(typeof(BaseDiskModel).Assembly);
 		}
+
+		[Fact]
+		public void Serialize_WritesNoTypeName_ForAnAreaModelDeclaredAsItself()
+		{
+			var resolver = new DiskModelTypeResolver();
+			resolver.RegisterAssembly(typeof(AreaModel).Assembly);
+
+			var json = JsonSerializer.Serialize(new AreaModel { Width = 1, Height = 2, Position = new PositionModel() }, CreateOptions(resolver));
+
+			Assert.DoesNotContain("\"Type\"", json);
+		}
+
+		[Fact]
+		public void SimpleAreaBaseModel_KeepsItsActualType_ThroughSerialization()
+		{
+			var resolver = new DiskModelTypeResolver();
+			resolver.RegisterAssembly(typeof(AreaModel).Assembly);
+			var options = CreateOptions(resolver);
+			SimpleAreaBaseModel[] models =
+			[
+				new AreaModel { Width = 1, Height = 2, Position = new PositionModel { X = 3, Y = 4 } },
+				new OffsetAreaModel { Width = 1, Height = 2, HorizontalOffset = 5, VerticalOffset = 6, Position = new PositionModel { X = 3, Y = 4 } },
+			];
+
+			var json = JsonSerializer.Serialize(models, options);
+			var result = JsonSerializer.Deserialize<SimpleAreaBaseModel[]>(json, options)!;
+
+			Assert.IsType<AreaModel>(result[0]);
+			var offsetAreaModel = Assert.IsType<OffsetAreaModel>(result[1]);
+			Assert.Equal((5f, 6f, 3f), (offsetAreaModel.HorizontalOffset, offsetAreaModel.VerticalOffset, offsetAreaModel.Position.X));
+		}
 	}
 }
 

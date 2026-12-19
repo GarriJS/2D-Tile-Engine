@@ -52,27 +52,13 @@ namespace Engine.Physics.Collisions.Models
 		}
 
 		/// <inheritdoc />
-		/// <remarks>The area is always saved as an offset area, with no offsets for a simple area, so it loads as an <see cref="OffsetArea"/>.</remarks>
 		public SimpleCollisionAreaModel ToModel()
 		{
 			var areaModel = this.Area.ToModel();
 			var collisionTypeModel = this.CollisionType.ToModel();
-
-			if (areaModel is not OffsetAreaModel offsetAreaModel)
-			{
-				offsetAreaModel = new OffsetAreaModel
-				{
-					Width = areaModel.Width,
-					Height = areaModel.Height,
-					Position = areaModel.Position,
-					HorizontalOffset = 0,
-					VerticalOffset = 0,
-				};
-			}
-
 			var result = new SimpleCollisionAreaModel
 			{
-				Area = offsetAreaModel,
+				Area = areaModel,
 				CollisionType = collisionTypeModel,
 			};
 

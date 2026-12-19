@@ -34,26 +34,27 @@ namespace EngineTests.Physics.Collisions
 		}
 
 		[Fact]
-		public void ToModel_SavesASimpleArea_AsAnOffsetAreaWithNoOffsets()
+		public void ToModel_SavesASimpleArea_AsAnAreaModel()
 		{
 			var collisionArea = CreateCollisionArea(10, 20, 30, 40, "water");
 
 			var model = collisionArea.ToModel();
 
-			Assert.Equal((30f, 40f, 0f, 0f), (model.Area.Width, model.Area.Height, model.Area.HorizontalOffset, model.Area.VerticalOffset));
-			Assert.Equal((10f, 20f), (model.Area.Position.X, model.Area.Position.Y));
+			var areaModel = Assert.IsType<AreaModel>(model.Area);
+			Assert.Equal((30f, 40f), (areaModel.Width, areaModel.Height));
+			Assert.Equal((10f, 20f), (areaModel.Position.X, areaModel.Position.Y));
 			Assert.Equal("water", Assert.IsType<TestCollisionTypeModel>(model.CollisionType).Name);
 		}
 
 		[Fact]
-		public void ToModel_KeepsTheOffsets_OfAnOffsetArea()
+		public void ToModel_SavesAnOffsetArea_AsAnOffsetAreaModel()
 		{
 			var collisionArea = CreateOffsetCollisionArea(new Position { Coordinates = Vector2.Zero }, 3, 4, 30, 40);
 
 			var model = collisionArea.ToModel();
 
-			Assert.IsType<OffsetAreaModel>(model.Area);
-			Assert.Equal((3f, 4f), (model.Area.HorizontalOffset, model.Area.VerticalOffset));
+			var areaModel = Assert.IsType<OffsetAreaModel>(model.Area);
+			Assert.Equal((3f, 4f), (areaModel.HorizontalOffset, areaModel.VerticalOffset));
 		}
 
 		[Fact]

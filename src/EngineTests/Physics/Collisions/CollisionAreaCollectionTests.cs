@@ -1,4 +1,5 @@
-﻿using Engine.Physics.Collisions.Models;
+﻿using Engine.DiskModels.Physics;
+using Engine.Physics.Collisions.Models;
 using Engine.Physics.Positions.Models;
 using Microsoft.Xna.Framework;
 using static EngineTests.Physics.Collisions.CollisionTestHelpers;
@@ -71,7 +72,8 @@ namespace EngineTests.Physics.Collisions
 
 			Assert.Equal((100f, 200f), (model.Position.X, model.Position.Y));
 			Assert.Equal(["first", "second"], model.CollisionAreas!.Select(e => ((TestCollisionTypeModel)e.CollisionType).Name));
-			Assert.Equal((20f, 5f), (model.CollisionAreas![1].Area.HorizontalOffset, model.CollisionAreas[1].Area.VerticalOffset));
+			var secondAreaModel = Assert.IsType<OffsetAreaModel>(model.CollisionAreas![1].Area);
+			Assert.Equal((20f, 5f), (secondAreaModel.HorizontalOffset, secondAreaModel.VerticalOffset));
 		}
 	}
 }

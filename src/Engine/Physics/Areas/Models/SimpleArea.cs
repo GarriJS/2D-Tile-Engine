@@ -12,7 +12,7 @@ namespace Engine.Physics.Areas.Models
 	/// <summary>
 	/// Represents a simple area.
 	/// </summary>
-	public class SimpleArea : IAmAArea, ICanBeSerialized<AreaModel>
+	public class SimpleArea : IAmAArea, ICanBeSerialized<SimpleAreaBaseModel>
 	{
 		/// <inheritdoc />
 		public required float Width { get; set; }
@@ -75,7 +75,7 @@ namespace Engine.Physics.Areas.Models
 		}
 
 		/// <inheritdoc />
-		public virtual AreaModel ToModel()
+		public virtual SimpleAreaBaseModel ToModel()
 		{
 			var positionModel = this.Position.ToModel();
 			var result = new AreaModel
