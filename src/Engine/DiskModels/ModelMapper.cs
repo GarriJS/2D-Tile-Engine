@@ -66,7 +66,7 @@ namespace Engine.DiskModels
 			var animationService = gameServices.GetRequiredService<IAnimationService>();
 			var actionControlService = gameServices.GetRequiredService<IActionControlService>();
 			var positionProcessor = ModelProcessor.For<PositionModel, Position>(model => positionService.GetPositionFromModel(model));
-			var areaProcessor = ModelProcessor.For<AreaModel, SimpleArea>(model => areaService.GetAreaFromModel<SimpleArea>(model));
+			var areaProcessor = ModelProcessor.For<SimpleAreaModel, SimpleArea>(model => areaService.GetAreaFromModel<SimpleArea>(model));
 			var offsetAreaProcessor = ModelProcessor.For<OffsetAreaModel, OffsetArea>(model => areaService.GetAreaFromModel<OffsetArea>(model));
 			var areaCollectionProcessor = ModelProcessor.For<AreaCollectionModel, AreaCollection>(model => areaService.GetAreaFromModel<AreaCollection>(model));
 			var subAreaProcessor = ModelProcessor.For<SubAreaModel, SubArea>(model => areaService.GetSubAreaFromModel(model));

@@ -1,7 +1,7 @@
 ﻿using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services;
 using Engine.Debugging.Services.Contracts;
-using Engine.DiskModels.Physics;
+using Engine.DiskModels.Physics.Abstract;
 using Engine.Physics.Areas.Models;
 using Engine.Physics.Areas.Services;
 using Engine.Physics.Collisions.Constants;

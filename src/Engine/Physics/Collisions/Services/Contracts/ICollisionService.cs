@@ -1,5 +1,5 @@
 ﻿using Engine.Core.Contracts;
-using Engine.DiskModels.Physics;
+using Engine.DiskModels.Physics.Abstract;
 using Engine.Physics.Collisions.Constants;
 using Engine.Physics.Collisions.Models;
 using Engine.Physics.Collisions.Models.Contracts;

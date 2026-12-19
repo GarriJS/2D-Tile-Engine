@@ -1,7 +1,7 @@
 ﻿using Engine.DiskModels.Physics.Contracts;
 using System.Text.Json.Serialization;
 
-namespace Engine.DiskModels.Physics
+namespace Engine.DiskModels.Physics.Abstract
 {
 	public abstract class SimpleAreaBaseModel : BaseDiskModel, IAmAAreaModel
 	{

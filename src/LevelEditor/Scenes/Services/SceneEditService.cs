@@ -67,7 +67,7 @@ namespace LevelEditor.Scenes.Services
 		/// <inheritdoc />
 		public Scene CreateNewScene(bool setCurrent, string sceneName = null)
 		{
-			var areaModel = new AreaModel
+			var areaModel = new SimpleAreaModel
 			{
 				Position = new PositionModel
 				{

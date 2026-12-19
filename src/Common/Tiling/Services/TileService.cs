@@ -82,7 +82,7 @@ namespace Common.Tiling.Services
 		/// <inheritdoc />
 		public TileMap GetTileMapFromModel(TileMapModel tileMapModel)
 		{
-			var areaModel = new AreaModel
+			var areaModel = new SimpleAreaModel
 			{
 				Position = new PositionModel
 				{

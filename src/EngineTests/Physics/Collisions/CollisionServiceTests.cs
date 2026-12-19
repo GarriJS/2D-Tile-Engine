@@ -1,5 +1,6 @@
 ﻿using Engine.DiskModels;
 using Engine.DiskModels.Physics;
+using Engine.DiskModels.Physics.Abstract;
 using Engine.Physics.Areas.Models;
 using Engine.Physics.Collisions.Constants;
 using Engine.Physics.Collisions.Models;

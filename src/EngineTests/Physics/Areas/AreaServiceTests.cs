@@ -24,9 +24,9 @@ namespace EngineTests.Physics.Areas
 		}
 
 		[Fact]
-		public void GetAreaFromModel_ReturnsASimpleArea_ForAnAreaModel()
+		public void GetAreaFromModel_ReturnsASimpleArea_ForASimpleAreaModel()
 		{
-			var model = new AreaModel { Width = 30, Height = 40, Position = CreatePositionModel() };
+			var model = new SimpleAreaModel { Width = 30, Height = 40, Position = CreatePositionModel() };
 
 			var result = CreateService().GetAreaFromModel(model);
 
@@ -110,7 +110,7 @@ namespace EngineTests.Physics.Areas
 		[Fact]
 		public void GetAreaFromModelOfT_Throws_WhenTheModelCannotBeTheRequestedType()
 		{
-			var model = new AreaModel { Width = 1, Height = 1, Position = CreatePositionModel() };
+			var model = new SimpleAreaModel { Width = 1, Height = 1, Position = CreatePositionModel() };
 
 			Assert.Throws<InvalidCastException>(() => CreateService().GetAreaFromModel<OffsetArea>(model));
 		}
@@ -118,7 +118,7 @@ namespace EngineTests.Physics.Areas
 		[Fact]
 		public void GetAreaFromModelOfT_UsesTheGivenPosition_InsteadOfTheModelPosition()
 		{
-			var model = new AreaModel { Width = 1, Height = 1, Position = CreatePositionModel() };
+			var model = new SimpleAreaModel { Width = 1, Height = 1, Position = CreatePositionModel() };
 			var position = new Position { Coordinates = new Vector2(100, 200) };
 
 			var result = CreateService().GetAreaFromModel<SimpleArea>(model, position);

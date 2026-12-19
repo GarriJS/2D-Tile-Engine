@@ -68,7 +68,7 @@ namespace Engine.Physics.Areas.Services
 
 					break;
 
-				case AreaModel simpleAreaModel:
+				case SimpleAreaModel simpleAreaModel:
 
 					var simpleArea = new SimpleArea
 					{

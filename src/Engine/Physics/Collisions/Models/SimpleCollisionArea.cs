@@ -1,6 +1,7 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Physics;
 using Engine.Physics.Areas.Models;
+using Engine.Physics.Areas.Models.Abstract;
 using Engine.Physics.Collisions.Models.Contracts;
 using Engine.Physics.Positions.Models;
 using Engine.RunTime.Models;
@@ -18,7 +19,7 @@ namespace Engine.Physics.Collisions.Models
 		/// <see cref="OffsetArea"/>, never an <see cref="AreaCollection"/>; a <see cref="CollisionAreaCollection"/> is used for
 		/// several shapes, so each shape keeps its own collision type.
 		/// </summary>
-		public required SimpleArea Area { get; set; }
+		public required SimpleAreaBase Area { get; set; }
 
 		/// <summary>
 		/// Gets or sets the collision type.

@@ -34,13 +34,13 @@ namespace EngineTests.Physics.Collisions
 		}
 
 		[Fact]
-		public void ToModel_SavesASimpleArea_AsAnAreaModel()
+		public void ToModel_SavesASimpleArea_AsASimpleAreaModel()
 		{
 			var collisionArea = CreateCollisionArea(10, 20, 30, 40, "water");
 
 			var model = collisionArea.ToModel();
 
-			var areaModel = Assert.IsType<AreaModel>(model.Area);
+			var areaModel = Assert.IsType<SimpleAreaModel>(model.Area);
 			Assert.Equal((30f, 40f), (areaModel.Width, areaModel.Height));
 			Assert.Equal((10f, 20f), (areaModel.Position.X, areaModel.Position.Y));
 			Assert.Equal("water", Assert.IsType<TestCollisionTypeModel>(model.CollisionType).Name);

@@ -1,6 +1,7 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
 using Engine.DiskModels.Physics;
-using Engine.Physics.Areas.Models;
+using Engine.DiskModels.Physics.Abstract;
+using Engine.Physics.Areas.Models.Abstract;
 using Engine.Physics.Areas.Models.SubAreas;
 using Engine.Physics.Areas.Services.Contracts;
 using Engine.Physics.Collisions.Constants;
@@ -200,7 +201,7 @@ namespace Engine.Physics.Collisions.Services
 		/// <returns>The simple collision area.</returns>
 		private SimpleCollisionArea GetSimpleCollisionAreaFromModel(SimpleCollisionAreaModel simpleCollisionAreaModel, Position? position)
 		{
-			var area = this._areaService.GetAreaFromModel<SimpleArea>(simpleCollisionAreaModel.Area, position);
+			var area = this._areaService.GetAreaFromModel<SimpleAreaBase>(simpleCollisionAreaModel.Area, position);
 			var collisionType = this._modelProcessingService.InvokeModel<IAmACollisionType>(simpleCollisionAreaModel.CollisionType);
 			var result = new SimpleCollisionArea
 			{

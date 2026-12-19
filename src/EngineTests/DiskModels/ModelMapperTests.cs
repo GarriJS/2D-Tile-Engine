@@ -58,7 +58,7 @@ namespace EngineTests.DiskModels
 
 		[Theory]
 		[InlineData(typeof(PositionModel))]
-		[InlineData(typeof(AreaModel))]
+		[InlineData(typeof(SimpleAreaModel))]
 		[InlineData(typeof(OffsetAreaModel))]
 		[InlineData(typeof(AreaCollectionModel))]
 		[InlineData(typeof(SubAreaModel))]
@@ -93,7 +93,7 @@ namespace EngineTests.DiskModels
 			var gameServices = CreateGameServices(out var modelProcessingService, areaService.Object);
 			ModelMapper.LoadEngineModelProcessingMappings(gameServices);
 
-			var processed = modelProcessingService.TryInvokeModel<SimpleArea>(new AreaModel { Position = new PositionModel() }, out var result);
+			var processed = modelProcessingService.TryInvokeModel<SimpleArea>(new SimpleAreaModel { Position = new PositionModel() }, out var result);
 
 			Assert.True(processed);
 			Assert.Same(area, result);
