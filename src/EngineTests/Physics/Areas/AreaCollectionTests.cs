@@ -97,8 +97,9 @@ namespace EngineTests.Physics.Areas
 		{
 			var drawingService = new Mock<IDrawingService>();
 			var collection = CreateCollection(CreateSubArea(0, 0, 10, 10), CreateSubArea(50, 50, 20, 20));
+			collection.OutlineColor = Color.Green;
 
-			collection.Draw(CreateGameTime(16), CreateDrawContext(drawingService), Color.Green);
+			collection.Draw(CreateGameTime(16), CreateDrawContext(drawingService));
 
 			drawingService.Verify(e => e.DrawRectangle(It.IsAny<Rectangle>(), Color.Green), Times.Exactly(8));
 		}
@@ -108,8 +109,22 @@ namespace EngineTests.Physics.Areas
 		{
 			var drawingService = new Mock<IDrawingService>();
 			var collection = CreateCollection(CreateSubArea(0, 0, 10, 10), CreateSubArea(50, 50, 20, 20));
+			collection.OutlineColor = Color.Green;
 
-			collection.Draw(CreateGameTime(16), CreateDrawContext(drawingService), Color.Green);
+			collection.Draw(CreateGameTime(16), CreateDrawContext(drawingService));
+
+			drawingService.Verify(e => e.DrawRectangle(new Rectangle(100, 100, 10, 1), Color.Green), Times.Once);
+			drawingService.Verify(e => e.DrawRectangle(new Rectangle(150, 150, 20, 1), Color.Green), Times.Once);
+		}
+
+		[Fact]
+		public void DrawDebug_OutlinesEachSubAreaAtItsOffset()
+		{
+			var drawingService = new Mock<IDrawingService>();
+			var collection = CreateCollection(CreateSubArea(0, 0, 10, 10), CreateSubArea(50, 50, 20, 20));
+			collection.OutlineColor = Color.Green;
+
+			collection.DrawDebug(CreateGameTime(16), CreateDrawContext(drawingService));
 
 			drawingService.Verify(e => e.DrawRectangle(new Rectangle(100, 100, 10, 1), Color.Green), Times.Once);
 			drawingService.Verify(e => e.DrawRectangle(new Rectangle(150, 150, 20, 1), Color.Green), Times.Once);

@@ -93,6 +93,17 @@ namespace EngineTests.Physics.Areas
 		}
 
 		[Fact]
+		public void DrawDebug_OutlinesTheSubAreaAtTheCoordinatesAndOffset()
+		{
+			var drawingService = new Mock<IDrawingService>();
+			var subArea = new SubArea { Width = 10, Height = 20 };
+
+			subArea.DrawDebug(CreateGameTime(16), CreateDrawContext(drawingService), new Vector2(100, 200), Color.White, new Vector2(1, 2));
+
+			VerifyOutlineDrawn(drawingService, new Rectangle(101, 202, 10, 20), Color.White);
+		}
+
+		[Fact]
 		public void OffsetSubAreaDraw_OutlinesTheShiftedSubArea()
 		{
 			var drawingService = new Mock<IDrawingService>();

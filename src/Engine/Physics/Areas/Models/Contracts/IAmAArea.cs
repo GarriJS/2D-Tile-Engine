@@ -1,5 +1,6 @@
-﻿using Engine.Physics.Positions.Models.Contracts;
-using Engine.RunTime.Models;
+﻿using Engine.Debugging.Models.Contracts;
+using Engine.Physics.Positions.Models.Contracts;
+using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;
 
 namespace Engine.Physics.Areas.Models.Contracts
@@ -7,7 +8,11 @@ namespace Engine.Physics.Areas.Models.Contracts
 	/// <summary>
 	/// Represents an area: a size at a position.
 	/// </summary>
-	public interface IAmAArea : IHavePosition
+	/// <remarks>
+	/// It knows where it is, so it can be drawn on its own: as a drawable that outlines it every frame, or as a debug drawable
+	/// that outlines it only in debug mode. Either way the outline is drawn in <see cref="OutlineColor"/>.
+	/// </remarks>
+	public interface IAmAArea : IHavePosition, IAmDrawable, IAmDebugDrawable
 	{
 		/// <summary>
 		/// Gets the width.
@@ -18,6 +23,11 @@ namespace Engine.Physics.Areas.Models.Contracts
 		/// Gets the height.
 		/// </summary>
 		public float Height { get; }
+
+		/// <summary>
+		/// Gets or sets the color the outline is drawn in.
+		/// </summary>
+		public Color OutlineColor { get; set; }
 
 		/// <summary>
 		/// Gets the width and height as a vector.
@@ -52,14 +62,5 @@ namespace Engine.Physics.Areas.Models.Contracts
 		/// <param name="coordinate">The coordinate.</param>
 		/// <returns>A value indicating whether the area contains the coordinate.</returns>
 		public bool Contains(Vector2 coordinate);
-
-		/// <summary>
-		/// Draws the sub drawable.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
-		/// <param name="color">The color.</param>
-		/// <param name="offset">The offset.</param>
-		public void Draw(GameTime gameTime, DrawContext drawContext, Color color, Vector2 offset = default);
 	}
 }

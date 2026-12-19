@@ -1,7 +1,9 @@
 ﻿using Engine.Core.Files.Models.Contract;
+using Engine.Debugging.Models.Contracts;
 using Engine.DiskModels.Physics.Abstract;
 using Engine.Monogame;
 using Engine.RunTime.Models;
+using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;
 
 namespace Engine.Physics.Areas.Models.SubAreas.Abstract
@@ -11,7 +13,7 @@ namespace Engine.Physics.Areas.Models.SubAreas.Abstract
 	/// follow <see cref="GetTopLeft"/>, so each kind of sub area only decides where it sits relative to that location and how
 	/// it is saved.
 	/// </summary>
-	public abstract class SubAreaBase : ICanBeSerialized<SubAreaBaseModel>
+	public abstract class SubAreaBase : IAmSubDrawable, IAmDebugSubDrawable, ICanBeSerialized<SubAreaBaseModel>
 	{
 		/// <summary>
 		/// Gets or sets the width.
@@ -76,17 +78,29 @@ namespace Engine.Physics.Areas.Models.SubAreas.Abstract
 			return result;
 		}
 
-		/// <summary>
-		/// Draws a one pixel wide outline of the sub area, placed at the coordinates moved by the offset.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
-		/// <param name="coordinates">The coordinates.</param>
-		/// <param name="color">The color.</param>
-		/// <param name="offset">The offset.</param>
+		/// <inheritdoc />
+		/// <remarks>Draws a one pixel wide outline of the sub area, placed at the coordinates moved by the offset.</remarks>
 		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
-			var thisRectangle = this.ToRectangle(coordinates + offset);
+			this.DrawOutline(drawContext, coordinates + offset, color);
+		}
+
+		/// <inheritdoc />
+		/// <remarks>Draws a one pixel wide outline of the sub area, placed at the coordinates moved by the offset.</remarks>
+		public void DrawDebug(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
+		{
+			this.DrawOutline(drawContext, coordinates + offset, color);
+		}
+
+		/// <summary>
+		/// Draws a one pixel wide outline of the sub area, placed at the location.
+		/// </summary>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="location">The location the sub area is placed at.</param>
+		/// <param name="color">The color.</param>
+		private void DrawOutline(DrawContext drawContext, Vector2 location, Color color)
+		{
+			var thisRectangle = this.ToRectangle(location);
 			var sideRectangles = thisRectangle.GetEdgeRectangles(1);
 
 			foreach (var sideRectangle in sideRectangles)

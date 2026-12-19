@@ -81,14 +81,35 @@ namespace EngineTests.Physics.Areas
 		}
 
 		[Fact]
-		public void Draw_OutlinesTheAreaAtTheOffset()
+		public void Draw_OutlinesTheArea_InItsOutlineColor()
 		{
 			var drawingService = new Mock<IDrawingService>();
 			var area = CreateArea();
+			area.OutlineColor = Color.Red;
 
-			area.Draw(CreateGameTime(16), CreateDrawContext(drawingService), Color.Red, new Vector2(5, 5));
+			area.Draw(CreateGameTime(16), CreateDrawContext(drawingService));
 
-			VerifyOutlineDrawn(drawingService, new Rectangle(15, 25, 30, 40), Color.Red);
+			VerifyOutlineDrawn(drawingService, new Rectangle(10, 20, 30, 40), Color.Red);
+		}
+
+		[Fact]
+		public void DrawDebug_OutlinesTheArea_InItsOutlineColor()
+		{
+			var drawingService = new Mock<IDrawingService>();
+			var area = CreateArea();
+			area.OutlineColor = Color.Red;
+
+			area.DrawDebug(CreateGameTime(16), CreateDrawContext(drawingService));
+
+			VerifyOutlineDrawn(drawingService, new Rectangle(10, 20, 30, 40), Color.Red);
+		}
+
+		[Fact]
+		public void OutlineColor_IsWhite_ByDefault()
+		{
+			var area = CreateArea();
+
+			Assert.Equal(Color.White, area.OutlineColor);
 		}
 
 		[Fact]

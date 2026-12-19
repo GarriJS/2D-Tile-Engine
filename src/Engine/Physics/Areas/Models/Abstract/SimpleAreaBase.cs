@@ -28,6 +28,12 @@ namespace Engine.Physics.Areas.Models.Abstract
 		public required Position Position { get; init; }
 
 		/// <inheritdoc />
+		public int DrawLayer { get; set; }
+
+		/// <inheritdoc />
+		public Color OutlineColor { get; set; } = Color.White;
+
+		/// <inheritdoc />
 		public Vector2 Size
 		{
 			get => new()
@@ -63,20 +69,28 @@ namespace Engine.Physics.Areas.Models.Abstract
 		}
 
 		/// <inheritdoc />
-		public void Draw(GameTime gameTime, DrawContext drawContext, Color color, Vector2 offset = default)
+		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
-			var topLeft = this.TopLeft;
-			var thisRectangle = new Rectangle
-			{
-				X = (int)(topLeft.X + offset.X),
-				Y = (int)(topLeft.Y + offset.Y),
-				Width = (int)this.Width,
-				Height = (int)this.Height
-			};
+			this.DrawOutline(drawContext);
+		}
+
+		/// <inheritdoc />
+		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
+		{
+			this.DrawOutline(drawContext);
+		}
+
+		/// <summary>
+		/// Draws a one pixel wide outline of the area in the outline color.
+		/// </summary>
+		/// <param name="drawContext">The draw context.</param>
+		private void DrawOutline(DrawContext drawContext)
+		{
+			var thisRectangle = this.Bounds;
 			var sideRectangles = thisRectangle.GetEdgeRectangles(1);
 
 			foreach (var sideRectangle in sideRectangles)
-				drawContext.DrawingService.DrawRectangle(sideRectangle, color);
+				drawContext.DrawingService.DrawRectangle(sideRectangle, this.OutlineColor);
 		}
 
 		/// <inheritdoc />

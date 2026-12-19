@@ -59,9 +59,28 @@ namespace Engine.Physics.Collisions.Models.Abstract
 		}
 
 		/// <inheritdoc />
-		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 location, Color color, Vector2 offset = default)
+		/// <remarks>Draws a one pixel wide outline of the collision area, placed at the coordinates moved by the offset.</remarks>
+		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
-			var topLeft = this.GetTopLeft(location + offset);
+			this.DrawOutline(drawContext, coordinates + offset, color);
+		}
+
+		/// <inheritdoc />
+		/// <remarks>Draws a one pixel wide outline of the collision area, placed at the coordinates moved by the offset.</remarks>
+		public void DrawDebug(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
+		{
+			this.DrawOutline(drawContext, coordinates + offset, color);
+		}
+
+		/// <summary>
+		/// Draws a one pixel wide outline of the collision area, placed at the location.
+		/// </summary>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="location">The location the collision area is placed at.</param>
+		/// <param name="color">The color.</param>
+		private void DrawOutline(DrawContext drawContext, Vector2 location, Color color)
+		{
+			var topLeft = this.GetTopLeft(location);
 			var thisRectangle = new Rectangle
 			{
 				X = (int)topLeft.X,

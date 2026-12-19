@@ -30,6 +30,12 @@ namespace Engine.Physics.Areas.Models
 		/// </remarks>
 		public required Position Position { get; init; }
 
+		/// <inheritdoc />
+		public int DrawLayer { get; set; }
+
+		/// <inheritdoc />
+		public Color OutlineColor { get; set; } = Color.White;
+
 		/// <summary>
 		/// Gets or sets the sub areas.
 		/// </summary>
@@ -46,10 +52,17 @@ namespace Engine.Physics.Areas.Models
 		}
 
 		/// <inheritdoc />
-		public void Draw(GameTime gameTime, DrawContext drawContext, Color color, Vector2 offset = default)
+		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
 			foreach (var subArea in this.SubAreas)
-				subArea.Draw(gameTime, drawContext, this.Position.Coordinates, color, offset);
+				subArea.Draw(gameTime, drawContext, this.Position.Coordinates, this.OutlineColor);
+		}
+
+		/// <inheritdoc />
+		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
+		{
+			foreach (var subArea in this.SubAreas)
+				subArea.DrawDebug(gameTime, drawContext, this.Position.Coordinates, this.OutlineColor);
 		}
 
 		/// <summary>

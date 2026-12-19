@@ -30,10 +30,17 @@ namespace Engine.Physics.Collisions.Models
 		}
 
 		/// <inheritdoc />
-		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 location, Color color, Vector2 offset = default)
+		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			foreach (var collisionArea in this.CollisionAreas)
-				collisionArea.Draw(gameTime, drawContext, location, color, offset);
+				collisionArea.Draw(gameTime, drawContext, coordinates, color, offset);
+		}
+
+		/// <inheritdoc />
+		public void DrawDebug(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
+		{
+			foreach (var collisionArea in this.CollisionAreas)
+				collisionArea.DrawDebug(gameTime, drawContext, coordinates, color, offset);
 		}
 
 		/// <inheritdoc />

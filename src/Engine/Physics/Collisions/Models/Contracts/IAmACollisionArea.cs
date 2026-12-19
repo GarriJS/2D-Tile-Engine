@@ -1,4 +1,5 @@
-﻿using Engine.RunTime.Models;
+﻿using Engine.Debugging.Models.Contracts;
+using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;
 
 namespace Engine.Physics.Collisions.Models.Contracts
@@ -9,9 +10,10 @@ namespace Engine.Physics.Collisions.Models.Contracts
 	/// </summary>
 	/// <remarks>
 	/// Because only the owner has a position, its collision always moves with it, and one collision area can be shared by many
-	/// owners, such as every enemy of the same kind.
+	/// owners, such as every enemy of the same kind. Like a sub area, it is drawn as an outline placed at the coordinates it is
+	/// given, every frame as a sub drawable or only in debug mode as a debug sub drawable.
 	/// </remarks>
-	public interface IAmACollisionArea
+	public interface IAmACollisionArea : IAmSubDrawable, IAmDebugSubDrawable
 	{
 		/// <summary>
 		/// Determines if the collision area, placed at the location, contains the coordinate. The left and top edges are inside
@@ -21,15 +23,5 @@ namespace Engine.Physics.Collisions.Models.Contracts
 		/// <param name="coordinate">The coordinate.</param>
 		/// <returns>A value indicating whether the collision area contains the coordinate.</returns>
 		public bool Contains(Vector2 location, Vector2 coordinate);
-
-		/// <summary>
-		/// Draws a one pixel wide outline of the collision area, placed at the location moved by the offset.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="drawContext">The draw context.</param>
-		/// <param name="location">The location the collision area is placed at, usually its owner's position.</param>
-		/// <param name="color">The color.</param>
-		/// <param name="offset">The offset.</param>
-		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 location, Color color, Vector2 offset = default);
 	}
 }

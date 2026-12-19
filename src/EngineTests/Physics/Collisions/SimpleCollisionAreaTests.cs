@@ -51,6 +51,17 @@ namespace EngineTests.Physics.Collisions
 		}
 
 		[Fact]
+		public void DrawDebug_OutlinesTheAreaPlacedAtTheLocationAndOffset()
+		{
+			var drawingService = new Mock<IDrawingService>();
+			var collisionArea = CreateOffsetArea(5, 7, 10, 20);
+
+			collisionArea.DrawDebug(CreateGameTime(16), CreateDrawContext(drawingService), new Vector2(100, 200), Color.Red, new Vector2(1, 2));
+
+			VerifyOutlineDrawn(drawingService, new Rectangle(106, 209, 10, 20), Color.Red);
+		}
+
+		[Fact]
 		public void SimpleCollisionAreaToModel_SavesTheSizeAndType()
 		{
 			var collisionArea = CreateSimpleArea(30, 40, "water");
