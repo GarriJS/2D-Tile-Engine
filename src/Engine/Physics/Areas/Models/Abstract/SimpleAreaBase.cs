@@ -21,7 +21,11 @@ namespace Engine.Physics.Areas.Models.Abstract
 		public required float Height { get; set; }
 
 		/// <inheritdoc />
-		public required Position Position { get; set; }
+		/// <remarks>
+		/// It can only be given when the area is built, so an area sharing its owner's position stays tied to it. Move the area by
+		/// changing the position's coordinates.
+		/// </remarks>
+		public required Position Position { get; init; }
 
 		/// <inheritdoc />
 		public Vector2 Size

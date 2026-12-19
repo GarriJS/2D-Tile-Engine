@@ -64,5 +64,18 @@ namespace EngineTests.Physics.Collisions
 
 			Assert.IsType<OffsetArea>(collisionArea.Area);
 		}
+
+		[Fact]
+		public void AreaAndCollisionArea_SharingTheOwnersPosition_MoveWithIt()
+		{
+			var position = new Position { Coordinates = new Vector2(10, 20) };
+			var area = new SimpleArea { Width = 32, Height = 64, Position = position };
+			var collisionArea = CreateOffsetCollisionArea(position, 6, 54, 20, 10);
+
+			position.Coordinates += new Vector2(100, 0);
+
+			Assert.Equal(new Vector2(110, 20), area.TopLeft);
+			Assert.Equal(new Vector2(116, 74), collisionArea.Area.TopLeft);
+		}
 	}
 }
