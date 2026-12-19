@@ -2,14 +2,10 @@
 using Engine.Core.Initialization.Services;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Physics.Abstract;
-using Engine.Physics.Areas.Models;
-using Engine.Physics.Areas.Models.SubAreas;
-using Engine.Physics.Areas.Services;
 using Engine.Physics.Collisions.Models;
 using Engine.Physics.Collisions.Models.Contracts;
 using Engine.Physics.Collisions.Services;
 using Engine.Physics.Positions.Models;
-using Engine.Physics.Positions.Services;
 using Microsoft.Xna.Framework;
 using Moq;
 using System.Text.Json.Serialization;
@@ -38,11 +34,16 @@ namespace EngineTests.Physics.Collisions
 			public string Name { get; set; } = null!;
 		}
 
+		internal sealed class TestOwner : IHaveCollision
+		{
+			public required Position Position { get; init; }
+
+			public required IAmACollisionArea CollisionArea { get; init; }
+		}
+
 		internal static CollisionService CreateService(Delegate? collisionRule = null, string? collisionRuleName = null)
 		{
 			var functionService = new FunctionService();
-			var positionService = new PositionService();
-			var areaService = new AreaService(positionService);
 			var modelProcessingService = new ModelProcessingService(new Mock<ILoggingService>().Object);
 			modelProcessingService.AddModelProcessor(ModelProcessor.For<TestCollisionTypeModel, TestCollisionType>(e => new TestCollisionType { Name = e.Name }));
 
@@ -53,52 +54,53 @@ namespace EngineTests.Physics.Collisions
 				functionService.AddFunction(TestRuleName, collisionRule);
 			}
 
-			var result = new CollisionService(functionService, positionService, areaService, modelProcessingService, collisionRuleName);
+			var result = new CollisionService(functionService, modelProcessingService, collisionRuleName);
 			result.PostLoadInitialize();
 
 			return result;
 		}
 
-		internal static SimpleCollisionArea CreateCollisionArea(float x, float y, float width, float height, string name = "solid")
+		internal static SimpleCollisionArea CreateSimpleArea(float width, float height, string name = "solid")
 		{
 			var result = new SimpleCollisionArea
 			{
-				Area = new SimpleArea { Width = width, Height = height, Position = new Position { Coordinates = new Vector2(x, y) } },
+				Width = width,
+				Height = height,
 				CollisionType = new TestCollisionType { Name = name },
 			};
 
 			return result;
 		}
 
-		internal static SimpleCollisionArea CreateOffsetCollisionArea(Position position, float horizontalOffset, float verticalOffset, float width, float height, string name = "solid")
+		internal static OffsetCollisionArea CreateOffsetArea(float horizontalOffset, float verticalOffset, float width, float height, string name = "solid")
 		{
-			var result = new SimpleCollisionArea
+			var result = new OffsetCollisionArea
 			{
-				Area = new OffsetArea { Width = width, Height = height, Position = position, HorizontalOffset = horizontalOffset, VerticalOffset = verticalOffset },
+				Width = width,
+				Height = height,
+				HorizontalOffset = horizontalOffset,
+				VerticalOffset = verticalOffset,
 				CollisionType = new TestCollisionType { Name = name },
 			};
 
 			return result;
 		}
 
-		internal static SubCollisionArea CreatePart(float horizontalOffset, float verticalOffset, float width, float height, string name = "solid")
+		internal static TestOwner CreateOwner(float x, float y, IAmACollisionArea collisionArea)
 		{
-			var result = new SubCollisionArea
-			{
-				SubArea = new OffsetSubArea { Width = width, Height = height, HorizontalOffset = horizontalOffset, VerticalOffset = verticalOffset },
-				CollisionType = new TestCollisionType { Name = name },
-			};
-
-			return result;
-		}
-
-		internal static CollisionAreaCollection CreateCollection(float x, float y, params SubCollisionArea[] parts)
-		{
-			var result = new CollisionAreaCollection
+			var result = new TestOwner
 			{
 				Position = new Position { Coordinates = new Vector2(x, y) },
-				CollisionAreas = parts,
+				CollisionArea = collisionArea,
 			};
+
+			return result;
+		}
+
+		internal static TestOwner CreateBox(float x, float y, float width, float height, string name = "solid")
+		{
+			var collisionArea = CreateSimpleArea(width, height, name);
+			var result = CreateOwner(x, y, collisionArea);
 
 			return result;
 		}

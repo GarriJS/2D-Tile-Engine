@@ -2,15 +2,10 @@
 using Engine.DiskModels.Physics;
 using Engine.DiskModels.Physics.Abstract;
 using Engine.Physics.Areas;
-using Engine.Physics.Areas.Models.Abstract;
-using Engine.Physics.Areas.Models.SubAreas;
-using Engine.Physics.Areas.Models.SubAreas.Abstract;
-using Engine.Physics.Areas.Services.Contracts;
 using Engine.Physics.Collisions.Models;
+using Engine.Physics.Collisions.Models.Abstract;
 using Engine.Physics.Collisions.Models.Contracts;
 using Engine.Physics.Collisions.Services.Contracts;
-using Engine.Physics.Positions.Models;
-using Engine.Physics.Positions.Services.Contracts;
 using System;
 using System.Collections.Generic;
 
@@ -20,15 +15,11 @@ namespace Engine.Physics.Collisions.Services
 	/// Represents a collision service.
 	/// </summary>
 	/// <param name="functionService">The function service.</param>
-	/// <param name="positionService">The position service.</param>
-	/// <param name="areaService">The area service.</param>
 	/// <param name="modelProcessingService">The model processing service.</param>
 	/// <param name="collisionRuleName">The name the project registered its collision rule under, or null for no rule.</param>
-	public sealed class CollisionService(IFunctionService functionService, IPositionService positionService, IAreaService areaService, IModelProcessingService modelProcessingService, string? collisionRuleName) : ICollisionService
+	public sealed class CollisionService(IFunctionService functionService, IModelProcessingService modelProcessingService, string? collisionRuleName) : ICollisionService
 	{
 		private readonly IFunctionService _functionService = functionService;
-		private readonly IPositionService _positionService = positionService;
-		private readonly IAreaService _areaService = areaService;
 		private readonly IModelProcessingService _modelProcessingService = modelProcessingService;
 
 		/// <summary>
@@ -56,7 +47,7 @@ namespace Engine.Physics.Collisions.Services
 		}
 
 		/// <inheritdoc />
-		public void GetCollisions(IAmACollisionArea subject, IReadOnlyList<IAmACollisionArea> others, List<CollisionContext> results)
+		public void GetCollisions(IHaveCollision subject, IReadOnlyList<IHaveCollision> others, List<CollisionContext> results)
 		{
 			ArgumentNullException.ThrowIfNull(subject);
 			ArgumentNullException.ThrowIfNull(others);
@@ -67,7 +58,7 @@ namespace Engine.Physics.Collisions.Services
 			{
 				var other = others[i];
 
-				// A collision area never collides with itself; the parts of one collection cannot move apart anyway.
+				// An owner never collides with itself; the parts of its collision cannot move apart anyway.
 				if (true == ReferenceEquals(subject, other))
 					continue;
 
@@ -76,108 +67,90 @@ namespace Engine.Physics.Collisions.Services
 		}
 
 		/// <summary>
-		/// Adds the collisions between each part of the subject and the other collision area.
+		/// Adds the collisions between each simple collision area of the subject and the other owner.
 		/// </summary>
 		/// <param name="subject">The subject.</param>
-		/// <param name="other">The other collision area.</param>
+		/// <param name="other">The other owner.</param>
 		/// <param name="results">The list the collisions are added to.</param>
-		private void AddCollisions(IAmACollisionArea subject, IAmACollisionArea other, List<CollisionContext> results)
+		private void AddCollisions(IHaveCollision subject, IHaveCollision other, List<CollisionContext> results)
 		{
-			switch (subject)
+			switch (subject.CollisionArea)
 			{
-				case SimpleCollisionArea simpleSubject:
+				case SimpleCollisionAreaBase subjectArea:
 
-					var simpleSubjectPart = GetPart(simpleSubject);
-					this.AddCollisionsWithPart(subject, simpleSubjectPart, other, results);
+					this.AddCollisionsWithArea(subject, subjectArea, other, results);
 
 					break;
 
 				case CollisionAreaCollection subjectCollection:
 
-					foreach (var subCollisionArea in subjectCollection.CollisionAreas)
-					{
-						var subjectPart = GetPart(subjectCollection, subCollisionArea);
-						this.AddCollisionsWithPart(subject, subjectPart, other, results);
-					}
+					foreach (var subjectArea in subjectCollection.CollisionAreas)
+						this.AddCollisionsWithArea(subject, subjectArea, other, results);
 
 					break;
 
 				default:
 
-					throw new NotSupportedException($"The collision area type {subject.GetType()} is not supported.");
+					throw new NotSupportedException($"The collision area type {subject.CollisionArea.GetType()} is not supported.");
 			}
 		}
 
 		/// <summary>
-		/// Adds the collisions between the part of the subject and each part of the other collision area.
+		/// Adds the collisions between the subject's simple collision area and each simple collision area of the other owner.
 		/// </summary>
 		/// <param name="subject">The subject.</param>
-		/// <param name="subjectPart">The part of the subject.</param>
-		/// <param name="other">The other collision area.</param>
+		/// <param name="subjectArea">The subject's simple collision area.</param>
+		/// <param name="other">The other owner.</param>
 		/// <param name="results">The list the collisions are added to.</param>
-		private void AddCollisionsWithPart(IAmACollisionArea subject, PlacedCollisionPart subjectPart, IAmACollisionArea other, List<CollisionContext> results)
+		private void AddCollisionsWithArea(IHaveCollision subject, SimpleCollisionAreaBase subjectArea, IHaveCollision other, List<CollisionContext> results)
 		{
-			switch (other)
+			switch (other.CollisionArea)
 			{
-				case SimpleCollisionArea simpleOther:
+				case SimpleCollisionAreaBase otherArea:
 
-					var simpleOtherPart = GetPart(simpleOther);
-					this.AddCollision(subject, subjectPart, other, simpleOtherPart, results);
+					this.AddCollision(subject, subjectArea, other, otherArea, results);
 
 					break;
 
 				case CollisionAreaCollection otherCollection:
 
-					foreach (var subCollisionArea in otherCollection.CollisionAreas)
-					{
-						var otherPart = GetPart(otherCollection, subCollisionArea);
-						this.AddCollision(subject, subjectPart, other, otherPart, results);
-					}
+					foreach (var otherArea in otherCollection.CollisionAreas)
+						this.AddCollision(subject, subjectArea, other, otherArea, results);
 
 					break;
 
 				default:
 
-					throw new NotSupportedException($"The collision area type {other.GetType()} is not supported.");
+					throw new NotSupportedException($"The collision area type {other.CollisionArea.GetType()} is not supported.");
 			}
 		}
 
 		/// <summary>
-		/// Adds the collision between the two parts, if they overlap and the collision rule agrees.
+		/// Adds the collision between the two simple collision areas, each placed at its owner's position, if they overlap and
+		/// the collision rule agrees.
 		/// </summary>
 		/// <param name="subject">The subject.</param>
-		/// <param name="subjectPart">The part of the subject.</param>
-		/// <param name="other">The other collision area.</param>
-		/// <param name="otherPart">The part of the other collision area.</param>
+		/// <param name="subjectArea">The subject's simple collision area.</param>
+		/// <param name="other">The other owner.</param>
+		/// <param name="otherArea">The other owner's simple collision area.</param>
 		/// <param name="results">The list the collision is added to.</param>
-		private void AddCollision(IAmACollisionArea subject, PlacedCollisionPart subjectPart, IAmACollisionArea other, PlacedCollisionPart otherPart, List<CollisionContext> results)
+		private void AddCollision(IHaveCollision subject, SimpleCollisionAreaBase subjectArea, IHaveCollision other, SimpleCollisionAreaBase otherArea, List<CollisionContext> results)
 		{
-			var overlaps = AreaGeometry.Overlaps(subjectPart.Coordinate, subjectPart.Size, otherPart.Coordinate, otherPart.Size);
+			var subjectCoordinate = subjectArea.GetTopLeft(subject.Position.Coordinates);
+			var otherCoordinate = otherArea.GetTopLeft(other.Position.Coordinates);
+			var overlaps = AreaGeometry.Overlaps(subjectCoordinate, subjectArea.Size, otherCoordinate, otherArea.Size);
 
 			if (false == overlaps)
 				return;
 
-			// The sizes are only made once the parts are known to overlap, which few pairs do.
-			var subjectSize = new SubArea
-			{
-				Width = subjectPart.Size.X,
-				Height = subjectPart.Size.Y,
-			};
-			var otherSize = new SubArea
-			{
-				Width = otherPart.Size.X,
-				Height = otherPart.Size.Y,
-			};
 			var context = new CollisionContext
 			{
 				Subject = subject,
-				SubjectType = subjectPart.CollisionType,
-				SubjectCoordinate = subjectPart.Coordinate,
-				SubjectSize = subjectSize,
+				SubjectArea = subjectArea,
+				SubjectCoordinate = subjectCoordinate,
 				Other = other,
-				OtherType = otherPart.CollisionType,
-				OtherCoordinate = otherPart.Coordinate,
-				OtherSize = otherSize,
+				OtherArea = otherArea,
+				OtherCoordinate = otherCoordinate,
 			};
 
 			if ((this._collisionRule is not null) &&
@@ -185,42 +158,6 @@ namespace Engine.Physics.Collisions.Services
 				return;
 
 			results.Add(context);
-		}
-
-		/// <summary>
-		/// Gets the simple collision area as a part placed in the world.
-		/// </summary>
-		/// <param name="simpleCollisionArea">The simple collision area.</param>
-		/// <returns>The placed part.</returns>
-		private static PlacedCollisionPart GetPart(SimpleCollisionArea simpleCollisionArea)
-		{
-			var result = new PlacedCollisionPart
-			{
-				CollisionType = simpleCollisionArea.CollisionType,
-				Coordinate = simpleCollisionArea.Area.TopLeft,
-				Size = simpleCollisionArea.Area.Size,
-			};
-
-			return result;
-		}
-
-		/// <summary>
-		/// Gets the part of the collection as a part placed in the world, at the collection's position.
-		/// </summary>
-		/// <param name="collisionAreaCollection">The collection.</param>
-		/// <param name="subCollisionArea">The part.</param>
-		/// <returns>The placed part.</returns>
-		private static PlacedCollisionPart GetPart(CollisionAreaCollection collisionAreaCollection, SubCollisionArea subCollisionArea)
-		{
-			var coordinate = subCollisionArea.SubArea.GetTopLeft(collisionAreaCollection.Position.Coordinates);
-			var result = new PlacedCollisionPart
-			{
-				CollisionType = subCollisionArea.CollisionType,
-				Coordinate = coordinate,
-				Size = subCollisionArea.SubArea.Size,
-			};
-
-			return result;
 		}
 
 		/// <inheritdoc />
@@ -232,13 +169,13 @@ namespace Engine.Physics.Collisions.Services
 		}
 
 		/// <inheritdoc />
-		public T GetCollisionAreaFromModel<T>(CollisionAreaBaseModel collisionAreaModel, Position? position = null) where T : IAmACollisionArea
+		public T GetCollisionAreaFromModel<T>(CollisionAreaBaseModel collisionAreaModel) where T : IAmACollisionArea
 		{
 			switch (collisionAreaModel)
 			{
-				case SimpleCollisionAreaModel simpleCollisionAreaModel:
+				case SimpleCollisionAreaBaseModel simpleCollisionAreaModel:
 
-					var simpleCollisionArea = this.GetSimpleCollisionAreaFromModel(simpleCollisionAreaModel, position);
+					var simpleCollisionArea = this.GetSimpleCollisionAreaFromModel(simpleCollisionAreaModel);
 
 					if (simpleCollisionArea is T resultSimpleCollisionArea)
 						return resultSimpleCollisionArea;
@@ -247,17 +184,14 @@ namespace Engine.Physics.Collisions.Services
 
 				case CollisionAreaCollectionModel collisionAreaCollectionModel:
 
-					position ??= this._positionService.GetPositionFromModel(collisionAreaCollectionModel.Position);
-
 					var partModels = collisionAreaCollectionModel.CollisionAreas ?? [];
-					var parts = new SubCollisionArea[partModels.Length];
+					var parts = new SimpleCollisionAreaBase[partModels.Length];
 
 					for (var i = 0; i < parts.Length; i++)
-						parts[i] = this.GetSubCollisionAreaFromModel(partModels[i]);
+						parts[i] = this.GetSimpleCollisionAreaFromModel(partModels[i]);
 
 					var collisionAreaCollection = new CollisionAreaCollection
 					{
-						Position = position,
 						CollisionAreas = parts,
 					};
 
@@ -271,36 +205,45 @@ namespace Engine.Physics.Collisions.Services
 		}
 
 		/// <summary>
-		/// Gets the simple collision area from the model.
+		/// Gets the simple collision area from the model, whichever kind it is.
 		/// </summary>
 		/// <param name="simpleCollisionAreaModel">The simple collision area model.</param>
-		/// <param name="position">The position to use instead of the one in the model, if any.</param>
 		/// <returns>The simple collision area.</returns>
-		private SimpleCollisionArea GetSimpleCollisionAreaFromModel(SimpleCollisionAreaModel simpleCollisionAreaModel, Position? position)
+		/// <exception cref="NotSupportedException">Thrown when the model is neither simple nor offset.</exception>
+		private SimpleCollisionAreaBase GetSimpleCollisionAreaFromModel(SimpleCollisionAreaBaseModel simpleCollisionAreaModel)
 		{
-			var area = this._areaService.GetAreaFromModel<SimpleAreaBase>(simpleCollisionAreaModel.Area, position);
 			var collisionType = this._modelProcessingService.InvokeModel<IAmACollisionType>(simpleCollisionAreaModel.CollisionType);
-			var result = new SimpleCollisionArea
+
+			switch (simpleCollisionAreaModel)
 			{
-				Area = area,
-				CollisionType = collisionType,
-			};
+				case OffsetCollisionAreaModel offsetCollisionAreaModel:
 
-			return result;
-		}
+					var offsetCollisionArea = new OffsetCollisionArea
+					{
+						Width = offsetCollisionAreaModel.Width,
+						Height = offsetCollisionAreaModel.Height,
+						HorizontalOffset = offsetCollisionAreaModel.HorizontalOffset,
+						VerticalOffset = offsetCollisionAreaModel.VerticalOffset,
+						CollisionType = collisionType,
+					};
 
-		/// <inheritdoc />
-		public SubCollisionArea GetSubCollisionAreaFromModel(SubCollisionAreaModel subCollisionAreaModel)
-		{
-			var subArea = this._areaService.GetSubAreaFromModel<SubAreaBase>(subCollisionAreaModel.SubArea);
-			var collisionType = this._modelProcessingService.InvokeModel<IAmACollisionType>(subCollisionAreaModel.CollisionType);
-			var result = new SubCollisionArea
-			{
-				SubArea = subArea,
-				CollisionType = collisionType,
-			};
+					return offsetCollisionArea;
 
-			return result;
+				case SimpleCollisionAreaModel:
+
+					var simpleCollisionArea = new SimpleCollisionArea
+					{
+						Width = simpleCollisionAreaModel.Width,
+						Height = simpleCollisionAreaModel.Height,
+						CollisionType = collisionType,
+					};
+
+					return simpleCollisionArea;
+
+				default:
+
+					throw new NotSupportedException($"The simple collision area model type {simpleCollisionAreaModel.GetType()} is not supported.");
+			}
 		}
 	}
 }
