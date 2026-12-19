@@ -1,4 +1,5 @@
 ﻿using Engine.Physics.Areas.Models;
+using Engine.Physics.Areas.Models.Contracts;
 using Engine.Physics.Areas.Models.SubAreas;
 using Engine.Physics.Positions.Models;
 using Engine.RunTime.Services.Contracts;
@@ -77,6 +78,66 @@ namespace EngineTests.Physics.Areas
 			subArea.VerticalOffset = 0;
 
 			Assert.Equal((45f, 30f), (collection.Width, collection.Height));
+		}
+
+		[Fact]
+		public void Size_CoversSubAreas_WithNegativeOffsets()
+		{
+			var collection = CreateCollection(CreateSubArea(-10, -20, 5, 5), CreateSubArea(0, 0, 10, 10));
+
+			var result = (collection.Width, collection.Height);
+
+			Assert.Equal((20f, 30f), result);
+		}
+
+		[Fact]
+		public void TopLeft_IsThePosition_WhenNoOffsetIsNegative()
+		{
+			var collection = CreateCollection(CreateSubArea(5, 10, 20, 30));
+
+			var result = collection.TopLeft;
+
+			Assert.Equal(new Vector2(100, 100), result);
+		}
+
+		[Fact]
+		public void TopLeft_MovesToTheFurthestNegativeOffsets()
+		{
+			var collection = CreateCollection(CreateSubArea(-10, 0, 5, 5), CreateSubArea(0, -20, 5, 5));
+
+			var result = collection.TopLeft;
+
+			Assert.Equal(new Vector2(90, 80), result);
+		}
+
+		[Fact]
+		public void Bounds_StartsAtThePosition_WhenNoOffsetIsNegative()
+		{
+			var collection = CreateCollection(CreateSubArea(0, 0, 10, 10), CreateSubArea(50, 50, 20, 20));
+
+			var result = collection.Bounds;
+
+			Assert.Equal(new Rectangle(100, 100, 70, 70), result);
+		}
+
+		[Fact]
+		public void Bounds_CoversSubAreas_WithNegativeOffsets()
+		{
+			var collection = CreateCollection(CreateSubArea(-10, -20, 5, 5));
+
+			var result = collection.Bounds;
+
+			Assert.Equal(new Rectangle(90, 80, 10, 20), result);
+		}
+
+		[Fact]
+		public void Bounds_ThroughTheInterface_UsesTheCollectionsBounds()
+		{
+			IAmAArea collection = CreateCollection(CreateSubArea(-10, -20, 5, 5));
+
+			var result = collection.Bounds;
+
+			Assert.Equal(new Rectangle(90, 80, 10, 20), result);
 		}
 
 		[Fact]

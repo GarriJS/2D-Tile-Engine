@@ -18,12 +18,12 @@ namespace Engine.Physics.Areas.Models.SubAreas.Abstract
 		/// <summary>
 		/// Gets or sets the width.
 		/// </summary>
-		public float Width { get; set; }
+		public required float Width { get; set; }
 
 		/// <summary>
 		/// Gets or sets the height.
 		/// </summary>
-		public float Height { get; set; }
+		public required float Height { get; set; }
 
 		/// <summary>
 		/// Gets the width and height as a vector.

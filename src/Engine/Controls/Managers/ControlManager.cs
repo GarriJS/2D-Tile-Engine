@@ -166,8 +166,11 @@ namespace Engine.Controls.Managers
 			var freshPressedKeys = new List<Keys>();
 
 			// Actions still triggered keep their time and come first.
-			foreach (var priorActiveActionControl in priorControlState.ActiveActionControls)
+			// The prior state's lists are walked by index, as a foreach through the interface would allocate an enumerator.
+			for (var i = 0; i < priorControlState.ActiveActionControls.Count; i++)
 			{
+				var priorActiveActionControl = priorControlState.ActiveActionControls[i];
+
 				if (false == IsTriggered(priorActiveActionControl.Subject, activeKeys, mouseState))
 					continue;
 
@@ -201,8 +204,10 @@ namespace Engine.Controls.Managers
 			}
 
 			// Keys still held keep their time and come first.
-			foreach (var priorPressedKey in priorControlState.PressedKeys)
+			for (var i = 0; i < priorControlState.PressedKeys.Count; i++)
 			{
+				var priorPressedKey = priorControlState.PressedKeys[i];
+
 				if (false == Contains(activeKeys, priorPressedKey.Subject))
 					continue;
 

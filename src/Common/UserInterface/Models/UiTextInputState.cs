@@ -26,7 +26,7 @@ namespace Common.UserInterface.Models
 		/// <param name="freshKeys">The keys pressed this frame.</param>
 		/// <param name="pressedKeys">The keys being held.</param>
 		/// <param name="typedText">The text typed since the frame before, which is inserted at the caret.</param>
-		public void Apply(UiTextInputNode node, List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys, string typedText = "")
+		public void Apply(UiTextInputNode node, IReadOnlyList<Keys> freshKeys, IReadOnlyList<ElapsedTimeExtender<Keys>> pressedKeys, string typedText = "")
 		{
 			var lines = new List<TextLine>
 			{

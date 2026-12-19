@@ -13,12 +13,12 @@ namespace Engine.Physics.Areas.Models.SubAreas
 		/// <summary>
 		/// Gets or sets the horizontal offset.
 		/// </summary>
-		public float HorizontalOffset { get; set; }
+		public required float HorizontalOffset { get; set; }
 
 		/// <summary>
 		/// Gets or sets the vertical offset.
 		/// </summary>
-		public float VerticalOffset { get; set; }
+		public required float VerticalOffset { get; set; }
 
 		/// <inheritdoc />
 		/// <remarks>The corner is moved by the offsets from the location.</remarks>

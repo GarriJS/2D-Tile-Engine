@@ -72,7 +72,7 @@ namespace Engine.Controls.Typing
 		/// <param name="pressedKeys">The pressed keys.</param>
 		/// <param name="ignoreTime">A value indicating whether to ignore the time the key has been pressed.</param>
 		/// <returns>A value indicating whether any of the keys are active.</returns>
-		public static bool AnyKeyIsActive(Keys[] keys, List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys, bool ignoreTime = false)
+		public static bool AnyKeyIsActive(Keys[] keys, IReadOnlyList<Keys> freshKeys, IReadOnlyList<ElapsedTimeExtender<Keys>> pressedKeys, bool ignoreTime = false)
 		{
 			foreach (var key in keys)
 				if (true == KeyIsActive(key, freshKeys, pressedKeys, ignoreTime))
@@ -94,16 +94,21 @@ namespace Engine.Controls.Typing
 		/// <param name="pressedKeys">The pressed keys.</param>
 		/// <param name="ignoreTime">A value indicating whether the key acts on every frame it is held, as a modifier such as shift does.</param>
 		/// <returns>A value indicating whether the key is active.</returns>
-		public static bool KeyIsActive(Keys key, List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys, bool ignoreTime = false)
+		public static bool KeyIsActive(Keys key, IReadOnlyList<Keys> freshKeys, IReadOnlyList<ElapsedTimeExtender<Keys>> pressedKeys, bool ignoreTime = false)
 		{
-			if (true == freshKeys?.Contains(key))
-				return true;
+			if (freshKeys is not null)
+				for (var i = 0; i < freshKeys.Count; i++)
+					if (freshKeys[i] == key)
+						return true;
 
 			if (pressedKeys is null)
 				return false;
 
-			foreach (var pressedKey in pressedKeys)
+			// Indexed rather than foreach, which would allocate an enumerator through the interface on every check.
+			for (var i = 0; i < pressedKeys.Count; i++)
 			{
+				var pressedKey = pressedKeys[i];
+
 				if (pressedKey.Subject != key)
 					continue;
 

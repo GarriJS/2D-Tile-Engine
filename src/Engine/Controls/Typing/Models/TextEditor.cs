@@ -31,7 +31,7 @@ namespace Engine.Controls.Typing.Models
 		/// <param name="pressedKeys">The pressed keys.</param>
 		/// <param name="typedText">The text typed since the frame before, which is inserted at the cursor.</param>
 		/// <returns>The text edit state.</returns>
-		public TextEditState ModifyTextLines(TextConstraints textState, TextPosition textCursorPosition, List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys, string typedText = "")
+		public TextEditState ModifyTextLines(TextConstraints textState, TextPosition textCursorPosition, IReadOnlyList<Keys> freshKeys, IReadOnlyList<ElapsedTimeExtender<Keys>> pressedKeys, string typedText = "")
 		{
 			if (0 == this.TextLines.Count)
 			{

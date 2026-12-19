@@ -42,7 +42,11 @@ namespace Engine.Cameras.Models
 		/// The camera owns its viewport and it cannot be swapped for another, as the camera manager writes the window size into
 		/// it each frame, which would resize anything sharing it. Set its width and height instead.
 		/// </remarks>
-		public SubArea Viewport { get; } = new SubArea();
+		public SubArea Viewport { get; } = new SubArea
+		{
+			Width = 0,
+			Height = 0,
+		};
 
 		/// <summary>
 		/// Gets or sets the smallest zoom allowed.

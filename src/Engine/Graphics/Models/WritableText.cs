@@ -44,7 +44,7 @@ namespace Engine.Graphics.Models
 		/// <param name="freshKeys">The fresh keys.</param>
 		/// <param name="pressedKeys">The pressed keys.</param>
 		/// <param name="typedText">The text typed since the frame before, of which only what the font can draw is used.</param>
-		public void UpdateText(List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys, string typedText = "")
+		public void UpdateText(IReadOnlyList<Keys> freshKeys, IReadOnlyList<ElapsedTimeExtender<Keys>> pressedKeys, string typedText = "")
 		{
 			var textConstraints = new TextConstraints
 			{

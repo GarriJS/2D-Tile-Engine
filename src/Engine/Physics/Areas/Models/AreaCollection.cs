@@ -16,12 +16,44 @@ namespace Engine.Physics.Areas.Models
 	public sealed class AreaCollection : IAmAArea, ICanBeSerialized<AreaCollectionModel>
 	{
 		/// <inheritdoc />
-		/// <remarks>It reaches from the position to the furthest right edge of the sub areas, so it follows them as they change.</remarks>
-		public float Width { get => this.GetFurthestRightEdge(); }
+		/// <remarks>
+		/// It reaches from <see cref="TopLeft"/> to the furthest right edge of the sub areas, so it covers sub areas left of the
+		/// position too, and follows them as they change.
+		/// </remarks>
+		public float Width { get => this.GetFurthestRightEdge() - this.GetFurthestLeftEdge(); }
 
 		/// <inheritdoc />
-		/// <remarks>It reaches from the position to the furthest bottom edge of the sub areas, so it follows them as they change.</remarks>
-		public float Height { get => this.GetFurthestBottomEdge(); }
+		/// <remarks>
+		/// It reaches from <see cref="TopLeft"/> to the furthest bottom edge of the sub areas, so it covers sub areas above the
+		/// position too, and follows them as they change.
+		/// </remarks>
+		public float Height { get => this.GetFurthestBottomEdge() - this.GetFurthestTopEdge(); }
+
+		/// <summary>
+		/// Gets the top left corner of the box around the position and every sub area. It is the position unless a sub area has
+		/// a negative offset, without cutting it to whole pixels like <see cref="Bounds"/>.
+		/// </summary>
+		public Vector2 TopLeft
+		{
+			get => new()
+			{
+				X = this.Position.X + this.GetFurthestLeftEdge(),
+				Y = this.Position.Y + this.GetFurthestTopEdge(),
+			};
+		}
+
+		/// <inheritdoc />
+		/// <remarks>It starts at <see cref="TopLeft"/>, so it covers sub areas left of or above the position.</remarks>
+		public Rectangle Bounds
+		{
+			get => new()
+			{
+				X = (int)this.TopLeft.X,
+				Y = (int)this.TopLeft.Y,
+				Width = (int)this.Width,
+				Height = (int)this.Height,
+			};
+		}
 
 		/// <inheritdoc />
 		/// <remarks>
@@ -66,9 +98,37 @@ namespace Engine.Physics.Areas.Models
 		}
 
 		/// <summary>
+		/// Gets the furthest left edge of the sub areas, measured from the position.
+		/// </summary>
+		/// <returns>The edge, or 0 when no sub area reaches left of the position.</returns>
+		private float GetFurthestLeftEdge()
+		{
+			var result = 0f;
+
+			foreach (var subArea in this.SubAreas)
+				result = Math.Min(result, subArea.HorizontalOffset);
+
+			return result;
+		}
+
+		/// <summary>
+		/// Gets the furthest top edge of the sub areas, measured from the position.
+		/// </summary>
+		/// <returns>The edge, or 0 when no sub area reaches above the position.</returns>
+		private float GetFurthestTopEdge()
+		{
+			var result = 0f;
+
+			foreach (var subArea in this.SubAreas)
+				result = Math.Min(result, subArea.VerticalOffset);
+
+			return result;
+		}
+
+		/// <summary>
 		/// Gets the furthest right edge of the sub areas, measured from the position.
 		/// </summary>
-		/// <returns>The edge, or 0 when there are no sub areas.</returns>
+		/// <returns>The edge, or 0 when no sub area reaches right of the position.</returns>
 		private float GetFurthestRightEdge()
 		{
 			var result = 0f;
@@ -82,7 +142,7 @@ namespace Engine.Physics.Areas.Models
 		/// <summary>
 		/// Gets the furthest bottom edge of the sub areas, measured from the position.
 		/// </summary>
-		/// <returns>The edge, or 0 when there are no sub areas.</returns>
+		/// <returns>The edge, or 0 when no sub area reaches below the position.</returns>
 		private float GetFurthestBottomEdge()
 		{
 			var result = 0f;

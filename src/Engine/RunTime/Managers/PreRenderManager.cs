@@ -63,7 +63,7 @@ namespace Engine.RunTime.Managers
 		/// <inheritdoc />
 		public void RemovePrerender(IAmPreRenderable prerender)
 		{
-			this._preRenders.Remove(prerender);
+			_ = this._preRenders.Remove(prerender);
 		}
 
 		/// <inheritdoc />
@@ -79,7 +79,7 @@ namespace Engine.RunTime.Managers
 		/// <inheritdoc />
 		public void RemoveOverlaidPrerender(IAmPreRenderable prerender)
 		{
-			this._overlaidPrerenders.Remove(prerender);
+			_ = this._overlaidPrerenders.Remove(prerender);
 		}
 
 		/// <summary>

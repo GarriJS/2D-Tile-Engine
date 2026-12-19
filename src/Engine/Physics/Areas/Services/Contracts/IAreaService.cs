@@ -19,14 +19,22 @@ namespace Engine.Physics.Areas.Services.Contracts
 		/// </summary>
 		/// <param name="areaModel">The area model.</param>
 		/// <returns>The area.</returns>
+		/// <exception cref="InvalidCastException">Thrown when the model is not a kind of area model the service builds.</exception>
 		public IAmAArea GetAreaFromModel(IAmAAreaModel areaModel);
 
 		/// <summary>
 		/// Gets the area from the model.
 		/// </summary>
+		/// <typeparam name="T">The type of area.</typeparam>
 		/// <param name="areaModel">The area model.</param>
-		/// <param name="position">The position</param>
+		/// <param name="position">
+		/// The position to place the area at, such as its owner's, so the two stay tied together. When given, the model's position
+		/// is ignored; when null, a new position is built from the model.
+		/// </param>
 		/// <returns>The area.</returns>
+		/// <exception cref="InvalidCastException">
+		/// Thrown when the model does not make an area of the type, or is not a kind of area model the service builds.
+		/// </exception>
 		public T GetAreaFromModel<T>(IAmAAreaModel areaModel, Position? position = null) where T : IAmAArea;
 
 		/// <summary>
@@ -39,7 +47,7 @@ namespace Engine.Physics.Areas.Services.Contracts
 		/// <summary>
 		/// Gets the offset sub area from the model.
 		/// </summary>
-		/// <param name="offsetSubAreaModel">The off set sub area model.</param>
+		/// <param name="offsetSubAreaModel">The offset sub area model.</param>
 		/// <returns>The offset sub area.</returns>
 		public OffsetSubArea GetOffsetSubAreaFromModel(OffsetSubAreaModel offsetSubAreaModel);
 

@@ -88,10 +88,10 @@ namespace Engine.Core.State
 			if (false == this._flagListeners.ContainsKey(flagName))
 				return;
 
-			this._flagListeners[flagName].Remove(callback);
+			_ = this._flagListeners[flagName].Remove(callback);
 
 			if (0 == this._flagListeners[flagName].Count)
-				this._flagListeners.Remove(flagName);
+				_ = this._flagListeners.Remove(flagName);
 		}
 
 		/// <inheritdoc />
@@ -101,7 +101,7 @@ namespace Engine.Core.State
 				return;
 
 			this._flagListeners[flagName].Clear();
-			this._flagListeners.Remove(flagName);
+			_ = this._flagListeners.Remove(flagName);
 		}
 	}
 }

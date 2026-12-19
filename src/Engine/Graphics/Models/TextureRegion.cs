@@ -83,28 +83,52 @@ namespace Engine.Graphics.Models
 			for (var x = 0; x < horizontalRepeats; x++)
 				for (var y = 0; y < verticalRepeats; y++)
 				{
-					var repeatOffset = new Vector2 { X = x * this.TextureBox.Width, Y = y * this.TextureBox.Height };
+					var repeatOffset = new Vector2
+					{
+						X = x * this.TextureBox.Width,
+						Y = y * this.TextureBox.Height,
+					};
 					drawingService.Draw(texture, repeatOffset + drawCoordinates, this.TextureBox, color);
 				}
 
 			if (0 < remainderX)
 			{
-				var remainderBox = new Rectangle { X = this.TextureBox.X, Y = this.TextureBox.Y, Width = remainderX, Height = this.TextureBox.Height };
+				var remainderBox = new Rectangle
+				{
+					X = this.TextureBox.X,
+					Y = this.TextureBox.Y,
+					Width = remainderX,
+					Height = this.TextureBox.Height,
+				};
 
 				for (var y = 0; y < verticalRepeats; y++)
 				{
-					var repeatOffset = new Vector2 { X = horizontalRepeats * this.TextureBox.Width, Y = y * this.TextureBox.Height };
+					var repeatOffset = new Vector2
+					{
+						X = horizontalRepeats * this.TextureBox.Width,
+						Y = y * this.TextureBox.Height,
+					};
 					drawingService.Draw(texture, repeatOffset + drawCoordinates, remainderBox, color);
 				}
 			}
 
 			if (0 < remainderY)
 			{
-				var remainderBox = new Rectangle { X = this.TextureBox.X, Y = this.TextureBox.Y, Width = this.TextureBox.Width, Height = remainderY };
+				var remainderBox = new Rectangle
+				{
+					X = this.TextureBox.X,
+					Y = this.TextureBox.Y,
+					Width = this.TextureBox.Width,
+					Height = remainderY,
+				};
 
 				for (var x = 0; x < horizontalRepeats; x++)
 				{
-					var repeatOffset = new Vector2 { X = x * this.TextureBox.Width, Y = verticalRepeats * this.TextureBox.Height };
+					var repeatOffset = new Vector2
+					{
+						X = x * this.TextureBox.Width,
+						Y = verticalRepeats * this.TextureBox.Height,
+					};
 					drawingService.Draw(texture, repeatOffset + drawCoordinates, remainderBox, color);
 				}
 			}
@@ -112,8 +136,18 @@ namespace Engine.Graphics.Models
 			if ((0 < remainderX) &&
 				(0 < remainderY))
 			{
-				var remainderBox = new Rectangle { X = this.TextureBox.X, Y = this.TextureBox.Y, Width = remainderX, Height = remainderY };
-				var repeatOffset = new Vector2 { X = horizontalRepeats * this.TextureBox.Width, Y = verticalRepeats * this.TextureBox.Height };
+				var remainderBox = new Rectangle
+				{
+					X = this.TextureBox.X,
+					Y = this.TextureBox.Y,
+					Width = remainderX,
+					Height = remainderY,
+				};
+				var repeatOffset = new Vector2
+				{
+					X = horizontalRepeats * this.TextureBox.Width,
+					Y = verticalRepeats * this.TextureBox.Height,
+				};
 				drawingService.Draw(texture, repeatOffset + drawCoordinates, remainderBox, color);
 			}
 		}

@@ -3,7 +3,7 @@
 namespace Engine.Physics.Areas.Models.Contracts
 {
 	/// <summary>
-	/// Represents something that has a area.
+	/// Represents something that has an area.
 	/// </summary>
 	public interface IHaveArea : IHavePosition
 	{

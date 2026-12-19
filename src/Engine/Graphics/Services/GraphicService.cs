@@ -47,7 +47,11 @@ namespace Engine.Graphics.Services
 			if (textureRegionModel.DisplayArea is not null)
 				displayArea = this._areaService.GetSubAreaFromModel(textureRegionModel.DisplayArea);
 			else
-				displayArea = new SubArea { Width = textureRegionModel.TextureBox.Width, Height = textureRegionModel.TextureBox.Height };
+				displayArea = new SubArea
+				{
+					Width = textureRegionModel.TextureBox.Width,
+					Height = textureRegionModel.TextureBox.Height,
+				};
 
 			var result = new TextureRegion
 			{

@@ -22,7 +22,7 @@ namespace Engine.Controls.Typing
 		/// <param name="freshKeys">The fresh keys.</param>
 		/// <param name="pressedKeys">The pressed keys.</param>
 		/// <returns>The text edit state.</returns>
-		internal static TextEditState Apply(List<TextLine> textLines, TextEditState textEditState, List<Keys> freshKeys, List<ElapsedTimeExtender<Keys>> pressedKeys)
+		internal static TextEditState Apply(List<TextLine> textLines, TextEditState textEditState, IReadOnlyList<Keys> freshKeys, IReadOnlyList<ElapsedTimeExtender<Keys>> pressedKeys)
 		{
 			var leftActive = KeyboardHelper.KeyIsActive(Keys.Left, freshKeys, pressedKeys);
 			var rightActive = KeyboardHelper.KeyIsActive(Keys.Right, freshKeys, pressedKeys);

@@ -121,7 +121,7 @@ namespace Engine.RunTime.Models
 				if ((true == this._pendingListAdds.TryGetValue(key, out var pendingModelList)) &&
 					(true == pendingModelList.Remove(model)) &&
 					(0 == pendingModelList.Count))
-					this._pendingListAdds.Remove(key);
+					_ = this._pendingListAdds.Remove(key);
 
 				return;
 			}
@@ -141,7 +141,7 @@ namespace Engine.RunTime.Models
 				if (true == this._currentKey.HasValue)
 					this._pendingListRemovals.Add(key);
 				else
-					this._activeModels.Remove(key);
+					_ = this._activeModels.Remove(key);
 			}
 		}
 
@@ -218,7 +218,7 @@ namespace Engine.RunTime.Models
 				// A key can lose its last model and gain a new one in the same visit.
 				if ((true == this._activeModels.TryGetValue(key, out var modelList)) &&
 					(0 == modelList.Count))
-					this._activeModels.Remove(key);
+					_ = this._activeModels.Remove(key);
 			}
 
 			this._pendingListAdds.Clear();

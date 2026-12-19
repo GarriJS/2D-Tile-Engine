@@ -34,24 +34,28 @@ namespace Engine.Controls.Models
 		public string TypedText { get; set; } = string.Empty;
 
 		/// <summary>
-		/// Gets or sets the keys first pressed this frame.
+		/// Gets the keys first pressed this frame.
 		/// </summary>
-		public required List<Keys> FreshPressedKeys { get; set; }
+		/// <remarks>
+		/// The state is shared by everything that reads input this frame and kept as the prior state of the next, so its lists
+		/// are read-only and set only when it is built.
+		/// </remarks>
+		public required IReadOnlyList<Keys> FreshPressedKeys { get; init; }
 
 		/// <summary>
-		/// Gets or sets the keys held this frame, with how long each has been held.
+		/// Gets the keys held this frame, with how long each has been held.
 		/// </summary>
-		public required List<ElapsedTimeExtender<Keys>> PressedKeys { get; set; }
+		public required IReadOnlyList<ElapsedTimeExtender<Keys>> PressedKeys { get; init; }
 
 		/// <summary>
-		/// Gets or sets the action controls first triggered this frame.
+		/// Gets the action controls first triggered this frame.
 		/// </summary>
-		public required List<ActionControlConfiguration> FreshActionControls { get; set; }
+		public required IReadOnlyList<ActionControlConfiguration> FreshActionControls { get; init; }
 
 		/// <summary>
-		/// Gets or sets the action controls triggered this frame, with how long each has been triggered.
+		/// Gets the action controls triggered this frame, with how long each has been triggered.
 		/// </summary>
-		public required List<ElapsedTimeExtender<ActionControlConfiguration>> ActiveActionControls { get; set; }
+		public required IReadOnlyList<ElapsedTimeExtender<ActionControlConfiguration>> ActiveActionControls { get; init; }
 
 		/// <summary>
 		/// Determines if the key is fresh.
@@ -60,9 +64,12 @@ namespace Engine.Controls.Models
 		/// <returns>A value indicating whether the key is fresh.</returns>
 		public bool KeyIsFresh(Keys key)
 		{
-			var result = this.FreshPressedKeys.Contains(key);
+			// The lists are walked by index here and below, as a foreach through the interface would allocate an enumerator.
+			for (var i = 0; i < this.FreshPressedKeys.Count; i++)
+				if (this.FreshPressedKeys[i] == key)
+					return true;
 
-			return result;
+			return false;
 		}
 
 		/// <summary>
@@ -85,9 +92,9 @@ namespace Engine.Controls.Models
 		/// <returns>A value indicating whether the key has been active for the given amount of time.</returns>
 		public bool KeyIsActiveForGivenTime(Keys key, double time)
 		{
-			foreach (var pressedKey in this.PressedKeys)
-				if ((pressedKey.Subject == key) &&
-					(pressedKey.ElapsedTime >= time))
+			for (var i = 0; i < this.PressedKeys.Count; i++)
+				if ((this.PressedKeys[i].Subject == key) &&
+					(this.PressedKeys[i].ElapsedTime >= time))
 					return true;
 
 			return false;
@@ -100,8 +107,8 @@ namespace Engine.Controls.Models
 		/// <returns>A value indicating whether the action name is fresh.</returns>
 		public bool ActionNameIsFresh(string actionName)
 		{
-			foreach (var freshActionControl in this.FreshActionControls)
-				if (freshActionControl.ActionName == actionName)
+			for (var i = 0; i < this.FreshActionControls.Count; i++)
+				if (this.FreshActionControls[i].ActionName == actionName)
 					return true;
 
 			return false;
@@ -127,9 +134,9 @@ namespace Engine.Controls.Models
 		/// <returns>A value indicating whether the action name has been active for the given amount of time.</returns>
 		public bool ActionNameIsActiveForGivenTime(string actionName, double time)
 		{
-			foreach (var activeActionControl in this.ActiveActionControls)
-				if ((activeActionControl.Subject.ActionName == actionName) &&
-					(activeActionControl.ElapsedTime >= time))
+			for (var i = 0; i < this.ActiveActionControls.Count; i++)
+				if ((this.ActiveActionControls[i].Subject.ActionName == actionName) &&
+					(this.ActiveActionControls[i].ElapsedTime >= time))
 					return true;
 
 			return false;
