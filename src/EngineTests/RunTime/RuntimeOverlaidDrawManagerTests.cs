@@ -35,6 +35,11 @@ namespace EngineTests.RunTime
 			}
 		}
 
+		private sealed class TestDrawableGroup(params IAmDrawable[] drawables) : IHaveDrawables
+		{
+			public IReadOnlyList<IAmDrawable> Drawables { get; } = drawables;
+		}
+
 		private RuntimeOverlaidDrawManager CreateManager(DrawContext? drawContext = null, IPreRenderService? preRenderService = null)
 		{
 			drawContext ??= new DrawContext(new Mock<IDrawingService>().Object, null!, null!);
@@ -43,6 +48,35 @@ namespace EngineTests.RunTime
 			manager.Initialize();
 
 			return manager;
+		}
+
+		[Fact]
+		public void AddDrawableGroup_DrawsEachDrawableOnItsOwnLayer_WithOtherDrawablesBetween()
+		{
+			var drawn = new List<string>();
+			var manager = this.CreateManager();
+			var group = new TestDrawableGroup(new TestDrawable("top", 3, drawn), new TestDrawable("bottom", 1, drawn));
+			manager.AddDrawable(new TestDrawable("between", 2, drawn));
+
+			manager.AddDrawableGroup(group);
+			manager.Draw(new GameTime());
+
+			Assert.Equal(["bottom", "between", "top"], drawn);
+		}
+
+		[Fact]
+		public void RemoveDrawableGroup_StopsDrawingEveryDrawableInTheGroup()
+		{
+			var drawn = new List<string>();
+			var manager = this.CreateManager();
+			var group = new TestDrawableGroup(new TestDrawable("a", 1, drawn), new TestDrawable("b", 2, drawn));
+			manager.AddDrawable(new TestDrawable("kept", 1, drawn));
+			manager.AddDrawableGroup(group);
+
+			manager.RemoveDrawableGroup(group);
+			manager.Draw(new GameTime());
+
+			Assert.Equal(["kept"], drawn);
 		}
 
 		[Fact]

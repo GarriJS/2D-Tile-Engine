@@ -34,11 +34,13 @@ namespace Common.Tiling.Services.Contracts
 		public TileMap GetTileMapFromModel(TileMapModel tileMapModel);
 
 		/// <summary>
-		/// Gets the tile map layer from the model.
+		/// Gets the tile map layer from the model, placed at the tile map's position and on its draw layer plus the layer
+		/// number. The layer is not added to the tile map.
 		/// </summary>
 		/// <param name="tileMapLayerModel">The tile map layer model.</param>
+		/// <param name="tileMap">The tile map the layer belongs to.</param>
 		/// <returns>The tile map layer.</returns>
-		public TileMapLayer GetTileMapLayerFromModel(TileMapLayerModel tileMapLayerModel);
+		public TileMapLayer GetTileMapLayerFromModel(TileMapLayerModel tileMapLayerModel, TileMap tileMap);
 
 		/// <summary>
 		/// Gets the tile from the model.

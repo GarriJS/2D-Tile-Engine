@@ -106,7 +106,6 @@ namespace Common.Core.Initialization
 			var tileGridCursorUpdater = (Action<Cursor, GameTime>)tileService.TileGridCursorUpdater;
 
 			var tileMapProcessor = ModelProcessor.For<TileMapModel, TileMap>(model => tileService.GetTileMapFromModel(model));
-			var tileMapLayerProcessor = ModelProcessor.For<TileMapLayerModel, TileMapLayer>(model => tileService.GetTileMapLayerFromModel(model));
 			var tileProcessor = ModelProcessor.For<TileModel, Tile>(model => tileService.GetTileFromModel(model));
 			var panelProcessor = ModelProcessor.For<PanelNodeModel, UiNode>(model => uiService.AddPanel(model));
 			var cursorProcessor = ModelProcessor.For<CursorModel, Cursor>(model => cursorService.GetCursorFromModel(model));
@@ -117,7 +116,6 @@ namespace Common.Core.Initialization
 				ModelProcessors =
 				[
 					tileMapProcessor,
-					tileMapLayerProcessor,
 					tileProcessor,
 					panelProcessor,
 					cursorProcessor,

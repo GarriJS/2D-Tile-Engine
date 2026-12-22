@@ -39,6 +39,13 @@ namespace EngineTests.RunTime
 			}
 		}
 
+		private sealed class TestDrawableGroup(params IAmDrawable[] drawables) : IHaveDrawables
+		{
+			public List<IAmDrawable> DrawableList { get; } = [.. drawables];
+
+			public IReadOnlyList<IAmDrawable> Drawables { get => this.DrawableList; }
+		}
+
 		private RuntimeDrawManager CreateManager(DrawContext? drawContext = null, IPreRenderService? preRenderService = null, Camera? camera = null)
 		{
 			drawContext ??= new DrawContext(new Mock<IDrawingService>().Object, null!, null!);
@@ -62,6 +69,74 @@ namespace EngineTests.RunTime
 			manager.Draw(new GameTime());
 
 			Assert.Equal(["a"], drawn);
+		}
+
+		[Fact]
+		public void AddDrawableGroup_DrawsEachDrawableOnItsOwnLayer_WithOtherDrawablesBetween()
+		{
+			var drawn = new List<string>();
+			var manager = this.CreateManager();
+			var group = new TestDrawableGroup(new TestDrawable("top", 3, drawn), new TestDrawable("bottom", 1, drawn));
+			manager.AddDrawable(new TestDrawable("between", 2, drawn));
+
+			manager.AddDrawableGroup(group);
+			manager.Draw(new GameTime());
+
+			Assert.Equal(["bottom", "between", "top"], drawn);
+		}
+
+		[Fact]
+		public void AddDrawableGroup_AddedAgain_AddsOnlyTheNewDrawables()
+		{
+			var drawn = new List<string>();
+			var manager = this.CreateManager();
+			var group = new TestDrawableGroup(new TestDrawable("first", 1, drawn));
+			manager.AddDrawableGroup(group);
+
+			group.DrawableList.Add(new TestDrawable("second", 2, drawn));
+			manager.AddDrawableGroup(group);
+			manager.Draw(new GameTime());
+
+			Assert.Equal(["first", "second"], drawn);
+		}
+
+		[Fact]
+		public void AddDrawableGroup_AddedAgain_MovesADrawableWhoseLayerChanged()
+		{
+			var drawn = new List<string>();
+			var manager = this.CreateManager();
+			var moved = new TestDrawable("moved", 1, drawn);
+			manager.AddDrawableGroup(new TestDrawableGroup(moved));
+			manager.AddDrawable(new TestDrawable("other", 2, drawn));
+
+			moved.DrawLayer = 3;
+			manager.AddDrawableGroup(new TestDrawableGroup(moved));
+			manager.Draw(new GameTime());
+
+			Assert.Equal(["other", "moved"], drawn);
+		}
+
+		[Fact]
+		public void RemoveDrawableGroup_StopsDrawingEveryDrawableInTheGroup()
+		{
+			var drawn = new List<string>();
+			var manager = this.CreateManager();
+			var group = new TestDrawableGroup(new TestDrawable("a", 1, drawn), new TestDrawable("b", 2, drawn));
+			manager.AddDrawable(new TestDrawable("kept", 1, drawn));
+			manager.AddDrawableGroup(group);
+
+			manager.RemoveDrawableGroup(group);
+			manager.Draw(new GameTime());
+
+			Assert.Equal(["kept"], drawn);
+		}
+
+		[Fact]
+		public void AddDrawableGroup_Throws_WhenTheGroupIsNull()
+		{
+			var manager = this.CreateManager();
+
+			_ = Assert.Throws<ArgumentNullException>(() => manager.AddDrawableGroup(null!));
 		}
 
 		[Fact]

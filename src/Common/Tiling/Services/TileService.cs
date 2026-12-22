@@ -113,7 +113,7 @@ namespace Common.Tiling.Services
 
 			foreach (var tileMapLayerModel in tileMapModel.TileMapLayers)
 			{
-				var tileMapLayer = this.GetTileMapLayerFromModel(tileMapLayerModel);
+				var tileMapLayer = this.GetTileMapLayerFromModel(tileMapLayerModel, tileMap);
 
 				if (tileMapLayer is null)
 					continue;
@@ -125,12 +125,9 @@ namespace Common.Tiling.Services
 		}
 
 		/// <inheritdoc />
-		public TileMapLayer GetTileMapLayerFromModel(TileMapLayerModel tileMapLayerModel)
+		public TileMapLayer GetTileMapLayerFromModel(TileMapLayerModel tileMapLayerModel, TileMap tileMap)
 		{
-			var tileMapLayer = new TileMapLayer
-			{
-				Layer = tileMapLayerModel.Layer
-			};
+			var tileMapLayer = tileMap.CreateLayer(tileMapLayerModel.Layer);
 
 			if (tileMapLayerModel.Tiles is null)
 				return tileMapLayer;

@@ -4,6 +4,7 @@ using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
+using System;
 
 namespace Engine.RunTime.Managers
 {
@@ -54,6 +55,24 @@ namespace Engine.RunTime.Managers
 
 			if (drawable is IAmPreRenderable subRender)
 				this._preRenderService.RemovePrerender(subRender);
+		}
+
+		/// <inheritdoc />
+		public void AddDrawableGroup(IHaveDrawables drawableGroup)
+		{
+			ArgumentNullException.ThrowIfNull(drawableGroup);
+
+			foreach (var drawable in drawableGroup.Drawables)
+				this.AddDrawable(drawable);
+		}
+
+		/// <inheritdoc />
+		public void RemoveDrawableGroup(IHaveDrawables drawableGroup)
+		{
+			ArgumentNullException.ThrowIfNull(drawableGroup);
+
+			foreach (var drawable in drawableGroup.Drawables)
+				this.RemoveDrawable(drawable);
 		}
 
 		/// <inheritdoc />

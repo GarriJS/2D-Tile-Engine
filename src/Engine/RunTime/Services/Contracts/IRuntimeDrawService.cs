@@ -20,6 +20,19 @@ namespace Engine.RunTime.Services.Contracts
 		public void RemoveDrawable(IAmDrawable drawable);
 
 		/// <summary>
+		/// Adds each of the group's drawables on its own, on its own draw layer, so other drawables can be drawn between them.
+		/// Adding the group again adds only the drawables not yet added, and moves any whose draw layer changed.
+		/// </summary>
+		/// <param name="drawableGroup">The drawable group.</param>
+		public void AddDrawableGroup(IHaveDrawables drawableGroup);
+
+		/// <summary>
+		/// Removes each of the group's drawables.
+		/// </summary>
+		/// <param name="drawableGroup">The drawable group.</param>
+		public void RemoveDrawableGroup(IHaveDrawables drawableGroup);
+
+		/// <summary>
 		/// Moves the drawable to another draw layer.
 		/// </summary>
 		/// <param name="newDrawLayer">The draw layer to move it to.</param>

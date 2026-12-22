@@ -82,7 +82,7 @@ namespace LevelEditor.Scenes.Services
 			{
 				TileMapName = $"Test TileMap",
 				Area = area,
-				DrawLayer = 1,
+				DrawLayer = 0,
 			};
 			var result = this.CreateNewScene(setCurrent, tileMap, sceneName);
 
@@ -129,7 +129,7 @@ namespace LevelEditor.Scenes.Services
 		/// </summary>
 		private void RemoveCurrentScene()
 		{
-			this._runtimeDrawService.RemoveDrawable(this.CurrentScene.TileMap);
+			this._runtimeDrawService.RemoveDrawableGroup(this.CurrentScene.TileMap);
 			this._sceneEditorPanelService.HideSceneEditPanels();
 
 			if (true == this.AddTileComponent.BackgroundGraphicActive)
@@ -154,9 +154,9 @@ namespace LevelEditor.Scenes.Services
 			this._controlService.SetControlContext(sceneEditControlContext);
 
 			if (this.CurrentScene?.TileMap is not null)
-				this._runtimeDrawService.RemoveDrawable(this.CurrentScene.TileMap);
+				this._runtimeDrawService.RemoveDrawableGroup(this.CurrentScene.TileMap);
 
-			this._runtimeDrawService.AddDrawable(scene.TileMap);
+			this._runtimeDrawService.AddDrawableGroup(scene.TileMap);
 
 			// The grid is resized to the camera's view each draw, so its display area here is only a starting size.
 			var simpleImageModel = new SimpleImageModel

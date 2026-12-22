@@ -38,9 +38,10 @@ namespace LevelEditor.Scenes.Models
 		private readonly ICameraService _cameraService = cameraService;
 
 		/// <summary>
-		/// The draw layer of the background grid, above the tiles and below the cursors.
+		/// The draw layer of the background grid, above the tiles and below the cursors. The editor places tiles on layer 1 of
+		/// maps drawn from layer 0, so they draw on layer 1.
 		/// </summary>
-		private const int BackgroundGraphicDrawLayer = 1;
+		private const int BackgroundGraphicDrawLayer = 2;
 
 		/// <summary>
 		/// Gets a value indicating whether the background grid is active.
@@ -79,6 +80,9 @@ namespace LevelEditor.Scenes.Models
 			};
 			var tile = this._tileService.GetTileFromModel(tileModel);
 			this._sceneEditService.CurrentScene.TileMap.AddTile(1, tile);
+
+			// The tile may have created a new layer, which is drawn once the map is added again.
+			this._runtimeDrawService.AddDrawableGroup(this._sceneEditService.CurrentScene.TileMap);
 		}
 
 		/// <summary>
