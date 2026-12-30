@@ -1,6 +1,8 @@
 ﻿using Engine.Debugging.Models.Contracts;
+using Engine.Physics.Collisions.Models.Abstract;
 using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;
+using System.Collections.Generic;
 
 namespace Engine.Physics.Collisions.Models.Contracts
 {
@@ -15,6 +17,16 @@ namespace Engine.Physics.Collisions.Models.Contracts
 	/// </remarks>
 	public interface IAmACollisionArea : IAmSubDrawable, IAmDebugSubDrawable
 	{
+		/// <summary>
+		/// Gets the simple collision areas it is made of, each with one rectangle and one collision type. Collisions are found
+		/// between these, so any collision area works with the collision service.
+		/// </summary>
+		/// <remarks>
+		/// It is read for every pair of owners checked, so it should return a list that already exists rather than build a new
+		/// one.
+		/// </remarks>
+		public IReadOnlyList<SimpleCollisionAreaBase> SimpleCollisionAreas { get; }
+
 		/// <summary>
 		/// Determines if the collision area, placed at the location, contains the coordinate. The left and top edges are inside
 		/// and the right and bottom edges are not.

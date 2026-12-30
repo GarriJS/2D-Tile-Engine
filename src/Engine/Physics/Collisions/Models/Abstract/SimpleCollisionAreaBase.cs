@@ -1,10 +1,10 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Physics.Abstract;
-using Engine.Monogame;
 using Engine.Physics.Areas;
 using Engine.Physics.Collisions.Models.Contracts;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
+using System.Collections.Generic;
 
 namespace Engine.Physics.Collisions.Models.Abstract
 {
@@ -29,6 +29,15 @@ namespace Engine.Physics.Collisions.Models.Abstract
 		/// Gets or sets the collision type.
 		/// </summary>
 		public required IAmACollisionType CollisionType { get; set; }
+
+		/// <summary>
+		/// The list holding only this collision area, made on first use and kept, so collision checks don't allocate.
+		/// </summary>
+		private SimpleCollisionAreaBase[]? _simpleCollisionAreas;
+
+		/// <inheritdoc />
+		/// <remarks>Holds only this collision area.</remarks>
+		public IReadOnlyList<SimpleCollisionAreaBase> SimpleCollisionAreas { get => this._simpleCollisionAreas ??= [this]; }
 
 		/// <summary>
 		/// Gets the width and height as a vector.
@@ -62,36 +71,16 @@ namespace Engine.Physics.Collisions.Models.Abstract
 		/// <remarks>Draws a one pixel wide outline of the collision area, placed at the coordinates moved by the offset.</remarks>
 		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
-			this.DrawOutline(drawContext, coordinates + offset, color);
+			var topLeft = this.GetTopLeft(coordinates + offset);
+			AreaGeometry.DrawOutline(drawContext, topLeft, this.Size, color);
 		}
 
 		/// <inheritdoc />
 		/// <remarks>Draws a one pixel wide outline of the collision area, placed at the coordinates moved by the offset.</remarks>
 		public void DrawDebug(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
-			this.DrawOutline(drawContext, coordinates + offset, color);
-		}
-
-		/// <summary>
-		/// Draws a one pixel wide outline of the collision area, placed at the location.
-		/// </summary>
-		/// <param name="drawContext">The draw context.</param>
-		/// <param name="location">The location the collision area is placed at.</param>
-		/// <param name="color">The color.</param>
-		private void DrawOutline(DrawContext drawContext, Vector2 location, Color color)
-		{
-			var topLeft = this.GetTopLeft(location);
-			var thisRectangle = new Rectangle
-			{
-				X = (int)topLeft.X,
-				Y = (int)topLeft.Y,
-				Width = (int)this.Width,
-				Height = (int)this.Height
-			};
-			var sideRectangles = thisRectangle.GetEdgeRectangles(1);
-
-			foreach (var sideRectangle in sideRectangles)
-				drawContext.DrawingService.DrawRectangle(sideRectangle, color);
+			var topLeft = this.GetTopLeft(coordinates + offset);
+			AreaGeometry.DrawOutline(drawContext, topLeft, this.Size, color);
 		}
 
 		/// <inheritdoc />

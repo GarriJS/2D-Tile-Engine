@@ -1,6 +1,5 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Physics.Abstract;
-using Engine.Monogame;
 using Engine.Physics.Areas.Models.Contracts;
 using Engine.Physics.Positions.Models;
 using Engine.RunTime.Models;
@@ -49,16 +48,7 @@ namespace Engine.Physics.Areas.Models.Abstract
 		public abstract Vector2 TopLeft { get; }
 
 		/// <inheritdoc />
-		public Rectangle Bounds
-		{
-			get => new()
-			{
-				X = (int)this.TopLeft.X,
-				Y = (int)this.TopLeft.Y,
-				Width = (int)this.Width,
-				Height = (int)this.Height,
-			};
-		}
+		public Rectangle Bounds { get => AreaGeometry.ToRectangle(this.TopLeft, this.Size); }
 
 		/// <inheritdoc />
 		public bool Contains(Vector2 coordinate)
@@ -69,28 +59,17 @@ namespace Engine.Physics.Areas.Models.Abstract
 		}
 
 		/// <inheritdoc />
+		/// <remarks>Draws a one pixel wide outline of the area in the outline color.</remarks>
 		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
-			this.DrawOutline(drawContext);
+			AreaGeometry.DrawOutline(drawContext, this.TopLeft, this.Size, this.OutlineColor);
 		}
 
 		/// <inheritdoc />
+		/// <remarks>Draws a one pixel wide outline of the area in the outline color.</remarks>
 		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
 		{
-			this.DrawOutline(drawContext);
-		}
-
-		/// <summary>
-		/// Draws a one pixel wide outline of the area in the outline color.
-		/// </summary>
-		/// <param name="drawContext">The draw context.</param>
-		private void DrawOutline(DrawContext drawContext)
-		{
-			var thisRectangle = this.Bounds;
-			var sideRectangles = thisRectangle.GetEdgeRectangles(1);
-
-			foreach (var sideRectangle in sideRectangles)
-				drawContext.DrawingService.DrawRectangle(sideRectangle, this.OutlineColor);
+			AreaGeometry.DrawOutline(drawContext, this.TopLeft, this.Size, this.OutlineColor);
 		}
 
 		/// <inheritdoc />

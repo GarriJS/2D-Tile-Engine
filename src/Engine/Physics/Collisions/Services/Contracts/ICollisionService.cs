@@ -20,9 +20,10 @@ namespace Engine.Physics.Collisions.Services.Contracts
 	public interface ICollisionService : IPostLoadInitialize
 	{
 		/// <summary>
-		/// Gets the collisions between the subject and the other owners, and adds them to the results. Each simple collision
-		/// area of a collection is checked on its own. An owner is never checked against itself, so the subject may be among the
-		/// others, and the parts of one owner's collision are never checked against each other.
+		/// Gets the collisions between the subject and the other owners, and adds them to the results. Each of the
+		/// <see cref="IAmACollisionArea.SimpleCollisionAreas"/> of a collision area is checked on its own. An owner is never
+		/// checked against itself, so the subject may be among the others, and the parts of one owner's collision are never
+		/// checked against each other.
 		/// </summary>
 		/// <remarks>
 		/// The engine does no searching of its own: every other owner is checked, so callers pass only the ones near the
@@ -31,7 +32,6 @@ namespace Engine.Physics.Collisions.Services.Contracts
 		/// <param name="subject">The subject.</param>
 		/// <param name="others">The other owners.</param>
 		/// <param name="results">The list the collisions are added to.</param>
-		/// <exception cref="NotSupportedException">Thrown when a collision area is neither simple nor a collection.</exception>
 		public void GetCollisions(IHaveCollision subject, IReadOnlyList<IHaveCollision> others, List<CollisionContext> results);
 
 		/// <summary>

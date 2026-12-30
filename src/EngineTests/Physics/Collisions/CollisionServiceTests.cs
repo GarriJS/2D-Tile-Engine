@@ -240,28 +240,34 @@ namespace EngineTests.Physics.Collisions
 		}
 
 		[Fact]
-		public void GetCollisions_Throws_ForAnUnknownKindOfCollisionArea()
+		public void GetCollisions_ChecksTheSimpleCollisionAreas_OfAProjectDefinedCollisionArea()
 		{
 			var service = CreateService();
-			var unknown = CreateOwner(0, 0, new Mock<IAmACollisionArea>().Object);
+			var part = CreateOffsetArea(20, 0, 10, 10);
+			var projectArea = new Mock<IAmACollisionArea>();
+			projectArea.SetupGet(e => e.SimpleCollisionAreas).Returns([part]);
+			var subject = CreateOwner(0, 0, projectArea.Object);
+			var other = CreateBox(25, 0, 10, 10);
+			var subjectResults = new List<CollisionContext>();
+			var otherResults = new List<CollisionContext>();
 
-			Assert.Throws<NotSupportedException>(() => service.GetCollisions(unknown, [CreateBox(0, 0, 10, 10)], []));
-			Assert.Throws<NotSupportedException>(() => service.GetCollisions(CreateBox(0, 0, 10, 10), [unknown], []));
+			service.GetCollisions(subject, [other], subjectResults);
+			service.GetCollisions(other, [subject], otherResults);
+
+			Assert.Same(part, Assert.Single(subjectResults).SubjectArea);
+			Assert.Same(part, Assert.Single(otherResults).OtherArea);
 		}
 
 		[Fact]
-		public void CollisionService_HandlesEveryKindOfCollisionArea_InTheEngine()
+		public void SimpleCollisionAreas_OfASimpleCollisionArea_IsTheSameListEachTime()
 		{
-			Type[] handled = [typeof(SimpleCollisionArea), typeof(OffsetCollisionArea), typeof(CollisionAreaCollection)];
+			var collisionArea = CreateSimpleArea(10, 10);
 
-			var kinds = typeof(IAmACollisionArea).Assembly.GetTypes()
-														  .Where(e => (false == e.IsAbstract) &&
-																	  (false == e.IsInterface) &&
-																	  (true == typeof(IAmACollisionArea).IsAssignableFrom(e)))
-														  .ToArray();
+			var first = collisionArea.SimpleCollisionAreas;
+			var second = collisionArea.SimpleCollisionAreas;
 
-			// A new kind of collision area has to be handled by the switches in CollisionService, then added to this list.
-			Assert.Equal(handled.Order(new TypeNameComparer()), kinds.Order(new TypeNameComparer()));
+			Assert.Same(collisionArea, Assert.Single(first));
+			Assert.Same(first, second);
 		}
 
 		[Fact]
@@ -356,16 +362,6 @@ namespace EngineTests.Physics.Collisions
 			var json = JsonSerializer.Serialize<CollisionAreaBaseModel>(collection.ToModel(), options);
 
 			Assert.DoesNotContain("\"position\"", json);
-		}
-
-		private sealed class TypeNameComparer : IComparer<Type>
-		{
-			public int Compare(Type? x, Type? y)
-			{
-				var result = string.CompareOrdinal(x?.FullName, y?.FullName);
-
-				return result;
-			}
 		}
 	}
 }

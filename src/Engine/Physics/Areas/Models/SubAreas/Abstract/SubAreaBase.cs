@@ -1,7 +1,6 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.Debugging.Models.Contracts;
 using Engine.DiskModels.Physics.Abstract;
-using Engine.Monogame;
 using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;
@@ -67,13 +66,7 @@ namespace Engine.Physics.Areas.Models.SubAreas.Abstract
 		public Rectangle ToRectangle(Vector2 location)
 		{
 			var topLeft = this.GetTopLeft(location);
-			var result = new Rectangle
-			{
-				X = (int)topLeft.X,
-				Y = (int)topLeft.Y,
-				Width = (int)this.Width,
-				Height = (int)this.Height
-			};
+			var result = AreaGeometry.ToRectangle(topLeft, this.Size);
 
 			return result;
 		}
@@ -82,29 +75,16 @@ namespace Engine.Physics.Areas.Models.SubAreas.Abstract
 		/// <remarks>Draws a one pixel wide outline of the sub area, placed at the coordinates moved by the offset.</remarks>
 		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
-			this.DrawOutline(drawContext, coordinates + offset, color);
+			var topLeft = this.GetTopLeft(coordinates + offset);
+			AreaGeometry.DrawOutline(drawContext, topLeft, this.Size, color);
 		}
 
 		/// <inheritdoc />
 		/// <remarks>Draws a one pixel wide outline of the sub area, placed at the coordinates moved by the offset.</remarks>
 		public void DrawDebug(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
-			this.DrawOutline(drawContext, coordinates + offset, color);
-		}
-
-		/// <summary>
-		/// Draws a one pixel wide outline of the sub area, placed at the location.
-		/// </summary>
-		/// <param name="drawContext">The draw context.</param>
-		/// <param name="location">The location the sub area is placed at.</param>
-		/// <param name="color">The color.</param>
-		private void DrawOutline(DrawContext drawContext, Vector2 location, Color color)
-		{
-			var thisRectangle = this.ToRectangle(location);
-			var sideRectangles = thisRectangle.GetEdgeRectangles(1);
-
-			foreach (var sideRectangle in sideRectangles)
-				drawContext.DrawingService.DrawRectangle(sideRectangle, color);
+			var topLeft = this.GetTopLeft(coordinates + offset);
+			AreaGeometry.DrawOutline(drawContext, topLeft, this.Size, color);
 		}
 
 		/// <inheritdoc />

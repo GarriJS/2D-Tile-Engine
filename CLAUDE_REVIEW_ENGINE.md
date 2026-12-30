@@ -21,6 +21,13 @@ The scores marked "after the small fixes" below now hold: Code quality 9, Correc
 
 That removes the main Architecture negative, so Architecture goes to **9.5**, for **8.25 / 10** overall. In section 1 below, `RuntimeDrawManager` means what is now `RuntimeWorldDrawManager`.
 
+**Updated again on 2026-12-30**, in the commit that adds this note, which does two more "needs the user" items. Build and tests were re-run (0 warnings, 778 Engine tests passing) and only the changed code was re-read.
+- `IAmACollisionArea` exposes `SimpleCollisionAreas`, the simple collision areas it is made of. A simple area returns a one-item list of itself, made once and kept so collision checks still don't allocate, and `CollisionAreaCollection` returns its parts. `CollisionService` loops over both owners' simple areas, so the two switches and the `NotSupportedException` are gone and a project-defined collision area works. The two tests that guarded the switches were replaced by one for a project-defined collision area and one that the one-item list is kept.
+- `AreaGeometry` gains `ToRectangle` and `DrawOutline`. `SubAreaBase`, `SimpleCollisionAreaBase`, `SimpleAreaBase` and `AreaCollection.Bounds` use them, so the pixel cutting and outline drawing are written once.
+- The interface now names the abstract `SimpleCollisionAreaBase`, so a new kind of rectangle must inherit it. That fits, as collisions are only found between rectangles.
+
+That removes the carried-over collision switch from Architecture (still **9.5**, as the other carried-over items remain) and the area duplication from Code quality, which goes to **9.5**, for **8.3 / 10** overall.
+
 **What changed since the last review.** Two commits. `828f988` committed the last review's small fixes. `9afebc7` added drawable groups: `IHaveDrawables`, and `AddDrawableGroup` / `RemoveDrawableGroup` on both draw services, so each part of something like a tile map can sit on its own draw layer. The rest of that commit is in Common and the level editor.
 
 **What this pass did.** It read the whole Engine again with fresh eyes rather than only the changes: start-up, assets, model processing, functions, disk models, the camera, controls, graphics, text, animations, physics, collisions, the runtime managers, debugging and logging. It found one small new bug in `RunTimeCollection`, one hidden hang in tiled texture regions, and a few smaller items. The last review's "needs the user" items are all still open.
@@ -228,8 +235,8 @@ Drawable groups are a small, clean addition. The score dips a little from the la
 
 ### Second: needs the user
 - [x] Share one implementation between `RuntimeDrawManager` and `RuntimeOverlaidDrawManager` (and the two debug draw runtimes) (Architecture, Code quality) (`f961e7f`)
-- [ ] Expose a collision area's simple parts on `IAmACollisionArea`, so the service loops instead of switching (Architecture, carried over). Small, but changes a public interface.
-- [ ] Share the rectangle and outline code between `SubAreaBase` and `SimpleCollisionAreaBase` through `AreaGeometry` (Code quality, carried over)
+- [x] Expose a collision area's simple parts on `IAmACollisionArea`, so the service loops instead of switching (Architecture, carried over). Small, but changes a public interface.
+- [x] Share the rectangle and outline code between `SubAreaBase` and `SimpleCollisionAreaBase` through `AreaGeometry` (Code quality, carried over)
 - [ ] Pick one policy for unbuildable text models: log and return null, or throw (Code quality, carried over)
 - [ ] Decide whether to keep the unused pre-render pipeline and `ShaderAsset` (Architecture, carried over)
 - [ ] Register module functions with their types (Architecture, carried over; must stay lean)
@@ -245,4 +252,4 @@ Drawable groups are a small, clean addition. The score dips a little from the la
 - [ ] Sound playback
 - [ ] Gamepad input for actions
 
-The first group is done, taking Correctness back to 9.5 and Code quality to 9, for 8.2 overall. Sharing the draw managers is also done, taking Architecture to 9.5, for 8.25. Past that, as before, Performance and Features hold the score down.
+The first group is done, taking Correctness back to 9.5 and Code quality to 9, for 8.2 overall. Sharing the draw managers is also done, taking Architecture to 9.5, for 8.25. Looping over collision areas' simple parts and sharing the area geometry take Code quality to 9.5, for 8.3. Past that, as before, Performance and Features hold the score down.

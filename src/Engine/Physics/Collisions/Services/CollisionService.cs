@@ -67,62 +67,21 @@ namespace Engine.Physics.Collisions.Services
 		}
 
 		/// <summary>
-		/// Adds the collisions between each simple collision area of the subject and the other owner.
+		/// Adds the collisions between each simple collision area of the subject and each simple collision area of the other
+		/// owner.
 		/// </summary>
 		/// <param name="subject">The subject.</param>
 		/// <param name="other">The other owner.</param>
 		/// <param name="results">The list the collisions are added to.</param>
 		private void AddCollisions(IHaveCollision subject, IHaveCollision other, List<CollisionContext> results)
 		{
-			switch (subject.CollisionArea)
-			{
-				case SimpleCollisionAreaBase subjectArea:
+			var subjectAreas = subject.CollisionArea.SimpleCollisionAreas;
+			var otherAreas = other.CollisionArea.SimpleCollisionAreas;
 
-					this.AddCollisionsWithArea(subject, subjectArea, other, results);
-
-					break;
-
-				case CollisionAreaCollection subjectCollection:
-
-					foreach (var subjectArea in subjectCollection.CollisionAreas)
-						this.AddCollisionsWithArea(subject, subjectArea, other, results);
-
-					break;
-
-				default:
-
-					throw new NotSupportedException($"The collision area type {subject.CollisionArea.GetType()} is not supported.");
-			}
-		}
-
-		/// <summary>
-		/// Adds the collisions between the subject's simple collision area and each simple collision area of the other owner.
-		/// </summary>
-		/// <param name="subject">The subject.</param>
-		/// <param name="subjectArea">The subject's simple collision area.</param>
-		/// <param name="other">The other owner.</param>
-		/// <param name="results">The list the collisions are added to.</param>
-		private void AddCollisionsWithArea(IHaveCollision subject, SimpleCollisionAreaBase subjectArea, IHaveCollision other, List<CollisionContext> results)
-		{
-			switch (other.CollisionArea)
-			{
-				case SimpleCollisionAreaBase otherArea:
-
-					this.AddCollision(subject, subjectArea, other, otherArea, results);
-
-					break;
-
-				case CollisionAreaCollection otherCollection:
-
-					foreach (var otherArea in otherCollection.CollisionAreas)
-						this.AddCollision(subject, subjectArea, other, otherArea, results);
-
-					break;
-
-				default:
-
-					throw new NotSupportedException($"The collision area type {other.CollisionArea.GetType()} is not supported.");
-			}
+			// Indexed for the same reason as in GetCollisions.
+			for (var i = 0; i < subjectAreas.Count; i++)
+				for (var j = 0; j < otherAreas.Count; j++)
+					this.AddCollision(subject, subjectAreas[i], other, otherAreas[j], results);
 		}
 
 		/// <summary>

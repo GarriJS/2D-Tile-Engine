@@ -46,13 +46,17 @@ namespace Engine.Physics.Areas.Models
 		/// <remarks>It starts at <see cref="TopLeft"/>, so it covers sub areas left of or above the position.</remarks>
 		public Rectangle Bounds
 		{
-			get => new()
+			get
 			{
-				X = (int)this.TopLeft.X,
-				Y = (int)this.TopLeft.Y,
-				Width = (int)this.Width,
-				Height = (int)this.Height,
-			};
+				var size = new Vector2
+				{
+					X = this.Width,
+					Y = this.Height,
+				};
+				var result = AreaGeometry.ToRectangle(this.TopLeft, size);
+
+				return result;
+			}
 		}
 
 		/// <inheritdoc />

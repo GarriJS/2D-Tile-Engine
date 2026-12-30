@@ -4,6 +4,7 @@ using Engine.Physics.Collisions.Models.Abstract;
 using Engine.Physics.Collisions.Models.Contracts;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Engine.Physics.Collisions.Models
@@ -18,6 +19,10 @@ namespace Engine.Physics.Collisions.Models
 		/// Gets or sets the parts.
 		/// </summary>
 		public required SimpleCollisionAreaBase[] CollisionAreas { get; set; }
+
+		/// <inheritdoc />
+		/// <remarks>Holds the parts.</remarks>
+		public IReadOnlyList<SimpleCollisionAreaBase> SimpleCollisionAreas { get => this.CollisionAreas; }
 
 		/// <inheritdoc />
 		public bool Contains(Vector2 location, Vector2 coordinate)
