@@ -19,13 +19,20 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CommonTests", "CommonTests\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LevelEditorTests", "LevelEditorTests\LevelEditorTests.csproj", "{EA8D2B32-684A-49C5-911A-F3C6BA20BAC7}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{04A0FACF-13FB-4DC2-A554-B8BDABC951DA}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Claude", "Claude", "{04A0FACF-13FB-4DC2-A554-B8BDABC951DA}"
 	ProjectSection(SolutionItems) = preProject
-		..\CLAUDE.md = ..\CLAUDE.md
-		..\CLAUDE_REVIEW_BASECONTENT.md = ..\CLAUDE_REVIEW_BASECONTENT.md
-		..\CLAUDE_REVIEW_COMMON.md = ..\CLAUDE_REVIEW_COMMON.md
-		..\CLAUDE_REVIEW_ENGINE.md = ..\CLAUDE_REVIEW_ENGINE.md
-		..\CLAUDE_REVIEW_LEVELEDITOR.md = ..\CLAUDE_REVIEW_LEVELEDITOR.md
+		..\.claude\CLAUDE.md = ..\.claude\CLAUDE.md
+		..\.claude\REVIEW_GUIDE.md = ..\.claude\REVIEW_GUIDE.md
+		..\.claude\commands\fresh-review.md = ..\.claude\commands\fresh-review.md
+		..\.claude\commands\partial-review.md = ..\.claude\commands\partial-review.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Reviews", "Reviews", "{51AA593B-8843-4643-8BB2-F0A080A0EFAE}"
+	ProjectSection(SolutionItems) = preProject
+		..\Reviews\CLAUDE_REVIEW_BASECONTENT.md = ..\Reviews\CLAUDE_REVIEW_BASECONTENT.md
+		..\Reviews\CLAUDE_REVIEW_COMMON.md = ..\Reviews\CLAUDE_REVIEW_COMMON.md
+		..\Reviews\CLAUDE_REVIEW_ENGINE.md = ..\Reviews\CLAUDE_REVIEW_ENGINE.md
+		..\Reviews\CLAUDE_REVIEW_LEVELEDITOR.md = ..\Reviews\CLAUDE_REVIEW_LEVELEDITOR.md
 	EndProjectSection
 EndProject
 Global

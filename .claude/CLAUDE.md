@@ -183,3 +183,7 @@ Compute into a local (named `result` when it is the method's value), then `retur
 ## Tests
 
 xUnit in `EngineTests` / `CommonTests`, mirroring the source folder structure. Shared helpers live in a `...TestHelpers` static class imported with `using static`. Use arrange / act / assert separated by blank lines.
+
+# Project reviews
+
+The project reviews are in `Reviews/`. Before writing or updating one, read `.claude/REVIEW_GUIDE.md` and follow it.

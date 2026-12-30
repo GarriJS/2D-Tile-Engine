@@ -121,4 +121,4 @@ dotnet test src/Game.sln
 
 ## Code style
 
-The conventions are written down in [CLAUDE.md](CLAUDE.md), and `.editorconfig` makes the build enforce the parts it can check, such as `this.` qualification, naming, modifier order and unused usings.
+The conventions are written down in [.claude/CLAUDE.md](.claude/CLAUDE.md), and `.editorconfig` makes the build enforce the parts it can check, such as `this.` qualification, naming, modifier order and unused usings.
