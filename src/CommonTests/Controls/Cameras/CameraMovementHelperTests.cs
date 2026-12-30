@@ -26,6 +26,7 @@ namespace CommonTests.Controls.Cameras
 			{
 				MouseState = new MouseState(),
 				MouseVerticalScrollDelta = 0,
+				TypedText = string.Empty,
 				FreshPressedKeys = [],
 				PressedKeys = [],
 				FreshActionControls = [],

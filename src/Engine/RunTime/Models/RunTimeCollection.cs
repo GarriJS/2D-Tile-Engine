@@ -62,12 +62,10 @@ namespace Engine.RunTime.Models
 		/// <param name="model">The model being added.</param>
 		public void AddModel(T model)
 		{
-			if (true == this._pendingAdds.Contains(model))
-				return;
-
 			var key = this.KeyFunction(model);
 
-			// A model whose key changed since it was added is moved, so it is never listed under two keys.
+			// A model whose key changed since it was added is moved, so it is never listed under two keys. This includes a model
+			// still waiting to join the key being visited.
 			if ((true == this._keys.TryGetValue(model, out var addedKey)) &&
 				(addedKey != key))
 				this.RemoveModel(model);

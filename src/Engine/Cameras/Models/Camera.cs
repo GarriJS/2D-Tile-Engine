@@ -49,19 +49,52 @@ namespace Engine.Cameras.Models
 		};
 
 		/// <summary>
-		/// Gets or sets the smallest zoom allowed.
+		/// The smallest zoom allowed.
 		/// </summary>
-		public float MinimumZoom { get; set; } = 0.1f;
+		private float _minimumZoom = 0.1f;
 
 		/// <summary>
-		/// Gets or sets the largest zoom allowed.
+		/// The largest zoom allowed.
 		/// </summary>
-		public float MaximumZoom { get; set; } = 10f;
+		private float _maximumZoom = 10f;
+
+		/// <summary>
+		/// Gets or sets the smallest zoom allowed. Setting it above <see cref="MaximumZoom"/> raises the maximum to match.
+		/// </summary>
+		/// <remarks>
+		/// The limits push each other rather than refuse a value, so they can be set in either order and the minimum is never
+		/// above the maximum.
+		/// </remarks>
+		public float MinimumZoom
+		{
+			get => this._minimumZoom;
+			set
+			{
+				this._minimumZoom = value;
+				this._maximumZoom = Math.Max(this._maximumZoom, value);
+			}
+		}
+
+		/// <summary>
+		/// Gets or sets the largest zoom allowed. Setting it below <see cref="MinimumZoom"/> lowers the minimum to match.
+		/// </summary>
+		public float MaximumZoom
+		{
+			get => this._maximumZoom;
+			set
+			{
+				this._maximumZoom = value;
+				this._minimumZoom = Math.Min(this._minimumZoom, value);
+			}
+		}
 
 		/// <summary>
 		/// Gets or sets the zoom, where 1 draws one world unit as one pixel and 2 draws it as two. It is kept between
 		/// <see cref="MinimumZoom"/> and <see cref="MaximumZoom"/>.
 		/// </summary>
+		/// <remarks>
+		/// The limits are applied when the zoom is set, so changing a limit does not change the current zoom.
+		/// </remarks>
 		public float Zoom
 		{
 			get => this._zoom;

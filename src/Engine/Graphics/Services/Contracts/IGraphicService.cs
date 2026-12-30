@@ -22,6 +22,7 @@ namespace Engine.Graphics.Services.Contracts
 		/// </summary>
 		/// <param name="textureRegionModel">The texture region model.</param>
 		/// <returns>The texture region.</returns>
+		/// <exception cref="System.ArgumentException">Thrown when the region is tiled and its texture box has no width or height.</exception>
 		public TextureRegion GetTextureRegionFromModel(TextureRegionModel textureRegionModel);
 	}
 }

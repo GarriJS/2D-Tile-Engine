@@ -350,6 +350,45 @@ namespace EngineTests.RunTime
 		}
 
 		[Fact]
+		public void AddModel_DuringAVisit_MovesAModelJustAddedToTheKeyBeingVisited_WhenItsKeyChanged()
+		{
+			var adder = new Item("adder", 1);
+			var other = new Item("other", 2);
+			var added = new Item("added", 1);
+			var collection = CreateCollection(adder, other);
+
+			_ = Visit(collection, e =>
+			{
+				if (e != adder)
+					return;
+
+				collection.AddModel(added);
+				added.Key = 3;
+				collection.AddModel(added);
+			});
+
+			Assert.Equal([adder, other, added], Visit(collection));
+		}
+
+		[Fact]
+		public void RemoveModel_DuringAVisit_RemovesAModelJustAddedAndMoved()
+		{
+			var adder = new Item("adder", 1);
+			var added = new Item("added", 1);
+			var collection = CreateCollection(adder);
+
+			_ = Visit(collection, e =>
+			{
+				collection.AddModel(added);
+				added.Key = 3;
+				collection.AddModel(added);
+				collection.RemoveModel(added);
+			});
+
+			Assert.Equal([adder], Visit(collection));
+		}
+
+		[Fact]
 		public void ForEachActive_Throws_WhenCalledFromInsideItsOwnVisit()
 		{
 			var collection = CreateCollection(new Item("item", 1));

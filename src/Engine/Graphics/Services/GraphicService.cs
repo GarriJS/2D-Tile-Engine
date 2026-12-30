@@ -3,11 +3,13 @@ using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
+using Engine.Graphics.Enum;
 using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Areas.Models.SubAreas;
 using Engine.Physics.Areas.Services.Contracts;
+using System;
 
 namespace Engine.Graphics.Services
 {
@@ -42,6 +44,12 @@ namespace Engine.Graphics.Services
 		/// <inheritdoc />
 		public TextureRegion GetTextureRegionFromModel(TextureRegionModel textureRegionModel)
 		{
+			// A tiled region divides by its texture box size, so an empty box would make the repeat count overflow when drawn.
+			if ((TextureRegionType.Tile == textureRegionModel.TextureRegionType) &&
+				((0 >= textureRegionModel.TextureBox.Width) ||
+				 (0 >= textureRegionModel.TextureBox.Height)))
+				throw new ArgumentException($"Tiled texture region has a texture box of {textureRegionModel.TextureBox.Width} by {textureRegionModel.TextureBox.Height}. Its width and height must be above 0.", nameof(textureRegionModel));
+
 			SubArea displayArea;
 
 			if (textureRegionModel.DisplayArea is not null)

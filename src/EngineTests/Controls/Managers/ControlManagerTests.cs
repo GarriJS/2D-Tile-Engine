@@ -38,6 +38,7 @@ namespace EngineTests.Controls.Managers
 			{
 				MouseState = default,
 				MouseVerticalScrollDelta = 0,
+				TypedText = string.Empty,
 				FreshPressedKeys = [],
 				PressedKeys = [],
 				FreshActionControls = [],

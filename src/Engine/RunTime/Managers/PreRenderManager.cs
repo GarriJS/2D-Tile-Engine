@@ -1,4 +1,5 @@
-﻿using Engine.RunTime.Models;
+﻿using Engine.RunTime.Constants;
+using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
@@ -46,7 +47,7 @@ namespace Engine.RunTime.Managers
 		/// </summary>
 		public override void Initialize()
 		{
-			this.DrawOrder = int.MinValue;
+			this.DrawOrder = ManagerOrderConstants.PreRenderManagerDrawOrder;
 			base.Initialize();
 		}
 

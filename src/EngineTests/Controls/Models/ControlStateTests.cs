@@ -29,6 +29,7 @@ namespace EngineTests.Controls.Models
 			{
 				MouseState = new MouseState(12, 34, 0, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released),
 				MouseVerticalScrollDelta = 0,
+				TypedText = string.Empty,
 				FreshPressedKeys = [.. (freshKeys ?? [])],
 				PressedKeys = pressed,
 				FreshActionControls = fresh,

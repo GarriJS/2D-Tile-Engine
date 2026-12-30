@@ -87,6 +87,7 @@ namespace Engine.Controls.Managers
 			{
 				MouseState = default,
 				MouseVerticalScrollDelta = default,
+				TypedText = string.Empty,
 				FreshPressedKeys = [],
 				PressedKeys = [],
 				FreshActionControls = [],

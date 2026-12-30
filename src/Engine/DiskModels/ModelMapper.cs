@@ -82,7 +82,7 @@ namespace Engine.DiskModels
 			var simpleTextProcessor = ModelProcessor.For<SimpleTextModel, SimpleText?>(model => graphicTextService.GetGraphicTextFromModel<SimpleText>(model));
 			var writableTextProcessor = ModelProcessor.For<WritableTextModel, WritableText?>(model => graphicTextService.GetGraphicTextFromModel<WritableText>(model));
 			var animationProcessor = ModelProcessor.For<AnimationModel, Animation>(model => animationService.GetAnimationFromModel(model));
-			var triggeredAnimationProcessor = ModelProcessor.For<TriggeredAnimationModel, Animation>(model => animationService.GetAnimationFromModel(model));
+			var triggeredAnimationProcessor = ModelProcessor.For<TriggeredAnimationModel, TriggeredAnimation>(model => (TriggeredAnimation)animationService.GetAnimationFromModel(model));
 			var actionControlProcessor = ModelProcessor.For<ActionControlModel, ActionControlConfiguration>(model => actionControlService.GetActionControlFromModel(model));
 			ModelProcessor[] result =
 			[

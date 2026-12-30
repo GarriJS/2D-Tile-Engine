@@ -107,6 +107,42 @@ namespace EngineTests.Cameras.Models
 		}
 
 		[Fact]
+		public void MinimumZoom_RaisesTheMaximum_WhenSetAboveIt()
+		{
+			var camera = CreateCamera();
+			camera.MaximumZoom = 2;
+
+			camera.MinimumZoom = 5;
+
+			Assert.Equal(5, camera.MinimumZoom);
+			Assert.Equal(5, camera.MaximumZoom);
+		}
+
+		[Fact]
+		public void MaximumZoom_LowersTheMinimum_WhenSetBelowIt()
+		{
+			var camera = CreateCamera();
+			camera.MinimumZoom = 5;
+
+			camera.MaximumZoom = 2;
+
+			Assert.Equal(2, camera.MinimumZoom);
+			Assert.Equal(2, camera.MaximumZoom);
+		}
+
+		[Fact]
+		public void ZoomLimits_CanBeSetInEitherOrder()
+		{
+			var camera = CreateCamera();
+
+			camera.MinimumZoom = 20;
+			camera.MaximumZoom = 30;
+
+			Assert.Equal(20, camera.MinimumZoom);
+			Assert.Equal(30, camera.MaximumZoom);
+		}
+
+		[Fact]
 		public void ZoomBy_ChangesNothing_ForAFactorOfZero()
 		{
 			var camera = CreateCamera();

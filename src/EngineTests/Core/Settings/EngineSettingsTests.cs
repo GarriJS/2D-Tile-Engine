@@ -44,6 +44,7 @@ namespace EngineTests.Core.Settings
 			{
 				MouseState = default,
 				MouseVerticalScrollDelta = 0,
+				TypedText = string.Empty,
 				FreshPressedKeys = [.. freshKeys],
 				PressedKeys = [],
 				FreshActionControls = [],

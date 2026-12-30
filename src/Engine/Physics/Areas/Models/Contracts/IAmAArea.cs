@@ -44,16 +44,10 @@ namespace Engine.Physics.Areas.Models.Contracts
 		/// <summary>
 		/// Gets the bounds as a rectangle, cut to whole pixels.
 		/// </summary>
-		public Rectangle Bounds
-		{
-			get => new()
-			{
-				X = (int)this.Position.X,
-				Y = (int)this.Position.Y,
-				Width = (int)this.Width,
-				Height = (int)this.Height,
-			};
-		}
+		/// <remarks>
+		/// Each area defines its own, as the position is not always the top left corner.
+		/// </remarks>
+		public Rectangle Bounds { get; }
 
 		/// <summary>
 		/// Determines if the area contains the coordinate. The left and top edges are inside and the right and bottom edges are
