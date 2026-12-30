@@ -14,7 +14,7 @@ namespace EngineTests.Debugging
 		private static DebugService CreateService(GameStateService gameStateService, bool startInDebugMode)
 		{
 			var result = new DebugService(
-				new Mock<IRuntimeDrawService>().Object,
+				new Mock<IRuntimeWorldDrawService>().Object,
 				new Mock<IRuntimeOverlaidDrawService>().Object,
 				new Mock<IRuntimeUpdateService>().Object,
 				gameStateService,

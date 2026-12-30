@@ -33,9 +33,9 @@
 		public static int PreRenderManagerDrawOrder { get; } = int.MinValue;
 
 		/// <summary>
-		/// Gets the draw manager draw order.
+		/// Gets the world draw manager draw order.
 		/// </summary>
-		public static int DrawManagerDrawOrder { get; } = 1;
+		public static int WorldDrawManagerDrawOrder { get; } = 1;
 
 		/// <summary>
 		/// Gets the overlaid draw manager draw order.

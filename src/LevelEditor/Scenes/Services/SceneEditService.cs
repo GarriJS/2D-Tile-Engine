@@ -23,7 +23,7 @@ namespace LevelEditor.Scenes.Services
 	/// Represents a scene edit service.
 	/// </summary>
 	/// <param name="areaService">The area service.</param>
-	/// <param name="runtimeDrawService">The runtime draw service.</param>
+	/// <param name="runtimeWorldDrawService">The runtime world draw service.</param>
 	/// <param name="sceneEditorPanelService">The scene editor panel service.</param>
 	/// <param name="controlService">The control service.</param>
 	/// <param name="editorState">The editor state.</param>
@@ -33,10 +33,10 @@ namespace LevelEditor.Scenes.Services
 	/// <param name="graphicService">The graphic service.</param>
 	/// <param name="cameraService">The camera service.</param>
 	/// <param name="assetService">The asset service.</param>
-	public sealed class SceneEditService(IAreaService areaService, IRuntimeDrawService runtimeDrawService, ISceneEditorPanelService sceneEditorPanelService, IControlService controlService, EditorState editorState, ICursorService cursorService, IHoverStateService hoverStateService, ITileService tileService, IGraphicService graphicService, ICameraService cameraService, IAssetService assetService) : ISceneEditService
+	public sealed class SceneEditService(IAreaService areaService, IRuntimeWorldDrawService runtimeWorldDrawService, ISceneEditorPanelService sceneEditorPanelService, IControlService controlService, EditorState editorState, ICursorService cursorService, IHoverStateService hoverStateService, ITileService tileService, IGraphicService graphicService, ICameraService cameraService, IAssetService assetService) : ISceneEditService
 	{
 		private readonly IAreaService _areaService = areaService;
-		private readonly IRuntimeDrawService _runtimeDrawService = runtimeDrawService;
+		private readonly IRuntimeWorldDrawService _runtimeWorldDrawService = runtimeWorldDrawService;
 		private readonly ISceneEditorPanelService _sceneEditorPanelService = sceneEditorPanelService;
 		private readonly IControlService _controlService = controlService;
 		private readonly EditorState _editorState = editorState;
@@ -61,7 +61,7 @@ namespace LevelEditor.Scenes.Services
 		/// <inheritdoc />
 		public void LoadContent()
 		{
-			this.AddTileComponent = new AddTileComponent(this, this._editorState, this._cursorService, this._tileService, this._hoverStateService, this._graphicService, this._runtimeDrawService, this._cameraService);
+			this.AddTileComponent = new AddTileComponent(this, this._editorState, this._cursorService, this._tileService, this._hoverStateService, this._graphicService, this._runtimeWorldDrawService, this._cameraService);
 		}
 
 		/// <inheritdoc />
@@ -129,7 +129,7 @@ namespace LevelEditor.Scenes.Services
 		/// </summary>
 		private void RemoveCurrentScene()
 		{
-			this._runtimeDrawService.RemoveDrawableGroup(this.CurrentScene.TileMap);
+			this._runtimeWorldDrawService.RemoveDrawableGroup(this.CurrentScene.TileMap);
 			this._sceneEditorPanelService.HideSceneEditPanels();
 
 			if (true == this.AddTileComponent.BackgroundGraphicActive)
@@ -154,9 +154,9 @@ namespace LevelEditor.Scenes.Services
 			this._controlService.SetControlContext(sceneEditControlContext);
 
 			if (this.CurrentScene?.TileMap is not null)
-				this._runtimeDrawService.RemoveDrawableGroup(this.CurrentScene.TileMap);
+				this._runtimeWorldDrawService.RemoveDrawableGroup(this.CurrentScene.TileMap);
 
-			this._runtimeDrawService.AddDrawableGroup(scene.TileMap);
+			this._runtimeWorldDrawService.AddDrawableGroup(scene.TileMap);
 
 			// The grid is resized to the camera's view each draw, so its display area here is only a starting size.
 			var simpleImageModel = new SimpleImageModel

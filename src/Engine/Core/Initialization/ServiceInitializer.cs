@@ -126,14 +126,14 @@ namespace Engine.Core.Initialization
 			var controlService = new ControlManager(engine, actionControlService);
 			var camera = CreateCamera(engine);
 			var cameraService = new CameraManager(engine, graphicsDeviceService, controlService, loggingService, camera);
-			var runtimeDrawService = new RuntimeDrawManager(engine, preRenderService, drawContext, cameraService);
+			var runtimeWorldDrawService = new RuntimeWorldDrawManager(engine, preRenderService, drawContext, cameraService);
 			var runtimeOverlaidDrawService = new RuntimeOverlaidDrawManager(engine, preRenderService, drawContext);
 			var modelProcessingService = new ModelProcessingService(loggingService);
 			var functionService = new FunctionService();
 			var gameStateService = new GameStateService(loggingService);
 			var positionService = new PositionService();
 			var randomService = new RandomService();
-			var debugService = new DebugService(runtimeDrawService, runtimeOverlaidDrawService, runtimeUpdateService, gameStateService, fontService, positionService, engine.Settings.StartInDebugMode);
+			var debugService = new DebugService(runtimeWorldDrawService, runtimeOverlaidDrawService, runtimeUpdateService, gameStateService, fontService, positionService, engine.Settings.StartInDebugMode);
 			var textureService = new TextureService(graphicsDeviceService, assetService);
 			var areaService = new AreaService(positionService);
 			var collisionService = new CollisionService(functionService, modelProcessingService, engine.Settings.CollisionRuleName);
@@ -151,7 +151,7 @@ namespace Engine.Core.Initialization
 				(typeof(IPreRenderService), preRenderService),
 				(typeof(IRuntimeUpdateService), runtimeUpdateService),
 				(typeof(ICameraService), cameraService),
-				(typeof(IRuntimeDrawService), runtimeDrawService),
+				(typeof(IRuntimeWorldDrawService), runtimeWorldDrawService),
 				(typeof(IRuntimeOverlaidDrawService), runtimeOverlaidDrawService),
 				(typeof(IControlService), controlService),
 				(typeof(IFunctionService), functionService),

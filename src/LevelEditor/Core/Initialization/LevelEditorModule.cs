@@ -53,7 +53,7 @@ namespace LevelEditor.Core.Initialization
 			var jsonService = gameServices.GetRequiredService<IJsonService>();
 			var textureService = gameServices.GetRequiredService<ITextureService>();
 			var areaService = gameServices.GetRequiredService<IAreaService>();
-			var runtimeDrawService = gameServices.GetRequiredService<IRuntimeDrawService>();
+			var runtimeWorldDrawService = gameServices.GetRequiredService<IRuntimeWorldDrawService>();
 			var cursorService = gameServices.GetRequiredService<ICursorService>();
 			var hoverStateService = gameServices.GetRequiredService<IHoverStateService>();
 			var graphicService = gameServices.GetRequiredService<IGraphicService>();
@@ -72,7 +72,7 @@ namespace LevelEditor.Core.Initialization
 			var levelJsonService = new JsonService(levelsDirectory);
 			var tileMapStorageService = new TileMapStorageService(levelJsonService, diskModelTypeResolver);
 			var sceneEditorPanelService = new SceneEditorPanelService(uiService, tileMapStorageService, spritesheetButtonService);
-			var sceneEditService = new SceneEditService(areaService, runtimeDrawService, sceneEditorPanelService, controlService, editorState, cursorService, hoverStateService, tileService, graphicService, cameraService, assetService);
+			var sceneEditService = new SceneEditService(areaService, runtimeWorldDrawService, sceneEditorPanelService, controlService, editorState, cursorService, hoverStateService, tileService, graphicService, cameraService, assetService);
 			var sceneCursorInteractionService = new SceneCursorInteractionService(sceneEditService, tileMapStorageService, sceneEditorPanelService, tileService, uiService, jsonService);
 
 			// The lifecycle phases run each service before the ones it depends on, whatever the order here (see IDoConfiguration)

@@ -21,7 +21,7 @@ namespace LevelEditorTests.Scenes
 	public class SceneEditServiceTests
 	{
 		private readonly Mock<IAreaService> _areaService = new();
-		private readonly Mock<IRuntimeDrawService> _runtimeDrawService = new();
+		private readonly Mock<IRuntimeWorldDrawService> _runtimeWorldDrawService = new();
 		private readonly Mock<ISceneEditorPanelService> _sceneEditorPanelService = new();
 		private readonly Mock<IControlService> _controlService = new();
 		private readonly Mock<ICursorService> _cursorService = new();
@@ -33,7 +33,7 @@ namespace LevelEditorTests.Scenes
 
 		private SceneEditService CreateService()
 		{
-			var result = new SceneEditService(this._areaService.Object, this._runtimeDrawService.Object, this._sceneEditorPanelService.Object, this._controlService.Object, new EditorState(), this._cursorService.Object, this._hoverStateService.Object, this._tileService.Object, this._graphicService.Object, this._cameraService.Object, this._assetService.Object);
+			var result = new SceneEditService(this._areaService.Object, this._runtimeWorldDrawService.Object, this._sceneEditorPanelService.Object, this._controlService.Object, new EditorState(), this._cursorService.Object, this._hoverStateService.Object, this._tileService.Object, this._graphicService.Object, this._cameraService.Object, this._assetService.Object);
 
 			return result;
 		}
@@ -50,7 +50,7 @@ namespace LevelEditorTests.Scenes
 			Assert.NotNull(scene.TileMap);
 			Assert.Null(service.CurrentScene);
 			this._sceneEditorPanelService.Verify(e => e.ShowSceneEditPanels(), Times.Never);
-			this._runtimeDrawService.Verify(e => e.AddDrawable(It.IsAny<IAmDrawable>()), Times.Never);
+			this._runtimeWorldDrawService.Verify(e => e.AddDrawable(It.IsAny<IAmDrawable>()), Times.Never);
 		}
 
 		[Fact]
@@ -78,7 +78,7 @@ namespace LevelEditorTests.Scenes
 			service.UnloadCurrentScene();
 
 			this._sceneEditorPanelService.Verify(e => e.HideSceneEditPanels(), Times.Never);
-			this._runtimeDrawService.Verify(e => e.RemoveDrawable(It.IsAny<IAmDrawable>()), Times.Never);
+			this._runtimeWorldDrawService.Verify(e => e.RemoveDrawable(It.IsAny<IAmDrawable>()), Times.Never);
 			this._controlService.Verify(e => e.SetControlContext(It.IsAny<ControlContext>()), Times.Never);
 			this._assetService.Verify(e => e.CollectAndSweep(), Times.Never);
 		}

@@ -1,5 +1,4 @@
-﻿using Engine.Cameras.Services.Contracts;
-using Engine.RunTime.Constants;
+﻿using Engine.RunTime.Constants;
 using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Engine.RunTime.Services.Contracts;
@@ -9,17 +8,19 @@ using System;
 namespace Engine.RunTime.Managers
 {
 	/// <summary>
-	/// Represents a runtime draw manager. It draws the world, seen through the camera.
+	/// Represents a draw manager that draws its drawables by draw layer, lowest first, in one sprite batch.
 	/// </summary>
+	/// <remarks>
+	/// The world and overlaid draw managers differ only in the transform they draw with and the pre-render list their
+	/// pre-renderable drawables join, so those are all they supply.
+	/// </remarks>
 	/// <param name="game">The game.</param>
-	/// <param name="preRenderService">The pre-render service.</param>
 	/// <param name="drawContext">The draw context.</param>
-	/// <param name="cameraService">The camera service, whose camera the world is drawn through.</param>
-	public sealed class RuntimeDrawManager(Game game, IPreRenderService preRenderService, DrawContext drawContext, ICameraService cameraService) : DrawableGameComponent(game), IRuntimeDrawService
+	/// <param name="drawOrder">The draw order, which decides when this manager draws among the game's components.</param>
+	public abstract class RuntimeDrawManager(Game game, DrawContext drawContext, int drawOrder) : DrawableGameComponent(game), IRuntimeDrawService
 	{
-		private readonly IPreRenderService _preRenderService = preRenderService;
 		private readonly DrawContext _drawContext = drawContext;
-		private readonly ICameraService _cameraService = cameraService;
+		private readonly int _drawOrder = drawOrder;
 
 		/// <summary>
 		/// The drawables, by draw layer.
@@ -30,12 +31,12 @@ namespace Engine.RunTime.Managers
 		};
 
 		/// <summary>
-		/// Initializes the runtime draw manager.
+		/// Initializes the draw manager.
 		/// </summary>
 		public override void Initialize()
 		{
 			this.UpdateOrder = ManagerOrderConstants.UnusedOrder;
-			this.DrawOrder = ManagerOrderConstants.DrawManagerDrawOrder;
+			this.DrawOrder = this._drawOrder;
 			base.Initialize();
 		}
 
@@ -44,8 +45,8 @@ namespace Engine.RunTime.Managers
 		{
 			this._runTimeCollection.AddModel(drawable);
 
-			if (drawable is IAmPreRenderable subRender)
-				this._preRenderService.AddPrerender(subRender);
+			if (drawable is IAmPreRenderable preRenderable)
+				this.AddPrerender(preRenderable);
 		}
 
 		/// <inheritdoc />
@@ -53,8 +54,8 @@ namespace Engine.RunTime.Managers
 		{
 			this._runTimeCollection.RemoveModel(drawable);
 
-			if (drawable is IAmPreRenderable subRender)
-				this._preRenderService.RemovePrerender(subRender);
+			if (drawable is IAmPreRenderable preRenderable)
+				this.RemovePrerender(preRenderable);
 		}
 
 		/// <inheritdoc />
@@ -84,18 +85,36 @@ namespace Engine.RunTime.Managers
 		}
 
 		/// <summary>
-		/// Draws the active drawables through the camera.
+		/// Draws the active drawables with the transform from <see cref="GetTransform"/>.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
-		public override void Draw(GameTime gameTime)
+		public sealed override void Draw(GameTime gameTime)
 		{
-			var cameraTransform = this._cameraService.Camera.Transform;
-			this._drawContext.DrawingService.BeginDraw(cameraTransform);
+			var transform = this.GetTransform();
+			this._drawContext.DrawingService.BeginDraw(transform);
 
 			this._runTimeCollection.ForEachActive(drawable => drawable.Draw(gameTime, this._drawContext));
 
 			base.Draw(gameTime);
 			this._drawContext.DrawingService.EndDraw();
 		}
+
+		/// <summary>
+		/// Gets the transform the drawables are drawn with. It is read once at the start of each draw.
+		/// </summary>
+		/// <returns>The transform, or null to draw in screen coordinates.</returns>
+		protected abstract Matrix? GetTransform();
+
+		/// <summary>
+		/// Adds a pre-renderable drawable to the pre-render list that goes with this manager.
+		/// </summary>
+		/// <param name="preRenderable">The pre-renderable drawable.</param>
+		protected abstract void AddPrerender(IAmPreRenderable preRenderable);
+
+		/// <summary>
+		/// Removes a pre-renderable drawable from the pre-render list that goes with this manager.
+		/// </summary>
+		/// <param name="preRenderable">The pre-renderable drawable.</param>
+		protected abstract void RemovePrerender(IAmPreRenderable preRenderable);
 	}
 }

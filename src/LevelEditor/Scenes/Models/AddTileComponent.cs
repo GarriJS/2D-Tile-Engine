@@ -24,9 +24,9 @@ namespace LevelEditor.Scenes.Models
 	/// <param name="tileService">The tile service.</param>
 	/// <param name="hoverStateService">The hover state service.</param>
 	/// <param name="graphicService">The graphic service.</param>
-	/// <param name="runtimeDrawService">The runtime draw service, which draws the background grid in the world.</param>
+	/// <param name="runtimeWorldDrawService">The runtime world draw service, which draws the background grid in the world.</param>
 	/// <param name="cameraService">The camera service, whose view the background grid covers.</param>
-	public sealed class AddTileComponent(ISceneEditService sceneEditService, EditorState editorState, ICursorService cursorService, ITileService tileService, IHoverStateService hoverStateService, IGraphicService graphicService, IRuntimeDrawService runtimeDrawService, ICameraService cameraService) : IAmACursorControlContextComponent
+	public sealed class AddTileComponent(ISceneEditService sceneEditService, EditorState editorState, ICursorService cursorService, ITileService tileService, IHoverStateService hoverStateService, IGraphicService graphicService, IRuntimeWorldDrawService runtimeWorldDrawService, ICameraService cameraService) : IAmACursorControlContextComponent
 	{
 		private readonly ISceneEditService _sceneEditService = sceneEditService;
 		private readonly EditorState _editorState = editorState;
@@ -34,7 +34,7 @@ namespace LevelEditor.Scenes.Models
 		private readonly ITileService _tileService = tileService;
 		private readonly IHoverStateService _hoverStateService = hoverStateService;
 		private readonly IGraphicService _graphicService = graphicService;
-		private readonly IRuntimeDrawService _runtimeDrawService = runtimeDrawService;
+		private readonly IRuntimeWorldDrawService _runtimeWorldDrawService = runtimeWorldDrawService;
 		private readonly ICameraService _cameraService = cameraService;
 
 		/// <summary>
@@ -82,7 +82,7 @@ namespace LevelEditor.Scenes.Models
 			this._sceneEditService.CurrentScene.TileMap.AddTile(1, tile);
 
 			// The tile may have created a new layer, which is drawn once the map is added again.
-			this._runtimeDrawService.AddDrawableGroup(this._sceneEditService.CurrentScene.TileMap);
+			this._runtimeWorldDrawService.AddDrawableGroup(this._sceneEditService.CurrentScene.TileMap);
 		}
 
 		/// <summary>
@@ -94,7 +94,7 @@ namespace LevelEditor.Scenes.Models
 		{
 			if ((this.BackgroundGraphic is not null) &&
 				(true == this.BackgroundGraphicActive))
-				this._runtimeDrawService.RemoveDrawable(this.BackgroundGraphic);
+				this._runtimeWorldDrawService.RemoveDrawable(this.BackgroundGraphic);
 
 			var graphic = this._graphicService.GetGraphicFromModel(graphicModel);
 			this.BackgroundGraphic = new GridBackground
@@ -106,7 +106,7 @@ namespace LevelEditor.Scenes.Models
 			};
 
 			if (true == this.BackgroundGraphicActive)
-				this._runtimeDrawService.AddDrawable(this.BackgroundGraphic);
+				this._runtimeWorldDrawService.AddDrawable(this.BackgroundGraphic);
 		}
 
 		/// <summary>
@@ -115,9 +115,9 @@ namespace LevelEditor.Scenes.Models
 		public void ToggleBackgroundGraphic()
 		{
 			if (true == this.BackgroundGraphicActive)
-				this._runtimeDrawService.RemoveDrawable(this.BackgroundGraphic);
+				this._runtimeWorldDrawService.RemoveDrawable(this.BackgroundGraphic);
 			else
-				this._runtimeDrawService.AddDrawable(this.BackgroundGraphic);
+				this._runtimeWorldDrawService.AddDrawable(this.BackgroundGraphic);
 
 			this.BackgroundGraphicActive = false == this.BackgroundGraphicActive;
 		}

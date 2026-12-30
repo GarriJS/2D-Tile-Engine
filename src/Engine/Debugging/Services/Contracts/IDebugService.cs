@@ -9,14 +9,14 @@ namespace Engine.Debugging.Services.Contracts
 	public interface IDebugService : IDoConfiguration, IPostLoadInitialize
 	{
 		/// <summary>
-		/// Gets or sets the debug draw runtime.
+		/// Gets the debug draw runtime, which draws in the world through the camera.
 		/// </summary>
 		public DebugDrawRuntime DebugDrawRuntime { get; }
 
 		/// <summary>
-		/// Gets or sets the debug overlaid draw runtime.
+		/// Gets the debug overlaid draw runtime, which draws on the screen above the world.
 		/// </summary>
-		public DebugOverlaidDrawRuntime DebugOverlaidDrawRuntime { get; }
+		public DebugDrawRuntime DebugOverlaidDrawRuntime { get; }
 
 		/// <summary>
 		/// Gets or sets the debug update runtime.

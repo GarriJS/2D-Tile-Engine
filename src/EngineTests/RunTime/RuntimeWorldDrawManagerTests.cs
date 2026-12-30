@@ -12,7 +12,7 @@ using static EngineTests.Cameras.CameraTestHelpers;
 namespace EngineTests.RunTime
 {
 	[Collection(GameCollection.Name)]
-	public class RuntimeDrawManagerTests(GameFixture gameFixture) : GameTestBase(gameFixture)
+	public class RuntimeWorldDrawManagerTests(GameFixture gameFixture) : GameTestBase(gameFixture)
 	{
 		private sealed class TestDrawable(string name, int drawLayer, List<string> drawn, Action? onDraw = null) : IAmDrawable
 		{
@@ -25,9 +25,9 @@ namespace EngineTests.RunTime
 			}
 		}
 
-		private class SelfAddingDrawable(RuntimeDrawManager manager, IAmDrawable toAdd) : IAmDrawable
+		private class SelfAddingDrawable(RuntimeWorldDrawManager manager, IAmDrawable toAdd) : IAmDrawable
 		{
-			private RuntimeDrawManager Manager { get; init; } = manager;
+			private RuntimeWorldDrawManager Manager { get; init; } = manager;
 
 			private IAmDrawable ToAdd { get; init; } = toAdd;
 
@@ -46,14 +46,14 @@ namespace EngineTests.RunTime
 			public IReadOnlyList<IAmDrawable> Drawables { get => this.DrawableList; }
 		}
 
-		private RuntimeDrawManager CreateManager(DrawContext? drawContext = null, IPreRenderService? preRenderService = null, Camera? camera = null)
+		private RuntimeWorldDrawManager CreateManager(DrawContext? drawContext = null, IPreRenderService? preRenderService = null, Camera? camera = null)
 		{
 			drawContext ??= new DrawContext(new Mock<IDrawingService>().Object, null!, null!);
 			preRenderService ??= new Mock<IPreRenderService>().Object;
 			camera ??= CreateCamera();
 			var cameraService = new Mock<ICameraService>();
 			cameraService.SetupGet(e => e.Camera).Returns(camera);
-			var manager = new RuntimeDrawManager(this.Game, preRenderService, drawContext, cameraService.Object);
+			var manager = new RuntimeWorldDrawManager(this.Game, preRenderService, drawContext, cameraService.Object);
 			manager.Initialize();
 
 			return manager;

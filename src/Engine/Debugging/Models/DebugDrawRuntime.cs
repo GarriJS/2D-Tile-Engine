@@ -6,8 +6,12 @@ using Microsoft.Xna.Framework;
 namespace Engine.Debugging.Models
 {
 	/// <summary>
-	/// Represents a debug draw runtime.
+	/// Represents a debug draw runtime: a drawable that draws its debug drawables by draw layer, lowest first.
 	/// </summary>
+	/// <remarks>
+	/// Where they appear depends on which draw service it is added to, so the same class serves both the world and the
+	/// overlay.
+	/// </remarks>
 	public sealed class DebugDrawRuntime : IAmDrawable
 	{
 		/// <inheritdoc />

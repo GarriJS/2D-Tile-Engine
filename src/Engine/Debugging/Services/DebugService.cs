@@ -12,16 +12,16 @@ namespace Engine.Debugging.Services
 	/// <summary>
 	/// Represents a debug service.
 	/// </summary>
-	/// <param name="runtimeDrawService">The runtime draw service.</param>
+	/// <param name="runtimeWorldDrawService">The runtime world draw service.</param>
 	/// <param name="runtimeOverlaidDrawService">The runtime overlaid draw service.</param>
 	/// <param name="runtimeUpdateService">The runtime update service.</param>
 	/// <param name="gameStateService">The game state service.</param>
 	/// <param name="fontService">The font service.</param>
 	/// <param name="positionService">The position service.</param>
 	/// <param name="startInDebugMode">A value indicating whether debug mode is on when the game starts.</param>
-	public sealed class DebugService(IRuntimeDrawService runtimeDrawService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService, IRuntimeUpdateService runtimeUpdateService, IGameStateService gameStateService, IFontService fontService, IPositionService positionService, bool startInDebugMode) : IDebugService
+	public sealed class DebugService(IRuntimeWorldDrawService runtimeWorldDrawService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService, IRuntimeUpdateService runtimeUpdateService, IGameStateService gameStateService, IFontService fontService, IPositionService positionService, bool startInDebugMode) : IDebugService
 	{
-		private readonly IRuntimeDrawService _runtimeDrawService = runtimeDrawService;
+		private readonly IRuntimeWorldDrawService _runtimeWorldDrawService = runtimeWorldDrawService;
 		private readonly IRuntimeOverlaidDrawService _runtimeOverlaidDrawService = runtimeOverlaidDrawService;
 		private readonly IRuntimeUpdateService _runtimeUpdateService = runtimeUpdateService;
 		private readonly IGameStateService _gameStateService = gameStateService;
@@ -48,7 +48,7 @@ namespace Engine.Debugging.Services
 		public DebugDrawRuntime DebugDrawRuntime { get; private set; } = null!;
 
 		/// <inheritdoc />
-		public DebugOverlaidDrawRuntime DebugOverlaidDrawRuntime { get; private set; } = null!;
+		public DebugDrawRuntime DebugOverlaidDrawRuntime { get; private set; } = null!;
 
 		/// <inheritdoc />
 		public DebugUpdateRuntime DebugUpdateRuntime { get; private set; } = null!;
@@ -66,7 +66,7 @@ namespace Engine.Debugging.Services
 			{
 				DrawLayer = DebugConstants.DEBUG_DRAW_LAYER
 			};
-			this.DebugOverlaidDrawRuntime = new DebugOverlaidDrawRuntime
+			this.DebugOverlaidDrawRuntime = new DebugDrawRuntime
 			{
 				DrawLayer = DebugConstants.DEBUG_DRAW_LAYER
 			};
@@ -74,7 +74,7 @@ namespace Engine.Debugging.Services
 			{
 				UpdateOrder = DebugConstants.DEBUG_UPDATE_ORDER
 			};
-			this._runtimeDrawService.AddDrawable(this.DebugDrawRuntime);
+			this._runtimeWorldDrawService.AddDrawable(this.DebugDrawRuntime);
 			this._runtimeOverlaidDrawService.AddDrawable(this.DebugOverlaidDrawRuntime);
 			this._runtimeUpdateService.AddUpdateable(this.DebugUpdateRuntime);
 			this._gameStateService.SubscribeToFlag(DebugConstants.DEBUG_FLAG_NAME, this.DebugFlagSubscription);

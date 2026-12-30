@@ -3,10 +3,11 @@
 namespace Engine.RunTime.Services.Contracts
 {
 	/// <summary>
-	/// Represents a service that draws the world through the camera, so its drawables move, zoom and turn with it.
+	/// Represents a service that draws its drawables by draw layer, lowest first.
 	/// </summary>
 	/// <remarks>
-	/// It draws before <see cref="IRuntimeOverlaidDrawService"/>, which draws on the screen above it.
+	/// It holds what <see cref="IRuntimeWorldDrawService"/> and <see cref="IRuntimeOverlaidDrawService"/> share. Ask for one
+	/// of those, as they say where the drawables are drawn.
 	/// </remarks>
 	public interface IRuntimeDrawService
 	{
