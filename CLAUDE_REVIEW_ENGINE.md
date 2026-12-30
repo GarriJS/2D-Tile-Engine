@@ -4,6 +4,23 @@ Fresh review on 2026-12-21, on `master` at `9afebc7`. It covers `src/Engine` and
 
 **History.** First review on 2026-12-14 at `223cf5d` (6.6 / 10), three updates on 2026-12-15, a semi-fresh pass on 2026-12-16 (7.6, then 7.9), an Engine-only pass on 2026-12-17 (7.75), a completed review on 2026-12-18 (7.9, then 8.1), and a fresh review on 2026-12-19 (8.1, then 8.25 after its small fixes, committed in `828f988`). Every bug those passes found is fixed; the list is in the Done checklist at the end.
 
+**Updated 2026-12-29** at `82f4911`, which fixes every item in "First: small" below. Build and tests were re-run (0 warnings, 778 Engine tests passing, 8 more than before) and only the changed code was re-read. The fixes:
+- `RunTimeCollection.AddModel` no longer returns early for a model waiting to join the key being visited, so a model added and then moved during a visit goes to its new key. Tested.
+- `GraphicService.GetTextureRegionFromModel` throws for a tiled region whose `TextureBox` has no width or height, so the hang is caught at load. Tested.
+- The camera's zoom limits push each other: setting `MinimumZoom` above the maximum raises the maximum, and setting `MaximumZoom` below the minimum lowers the minimum. `Zoom` still uses `Math.Clamp`, which can no longer throw. Tested. Changing a limit still doesn't re-clamp the current zoom.
+- `IAmAArea.Bounds` has no default body. The triggered animation processor names `TriggeredAnimation` (with a cast, as `GetAnimationFromModel` returns `Animation`). The pre-render draw order is `ManagerOrderConstants.PreRenderManagerDrawOrder`. `ControlState.TypedText` is `required` and `init`.
+- `IRuntimeDrawService` and `IRuntimeOverlaidDrawService` say which one draws through the camera and which draws on the screen above it.
+
+The scores marked "after the small fixes" below now hold: Code quality 9, Correctness 9.5, and **8.2 / 10** overall. The rest of the text describes the code at `9afebc7`.
+
+**Updated 2026-12-30** at `f961e7f`, which shares one implementation between the draw managers (the first "needs the user" item). Build and tests were re-run (0 warnings, 778 Engine tests passing) and only the changed code was re-read.
+- `RuntimeDrawManager` is now an abstract base holding the drawables, the add, remove, group and layer change methods, and a sealed `Draw`. `RuntimeWorldDrawManager` (the camera's manager, renamed) and `RuntimeOverlaidDrawManager` supply only their transform and their pre-render list, in about 20 lines each.
+- The interfaces follow the same shape: `IRuntimeDrawService` holds the shared members, and `IRuntimeWorldDrawService` and `IRuntimeOverlaidDrawService` extend it. Only those two are registered, so callers still ask for the one they mean. The world service was `IRuntimeDrawService` before, so its callers in the engine and the level editor were renamed.
+- `DebugOverlaidDrawRuntime` is gone, as it was identical to `DebugDrawRuntime`. `IDebugService.DebugOverlaidDrawRuntime` keeps its name and is a `DebugDrawRuntime`.
+- The two manager test files still test the shared code once each. They were kept as they are, since each also checks its own transform and pre-render list.
+
+That removes the main Architecture negative, so Architecture goes to **9.5**, for **8.25 / 10** overall. In section 1 below, `RuntimeDrawManager` means what is now `RuntimeWorldDrawManager`.
+
 **What changed since the last review.** Two commits. `828f988` committed the last review's small fixes. `9afebc7` added drawable groups: `IHaveDrawables`, and `AddDrawableGroup` / `RemoveDrawableGroup` on both draw services, so each part of something like a tile map can sit on its own draw layer. The rest of that commit is in Common and the level editor.
 
 **What this pass did.** It read the whole Engine again with fresh eyes rather than only the changes: start-up, assets, model processing, functions, disk models, the camera, controls, graphics, text, animations, physics, collisions, the runtime managers, debugging and logging. It found one small new bug in `RunTimeCollection`, one hidden hang in tiled texture regions, and a few smaller items. The last review's "needs the user" items are all still open.
@@ -201,16 +218,16 @@ Drawable groups are a small, clean addition. The score dips a little from the la
 - [x] Add collision detection between areas (`ef0bf78` to `d25f98f`)
 - [x] Fix `AreaCollection` with negative offsets, the doc slips, required sub area sizes, one-line initializers, read-only `ControlState` lists and `_ =` on discarded results, and test drawing collision area collections (`828f988`)
 
-### First: small
-- [ ] Remove the early return in `RunTimeCollection.AddModel`, so a model added and then moved during a visit goes to its new key, with a test (Correctness, Testing)
-- [ ] Reject a zero-size `TextureBox` on tiled texture regions when building them from a model, with a test (Correctness)
-- [ ] Remove the body of `IAmAArea.Bounds`, so every area must define its own (Code quality)
-- [ ] Name `TriggeredAnimation` in its processor, move the pre-render draw order into `ManagerOrderConstants`, and make `ControlState.TypedText` `required` and `init` (Code quality)
-- [ ] Clamp camera zoom so that crossed limits don't throw (Correctness)
-- [ ] Say on `IRuntimeDrawService` and `IRuntimeOverlaidDrawService` which one draws through the camera (Documentation)
+### First: small (done in `82f4911`)
+- [x] Remove the early return in `RunTimeCollection.AddModel`, so a model added and then moved during a visit goes to its new key, with a test (Correctness, Testing)
+- [x] Reject a zero-size `TextureBox` on tiled texture regions when building them from a model, with a test (Correctness)
+- [x] Remove the body of `IAmAArea.Bounds`, so every area must define its own (Code quality)
+- [x] Name `TriggeredAnimation` in its processor, move the pre-render draw order into `ManagerOrderConstants`, and make `ControlState.TypedText` `required` and `init` (Code quality)
+- [x] Keep the camera's zoom limits from crossing, so clamping never throws (Correctness)
+- [x] Say on `IRuntimeDrawService` and `IRuntimeOverlaidDrawService` which one draws through the camera (Documentation)
 
 ### Second: needs the user
-- [ ] Share one implementation between `RuntimeDrawManager` and `RuntimeOverlaidDrawManager` (and the two debug draw runtimes) (Architecture, Code quality)
+- [x] Share one implementation between `RuntimeDrawManager` and `RuntimeOverlaidDrawManager` (and the two debug draw runtimes) (Architecture, Code quality) (`f961e7f`)
 - [ ] Expose a collision area's simple parts on `IAmACollisionArea`, so the service loops instead of switching (Architecture, carried over). Small, but changes a public interface.
 - [ ] Share the rectangle and outline code between `SubAreaBase` and `SimpleCollisionAreaBase` through `AreaGeometry` (Code quality, carried over)
 - [ ] Pick one policy for unbuildable text models: log and return null, or throw (Code quality, carried over)
@@ -228,4 +245,4 @@ Drawable groups are a small, clean addition. The score dips a little from the la
 - [ ] Sound playback
 - [ ] Gamepad input for actions
 
-The first group would take Correctness back to 9.5 and Code quality to 9, for about 8.2 overall. Sharing the draw managers would add a little more. Past that, as before, Performance and Features hold the score down.
+The first group is done, taking Correctness back to 9.5 and Code quality to 9, for 8.2 overall. Sharing the draw managers is also done, taking Architecture to 9.5, for 8.25. Past that, as before, Performance and Features hold the score down.
