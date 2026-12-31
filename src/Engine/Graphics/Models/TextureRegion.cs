@@ -2,9 +2,10 @@
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Enums;
 using Engine.Physics.Areas.Models.SubAreas;
-using Engine.RunTime.Services.Contracts;
+using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 
 namespace Engine.Graphics.Models
 {
@@ -32,125 +33,115 @@ namespace Engine.Graphics.Models
 		/// <summary>
 		/// Draws the texture region.
 		/// </summary>
-		/// <param name="drawingService">The drawing service.</param>
+		/// <remarks>
+		/// A tiled region draws only the repeats that overlap <see cref="DrawContext.VisibleArea"/>, so a large tiled area
+		/// costs only what is on screen. Simple and filled regions are one draw each and leave culling to their owner.
+		/// </remarks>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="texture">The texture.</param>
 		/// <param name="drawCoordinates">The draw coordinates.</param>
 		/// <param name="color">The color the texture is tinted with. White draws it unchanged.</param>
-		public void Draw(IDrawingService drawingService, Texture2D texture, Vector2 drawCoordinates, Color color)
+		public void Draw(DrawContext drawContext, Texture2D texture, Vector2 drawCoordinates, Color color)
 		{
 			switch (this.TextureRegionType)
 			{
 				case TextureRegionType.Tile:
-					this.DrawTiledTextureRegion(drawingService, texture, drawCoordinates, color);
+					this.DrawTiledTextureRegion(drawContext, texture, drawCoordinates, color);
 
 					break;
 				case TextureRegionType.Fill:
-					this.DrawFilledTextureRegion(drawingService, texture, drawCoordinates, color);
+					drawContext.DrawingService.Draw(texture, drawCoordinates, this.TextureBox, this.DisplayArea.Size, color);
 
 					break;
 				default:
-					drawingService.Draw(texture, drawCoordinates, this.TextureBox, color);
+					drawContext.DrawingService.Draw(texture, drawCoordinates, this.TextureBox, color);
 
 					break;
 			}
 		}
 
 		/// <summary>
-		/// Draws the filled texture region.
+		/// Draws the texture box repeated over the display area, with the last column and row cut to fit, skipping the repeats
+		/// outside the visible area.
 		/// </summary>
-		/// <param name="drawingService">The drawing service.</param>
+		/// <param name="drawContext">The draw context.</param>
 		/// <param name="texture">The texture.</param>
 		/// <param name="drawCoordinates">The draw coordinates.</param>
 		/// <param name="color">The color the texture is tinted with. White draws it unchanged.</param>
-		private void DrawFilledTextureRegion(IDrawingService drawingService, Texture2D texture, Vector2 drawCoordinates, Color color)
+		private void DrawTiledTextureRegion(DrawContext drawContext, Texture2D texture, Vector2 drawCoordinates, Color color)
 		{
-			drawingService.Draw(texture, drawCoordinates, this.TextureBox, this.DisplayArea.Size, color);
+			var tileWidth = this.TextureBox.Width;
+			var tileHeight = this.TextureBox.Height;
+			var fullColumnCount = (int)(this.DisplayArea.Width / tileWidth);
+			var fullRowCount = (int)(this.DisplayArea.Height / tileHeight);
+			var lastColumnWidth = (int)(this.DisplayArea.Width % tileWidth);
+			var lastRowHeight = (int)(this.DisplayArea.Height % tileHeight);
+			var columnCount = (0 < lastColumnWidth) ? fullColumnCount + 1 : fullColumnCount;
+			var rowCount = (0 < lastRowHeight) ? fullRowCount + 1 : fullRowCount;
+			var firstColumn = 0;
+			var lastColumn = columnCount - 1;
+			var firstRow = 0;
+			var lastRow = rowCount - 1;
+
+			if (drawContext.VisibleArea is Rectangle visibleArea)
+			{
+				firstColumn = GetFirstVisibleRepeat(drawCoordinates.X, tileWidth, columnCount, visibleArea.Left);
+				lastColumn = GetLastVisibleRepeat(drawCoordinates.X, tileWidth, columnCount, visibleArea.Right);
+				firstRow = GetFirstVisibleRepeat(drawCoordinates.Y, tileHeight, rowCount, visibleArea.Top);
+				lastRow = GetLastVisibleRepeat(drawCoordinates.Y, tileHeight, rowCount, visibleArea.Bottom);
+			}
+
+			for (var column = firstColumn; column <= lastColumn; column++)
+				for (var row = firstRow; row <= lastRow; row++)
+				{
+					var sourceBox = new Rectangle
+					{
+						X = this.TextureBox.X,
+						Y = this.TextureBox.Y,
+						Width = (column < fullColumnCount) ? tileWidth : lastColumnWidth,
+						Height = (row < fullRowCount) ? tileHeight : lastRowHeight,
+					};
+					var repeatOffset = new Vector2
+					{
+						X = column * tileWidth,
+						Y = row * tileHeight,
+					};
+					drawContext.DrawingService.Draw(texture, repeatOffset + drawCoordinates, sourceBox, color);
+				}
 		}
 
 		/// <summary>
-		/// Draws the tiled texture region.
+		/// Gets the first repeat along one axis that ends after the start of the visible area.
 		/// </summary>
-		/// <param name="drawingService">The drawing service.</param>
-		/// <param name="texture">The texture.</param>
-		/// <param name="drawCoordinates">The draw coordinates.</param>
-		/// <param name="color">The color the texture is tinted with. White draws it unchanged.</param>
-		private void DrawTiledTextureRegion(IDrawingService drawingService, Texture2D texture, Vector2 drawCoordinates, Color color)
+		/// <param name="regionStart">Where the region starts along the axis.</param>
+		/// <param name="repeatSize">The size of one repeat along the axis.</param>
+		/// <param name="repeatCount">The number of repeats along the axis.</param>
+		/// <param name="visibleStart">Where the visible area starts along the axis.</param>
+		/// <returns>The index of the repeat, or the repeat count when none is visible.</returns>
+		private static int GetFirstVisibleRepeat(float regionStart, int repeatSize, int repeatCount, int visibleStart)
 		{
-			var horizontalRepeats = (int)(this.DisplayArea.Width / this.TextureBox.Width);
-			var verticalRepeats = (int)(this.DisplayArea.Height / this.TextureBox.Height);
-			var remainderX = (int)(this.DisplayArea.Width % this.TextureBox.Width);
-			var remainderY = (int)(this.DisplayArea.Height % this.TextureBox.Height);
+			// Clamped before the cast, so a region far off screen cannot overflow the index.
+			var repeat = MathF.Floor((visibleStart - regionStart) / repeatSize);
+			var result = (int)Math.Clamp(repeat, 0, repeatCount);
 
-			for (var x = 0; x < horizontalRepeats; x++)
-				for (var y = 0; y < verticalRepeats; y++)
-				{
-					var repeatOffset = new Vector2
-					{
-						X = x * this.TextureBox.Width,
-						Y = y * this.TextureBox.Height,
-					};
-					drawingService.Draw(texture, repeatOffset + drawCoordinates, this.TextureBox, color);
-				}
+			return result;
+		}
 
-			if (0 < remainderX)
-			{
-				var remainderBox = new Rectangle
-				{
-					X = this.TextureBox.X,
-					Y = this.TextureBox.Y,
-					Width = remainderX,
-					Height = this.TextureBox.Height,
-				};
+		/// <summary>
+		/// Gets the last repeat along one axis that starts before the end of the visible area.
+		/// </summary>
+		/// <param name="regionStart">Where the region starts along the axis.</param>
+		/// <param name="repeatSize">The size of one repeat along the axis.</param>
+		/// <param name="repeatCount">The number of repeats along the axis.</param>
+		/// <param name="visibleEnd">Where the visible area ends along the axis, which is outside it.</param>
+		/// <returns>The index of the repeat, or -1 when none is visible.</returns>
+		private static int GetLastVisibleRepeat(float regionStart, int repeatSize, int repeatCount, int visibleEnd)
+		{
+			// Clamped before the cast, so a region far off screen cannot overflow the index.
+			var repeat = MathF.Ceiling((visibleEnd - regionStart) / repeatSize) - 1;
+			var result = (int)Math.Clamp(repeat, -1, repeatCount - 1);
 
-				for (var y = 0; y < verticalRepeats; y++)
-				{
-					var repeatOffset = new Vector2
-					{
-						X = horizontalRepeats * this.TextureBox.Width,
-						Y = y * this.TextureBox.Height,
-					};
-					drawingService.Draw(texture, repeatOffset + drawCoordinates, remainderBox, color);
-				}
-			}
-
-			if (0 < remainderY)
-			{
-				var remainderBox = new Rectangle
-				{
-					X = this.TextureBox.X,
-					Y = this.TextureBox.Y,
-					Width = this.TextureBox.Width,
-					Height = remainderY,
-				};
-
-				for (var x = 0; x < horizontalRepeats; x++)
-				{
-					var repeatOffset = new Vector2
-					{
-						X = x * this.TextureBox.Width,
-						Y = verticalRepeats * this.TextureBox.Height,
-					};
-					drawingService.Draw(texture, repeatOffset + drawCoordinates, remainderBox, color);
-				}
-			}
-
-			if ((0 < remainderX) &&
-				(0 < remainderY))
-			{
-				var remainderBox = new Rectangle
-				{
-					X = this.TextureBox.X,
-					Y = this.TextureBox.Y,
-					Width = remainderX,
-					Height = remainderY,
-				};
-				var repeatOffset = new Vector2
-				{
-					X = horizontalRepeats * this.TextureBox.Width,
-					Y = verticalRepeats * this.TextureBox.Height,
-				};
-				drawingService.Draw(texture, repeatOffset + drawCoordinates, remainderBox, color);
-			}
+			return result;
 		}
 
 		/// <inheritdoc />

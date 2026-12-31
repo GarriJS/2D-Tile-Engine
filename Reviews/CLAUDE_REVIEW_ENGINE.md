@@ -7,9 +7,9 @@
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 834 unit tests passed; 20 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
-| Coverage | 89% of lines and 89.1% of branches from the unit tests; the integration tests alone cover 40.7% of lines and 26.3% of branches |
-| Size | 13,330 lines of C# in 215 files, plus 11,914 lines of unit tests in 121 files and 2,042 lines of integration tests in 24 files |
+| Tests | 843 unit tests passed; 20 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
+| Coverage | 88.8% of lines and 89% of branches from the unit tests; the integration tests alone cover 40.7% of lines and 26.3% of branches |
+| Size | 13,321 lines of C# in 215 files, plus 11,992 lines of unit tests in 121 files and 2,042 lines of integration tests in 24 files |
 
 ## Scorecard
 
@@ -20,10 +20,10 @@
 | Correctness and robustness | 10 / 10 |
 | Testing | 10 / 10 |
 | Documentation | 10 / 10 |
-| Performance | 8.75 / 10 |
+| Performance | 9 / 10 |
 | Build, tooling and repository | 10 / 10 |
 | Features | 7.5 / 10 |
-| **Overall (average)** | **9.53 / 10** |
+| **Overall (average)** | **9.56 / 10** |
 
 ---
 
@@ -86,7 +86,7 @@
 ## 4. Testing: 10 / 10
 
 **Positives**
-- 834 unit tests, all passing, covering 89% of lines and 89.1% of branches.
+- 843 unit tests, all passing, covering 88.8% of lines and 89% of branches.
 - `EngineIntegrationTests` runs the real engine once, with a real window and graphics device. It checks the whole start-up sequence against a recording module. It checks drawing by rendering offscreen and reading the pixels back: rectangles, stretched images, the camera transform, composite images at several sizes, debug mode, the FPS and TPS counters, and text with its editing cursor. A font built in code, with every glyph a solid block, makes text checkable pixel by pixel. Each drawing test saves a screenshot.
 - Together the two suites close the unit tests' gaps. `DrawingService` (0% from unit tests) is 90% covered, `WritingService` 100%, `ServiceInitializer` 100%, `Engine` 90% and `DebugService` 98%.
 - They run in CI on Mesa's llvmpipe software OpenGL, and CI sets `ENGINE_REQUIRE_GRAPHICS_DEVICE`, so a broken graphics device fails the run instead of skipping it.
@@ -114,24 +114,23 @@
 **Improve**
 - Nothing at this score.
 
-## 6. Performance: 8.75 / 10
+## 6. Performance: 9 / 10
 
 **Positives**
 - Frames are measured. The frame scenario in `EngineIntegrationTests` runs real frames in a Release build and writes a report. Its last report, from the development machine, put an empty 320×180 scene at about 0.23 ms a frame and about 820 bytes allocated, and neither that scene nor a 10,000 tile scene ran the garbage collector in 600 frames.
-- World drawing is culled. The world draw manager puts the camera's visible area on `DrawContext` once per draw, and independent graphics, area outlines and drawable rectangles skip themselves when off screen.
+- World drawing is culled. The world draw manager puts the camera's visible area on `DrawContext` once per draw, and independent graphics, area outlines and drawable rectangles skip themselves when off screen. A tiled texture region draws only the repeats that overlap the visible area, so a large tiled background costs only what is on screen.
 - Collision checks, key reads and control state queries allocate nothing per frame, using indexed loops and a reused key buffer.
 - `CompositeImage.Dimensions` is worked out when the regions are set or resized, so culling reads it for free.
 - Assets unload once nothing uses them, and holder lists prune themselves.
 
 **Negatives**
-- Culling visits every drawable to check it, and works per drawable only. A large tiled texture region draws every repeat even when most of it is off screen.
+- Culling visits every drawable to check it. A spatial index would fix that, but isn't worth it at the sizes measured.
 - Each frame builds a new `ControlState` and four lists, and every `ForEachActive` call in the runtime managers and debug runtimes allocates a closure. The last measurement put this under 1 KB a frame.
 - `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` each loop over the sub areas on every read. `Camera.Transform` and `Camera.VisibleArea` rebuild the matrix on every read, and `VisibleArea` also inverts it.
 - `CameraManager.ApplyControls` calls LINQ `Contains` on an `IReadOnlyList` every frame, and `RectangleExtensions.GetEdgeRectangles` is an iterator that allocates for every outline drawn.
 - Collisions have no broad phase. This is by design: callers pass only nearby owners.
 
 **Improve**
-- Skip the off-screen repeats of tiled regions using `DrawContext.VisibleArea`.
 - Leave the small per-frame allocations and uncached reads until a scenario shows them.
 
 ## 7. Build, tooling and repository: 10 / 10
@@ -334,9 +333,6 @@ Sound effect and song asset types can be registered, but no content provider loa
 
 ## Work list
 
-**Longer work**
-- Skip off-screen repeats of tiled texture regions using `DrawContext.VisibleArea`. (Performance)
-
 **Features**
 - Audio playback for sound effects and songs
 - Rotation, scale, origin and flip when drawing
@@ -346,10 +342,11 @@ Sound effect and song asset types can be registered, but no content provider loa
 - Text line limits by width, and word wrapping
 - Camera shake
 
-Culling tiled regions would raise Performance. Audio and transformed drawing would add the most to Features.
+Audio and transformed drawing would add the most to Features.
 
 ## History
 
+- 2026-12-31: Tiled texture regions draw only their repeats inside the camera's visible area. 9.56 / 10.
 - 2026-12-31: Animations keep their random state as data, `KeyboardHelper` settings are read-only `UPPER_SNAKE_CASE` properties, disk models hold no sizing logic, and assets carry no name. 9.53 / 10.
 - 2026-12-30: Small fixes: line joins in text deletion keep the right break and wrap over-long lines, composite model height, zoom limits kept above zero, the image type checked and logged in `ImageService`, `IImageService` failures documented, and style fixes; 15 tests added. 9.38 / 10.
 - 2026-12-30: Fresh review. 9.05 / 10.

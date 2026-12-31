@@ -43,7 +43,7 @@ namespace Engine.Graphics.Models
 		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			var drawCoordinates = coordinates + offset;
-			this.TextureRegion.Draw(drawContext.DrawingService, this.Texture, drawCoordinates, color);
+			this.TextureRegion.Draw(drawContext, this.Texture, drawCoordinates, color);
 		}
 
 		/// <inheritdoc />

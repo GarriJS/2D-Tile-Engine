@@ -350,6 +350,7 @@ Graphics, images, animations and collision areas are sub drawables, so one image
 - `DrawingService` (`IDrawingService`): draws a texture region at coordinates with a color, draws it stretched to a size, and draws a filled rectangle. It also exposes the `SpriteBatch`, a one-pixel white `Pixel` texture, and the `Transform` of the current draw. Code that ends the sprite batch and begins it again part way through, to change the rasterizer state for example, must pass that transform back to `BeginDraw`, or what it draws next is no longer seen through the camera.
 - `WritingService` (`IWritingService`): draws a string with a font, given by name or as a `SpriteFont`.
 - `GraphicsDeviceService`: MonoGame's graphics device service.
+- `VisibleArea`: during the world draw, the part of the world on screen (the camera's `VisibleArea`); null during the overlay draw and outside the draw managers. `IsVisible(bounds)` says whether bounds overlap it, and is always true when it is null. Independent graphics, area outlines and drawable rectangles skip themselves when off screen, and a tiled texture region draws only the repeats on screen. A drawable made of many parts can use it to skip the parts that are off screen.
 
 Drawing uses alpha blending and point sampling, so pixel art stays sharp.
 
@@ -465,7 +466,7 @@ A `TextureRegion` is a rectangle of a texture (`TextureBox`) drawn in a display 
 | `Fill` | The region stretched to fill the display area. |
 | `Tile` | The region repeated to fill the display area. |
 
-A tiled region with no size is rejected when it is loaded.
+A tiled region with no size is rejected when it is loaded. A tiled region draws only the repeats that overlap `DrawContext.VisibleArea`, so a large tiled background costs only what is on screen.
 
 ### Images
 
@@ -737,4 +738,4 @@ throw this._loggingService.LogAsError(nameof(PlayerService), new ArgumentExcepti
 - **Transformed drawing.** Graphics can't be drawn rotated, scaled or flipped.
 - **Gamepads.** Input is keyboard and mouse; a gamepad can only quit the game.
 - **Collision resolution and other shapes.** Collision areas are axis-aligned rectangles, and collisions are reported but not resolved.
-- **Culling.** Every drawable added is drawn every frame, so a large world should add and remove drawables as they come into view.
+- **Automatic culling.** Culling is opt-in: the world draw still visits every drawable added, and a drawable that doesn't check `DrawContext.IsVisible` is drawn every frame.
