@@ -1,0 +1,740 @@
+# Engine
+
+A 2D game engine built on [MonoGame](https://monogame.net/) (DesktopGL), targeting .NET 8. It gives a game a start-up sequence, assets, saving and loading, an update and draw loop, images, animations and text, keyboard and mouse input with text editing, a camera, areas and collision detection, and debugging and logging.
+
+The engine depends only on MonoGame. A game connects to it by adding **modules**: each module hands the engine its services, its registrations and what to do when the game starts. The engine runs everything in a fixed order and gives each module the services of the engine and of the modules added before it.
+
+- [Connecting a game](#connecting-a-game)
+- [Settings](#settings)
+- [Content and loading instructions](#content-and-loading-instructions)
+- [Modules](#modules)
+- [Start-up phases](#start-up-phases)
+- [The services the engine provides](#the-services-the-engine-provides)
+- [The game loop](#the-game-loop)
+- [Updating and drawing](#updating-and-drawing)
+- [Assets](#assets)
+- [Disk models and model processing](#disk-models-and-model-processing)
+- [Named functions](#named-functions)
+- [Graphics](#graphics)
+- [Text](#text)
+- [Input](#input)
+- [Camera](#camera)
+- [Positions, areas and collisions](#positions-areas-and-collisions)
+- [Game state flags](#game-state-flags)
+- [Debugging](#debugging)
+- [Logging](#logging)
+- [Other services and helpers](#other-services-and-helpers)
+- [Not yet supported](#not-yet-supported)
+
+## Connecting a game
+
+A game's entry point does five things:
+
+1. Build the `EngineSettings`.
+2. Create the `Engine` with them.
+3. Give it the `LoadingInstructions`, which say where the content is. They are set after the engine is created because building content managers needs the engine's services.
+4. Add the modules in layer order, each after the modules it depends on.
+5. Run it.
+
+```csharp
+var settings = new EngineSettings
+{
+	WindowWidth = 1280,
+	WindowHeight = 720,
+	BackgroundColor = Color.Black,
+	AllowWindowResizing = true,
+	ShowSystemCursor = true,
+	QuitKey = Keys.Escape,
+	QuitButton = Buttons.Back,
+	DebugToggleKey = Keys.F1,
+	StartInDebugMode = false,
+	DebugSpriteFontName = "DebugFont",
+	LogDirectory = Path.Combine(AppContext.BaseDirectory, "logs"),
+	MinimumLogLevel = LogLevel.Info,
+	CollisionRuleName = null,
+};
+
+using var engine = new Engine.Engine(settings);
+
+var contentManager = new ContentManager(engine.Services, AppContext.BaseDirectory);
+var loadingInstructions = new LoadingInstructions
+{
+	ContentManagers = new Dictionary<string, ContentManager>
+	{
+		["GameContent"] = contentManager,
+	},
+	Linkages =
+	[
+		new ContentManagerLinkage
+		{
+			ContentManagerName = "GameContent",
+			ContentFolder = ImageContentKind.ContentFolder,
+			ContentName = "Player",
+		},
+		new ContentManagerLinkage
+		{
+			ContentManagerName = "GameContent",
+			ContentFolder = FontContentKind.ContentFolder,
+			ContentName = "DebugFont",
+		},
+		new ContentManagerLinkage
+		{
+			ContentManagerName = "GameContent",
+			ContentFolder = ControlContentKind.ContentFolder,
+			ContentName = "Controls",
+		},
+	],
+};
+
+engine.SetLoadingInstructions(loadingInstructions);
+engine.AddModule(new SharedFeaturesModule());
+engine.AddModule(new MyGameModule());
+engine.Run();
+```
+
+`Engine` derives from MonoGame's `Game`, so `engine.Services`, `engine.Content`, `engine.Window` and the rest of `Game` are available. It also exposes `Settings`, `Graphics` (the `GraphicsDeviceManager`) and `DiskModelTypeResolver`.
+
+Running the engine without calling `SetLoadingInstructions` fails at once with a message saying so.
+
+## Settings
+
+`EngineSettings` holds every choice a game makes about how the engine runs. All of its properties are required, and any key, button, font, folder or rule can be `null` to turn that feature off.
+
+| Setting | Does |
+|---|---|
+| `WindowWidth`, `WindowHeight` | The starting window size in pixels. The camera's viewport starts at this size. |
+| `BackgroundColor` | The color the screen is cleared to each frame, before anything is drawn. |
+| `AllowWindowResizing` | Whether the player can resize the window. The camera follows the window size. |
+| `ShowSystemCursor` | Whether the operating system's cursor shows. Turn it off when the game draws its own. |
+| `QuitKey`, `QuitButton` | A key, and a button on the first gamepad, that quit the game while held. |
+| `DebugToggleKey` | The key that turns debug mode on and off. |
+| `StartInDebugMode` | Whether debug mode is on when the game starts. |
+| `DebugSpriteFontName` | The font the FPS and TPS counters are written in, which is also the fallback font. `null` means no counters. |
+| `LogDirectory` | The folder log files go in. `null` logs to the debugger only. |
+| `MinimumLogLevel` | The lowest `LogLevel` that is logged. |
+| `CollisionRuleName` | The name of the function that decides which overlaps are collisions. `null` makes every overlap a collision. See [Collisions](#collisions). |
+
+## Content and loading instructions
+
+The engine reads content through MonoGame content managers. `LoadingInstructions` holds:
+
+- `ContentManagers`: each content manager, by name.
+- `Linkages`: one `ContentManagerLinkage` per piece of content, giving the content manager's name, the folder inside it, and the content's name.
+
+Content is found by **content kind**. A content kind is a class that implements `IAmAContentKind` and names the folder its content lives in, through a static `ContentFolder` property. The engine reads three kinds, in `Engine.Core.Initialization.Models.BuiltIn`:
+
+| Kind | Folder | Holds |
+|---|---|---|
+| `ImageContentKind` | `Images` | Textures, compiled by the content pipeline |
+| `FontContentKind` | `Fonts` | Sprite fonts, compiled by the content pipeline |
+| `ControlContentKind` | `Controls` | JSON files of input actions (see [Actions](#actions)) |
+
+A linkage belongs to a kind when its `ContentFolder` equals the kind's `ContentFolder`, so always set it from the kind (`ImageContentKind.ContentFolder`) rather than writing the string by hand. A mistyped folder is never read. Folder names are case sensitive on some systems.
+
+Content is loaded from `<content manager root>/<content manager name>/<folder>/<content name>`. With the content manager rooted at `AppContext.BaseDirectory`, as above, the files are:
+
+```
+<program folder>/
+	GameContent/
+		Images/Player.xnb
+		Fonts/DebugFont.xnb
+		Controls/Controls.json
+```
+
+Several content managers can be used at once, so content from different projects can live side by side. When two content managers have content of the same kind and name, the first one's is used and the conflict is reported.
+
+A game adds a kind of content of its own by adding a class:
+
+```csharp
+public sealed class SoundContentKind : IAmAContentKind
+{
+	public static string ContentFolder { get; } = "Sounds";
+}
+```
+
+`ILoadingInstructionsService.GetContentNamesForContentManager<SoundContentKind>(contentManagerName)` then lists that kind's content, and a `ContentAssetProvider` can load it as an asset (see [Assets](#assets)).
+
+## Modules
+
+A module implements `IEngineModule`. The engine calls each of its three methods once, at a set point in start-up, and passes the `GameServiceContainer` holding every service registered so far.
+
+```csharp
+public sealed class MyGameModule : IEngineModule
+{
+	public (Type type, object provider)[] GetServices(GameServiceContainer gameServices)
+	{
+		var loggingService = gameServices.GetRequiredService<ILoggingService>();
+		var runtimeUpdateService = gameServices.GetRequiredService<IRuntimeUpdateService>();
+		var playerService = new PlayerService(loggingService, runtimeUpdateService);
+
+		(Type type, object provider)[] result =
+		[
+			(typeof(IPlayerService), playerService),
+		];
+
+		return result;
+	}
+
+	public ModuleRegistrations GetRegistrations(GameServiceContainer gameServices)
+	{
+		var playerService = gameServices.GetRequiredService<IPlayerService>();
+		var playerProcessor = ModelProcessor.For<PlayerModel, Player>(model => playerService.GetPlayerFromModel(model));
+		var result = new ModuleRegistrations
+		{
+			DiskModelAssemblies = [typeof(PlayerModel).Assembly],
+			ModelProcessors = [playerProcessor],
+			AssetRegistrations = [],
+			Functions =
+			[
+				new FunctionGroup<Func<CollisionContext, bool>>
+				{
+					["GameCollisionRule"] = playerService.IsCollision,
+				},
+			],
+		};
+
+		return result;
+	}
+
+	public ModuleStartup GetStartup(GameServiceContainer gameServices)
+	{
+		var playerModel = new PlayerModel { /* ... */ };
+		var result = new ModuleStartup
+		{
+			InitialModels = [playerModel],
+			InitialControlContext = new GameplayControlContext(),
+		};
+
+		return result;
+	}
+}
+```
+
+- **`GetServices`** creates the module's services and returns them as pairs of the contract type and the object. It can look up anything earlier layers registered with `GetRequiredService<T>()`, an extension in `Engine.Monogame` that fails at start-up naming the missing service. A service that derives from MonoGame's `GameComponent` is also added to the game's components, so it updates (and draws, for a `DrawableGameComponent`) every frame.
+- **`GetRegistrations`** returns a `ModuleRegistrations`:
+  - `DiskModelAssemblies`: assemblies whose disk models can be saved and loaded (see [Disk models](#disk-models-and-model-processing)).
+  - `ModelProcessors`: one `ModelProcessor` per model type, turning a model into a live object.
+  - `AssetRegistrations`: asset types and their providers (see [Assets](#assets)).
+  - `Functions`: named functions in `FunctionGroup<T>` blocks (see [Named functions](#named-functions)).
+- **`GetStartup`** returns a `ModuleStartup`:
+  - `InitialModels`: models processed in order when the game starts, through the model processors. A model with no processor is skipped and logged.
+  - `InitialControlContext`: the control context that receives input first, or `null`. When several modules give one, the last module's wins.
+
+Modules are **layers**. A module may use whatever the engine and the modules before it registered, never the modules after it.
+
+## Start-up phases
+
+The engine starts in phases, and each phase finishes for every service before the next begins:
+
+1. **Create.** The engine creates its own services, then calls `GetServices` on each module in order.
+2. **Configure.** Services that implement `IDoConfiguration` have `ConfigureService()` called. Every service exists, but nothing has loaded.
+3. **Register.** The engine loads its own registrations, then calls `GetRegistrations` on each module in order.
+4. **Load content.** Services that implement `ILoadContent` have `LoadContent()` called.
+5. **Start modules.** `GetStartup` is called on each module in order, its initial models are processed, and the initial control context is set.
+6. **Post-load.** Services that implement `IPostLoadInitialize` have `PostLoadInitialize()` called.
+
+Within a phase the engine goes layer by layer: engine services first, then each module's services in the order the modules were added. So:
+
+- A service may rely on **earlier phases** having finished for every service.
+- A service may rely on **earlier layers** having finished the current phase.
+- A service must **not** rely on another service of its own layer having finished the current phase. The order within a layer is not part of the contract.
+
+The engine enforces the last rule. Within a layer, each phase runs a service *before* the services it takes in its constructor, so a service that relies on one of its dependencies having finished the phase fails on the first run instead of working by luck. Work that needs another service of the same layer to have loaded its content belongs in `IPostLoadInitialize`. Dependencies the constructor doesn't show, such as a property set later, are not seen by this check.
+
+A service implements only the phase interfaces it needs. A service contract can compose them, for example `public interface IPlayerService : ILoadContent`.
+
+## The services the engine provides
+
+Every engine service is registered under its contract and can be looked up by a module with `GetRequiredService<T>()`.
+
+| Contract | Does |
+|---|---|
+| `ILoggingService` | Logs messages to the debugger and a file. See [Logging](#logging). |
+| `IAssetService` | Loads assets on first use and unloads them once nothing holds them. See [Assets](#assets). |
+| `ITextureService` | Checks textures out by name. |
+| `IFontService` | Gets sprite fonts by name, and holds the debug font. |
+| `ILoadingInstructionsService` | Reads the content managers and the content names of each kind. |
+| `IJsonService` | Finds, lists and names JSON files in content folders. |
+| `DiskModelTypeResolver` | Saves and loads disk models with their type. |
+| `IModelProcessingService` | Turns models into live objects through the model processors. |
+| `IFunctionService` | Holds the named functions. |
+| `IRuntimeUpdateService` | Updates updateables by update order. |
+| `IRuntimeWorldDrawService` | Draws drawables by draw layer, in the world, through the camera. |
+| `IRuntimeOverlaidDrawService` | Draws drawables by draw layer, on the screen, above the world. |
+| `IDrawingService` | Draws textures and rectangles with the sprite batch. |
+| `IWritingService` | Draws text. |
+| `DrawContext` | Holds the drawing, writing and graphics device services, and is passed to everything that draws. |
+| `IControlService` | Reads input each frame and hands it to the active control context. |
+| `IActionControlService` | Reads input actions from the controls files. |
+| `ICameraService` | Holds the camera and runs its tasks. |
+| `IGraphicService` | Builds graphics and texture regions from models. |
+| `IImageService` | Builds simple and composite images from models. |
+| `IAnimationService` | Builds animations from models. |
+| `IIndependentGraphicService` | Builds graphics that have their own position. |
+| `IGraphicTextService` | Builds text from models and measures strings. |
+| `IPositionService` | Builds positions from models. |
+| `IAreaService` | Builds areas and sub areas from models. |
+| `ICollisionService` | Builds collision areas from models and finds collisions. |
+| `IGameStateService` | Holds named true/false flags that can be watched. |
+| `IDebugService` | Holds the debug runtimes and the FPS and TPS counters. |
+| `IRandomService` | Gives random numbers. |
+| `ContentManager` | The game's own content manager (`engine.Content`). |
+
+## The game loop
+
+Each frame, the engine:
+
+1. Quits if the quit key or quit button is held.
+2. Updates the game components in update order:
+   1. The control service reads the keyboard and mouse into a new `ControlState` and hands it to the active control context.
+   2. The runtime update service updates every updateable.
+   3. The camera service runs the camera's tasks and applies any movement the control context asks for, so the camera sees where things moved to this frame.
+   4. Game components a module added, in their own update order.
+3. Toggles debug mode if the debug key was just pressed.
+4. Clears the screen to the background color.
+5. Draws the world through the camera, then the overlay on the screen above it.
+
+The update and draw orders of the engine's own components are in `ManagerOrderConstants`.
+
+## Updating and drawing
+
+Anything that changes over time or is drawn opts in through a small interface and is added to a runtime service.
+
+### Updateables
+
+```csharp
+public interface IAmUpdateable
+{
+	int UpdateOrder { get; set; }
+	void Update(GameTime gameTime);
+}
+```
+
+Add it with `IRuntimeUpdateService.AddUpdateable`, remove it with `RemoveUpdateable`, and move it with `ChangeUpdateableOrder`. Updateables run lowest update order first.
+
+### Drawables
+
+```csharp
+public interface IAmDrawable
+{
+	int DrawLayer { get; set; }
+	void Draw(GameTime gameTime, DrawContext drawContext);
+}
+```
+
+There are two draw services, and a drawable goes in one of them:
+
+- `IRuntimeWorldDrawService` draws the world through the camera, so its drawables move, zoom and turn with it.
+- `IRuntimeOverlaidDrawService` draws on the screen after the world, without the camera, so its drawables stay put on the screen. This is the place for a user interface or a cursor.
+
+Both have `AddDrawable`, `RemoveDrawable` and `ChangeDrawableLayer`, and draw lowest draw layer first.
+
+Something made of several parts on different layers, such as a map with a floor and a roof, implements `IHaveDrawables` and is added with `AddDrawableGroup`. Each of its drawables is added on its own layer, so other drawables can be drawn between them. Adding the group again adds only the drawables not added yet and moves any whose layer changed. Before taking a drawable out of a group, remove it from the draw service.
+
+Drawables and updateables can be added, removed or moved at any time, including while the frame is running and by themselves. Changes to the layer being run take effect from the next frame, so a frame never sees its list change under it.
+
+### Sub drawables
+
+Parts that are drawn by their owner, rather than added to a draw service, implement `IAmSubDrawable` (or `IAmSubWritable` for text). The owner passes the coordinates to draw at, a color and an optional offset:
+
+```csharp
+void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default);
+```
+
+Graphics, images, animations and collision areas are sub drawables, so one image can be drawn by many owners.
+
+### The draw context
+
+`DrawContext` is passed to everything that draws, and holds:
+
+- `DrawingService` (`IDrawingService`): draws a texture region at coordinates with a color, draws it stretched to a size, and draws a filled rectangle. It also exposes the `SpriteBatch`, a one-pixel white `Pixel` texture, and the `Transform` of the current draw. Code that ends the sprite batch and begins it again part way through, to change the rasterizer state for example, must pass that transform back to `BeginDraw`, or what it draws next is no longer seen through the camera.
+- `WritingService` (`IWritingService`): draws a string with a font, given by name or as a `SpriteFont`.
+- `GraphicsDeviceService`: MonoGame's graphics device service.
+
+Drawing uses alpha blending and point sampling, so pixel art stays sharp.
+
+## Assets
+
+Textures, fonts, sound effects and songs are **assets**. An asset type is a class that implements `IAmAAsset`, and that exact class is the key assets are looked up by, so the same name can be used by different asset types. The engine's types are in `Engine.Core.Assets.Models.BuiltIn`: `TextureAsset`, `SpriteFontAsset`, `SoundEffectAsset` and `SongAsset`.
+
+Assets load the first time they are used and unload once nothing uses them:
+
+- **Checkout.** `IAssetService.TryCheckout<TAsset>(name, holder, out asset)` loads the asset if needed and returns it. The holder is the object using it, and the asset stays loaded for as long as the holder is alive. Holders are tracked weakly, so nothing has to give an asset back.
+- **Scopes.** `CreateScope(name)` makes a scope, such as for a level. `Persist<TAsset>(name, scope)` keeps an asset loaded for as long as the scope exists, whatever its other holders do. `DestroyScope(scope)` lets go of them.
+- **Sweep.** `Sweep()` forgets holders that were collected and unloads every asset left with no holder and no scope. `CollectAndSweep()` runs a garbage collection first so dropped holders are noticed. It pauses the game, so call it at a transition, such as unloading a level, not every frame. Nothing unloads until the game sweeps.
+
+`ITextureService.TryCheckoutTexture` and `IFontService.GetSpriteFont` are the usual way to get textures and fonts. Every font is loaded at start-up and kept for the life of the game.
+
+### Adding asset types and providers
+
+A module adds an asset type in its registrations with `AssetRegistration.For<TAsset>(provider)`. The provider implements `IAssetProvider<TAsset>`: it lists the names it can load, loads an asset by name, unloads it, and can report names it found more than once. The registration keeps the asset type, so a provider can only be registered with its own type.
+
+For content compiled by the content pipeline, `ContentAssetProvider<TAsset, TContent, TContentKind>` does the work: it reads the names of a content kind from the loading instructions and loads them through their content manager.
+
+```csharp
+var loadingInstructionsService = gameServices.GetRequiredService<ILoadingInstructionsService>();
+var soundProvider = new ContentAssetProvider<SoundEffectAsset, SoundEffect, SoundContentKind>(
+	loadingInstructionsService,
+	soundEffect => new SoundEffectAsset { SoundEffect = soundEffect });
+var registration = AssetRegistration.For(soundProvider);
+```
+
+Assets no provider covers, such as generated textures, can be registered one at a time with `IAssetService.Register<TAsset>(name, load, unload)`.
+
+## Disk models and model processing
+
+Everything that can be saved has a **disk model**: a plain class, deriving from `BaseDiskModel`, that is written to and read from JSON. Live objects turn themselves back into their model through `ICanBeSerialized<T>.ToModel()`, and services turn a model into the live object.
+
+### Saving and loading
+
+`ModelSerializer<T>` reads and writes models with `System.Text.Json`. Saving writes to a temporary file next to the target and then moves it over the old one, so a failed save never corrupts an existing file.
+
+Abstract disk model types are saved with a `"Type"` property naming the concrete type, so a property typed as an abstract model (such as `GraphicBaseModel`) can hold any of its derived models. `DiskModelTypeResolver` makes this work: pass it as the serializer's `TypeInfoResolver`, together with `RectangleJsonConverter` for MonoGame rectangles.
+
+```csharp
+var options = new JsonSerializerOptions
+{
+	Converters = { new RectangleJsonConverter() },
+	TypeInfoResolver = engine.DiskModelTypeResolver,
+};
+var serializer = new ModelSerializer<PlayerModel>();
+
+serializer.Serialize(filePath, playerModel, options);
+
+var loadedModel = serializer.Deserialize(filePath, options);
+```
+
+The engine registers its own disk models. A module lists the assemblies holding its disk models in `ModuleRegistrations.DiskModelAssemblies`, and every non-abstract `BaseDiskModel` in them is registered under its class name. Because the class name is what is saved, two disk models with the same name in different namespaces stop start-up with a message naming both.
+
+### Model processors
+
+A `ModelProcessor` turns models of one exact type into something else, usually the live object. It is created with a typed function, and called directly with no reflection:
+
+```csharp
+var processor = ModelProcessor.For<PlayerModel, Player>(model => playerService.GetPlayerFromModel(model));
+```
+
+`IModelProcessingService` holds one processor per model type, and adding a second for the same type stops start-up. It is used to:
+
+- process the initial models of each module at start-up,
+- build a live object when only the model's base type is known: `InvokeModel<TResult>(model)` throws, naming the model and the expected type, when there is no processor or its result has the wrong type, and `TryInvokeModel` returns `false` instead.
+
+Processors match the model's exact type, so a subclass of a model needs its own processor.
+
+The engine adds processors for all of its own models: positions, areas, sub areas, collision areas, texture regions, images, independent graphics, text lines, simple and writable text, animations, triggered animations and action controls.
+
+A model that can't be built, such as an image whose texture is missing, always throws, and the reason is logged as an error first, so it is in the log even when something catches the exception. Bad models fail when they are loaded, not part way through play.
+
+## Named functions
+
+Models can refer to code by name, for click handlers, behaviours or the collision rule. A module registers functions in `ModuleRegistrations.Functions`, one `FunctionGroup<T>` per delegate type:
+
+```csharp
+Functions =
+[
+	new FunctionGroup<Action<Player>>
+	{
+		["Jump"] = playerService.Jump,
+		["Duck"] = playerService.Duck,
+	},
+	new FunctionGroup<Func<CollisionContext, bool>>
+	{
+		["GameCollisionRule"] = collisionRuleService.IsCollision,
+	},
+],
+```
+
+The compiler checks each function against its group's type. Functions are stored by delegate type and then by name, so a name only has to be unique among functions of the same type. Registering the same name twice for one type stops start-up.
+
+Game code looks functions up through `IFunctionService`:
+
+- `GetFunction<T>(name)` returns the function, or throws. When something else has the name, the message names its type, so a type mismatch is easy to spot.
+- `TryGetFunction<T>(name, out function)` returns `false` instead of throwing.
+
+## Graphics
+
+Graphics are sub drawables: they are drawn by an owner at the coordinates it gives. Every graphic implements `IAmAGraphic`, which has `Dimensions` (a `SubArea`), `SetDrawDimensions` to resize it, and `ToModel()`.
+
+### Texture regions
+
+A `TextureRegion` is a rectangle of a texture (`TextureBox`) drawn in a display area (`DisplayArea`), in one of three ways (`TextureRegionType`):
+
+| Type | Draws |
+|---|---|
+| `Simple` | The region once, at its own size. |
+| `Fill` | The region stretched to fill the display area. |
+| `Tile` | The region repeated to fill the display area. |
+
+A tiled region with no size is rejected when it is loaded.
+
+### Images
+
+Images are graphics drawn from a texture, and implement `IAmAImage`, which adds `TextureName` and `Texture`. They are built from their models by `IImageService`.
+
+- `SimpleImage` draws one texture region.
+- `CompositeImage` draws a grid of texture regions as a 9-slice: the corners keep their size and the middle rows and columns stretch to fill the rest. This is the usual way to draw panels and buttons of any size from one small texture. The grid is checked when it is loaded.
+
+### Animations
+
+An `Animation` steps through a list of graphics (its frames). Each frame is shown for `FrameDuration` milliseconds, or, when a minimum and maximum duration are given instead, for a random time between them, picked afresh for each frame.
+
+Animations follow the game clock rather than counting draws, so drawing one twice in a frame doesn't play it faster, and an animation that wasn't drawn for a while catches up when it is.
+
+A `TriggeredAnimation` rests on its resting frame until `Trigger()` is called, then plays through its frames once and returns to rest. `Stop()` returns it to rest at once.
+
+`IAnimationService` builds both from their models, and rejects models with no frames, a frame index outside the frames, or no usable duration.
+
+### Independent graphics
+
+An `IndependentGraphic` is a graphic with its own position and draw layer. It is a drawable, so it can be added straight to a draw service without an owner. `IIndependentGraphicService` builds it from its model.
+
+## Text
+
+Text is drawn with a sprite font, named by its content name.
+
+- `SimpleText` draws lines of text in a color, with an optional limit on characters per line and on the number of lines. Every line is at least one font height high, so blank lines keep their space.
+- `WritableText` is simple text that can be typed into. While `IsBeingEdited` is set and `UpdateText` is called each frame with the control state's keys and typed text, it supports typing, backspace and delete, new lines, moving the cursor with the arrow keys, selecting with shift, and a blinking cursor. Held keys repeat on a timer, at the same rate at any frame rate. The highlight and cursor colors come from the model, with defaults in `TextConstants`.
+
+Typing follows the operating system's text input, so keyboard layouts, Caps Lock and key repeat work. Characters the font can't draw are dropped. When a line is full the text wraps onto the next line, or is refused when there is no room left.
+
+`IGraphicTextService` builds both kinds of text from their models and measures strings and lines in a font. `IWritingService` draws a single string.
+
+## Input
+
+### The control state
+
+Each frame the control service reads the keyboard and mouse into a `ControlState`, and keeps the one before as `PriorControlState`. A control state holds:
+
+- `MousePosition`, `MouseState` and `MouseVerticalScrollDelta`.
+- `TypedText`: the text typed since the frame before, as the operating system delivered it.
+- `FreshPressedKeys`: keys first pressed this frame.
+- `PressedKeys`: keys held this frame, each with how long it has been held, in milliseconds.
+- `FreshActionControls` and `ActiveActionControls`: the same for actions.
+
+It has helpers for the common questions: `KeyIsFresh`, `KeyIsActive`, `KeyIsActiveForGivenTime`, `ActionNameIsFresh`, `ActionNameIsActive` and `ActionNameIsActiveForGivenTime`. They don't allocate, so they are safe to call every frame.
+
+### Actions
+
+An action is a name triggered by any of a list of keys or mouse buttons, so game code asks "is *Jump* pressed?" rather than "is space pressed?", and controls can change without changing code. Actions are read at start-up from every controls file in the loading instructions (the `ControlContentKind`). A controls file is a JSON array:
+
+```json
+[
+	{
+		"actionName": "Jump",
+		"controlKeys": [ 32 ],
+		"controlMouseButtons": []
+	},
+	{
+		"actionName": "Select",
+		"controlKeys": [],
+		"controlMouseButtons": [ 0 ]
+	}
+]
+```
+
+Keys are MonoGame `Keys` values, and mouse buttons are `MouseButtonTypes` values (`LeftButton = 0`, `RightButton = 1`, `MiddleButton = 2`, `XButton1 = 3`, `XButton2 = 4`). A file that isn't valid JSON, or a number that isn't a key or button, stops start-up with a message naming the file.
+
+### Control contexts
+
+A **control context** decides what input does while it is the active one, such as gameplay, a menu, or a text box. It derives from `ControlContext`:
+
+```csharp
+public sealed class GameplayControlContext : ControlContext
+{
+	protected override void Initialize()
+	{
+		// Runs once, the first time the context is made active.
+	}
+
+	public override void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
+	{
+		if (true == controlState.ActionNameIsFresh("Jump"))
+			this.Jump();
+
+		foreach (var component in this.ControlContextComponents)
+			component.ConsumeControlState(gameTime, controlState, priorControlState);
+	}
+}
+```
+
+- `IControlService.SetControlContext(context)` makes a context the active one. Its `Initialize` runs the first time it is made active, while the context it replaces is still the active one, so it can remember where to go back to. Making it active again doesn't run `Initialize` a second time.
+- A module gives the first context in `ModuleStartup.InitialControlContext`.
+- `ControlContextComponents` holds reusable pieces that implement `IAmAControlContextComponent`. The context decides when to call them.
+
+A control context can also move, zoom or rotate the camera. See [Camera](#camera).
+
+## Camera
+
+`ICameraService.Camera` decides which part of the world is drawn and how. Everything in the world draw service is drawn through it.
+
+### The camera
+
+- `Position`: the world coordinates at the **center** of the screen. The camera owns its position, so set `Position.Coordinates` rather than replacing it. It starts at the center of the window, so the world's origin is in the top left corner until the camera moves.
+- `Zoom`: 1 draws one world unit as one pixel, 2 as two. It stays between `MinimumZoom` and `MaximumZoom` (0.1 and 10 by default). Setting one limit past the other pushes it along, so the limits never cross.
+- `Rotation`: in radians, kept between -π and π. The world appears turned the opposite way.
+- `WorldLimits`: an optional rectangle the camera stays inside. When the camera sees more than the limits hold, it centers on them.
+- `Viewport`: the size of the screen area drawn to. The camera service keeps it at the window size.
+
+It also has:
+
+- `ScreenToWorld` and `WorldToScreen`, to turn a mouse position into a world position and back.
+- `VisibleArea`: the smallest world rectangle holding everything on screen, even when rotated.
+- `Transform`: the matrix that turns world coordinates into screen coordinates. Its offset is rounded to whole pixels so point-sampled sprites don't shimmer while the camera moves.
+- `MoveByScreenDistance`, `ZoomBy` and `RotateBy`. Moving by a screen distance moves up the screen whatever the rotation and zoom.
+- `GetView` and `SetView`, which read and write a `CameraView` (center, zoom and rotation), and `CameraView.Blend` to mix two views.
+
+### Camera tasks
+
+The camera service runs **tasks**. A task implements `IAmACameraTask`: it is started, updated each frame until it reports that it has finished, and stopped. The service has:
+
+- a **base task**, `BaseTask`, which runs whenever nothing is queued, such as following the player, or `null` to leave the camera where it is;
+- a **queue**: `Enqueue` adds a task to the end, `Interrupt` clears the queue and queues one task, and `ClearQueue` goes back to the base task. `IsIdle` is `true` when only the base task is running.
+
+Queued tasks run one at a time, in order. Changes take effect on the next update, and a task that finishes hands over to the next in the same frame. A task holds its own progress, so queue a new task each time.
+
+The engine's tasks, in `Engine.Cameras.Models.Tasks`:
+
+| Task | Does |
+|---|---|
+| `FollowCameraTask` | Keeps a `Target` (anything with a position) at the center of the screen, with an optional `Offset`, such as half the target's size. Never finishes. Allows zooming. |
+| `PanCameraTask` | Blends from wherever the camera is to a `Destination` view over `DurationMilliseconds`. |
+| `HoldCameraTask` | Leaves the camera where it is for `DurationMilliseconds`, such as a pause between pans. |
+| `ReturnCameraTask` | Blends back to where another task would put the camera, usually the base task, over `DurationMilliseconds`. The destination is asked for again every frame, so a moving target is met exactly. Queue it last. |
+| `FreeMovementCameraTask` | Leaves the camera to the control context, which can move, zoom and rotate it. Never finishes. |
+
+Pans and returns take an optional `Easing` function, which turns the share of the time passed (0 to 1) into the share of the way travelled (0 to 1). Without one they travel at a steady speed. When a follow task resumes after a cutscene it puts back the zoom and rotation it had, and a free movement task puts back its whole view.
+
+A cutscene is a queue of tasks:
+
+```csharp
+var followTask = new FollowCameraTask { Target = player };
+
+cameraService.BaseTask = followTask;
+cameraService.Enqueue(new PanCameraTask { Destination = doorView, DurationMilliseconds = 1000, Easing = t => t * t * (3 - (2 * t)) });
+cameraService.Enqueue(new HoldCameraTask { DurationMilliseconds = 2000 });
+cameraService.Enqueue(new ReturnCameraTask { Destination = followTask, DurationMilliseconds = 1000 });
+```
+
+A task that knows where it would put the camera implements `IHaveACameraDestination`, so a return can aim for it. `FollowCameraTask` does.
+
+### Moving the camera from input
+
+Each task lists in `AllowedControls` which `CameraControl` changes (`Move`, `Zoom`, `Rotate`) the active control context may make while it runs. After the task updates, the camera service asks the control context for each allowed change, but only if the context implements the matching interface:
+
+- `ICanMoveTheCamera.GetCameraMovement` returns a distance on the screen in pixels.
+- `ICanZoomTheCamera.GetCameraZoomFactor` returns a factor to multiply the zoom by (1 changes nothing).
+- `ICanRotateTheCamera.GetCameraRotationChange` returns an angle in radians.
+
+Once the task and the control context have changed the camera, it is moved back inside its world limits, every frame.
+
+## Positions, areas and collisions
+
+### Positions
+
+A `Position` holds world `Coordinates` (a `Vector2`), with `X`, `Y` and `Point` (cut to whole pixels). Anything with a position implements `IHavePosition`. Positions are objects, so several things can share one and move together.
+
+### Areas
+
+An area is a size at a position, and implements `IAmAArea`: `Width`, `Height`, `Size`, `Bounds` and `Contains(coordinate)`. Edges are half-open, like MonoGame's `Rectangle`: the left and top edges are inside and the right and bottom edges are not, so areas side by side never both contain a point.
+
+| Area | Is |
+|---|---|
+| `SimpleArea` | A rectangle with its top left corner at its position. |
+| `OffsetArea` | A rectangle at an offset from its position, so it can share a position with other areas. |
+| `AreaCollection` | Several sub areas, each at its own offset from the collection's position. Its bounds are exactly the box around them. |
+
+A **sub area** has a size but no position of its own, and is placed at coordinates its owner gives: `SubArea` sits exactly there, and `OffsetSubArea` sits at an offset from them. Graphics use a sub area for their dimensions.
+
+`IAreaService` builds areas and sub areas from their models. An area can be given its owner's position when it is built, so the two stay tied together.
+
+Areas are only geometry and are not drawn. To see one, wrap it in an `AreaOutline`, which has a draw layer and a color, and add it to a draw service, or to a debug runtime to show it only in debug mode.
+
+### Collisions
+
+A thing that collides implements `IHaveCollision`: it has a position and a `CollisionArea`. A collision area has **no position of its own** and is placed at its owner's position, so it always moves with its owner, and one collision area can be shared by many owners, such as every enemy of the same kind.
+
+| Collision area | Is |
+|---|---|
+| `SimpleCollisionArea` | A rectangle at the owner's position. |
+| `OffsetCollisionArea` | A rectangle at an offset from the owner's position, such as a box at the feet of a character. |
+| `CollisionAreaCollection` | Several simple collision areas, each with its own shape and collision type. |
+
+Each simple collision area has a **collision type**, an `IAmACollisionType`. The engine never looks inside it; a game implements it with whatever its rule needs, such as flags for "solid", "water" or "hurts the player". To be saved, a collision type needs a disk model derived from `CollisionTypeBaseModel` and a model processor that turns it back into the type.
+
+Collisions are found in two passes:
+
+1. The engine checks whether two simple collision areas, each placed at its owner's position, overlap.
+2. It asks the **collision rule** whether the overlap counts. The rule is a `Func<CollisionContext, bool>` that a module registers among its functions, under the name in `EngineSettings.CollisionRuleName`. Without a rule, every overlap counts. A named rule that isn't registered, or has the wrong type, stops start-up.
+
+```csharp
+var collisions = new List<CollisionContext>();
+
+collisionService.GetCollisions(player, nearbyThings, collisions);
+
+foreach (var collision in collisions)
+	this.React(collision);
+```
+
+`GetCollisions` checks the subject against every other owner it is given and adds a `CollisionContext` to the results for each collision. Each context gives, for both sides, the owner, the simple collision area that overlapped (with its collision type and size), and where that area was in the world. Things to know:
+
+- The engine does no searching: every owner passed is checked, so pass only those near the subject.
+- An owner is never checked against itself, so the subject can be in the list of others.
+- The results are not cleared, so collisions from several calls can be gathered in one list, and the list can be reused each frame. Checks allocate nothing.
+- The engine only reports collisions. What happens because of one, such as pushing things apart, is up to the game.
+
+Collision areas are sub drawables and debug sub drawables, so an owner can draw their outlines every frame or only in debug mode.
+
+## Game state flags
+
+`IGameStateService` holds named true/false flags for game-wide state.
+
+- `CreateGameStateFlag(name, initialValue)` creates a flag.
+- `CheckGameStateFlagValue(name, out value)` reads one.
+- `ChangeGameStateFlagState(name, newValue)` sets one, and calls every subscriber when the value changes.
+- `SubscribeToFlag`, `UnsubscribeToFlag` and `ClearSubscriptions` manage callbacks.
+
+Debug mode is itself a flag, named `DebugConstants.DEBUG_FLAG_NAME`, so code can subscribe to it to react when debug mode turns on or off.
+
+## Debugging
+
+The debug key turns **debug mode** on and off. While it is on, the engine shows a frames-per-second and an updates-per-second counter in the debug font, and runs the debug runtimes.
+
+`IDebugService` holds three debug runtimes:
+
+- `DebugDrawRuntime` draws in the world, through the camera.
+- `DebugOverlaidDrawRuntime` draws on the screen, above the world.
+- `DebugUpdateRuntime` updates.
+
+Anything can opt in through `IAmDebugDrawable` (`DrawDebug`) or `IAmDebugUpdateable` (`UpdateDebug`) and be added to a runtime. It then runs only in debug mode, without checking the flag itself. Things can be added or removed at any time, and stay in the runtimes while debug mode is off. `IAmDebugSubDrawable` and `IAmDebugSubUpdateable` are the same for parts drawn or updated by their owner.
+
+`SetPerformanceRateCounterEnabled(false)` hides the counters. `DrawableRectangle` is a ready-made drawable and debug drawable for marking a rectangle.
+
+## Logging
+
+`ILoggingService.Log(level, source, message)` records something worth knowing. The level is a `LogLevel` (`Trace`, `Debug`, `Info`, `Warn`, `Error`), messages below `EngineSettings.MinimumLogLevel` are skipped, and the source is the name of the class logging.
+
+Every message goes to the debugger. When `EngineSettings.LogDirectory` is set, it also goes to a file for the run, named after the start time and process id (such as `game-20261215-104201-123-4567.log`), so two copies of the game never share a file. Only the newest five files are kept, and the open file can be read while the game runs.
+
+`Log` never waits on the disk and never throws, so it is safe to call from game code. Lines go through a bounded queue to a background writer. If messages come faster than they can be written, the extra ones are dropped and the number dropped is logged. The engine writes out the queue when it is disposed, and when the game crashes it logs the exception first.
+
+`LogAsError(source, exception)` logs an exception's message as an error and gives the exception back to throw, so the reason is in the log even when something catches it:
+
+```csharp
+throw this._loggingService.LogAsError(nameof(PlayerService), new ArgumentException("The player has no graphic."));
+```
+
+## Other services and helpers
+
+- **`IRandomService.GetRandomInt(lower, upper)`** gives a random number between the bounds, both included, across the whole `int` range.
+- **`IJsonService`** finds JSON files in content folders, rooted at the program's folder: `GetJsonFilePath` (optionally creating the folder), `GetJsonFileStream`, `GetJsonFileNames` and `IsValidFileName`.
+- **`GameServiceContainerExtensions.GetRequiredService<T>()`** looks up a service and throws, naming it, when it is missing.
+- **`RectangleExtensions.GetEdgeRectangles(thickness)`** gives the four edges of a rectangle, for drawing outlines.
+- **`RectangleJsonConverter`** saves MonoGame rectangles in JSON.
+
+## Not yet supported
+
+- **Audio playback.** Sound effect and song asset types exist, but nothing plays them and no provider loads them by default.
+- **Transformed drawing.** Graphics can't be drawn rotated, scaled or flipped.
+- **Gamepads.** Input is keyboard and mouse; a gamepad can only quit the game.
+- **Collision resolution and other shapes.** Collision areas are axis-aligned rectangles, and collisions are reported but not resolved.
+- **Culling.** Every drawable added is drawn every frame, so a large world should add and remove drawables as they come into view.
