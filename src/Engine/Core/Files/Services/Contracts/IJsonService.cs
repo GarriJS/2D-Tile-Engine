@@ -9,37 +9,42 @@ namespace Engine.Core.Files.Services.Contracts
 	public interface IJsonService
 	{
 		/// <summary>
-		/// Gets the JSON file stream.
+		/// Opens the JSON file for reading. The caller owns the stream and must dispose it.
 		/// </summary>
 		/// <param name="contentManagerName">The content manager name.</param>
-		/// <param name="folderName">The folder name.</param>
-		/// <param name="fileName">The file name.</param>
-		/// <returns>The JSON file stream, or <see langword="null" /> when the file does not exist.</returns>
+		/// <param name="folderName">The folder inside the content manager's folder.</param>
+		/// <param name="fileName">The file name, without the <c>.json</c> extension.</param>
+		/// <returns>The open stream, or <see langword="null" /> when the file does not exist.</returns>
 		public FileStream? GetJsonFileStream(string contentManagerName, string folderName, string fileName);
 
 		/// <summary>
-		/// Gets the JSON file path.
+		/// Gets the full path the JSON file has or would have. The file itself is never created or checked.
 		/// </summary>
 		/// <param name="contentManagerName">The content manager name.</param>
-		/// <param name="folderName">The folder name.</param>
-		/// <param name="fileName">The file name.</param>
-		/// <param name="createDirectoryIfDoesNotExist">A value describing whether to create the directory if it does not exist.</param>
-		/// <returns>The JSON file path.</returns>
+		/// <param name="folderName">The folder inside the content manager's folder.</param>
+		/// <param name="fileName">The file name, without the <c>.json</c> extension.</param>
+		/// <param name="createDirectoryIfDoesNotExist">
+		/// A value indicating whether to create the folder when it does not exist, such as before saving into it.
+		/// </param>
+		/// <returns>The full path, ending in <c>.json</c>, whether or not the file exists.</returns>
 		public string GetJsonFilePath(string contentManagerName, string folderName, string fileName, bool createDirectoryIfDoesNotExist = false);
 
 		/// <summary>
-		/// Gets the JSON file names inside the folder.
+		/// Gets the names of the JSON files in the folder. Subfolders are not searched.
 		/// </summary>
 		/// <param name="contentManagerName">The content manager name.</param>
-		/// <param name="folderName">The folder name.</param>
-		/// <returns>The JSON file names.</returns>
+		/// <param name="folderName">The folder inside the content manager's folder.</param>
+		/// <returns>The file names without the <c>.json</c> extension, which are none when the folder does not exist.</returns>
 		public string[] GetJsonFileNames(string contentManagerName, string folderName);
 
 		/// <summary>
 		/// Determines whether the name can be used as a file name inside a content folder.
 		/// </summary>
 		/// <param name="fileName">The file name, without extension.</param>
-		/// <returns>A value indicating whether the name is usable.</returns>
+		/// <returns>
+		/// A value indicating whether the name is usable. It is <see langword="false" /> when the name is empty or only
+		/// whitespace, or holds a character the file system doesn't allow or a path separator.
+		/// </returns>
 		public bool IsValidFileName(string fileName);
 	}
 }

@@ -705,7 +705,7 @@ The debug key turns **debug mode** on and off. While it is on, the engine shows 
 - `DebugOverlaidDrawRuntime` draws on the screen, above the world.
 - `DebugUpdateRuntime` updates.
 
-Anything can opt in through `IAmDebugDrawable` (`DrawDebug`) or `IAmDebugUpdateable` (`UpdateDebug`) and be added to a runtime. It then runs only in debug mode, without checking the flag itself. Things can be added or removed at any time, and stay in the runtimes while debug mode is off. `IAmDebugSubDrawable` and `IAmDebugSubUpdateable` are the same for parts drawn or updated by their owner.
+Anything can opt in through `IAmDebugDrawable` (`DrawDebug`) or `IAmDebugUpdateable` (`UpdateDebug`) and be added to a runtime. It then runs only in debug mode, without checking the flag itself. Things can be added or removed at any time, and stay in the runtimes while debug mode is off. `IAmDebugSubDrawable` is the same for parts drawn by their owner, such as sub areas.
 
 `SetPerformanceRateCounterEnabled(false)` hides the counters. `DrawableRectangle` is a ready-made drawable and debug drawable for marking a rectangle.
 

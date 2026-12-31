@@ -9,7 +9,7 @@
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
 | Tests | 801 passed, 0 skipped, 0 failed |
 | Coverage | 87.9% of lines, 87.8% of branches |
-| Size | 13,244 lines of C# in 215 files, plus 11,531 lines of tests in 118 files |
+| Size | 13,284 lines of C# in 214 files, plus 11,531 lines of tests in 118 files |
 
 ## Scorecard
 
@@ -19,11 +19,11 @@
 | Code quality and consistency | 10 / 10 |
 | Correctness and robustness | 9.5 / 10 |
 | Testing | 9 / 10 |
-| Documentation | 9 / 10 |
+| Documentation | 9.5 / 10 |
 | Performance | 6.5 / 10 |
 | Build, tooling and repository | 9 / 10 |
 | Features | 7.41 / 10 |
-| **Overall (average)** | **8.77 / 10** |
+| **Overall (average)** | **8.83 / 10** |
 
 ---
 
@@ -44,11 +44,9 @@
 
 **Negatives**
 - `Animation` holds an `IRandomService` as a required property, so building an animation by hand needs a service.
-- `IAmDebugSubUpdateable` has no implementers and nothing reads it.
 - Some disk models hold logic that duplicates the live types: `CompositeImageModel.SetDrawDimensions` repeats `CompositeImage.SetDrawDimensions`, and `CompositeImageModel.GetDimensions` measures differently (largest row) from `CompositeImage.Dimensions` (first row and column).
 
 **Improve**
-- Remove `IAmDebugSubUpdateable`.
 - Pass the random service to `Animation` where it is used, so an animation can be built from data alone.
 - Keep disk models to data, and measure and size composite images in one place.
 
@@ -104,19 +102,20 @@
 **Improve**
 - Add start-up and drawing tests through a mocked drawing service, and cover the free movement camera task and the images.
 
-## 5. Documentation: 9 / 10
+## 5. Documentation: 9.5 / 10
 
 **Positives**
 - Every member has XML docs, checked by the compiler.
 - Every type summary says what the type is for, not just its name. Services that overlap say how they differ (`IGraphicService` builds any graphic through its processor, `IImageService` only images, each holding its own texture), and models say what they stand for and how they're used (`Position` is an object so owners and areas can share it, `TextLine` records whether it ended at enter or a wrap).
 - The important types explain why: `RunTimeCollection`, `ServiceLifecycleOrder`, `ICollisionService`, `IHaveDrawables`, `IDebugService`, `CameraManager` and `LoggingService`.
+- Contracts say what their results mean: `IGameStateService` says when a flag change returns false and calls no subscriber, and `IJsonService` says which calls return null or no names for missing files and folders.
 - Inline comments explain non-obvious choices, such as the forward-slash content paths, the whole-pixel camera offset and indexed loops that avoid allocations.
 
 **Negatives**
-- Some contract members still only restate their names, and leave out what the result means. `IGameStateService.CheckGameStateFlagValue` is "Checks the game state flag value" and doesn't say it returns false for a flag that doesn't exist; `IJsonService.GetJsonFileStream` doesn't say it returns null for a missing file.
+- Contract members were checked by sampling, not one by one. The sampled ones say what they return and when they fail, but other members may still only restate their names.
 
 **Improve**
-- Say what the members of `IGameStateService` and `IJsonService` return, and when they return false or null.
+- Read the remaining contracts member by member, and say what each result means where the name doesn't.
 
 ## 6. Performance: 6.5 / 10
 
@@ -337,16 +336,13 @@ Sound effect and song asset types can be registered, but no content provider loa
 
 ## Work list
 
-**Small**
-- Say what the `IGameStateService` and `IJsonService` members return, and when they return false or null (Documentation)
-
 **Needs the user**
-- Remove `IAmDebugSubUpdateable`, which nothing implements (Architecture)
 - Choose a license and add the license file (Build)
 
 **Longer work**
 - Measure a frame, then cull with `Camera.VisibleArea` and cut per-frame allocations where it matters (Performance)
 - Start-up and drawing tests against a test game (Testing)
+- Check the remaining contracts member by member for docs that only restate the name (Documentation)
 
 **Features**
 - Audio playback for sound effects and songs
@@ -356,10 +352,11 @@ Sound effect and song asset types can be registered, but no content provider loa
 - Animation events
 - Text line limits by width, and word wrapping
 
-The small item would finish Documentation, the license would finish Build, and the longer work would lift Performance and Testing. Audio and transformed drawing would add the most to Features.
+The license would finish Build, and the longer work would lift Performance, Testing and Documentation. Audio and transformed drawing would add the most to Features.
 
 ## History
 
+- 2026-12-30: `IGameStateService` and `IJsonService` members say what they return and when they fail, which corrected a wrong return doc on `CreateGameStateFlag`; removed the unused `IAmDebugSubUpdateable`. 8.83 / 10.
 - 2026-12-30: CI checks formatting and runs the suite once; the test host crash was already fixed by the shared `GameFixture`, and the suite passed 20 runs in a row. `.editorconfig` now asks for final newlines, as the code has them. 8.77 / 10.
 - 2026-12-30: Type summaries that restated the name rewritten to say what the type is for; found `IAmDebugSubUpdateable` unused. 8.58 / 10.
 - 2026-12-30: Pixel cuts round down through `VectorExtensions`, and the drawing service's sprite batch and pixel are disposed on exit. 8.46 / 10.
