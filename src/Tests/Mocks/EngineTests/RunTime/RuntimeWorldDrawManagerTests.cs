@@ -40,5 +40,20 @@ namespace EngineTests.RunTime
 			drawingServiceMock.Verify(d => d.BeginDraw(expectedTransform, null), Times.Once);
 			drawingServiceMock.Verify(d => d.BeginDraw(null, It.IsAny<RasterizerState?>()), Times.Never);
 		}
+
+		[Fact]
+		public void Draw_DrawsWithTheCamerasVisibleArea()
+		{
+			var drawContext = new DrawContext(new Mock<IDrawingService>().Object, null!, null!);
+			var camera = CreateCamera(100, 50);
+			var manager = this.CreateManager(drawContext, camera);
+			var expectedVisibleArea = camera.VisibleArea;
+			Rectangle? visibleAreaWhileDrawing = null;
+			manager.AddDrawable(new TestDrawable("a", 1, [], () => visibleAreaWhileDrawing = drawContext.VisibleArea));
+
+			manager.Draw(new GameTime());
+
+			Assert.Equal(expectedVisibleArea, visibleAreaWhileDrawing);
+		}
 	}
 }

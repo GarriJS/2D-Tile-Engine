@@ -26,14 +26,22 @@ namespace Engine.Physics.Areas.Models
 		public Color Color { get; set; } = Color.White;
 
 		/// <inheritdoc />
+		/// <remarks>Draws nothing when the area is outside the draw context's visible area.</remarks>
 		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
+			if (false == drawContext.IsVisible(this.Area.Bounds))
+				return;
+
 			this.Area.DrawOutline(gameTime, drawContext, this.Color);
 		}
 
 		/// <inheritdoc />
+		/// <remarks>Draws nothing when the area is outside the draw context's visible area.</remarks>
 		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
 		{
+			if (false == drawContext.IsVisible(this.Area.Bounds))
+				return;
+
 			this.Area.DrawOutline(gameTime, drawContext, this.Color);
 		}
 	}

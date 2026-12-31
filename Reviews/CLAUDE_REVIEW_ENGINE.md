@@ -1,6 +1,6 @@
 ﻿# Claude Review: Engine
 
-`Engine` is the core of the game: start-up and modules, assets, disk models, the update and draw loop, graphics and text, input and text editing, the camera, areas and collisions, and debugging and logging. This review covers `src/Engine` and its tests in `src/EngineTests` and `src/EngineIntegrationTests`.
+`Engine` is the core of the game: start-up and modules, assets, disk models, the update and draw loop, graphics and text, input and text editing, the camera, areas and collisions, and debugging and logging. This review covers `src/Engine` and its tests in `src/Tests/Mocks/EngineTests` and `src/Tests/Integration/EngineIntegrationTests`.
 
 **Basis:** a full read of every source folder (code read in full; type summaries and every contract member's docs checked one by one, other XML docs by search and sampling), with the debugging, function registration, model-building, draw manager, asset, loading instruction and area code read again in its current form, a full solution build, and the full test run with coverage. The tests were read only for structure and duplication. The engine was run in a window by the integration tests and the frame scenario, on the development machine only; the game itself was not played.
 
@@ -20,10 +20,10 @@
 | Correctness and robustness | 9.5 / 10 |
 | Testing | 9.5 / 10 |
 | Documentation | 10 / 10 |
-| Performance | 7.5 / 10 |
+| Performance | 8.5 / 10 |
 | Build, tooling and repository | 10 / 10 |
-| Features | 7.41 / 10 |
-| **Overall (average)** | **9.21 / 10** |
+| Features | 7.5 / 10 |
+| **Overall (average)** | **9.34 / 10** |
 
 ---
 
@@ -119,24 +119,25 @@
 **Improve**
 - Nothing at this score.
 
-## 6. Performance: 7.5 / 10
+## 6. Performance: 8.5 / 10
 
 **Positives**
-- Frames are measured. The frame scenario in `EngineIntegrationTests` runs real frames and writes a report. On the development machine, with a 320×180 window and vsync off, an empty scene takes about 0.26 ms a frame and allocates about 820 bytes. A grid of 10,000 tiles takes about 0.72 ms a frame, of which the world draw is about 0.58 ms, and allocates about 990 bytes. Neither ran the garbage collector once in 600 frames.
+- Frames are measured. The frame scenario in `EngineIntegrationTests` runs real frames in a Release build and writes a report. On the development machine, with a 320×180 window and vsync off, an empty scene takes about 0.23 ms a frame and allocates about 820 bytes, and neither it nor a 10,000 tile scene ran the garbage collector once in 600 frames.
+- World drawing is culled. The world draw manager puts the camera's visible area on `DrawContext` once per draw, and independent graphics, area outlines and drawable rectangles skip themselves when off screen. With 10,000 tiles and 60 on screen, the world draw fell from about 0.37 ms to about 0.12–0.24 ms; what is left is visiting the drawables.
 - Collision checks, key reads and control state queries allocate nothing per frame (indexed loops, a reused key buffer).
 - Assets unload once nothing uses them, and holder lists prune themselves.
 
 **Negatives**
-- Nothing is culled against `Camera.VisibleArea`. In the 10,000 tile scenario only 60 tiles were on screen, but every tile was drawn, which is most of the 0.58 ms world draw. The cost grows with the size of the level, not with what is visible.
+- Culling still visits every drawable to check it, so a level with far more drawables than 10,000 would pay for that. A spatial index would fix it, but isn't worth it at the sizes measured.
 - Each frame builds a new `ControlState` and four lists, and every `ForEachActive` call in the runtime managers and debug runtimes allocates a closure. Measured, this is under 1 KB a frame, too little to trigger garbage collection in 600 frames.
-- `CompositeImage.Dimensions` builds a new `SubArea` and runs two LINQ sums on every read, and `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` each loop over the sub areas on every read.
-- `Camera.Transform` and `Camera.VisibleArea` recompute the matrix on every read, and `VisibleArea` also inverts it and allocates an array.
+- `CompositeImage.Dimensions` builds a new `SubArea` and runs two LINQ sums on every read, and `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` each loop over the sub areas on every read. Culling reads a graphic's dimensions every frame, so a composite image pays for this each draw.
+- `Camera.Transform` and `Camera.VisibleArea` recompute the matrix on every read; the draw manager reads each once per draw.
 - `CameraManager.ApplyControls` calls LINQ `Contains` on an `IReadOnlyList` every frame, and `RectangleExtensions.GetEdgeRectangles` is an iterator that allocates for every outline drawn.
 - Collisions have no broad phase (by design, as callers pass only nearby owners).
 
 **Improve**
-- Cull world drawables outside `Camera.VisibleArea`, and check the gain with the frame scenario.
-- The per-frame allocations and the uncached reads are small by measurement, so they can wait until a scenario shows them.
+- Cache `CompositeImage.Dimensions`, as culling reads it every frame.
+- The per-frame allocations and the other uncached reads are small by measurement, so they can wait until a scenario shows them.
 
 ## 7. Build, tooling and repository: 10 / 10
 
@@ -152,7 +153,7 @@
 **Improve**
 - Nothing at this score.
 
-## 8. Features: 7.41 / 10
+## 8. Features: 7.5 / 10
 
 **Positives**
 - Broad for its size: modules, assets, saving, layered drawing, images, animations, text editing, input actions, a camera with tasks, collision detection, and debugging and logging all work together.
@@ -216,19 +217,20 @@ Everything saveable has a disk model, and typed processors turn models into live
 - Fall back to the nearest base type's processor when there is no exact match.
 - Save keys and mouse buttons by name.
 
-### Updating and drawing: 8 / 10
+### Updating and drawing: 9 / 10
 
 Updateables run by update order and drawables by draw layer, in a world pass through the camera and an overlay pass on the screen above it. Drawable groups let each part of something sit on its own layer.
 
 **Positives**
 - Adds, removes and layer changes are safe at any time, including during an update or draw.
 - Drawable groups let multi-layer things interleave with other drawables.
+- The world draw gives drawables the camera's visible area through `DrawContext`, and the engine's drawables skip themselves when off screen. A drawable made of many parts, such as a tile map layer, can skip just the parts that are off screen.
 
 **Negatives**
-- No culling, so everything added is drawn every frame.
+- Culling is opt-in: a drawable that doesn't check `DrawContext.IsVisible` is still drawn every frame.
 
 **Improve**
-- Cull world drawables against `Camera.VisibleArea`.
+- Nothing needed now; add the check to new drawables that can be off screen.
 
 ### Images and animations: 7 / 10
 
@@ -340,8 +342,10 @@ Sound effect and song asset types can be registered, but no content provider loa
 
 ## Work list
 
+**Small**
+- Cache `CompositeImage.Dimensions`, which culling reads every frame (Performance)
+
 **Longer work**
-- Cull world drawables outside `Camera.VisibleArea`, and check the gain with the frame scenario (Performance)
 - Integration tests for debug mode, composite images at several sizes and the free movement camera task (Testing)
 - See whether CI can create a graphics device, so the integration tests run there too (Testing)
 
@@ -353,10 +357,11 @@ Sound effect and song asset types can be registered, but no content provider loa
 - Animation events
 - Text line limits by width, and word wrapping
 
-The longer work would lift Performance and Testing. Audio and transformed drawing would add the most to Features.
+The small item would lift Performance, and the longer work Testing. Audio and transformed drawing would add the most to Features.
 
 ## History
 
+- 2026-12-30: World drawing culled against the camera's visible area through `DrawContext`, which halved the world draw for 10,000 tiles in a Release build. The frame scenario is now run in Release, as Debug times pointed the wrong way, and the earlier Debug numbers were replaced. Test projects moved to `src/Tests/Mocks` and `src/Tests/Integration`. 9.34 / 10.
 - 2026-12-30: Added `EngineIntegrationTests`, which runs the real engine with a graphics device: start-up and drawing tests with screenshots, and an opt-in frame scenario whose first report measured frame times and allocations. 9.21 / 10.
 - 2026-12-30: Every contract member checked one by one; the ones that only restated their names now say what they return, when they fail and what they change, and wrong docs on `IAmAImage`, `IIndependentGraphicService` and `IHaveATextHighlightingState` were fixed. 9.02 / 10.
 - 2026-12-30: Added the MIT License. 8.96 / 10.

@@ -30,5 +30,21 @@ namespace EngineTests.RunTime
 			drawingServiceMock.Verify(d => d.BeginDraw(null, null), Times.Once);
 			drawingServiceMock.Verify(d => d.EndDraw(), Times.Once);
 		}
+
+		[Fact]
+		public void Draw_DrawsWithNoVisibleArea_EvenAfterAnotherDrawSetOne()
+		{
+			var drawContext = new DrawContext(new Mock<IDrawingService>().Object, null!, null!)
+			{
+				VisibleArea = new Rectangle(0, 0, 10, 10),
+			};
+			var manager = this.CreateManager(drawContext);
+			Rectangle? visibleAreaWhileDrawing = Rectangle.Empty;
+			manager.AddDrawable(new TestDrawable("a", 1, [], () => visibleAreaWhileDrawing = drawContext.VisibleArea));
+
+			manager.Draw(new GameTime());
+
+			Assert.Null(visibleAreaWhileDrawing);
+		}
 	}
 }

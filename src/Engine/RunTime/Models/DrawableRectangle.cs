@@ -19,7 +19,7 @@ namespace Engine.RunTime.Models
 		public Color Color { get; set; } = Color.MonoGameOrange;
 
 		/// <summary>
-		/// Gets or sets the color.
+		/// Gets or sets the color it is drawn in while debugging.
 		/// </summary>
 		public Color DebugColor { get; set; } = Color.MonoGameOrange;
 
@@ -29,14 +29,22 @@ namespace Engine.RunTime.Models
 		public required Rectangle Rectangle { get; set; }
 
 		/// <inheritdoc />
+		/// <remarks>Draws nothing when the rectangle is outside the draw context's visible area.</remarks>
 		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
+			if (false == drawContext.IsVisible(this.Rectangle))
+				return;
+
 			drawContext.DrawingService.DrawRectangle(this.Rectangle, this.Color);
 		}
 
 		/// <inheritdoc />
+		/// <remarks>Draws nothing when the rectangle is outside the draw context's visible area.</remarks>
 		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
 		{
+			if (false == drawContext.IsVisible(this.Rectangle))
+				return;
+
 			drawContext.DrawingService.DrawRectangle(this.Rectangle, this.DebugColor);
 		}
 	}

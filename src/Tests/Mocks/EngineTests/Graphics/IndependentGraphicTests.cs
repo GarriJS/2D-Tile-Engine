@@ -5,11 +5,14 @@ using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services;
 using Engine.Graphics.Services.Contracts;
+using Engine.Physics.Areas.Models.SubAreas;
 using Engine.Physics.Positions.Models;
 using Engine.Physics.Positions.Services.Contracts;
+using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Moq;
 using static EngineTests.Debugging.LoggingTestHelpers;
+using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Graphics
 {
@@ -82,6 +85,31 @@ namespace EngineTests.Graphics
 			var result = service.GetIndependentGraphicFromModel(CreateModel(drawLayer: 7), drawLayer: 3);
 
 			Assert.Equal(3, result.DrawLayer);
+		}
+
+		[Theory]
+		[InlineData(0, 0, true)]
+		[InlineData(95, 95, true)]
+		[InlineData(100, 0, false)]
+		[InlineData(-10, -10, false)]
+		[InlineData(500, 500, false)]
+		public void Draw_DrawsTheGraphic_OnlyWhenItOverlapsTheVisibleArea(float x, float y, bool expectedDrawn)
+		{
+			var graphic = new Mock<IAmAGraphic>();
+			graphic.SetupGet(e => e.Dimensions).Returns(new SubArea { Width = 10, Height = 10 });
+			var independentGraphic = new IndependentGraphic
+			{
+				DrawLayer = 0,
+				Position = new Position { Coordinates = new Vector2(x, y) },
+				Graphic = graphic.Object,
+			};
+			var drawContext = CreateDrawContext(new Mock<IDrawingService>());
+			drawContext.VisibleArea = new Rectangle(0, 0, 100, 100);
+
+			independentGraphic.Draw(CreateGameTime(16), drawContext);
+
+			var expectedTimes = expectedDrawn ? Times.Once() : Times.Never();
+			graphic.Verify(e => e.Draw(It.IsAny<GameTime>(), drawContext, new Vector2(x, y), Color.White, default), expectedTimes);
 		}
 	}
 }

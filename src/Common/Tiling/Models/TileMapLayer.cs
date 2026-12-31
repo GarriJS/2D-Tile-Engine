@@ -1,9 +1,11 @@
 ﻿using Common.DiskModels.Tiling;
+using Common.Tiling.Constants;
 using Engine.Core.Files.Models.Contract;
 using Engine.Physics.Positions.Models;
 using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -46,10 +48,27 @@ namespace Common.Tiling.Models
 		}
 
 		/// <inheritdoc />
+		/// <remarks>
+		/// Only the tiles in the cells the draw context's visible area covers are drawn, so the cost of drawing follows the screen
+		/// rather than the size of the map. When the visible area is not known, every tile is drawn.
+		/// </remarks>
 		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
-			foreach (var tile in this._tiles.Values)
-				tile.Draw(gameTime, drawContext, this.Position.Coordinates, Color.White);
+			if (drawContext.VisibleArea is not Rectangle visibleArea)
+			{
+				this.DrawEachTile(gameTime, drawContext, null);
+
+				return;
+			}
+
+			var visibleCells = this.GetVisibleCells(visibleArea);
+			var visibleCellCount = (long)visibleCells.Width * visibleCells.Height;
+
+			// Whichever is fewer: looking up each visible cell, or visiting each tile.
+			if (visibleCellCount < this._tiles.Count)
+				this.DrawEachVisibleCell(gameTime, drawContext, visibleCells);
+			else
+				this.DrawEachTile(gameTime, drawContext, visibleCells);
 		}
 
 		/// <inheritdoc />
@@ -64,6 +83,59 @@ namespace Common.Tiling.Models
 			};
 
 			return result;
+		}
+
+		/// <summary>
+		/// Gets the cells the visible area covers, as columns (X and width) and rows (Y and height). One more column on the left
+		/// and one more row above are included, because a tile graphic is drawn from its cell's top left corner, so one up to two
+		/// cells big can reach onto the screen from a cell just off it.
+		/// </summary>
+		/// <param name="visibleArea">The visible area, in world coordinates.</param>
+		/// <returns>The visible cells.</returns>
+		private Rectangle GetVisibleCells(Rectangle visibleArea)
+		{
+			var tileSize = TileConstants.TILE_SIZE;
+			var firstColumn = (int)MathF.Floor((visibleArea.Left - this.Position.X) / tileSize) - 1;
+			var firstRow = (int)MathF.Floor((visibleArea.Top - this.Position.Y) / tileSize) - 1;
+			var lastColumn = (int)MathF.Floor((visibleArea.Right - 1 - this.Position.X) / tileSize);
+			var lastRow = (int)MathF.Floor((visibleArea.Bottom - 1 - this.Position.Y) / tileSize);
+			var result = new Rectangle
+			{
+				X = firstColumn,
+				Y = firstRow,
+				Width = lastColumn - firstColumn + 1,
+				Height = lastRow - firstRow + 1,
+			};
+
+			return result;
+		}
+
+		/// <summary>
+		/// Draws the tile in each of the cells, where there is one.
+		/// </summary>
+		/// <param name="gameTime">The game time.</param>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="cells">The cells, as columns (X and width) and rows (Y and height).</param>
+		private void DrawEachVisibleCell(GameTime gameTime, DrawContext drawContext, Rectangle cells)
+		{
+			for (var row = cells.Top; row < cells.Bottom; row++)
+				for (var column = cells.Left; column < cells.Right; column++)
+					if (true == this._tiles.TryGetValue((row, column), out var tile))
+						tile.Draw(gameTime, drawContext, this.Position.Coordinates, Color.White);
+		}
+
+		/// <summary>
+		/// Draws each tile that is in the cells.
+		/// </summary>
+		/// <param name="gameTime">The game time.</param>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="cells">The cells, as columns (X and width) and rows (Y and height), or null to draw every tile.</param>
+		private void DrawEachTile(GameTime gameTime, DrawContext drawContext, Rectangle? cells)
+		{
+			foreach (var tile in this._tiles.Values)
+				if ((cells is null) ||
+					(true == cells.Value.Contains(tile.Column, tile.Row)))
+					tile.Draw(gameTime, drawContext, this.Position.Coordinates, Color.White);
 		}
 	}
 }

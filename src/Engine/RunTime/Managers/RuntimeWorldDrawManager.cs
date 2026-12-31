@@ -24,5 +24,14 @@ namespace Engine.RunTime.Managers
 
 			return result;
 		}
+
+		/// <inheritdoc />
+		/// <remarks>Returns the camera's visible area, so drawables can skip what the camera can't see.</remarks>
+		protected override Rectangle? GetVisibleArea()
+		{
+			Rectangle? result = this._cameraService.Camera.VisibleArea;
+
+			return result;
+		}
 	}
 }

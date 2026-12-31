@@ -20,6 +20,24 @@ namespace EngineTests.RunTime
 		}
 
 		[Fact]
+		public void Draw_SetsTheVisibleAreaWhileDrawing_AndClearsItAfter()
+		{
+			var drawContext = new DrawContext(new Mock<IDrawingService>().Object, null!, null!);
+			var manager = new TestRuntimeDrawManager(this.Game, drawContext)
+			{
+				VisibleArea = new Rectangle(10, 20, 300, 200),
+			};
+			manager.Initialize();
+			Rectangle? visibleAreaWhileDrawing = null;
+			manager.AddDrawable(new TestDrawable("a", 1, [], () => visibleAreaWhileDrawing = drawContext.VisibleArea));
+
+			manager.Draw(new GameTime());
+
+			Assert.Equal(new Rectangle(10, 20, 300, 200), visibleAreaWhileDrawing);
+			Assert.Null(drawContext.VisibleArea);
+		}
+
+		[Fact]
 		public void AddDrawable_DrawsTheDrawable_OnTheNextDraw()
 		{
 			var drawn = new List<string>();

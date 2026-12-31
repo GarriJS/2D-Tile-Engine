@@ -268,15 +268,12 @@ namespace Engine.Cameras.Models
 			var topRight = Vector2.Transform(topRightCorner, inverse);
 			var bottomLeft = Vector2.Transform(bottomLeftCorner, inverse);
 			var bottomRight = Vector2.Transform(bottomRightCorner, inverse);
-			Vector2[] corners = [topLeft, topRight, bottomLeft, bottomRight];
-			var minimum = topLeft;
-			var maximum = topLeft;
-
-			foreach (var corner in corners)
-			{
-				minimum = Vector2.Min(minimum, corner);
-				maximum = Vector2.Max(maximum, corner);
-			}
+			var topMinimum = Vector2.Min(topLeft, topRight);
+			var bottomMinimum = Vector2.Min(bottomLeft, bottomRight);
+			var minimum = Vector2.Min(topMinimum, bottomMinimum);
+			var topMaximum = Vector2.Max(topLeft, topRight);
+			var bottomMaximum = Vector2.Max(bottomLeft, bottomRight);
+			var maximum = Vector2.Max(topMaximum, bottomMaximum);
 
 			var left = (int)MathF.Floor(minimum.X);
 			var top = (int)MathF.Floor(minimum.Y);

@@ -20,5 +20,14 @@ namespace Engine.RunTime.Managers
 
 			return result;
 		}
+
+		/// <inheritdoc />
+		/// <remarks>Returns null, so nothing is skipped: what is overlaid, such as the user interface, is on screen.</remarks>
+		protected override Rectangle? GetVisibleArea()
+		{
+			Rectangle? result = null;
+
+			return result;
+		}
 	}
 }

@@ -52,6 +52,24 @@ namespace EngineTests.Physics.Areas
 		}
 
 		[Fact]
+		public void Draw_DrawsNothing_WhenTheAreaIsOutsideTheVisibleArea()
+		{
+			var drawingService = new Mock<IDrawingService>();
+			var drawContext = CreateDrawContext(drawingService);
+			drawContext.VisibleArea = new Rectangle(500, 500, 100, 100);
+			var outline = new AreaOutline
+			{
+				Area = CreateArea(),
+				Color = Color.Red,
+			};
+
+			outline.Draw(CreateGameTime(16), drawContext);
+			outline.DrawDebug(CreateGameTime(16), drawContext);
+
+			drawingService.VerifyNoOtherCalls();
+		}
+
+		[Fact]
 		public void Draw_FollowsTheArea_WhenItMoves()
 		{
 			var drawingService = new Mock<IDrawingService>();

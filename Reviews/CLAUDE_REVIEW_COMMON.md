@@ -1,13 +1,13 @@
 # Claude Review: Common
 
-`Common` holds game-level features built on the engine: a retained user interface, cursors, tile maps, scenes, keyboard camera movement and the loading of content projects. This review covers `src/Common` and its tests in `src/CommonTests`.
+`Common` holds game-level features built on the engine: a retained user interface, cursors, tile maps, scenes, keyboard camera movement and the loading of content projects. This review covers `src/Common` and its tests in `src/Tests/Mocks/CommonTests`.
 
 **Basis:** a full build, the full test run with coverage, and a read of tiling, cursors, scenes, the camera movement helper, `CommonModule`, `UiService`, `UiScreen` and the start of the other user interface files. The user interface node layout and `UiRenderer` were only skimmed, and nothing was run in a window.
 
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors; nullable reference types off |
-| Tests | 53 passed, 0 skipped, 0 failed |
+| Tests | 57 passed, 0 skipped, 0 failed |
 | Coverage | 49.3% of lines, 53.0% of branches |
 | Size | About 4,300 lines of C# in 63 files, plus about 900 lines of tests |
 
@@ -20,10 +20,10 @@
 | Correctness and robustness | 5.5 / 10 |
 | Testing | 5.5 / 10 |
 | Documentation | 6 / 10 |
-| Performance | 6 / 10 |
+| Performance | 7 / 10 |
 | Build, tooling and repository | 8 / 10 |
-| Features | 5.9 / 10 |
-| **Overall (average)** | **6.36 / 10** |
+| Features | 6 / 10 |
+| **Overall (average)** | **6.5 / 10** |
 
 ---
 
@@ -105,19 +105,18 @@
 **Improve**
 - Fill in the missing tags while restyling the user interface files.
 
-## 6. Performance: 6 / 10
+## 6. Performance: 7 / 10
 
 **Positives**
 - User interface layout only runs when something changes, and images are cached per node and only resized when the node's size changes.
 - Reading a tile map's drawables allocates nothing.
+- Tile map layers draw only what is on screen. Each layer works out which rows and columns the camera's visible area covers, plus one more above and to the left for graphics that spill over from off screen, and either looks up just those cells or visits its tiles, whichever is fewer. The cost of drawing a map follows the screen, not its size.
 
 **Negatives**
 - `CursorControlComponent.ConsumeControlState` removes and re-adds the active cursors to the overlay every frame, even when nothing changed.
-- Tile map layers draw every tile, whether or not it is on screen.
 
 **Improve**
 - Only swap cursors when the hover state changes.
-- Skip tiles outside the camera's visible area.
 
 ## 7. Build, tooling and repository: 8 / 10
 
@@ -132,7 +131,7 @@
 **Improve**
 - Turn on nullable reference types and fix what it finds.
 
-## 8. Features: 5.9 / 10
+## 8. Features: 6 / 10
 
 **Positives**
 - The user interface is a capable, data-driven toolkit and the strongest feature here.
@@ -180,18 +179,18 @@ A primary cursor plus secondary cursors, each with an optional updater function,
 **Improve**
 - Load the built-in cursors from models in the content, and only swap cursors when the hover state changes.
 
-### Tile maps: 5.5 / 10
+### Tile maps: 6 / 10
 
 Tile maps hold numbered layers of tiles by row and column. Each layer draws on its own draw layer, and maps save in a compact form that shares identical images.
 
 **Positives**
 - Layers draw in layer order and other drawables can sit between them.
 - Identical images are saved once and shared by id.
+- Only the tiles on screen are drawn, so large maps cost no more to draw than small ones.
 
 **Negatives**
 - No way to remove a tile or a layer: `TileMapLayer` only has `AddTile`.
 - Non-image tile graphics are lost on save.
-- Every tile is drawn every frame.
 - Tile coordinates are a cell off left of and above the origin.
 
 **Improve**
@@ -246,14 +245,14 @@ A scene is a name, a tile map and the name it was last saved as, with a disk mod
 
 **Features**
 - `RemoveTile` on tile map layers
-- Skip tiles outside the camera's visible area
 - Keyboard focus and navigation in the user interface
 - Scroll wheel zoom and mouse drag panning helpers
 
-The small items and the tiling decisions would take Correctness to about 7.5 and Testing to about 6.5, for about 6.6. Restyling the user interface would take it near 7.
+The small items and the tiling decisions would take Correctness to about 7.5 and Testing to about 6.5, for about 6.8. Restyling the user interface would take it past 7.
 
 ## History
 
+- 2026-12-30: Tile map layers draw only the rows and columns on screen, using the visible area the engine now gives each draw. Tests moved to `src/Tests/Mocks/CommonTests`. 6.5 / 10.
 - 2026-12-30: Added the MIT License, and CI now checks formatting. 6.36 / 10.
 - 2026-12-30: Type summaries that restated the name, and the garbled ones in `TileMap`, `Tile`, `CursorControlComponent` and `CursorService`, rewritten to say what each type is for. 6.3 / 10.
 - 2026-12-30: Rewritten under the new review rules, with every finding checked against the current code. The tile layer order bug was already fixed by drawable groups. Found that the tile grid cursor snaps in screen coordinates. 6.24 / 10.

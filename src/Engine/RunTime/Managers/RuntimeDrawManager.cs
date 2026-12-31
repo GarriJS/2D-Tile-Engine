@@ -78,18 +78,25 @@ namespace Engine.RunTime.Managers
 		}
 
 		/// <summary>
-		/// Draws the active drawables with the transform from <see cref="GetTransform"/>.
+		/// Draws the active drawables with the transform from <see cref="GetTransform"/>, with the draw context's visible area
+		/// set from <see cref="GetVisibleArea"/> for the length of the draw.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
 		public sealed override void Draw(GameTime gameTime)
 		{
 			var transform = this.GetTransform();
+			var visibleArea = this.GetVisibleArea();
+			this._drawContext.VisibleArea = visibleArea;
 			this._drawContext.DrawingService.BeginDraw(transform);
 
 			this._runTimeCollection.ForEachActive(drawable => drawable.Draw(gameTime, this._drawContext));
 
 			base.Draw(gameTime);
 			this._drawContext.DrawingService.EndDraw();
+
+			// The context is shared with the other draw manager and with anything drawn outside a manager, so the area is cleared
+			// rather than left to apply to them.
+			this._drawContext.VisibleArea = null;
 		}
 
 		/// <summary>
@@ -97,5 +104,11 @@ namespace Engine.RunTime.Managers
 		/// </summary>
 		/// <returns>The transform, or null to draw in screen coordinates.</returns>
 		protected abstract Matrix? GetTransform();
+
+		/// <summary>
+		/// Gets the area the drawables can be seen in, in the coordinates they draw in. It is read once at the start of each draw.
+		/// </summary>
+		/// <returns>The visible area, or null when everything should be drawn.</returns>
+		protected abstract Rectangle? GetVisibleArea();
 	}
 }

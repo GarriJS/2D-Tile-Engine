@@ -1,6 +1,7 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Models.Contracts;
+using Engine.Monogame;
 using Engine.Physics.Positions.Models;
 using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
@@ -25,8 +26,15 @@ namespace Engine.Graphics.Models
 		public required IAmAGraphic Graphic { get; set; }
 
 		/// <inheritdoc />
+		/// <remarks>Draws nothing when the graphic is outside the draw context's visible area.</remarks>
 		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
+			var size = this.Graphic.Dimensions.Size;
+			var bounds = this.Position.Coordinates.ToPixelRectangle(size);
+
+			if (false == drawContext.IsVisible(bounds))
+				return;
+
 			this.Graphic.Draw(gameTime, drawContext, this.Position.Coordinates, Color.White);
 		}
 

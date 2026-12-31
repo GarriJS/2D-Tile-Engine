@@ -44,8 +44,8 @@ Levels are saved as JSON in `Levels/LevelEditorContent/TileMaps/` in the reposit
 | `BaseContent` | Shared content (fonts, images, a tileset, input actions) and the content exporter |
 | `Common` | Shared game features built on the engine: the user interface, cursors and tiling |
 | `LevelEditor` | The level editor application |
-| `EngineTests`, `CommonTests`, `LevelEditorTests` | xUnit tests, mirroring the folders of the project they test |
-| `EngineIntegrationTests` | xUnit tests that run the real engine, with a real window and graphics device |
+| `Tests/Mocks/EngineTests`, `Tests/Mocks/CommonTests`, `Tests/Mocks/LevelEditorTests` | xUnit tests that use mocks in place of the graphics device, mirroring the folders of the project they test |
+| `Tests/Integration/EngineIntegrationTests` | xUnit tests that run the real engine, with a real window and graphics device |
 
 Each project depends only on the ones above it in this table.
 
@@ -110,6 +110,8 @@ Every message goes to the debugger. When `EngineSettings.LogDirectory` is not `n
 
 Drawables and updateables are added to the runtime draw, overlaid draw and update services, and run in order of their draw layer or update order each frame. They can be added, removed or moved to another layer while the frame is running, including by themselves. Changes to the layer being run take effect from the next frame, so a frame never sees a list change under it.
 
+While the world is drawn, `DrawContext.VisibleArea` holds the part of the world the camera can see, and drawables skip what is outside it with `DrawContext.IsVisible(bounds)`. Independent graphics, area outlines and drawable rectangles skip themselves when off screen, and a tile map layer only visits the rows and columns on screen, so the cost of drawing follows the screen rather than the size of the level. The overlaid draw leaves `VisibleArea` null, which means "draw everything". A drawable of your own that may be off screen should check it too.
+
 ## Tests
 
 ```
@@ -129,10 +131,10 @@ dotnet test src/Game.sln
 - Leave the engine as you found it: remove anything you add to it and put the camera back, as every test shares it.
 - `Render(...)` in `IntegrationTestHelpers` draws offscreen and returns the pixels to assert on. It also saves a screenshot to `TestResults/EngineIntegrationTests/Screenshots/`, so you can see what was drawn.
 
-The frame scenario measures real frames (time, managed memory allocated and garbage collections) for an empty scene and a 10,000 tile grid, and writes `TestResults/EngineIntegrationTests/frame-report.md`. It takes a few seconds and its times depend on the machine, so it only runs when asked:
+The frame scenario measures real frames (time, managed memory allocated and garbage collections) for an empty scene and a 10,000 tile grid, and writes `TestResults/EngineIntegrationTests/frame-report.md`. It takes a few seconds and its times depend on the machine, so it only runs when asked. Run it in Release: a Debug build turns off the optimizations the game ships with, and its times can point the wrong way.
 
 ```
-ENGINE_FRAME_SCENARIO=1 dotnet test src/EngineIntegrationTests --filter FullyQualifiedName~FrameScenario
+ENGINE_FRAME_SCENARIO=1 dotnet test src/Tests/Integration/EngineIntegrationTests -c Release --filter FullyQualifiedName~FrameScenario
 ```
 
 In PowerShell, set the variable first with `$env:ENGINE_FRAME_SCENARIO = "1"`.

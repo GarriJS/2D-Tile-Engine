@@ -1,6 +1,6 @@
 ﻿# Claude Review: LevelEditor
 
-`LevelEditor` is the windowed tool for building levels: create, paint, save, load and unload tile maps, with a spritesheet picker, a background grid and a camera that pans. This review covers `src/LevelEditor` and its tests in `src/LevelEditorTests`.
+`LevelEditor` is the windowed tool for building levels: create, paint, save, load and unload tile maps, with a spritesheet picker, a background grid and a camera that pans. This review covers `src/LevelEditor` and its tests in `src/Tests/Mocks/LevelEditorTests`.
 
 **Basis:** a full build, the full test run with coverage, and a read of `Program.cs`, `LevelEditorModule`, scene editing, tile placement, the spritesheet picker, saving and loading, and the level folder logic. The editor was not run, so nothing here judges how it looks or feels, and bugs below were found by reading and not reproduced.
 
