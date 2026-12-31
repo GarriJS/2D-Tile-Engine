@@ -1,4 +1,4 @@
-﻿using Engine.Core.Assets.Models;
+﻿using Engine.Core.Assets.Models.Contracts;
 using System.Collections.Generic;
 
 namespace Engine.Core.Assets.Services.Contracts
@@ -7,7 +7,7 @@ namespace Engine.Core.Assets.Services.Contracts
 	/// Represents something that knows how to find, load and unload assets of one asset type.
 	/// </summary>
 	/// <typeparam name="TAsset">The asset type.</typeparam>
-	public interface IAssetProvider<TAsset> where TAsset : AssetType
+	public interface IAssetProvider<TAsset> where TAsset : class, IAmAAsset
 	{
 		/// <summary>
 		/// Gets the names of the assets the provider can load.

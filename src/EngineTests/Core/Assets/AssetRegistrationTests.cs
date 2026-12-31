@@ -44,6 +44,16 @@ namespace EngineTests.Core.Assets
 		}
 
 		[Fact]
+		public void AssetType_IsTheTypeTheRegistrationIsFor()
+		{
+			var withProvider = AssetRegistration.For(new FakeProvider("grass"));
+			var withoutProvider = AssetRegistration.For<OtherAsset>();
+
+			Assert.Equal(typeof(FakeAsset), withProvider.AssetType);
+			Assert.Equal(typeof(OtherAsset), withoutProvider.AssetType);
+		}
+
+		[Fact]
 		public void Apply_Throws_WhenThereIsNoAssetService()
 		{
 			var registration = AssetRegistration.For<FakeAsset>();

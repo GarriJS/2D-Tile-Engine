@@ -14,23 +14,12 @@ namespace Engine.Core.Initialization.Models
 		public required Dictionary<string, ContentManager> ContentManagers { get; set; }
 
 		/// <summary>
-		/// Gets or sets the control linkages.
+		/// Gets or sets the linkages, each linking a piece of content to the content manager and folder it loads from.
 		/// </summary>
-		public required List<ContentManagerLinkage> ControlLinkages { get; set; }
-
-		/// <summary>
-		/// Gets or sets the font linkages.
-		/// </summary>
-		public required List<ContentManagerLinkage> FontLinkages { get; set; }
-
-		/// <summary>
-		/// Gets or sets the tile set linkages.
-		/// </summary>
-		public required List<ContentManagerLinkage> TilesetLinkages { get; set; }
-
-		/// <summary>
-		/// Gets or sets the spritesheet linkages.
-		/// </summary>
-		public required List<ContentManagerLinkage> ImageLinkages { get; set; }
+		/// <remarks>
+		/// The engine reads the kinds in <c>Engine.Core.Initialization.Models.BuiltIn</c>, and a game can add kinds of its own.
+		/// A kind with no linkages in its folder has no content.
+		/// </remarks>
+		public required List<ContentManagerLinkage> Linkages { get; set; }
 	}
 }

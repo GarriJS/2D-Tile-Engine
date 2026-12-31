@@ -1,4 +1,5 @@
 ﻿using Engine.Core.Initialization.Models;
+using Engine.Core.Initialization.Models.Contracts;
 using Engine.Core.Initialization.Services.Contracts;
 using Microsoft.Xna.Framework.Content;
 using System.Collections.Generic;
@@ -39,43 +40,14 @@ namespace Engine.Core.Initialization.Services
 		}
 
 		/// <inheritdoc />
-		public IList<string> GetControlNamesForContentManager(string contentManagerName)
+		public IList<string> GetContentNamesForContentManager<TContentKind>(string contentManagerName) where TContentKind : IAmAContentKind
 		{
-			var controlList = this._loadingInstructions?.ControlLinkages?.Where(e => e.ContentManagerName == contentManagerName)?
-																   .Select(e => e.ContentName)?
-																   .ToList();
+			var contentNames = this._loadingInstructions?.Linkages?.Where(e => (e.ContentManagerName == contentManagerName) &&
+																			   (e.ContentFolder == TContentKind.ContentFolder))
+																  .Select(e => e.ContentName)
+																  .ToList();
 
-			return controlList ?? [];
-		}
-
-		/// <inheritdoc />
-		public IList<string> GetFontNamesForContentManager(string contentManagerName)
-		{
-			var fontList = this._loadingInstructions?.FontLinkages?.Where(e => e.ContentManagerName == contentManagerName)?
-															 .Select(e => e.ContentName)?
-															 .ToList();
-
-			return fontList ?? [];
-		}
-
-		/// <inheritdoc />
-		public IList<string> GetTileSetNamesForContentManager(string contentManagerName)
-		{
-			var contentList = this._loadingInstructions?.TilesetLinkages?.Where(e => e.ContentManagerName == contentManagerName)?
-																   .Select(e => e.ContentName)?
-																   .ToList();
-
-			return contentList ?? [];
-		}
-
-		/// <inheritdoc />
-		public IList<string> GetImageNamesForContentManager(string contentManagerName)
-		{
-			var contentList = this._loadingInstructions?.ImageLinkages?.Where(e => e.ContentManagerName == contentManagerName)?
-																 .Select(e => e.ContentName)?
-																 .ToList();
-
-			return contentList ?? [];
+			return contentNames ?? [];
 		}
 	}
 }

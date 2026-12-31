@@ -1,4 +1,5 @@
 ﻿using Engine.Core.Assets.Models;
+using Engine.Core.Assets.Models.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -9,7 +10,7 @@ namespace Engine.Core.Assets.Services.Contracts
 	/// Represents a service that loads assets when something uses them and unloads them once nothing does.
 	/// </summary>
 	/// <remarks>
-	/// Assets are named within their <see cref="AssetType"/> class, and that exact class is the key they are looked up by.
+	/// Assets are named within their <see cref="IAmAAsset"/> class, and that exact class is the key they are looked up by.
 	/// Asset types are added with <see cref="AddAssetType{TAsset}"/>, which the engine does for its own types and other projects do
 	/// through the asset registrations they give the engine.
 	/// An asset stays loaded while any holder is alive, where a holder is an object that checked it out or a scope that
@@ -28,7 +29,7 @@ namespace Engine.Core.Assets.Services.Contracts
 		/// </summary>
 		/// <typeparam name="TAsset">The asset type.</typeparam>
 		/// <returns>A value indicating whether the asset type was added, which it is not when it already exists.</returns>
-		public bool AddAssetType<TAsset>() where TAsset : AssetType;
+		public bool AddAssetType<TAsset>() where TAsset : class, IAmAAsset;
 
 		/// <summary>
 		/// Registers every asset the provider has, without loading any. Names already registered are kept.
@@ -36,7 +37,7 @@ namespace Engine.Core.Assets.Services.Contracts
 		/// <typeparam name="TAsset">The asset type.</typeparam>
 		/// <param name="provider">The provider.</param>
 		/// <returns>A value indicating whether the asset type exists.</returns>
-		public bool AddProvider<TAsset>(IAssetProvider<TAsset> provider) where TAsset : AssetType;
+		public bool AddProvider<TAsset>(IAssetProvider<TAsset> provider) where TAsset : class, IAmAAsset;
 
 		/// <summary>
 		/// Registers a single asset without loading it, for assets no provider covers such as generated ones.
@@ -46,7 +47,7 @@ namespace Engine.Core.Assets.Services.Contracts
 		/// <param name="load">The function that loads the asset.</param>
 		/// <param name="unload">The action that unloads the asset.</param>
 		/// <returns>A value indicating whether the asset was registered, which it is not when the asset type does not exist or the name is taken.</returns>
-		public bool Register<TAsset>(string assetName, Func<TAsset> load, Action<TAsset> unload) where TAsset : AssetType;
+		public bool Register<TAsset>(string assetName, Func<TAsset> load, Action<TAsset> unload) where TAsset : class, IAmAAsset;
 
 		/// <summary>
 		/// Checks the asset out for the holder, loading it if needed.
@@ -56,7 +57,7 @@ namespace Engine.Core.Assets.Services.Contracts
 		/// <param name="holder">The object using the asset. The asset stays loaded while it is alive.</param>
 		/// <param name="asset">The asset.</param>
 		/// <returns>A value indicating whether the asset is registered.</returns>
-		public bool TryCheckout<TAsset>(string assetName, object holder, [MaybeNullWhen(false)] out TAsset asset) where TAsset : AssetType;
+		public bool TryCheckout<TAsset>(string assetName, object holder, [MaybeNullWhen(false)] out TAsset asset) where TAsset : class, IAmAAsset;
 
 		/// <summary>
 		/// Creates a scope, which the service keeps alive until it is destroyed.
@@ -79,14 +80,14 @@ namespace Engine.Core.Assets.Services.Contracts
 		/// <param name="scope">The scope.</param>
 		/// <returns>A value indicating whether the asset is registered.</returns>
 		/// <exception cref="ArgumentException">Thrown when the scope was not created by this service or has been destroyed.</exception>
-		public bool Persist<TAsset>(string assetName, AssetScope scope) where TAsset : AssetType;
+		public bool Persist<TAsset>(string assetName, AssetScope scope) where TAsset : class, IAmAAsset;
 
 		/// <summary>
 		/// Gets the names of the assets registered under the asset type.
 		/// </summary>
 		/// <typeparam name="TAsset">The asset type.</typeparam>
 		/// <returns>The asset names, which are none when the asset type has not been added.</returns>
-		public IReadOnlyCollection<string> GetAssetNames<TAsset>() where TAsset : AssetType;
+		public IReadOnlyCollection<string> GetAssetNames<TAsset>() where TAsset : class, IAmAAsset;
 
 		/// <summary>
 		/// Determines if the asset is currently loaded.
@@ -94,7 +95,7 @@ namespace Engine.Core.Assets.Services.Contracts
 		/// <typeparam name="TAsset">The asset type.</typeparam>
 		/// <param name="assetName">The asset name.</param>
 		/// <returns>A value indicating whether the asset is loaded.</returns>
-		public bool IsLoaded<TAsset>(string assetName) where TAsset : AssetType;
+		public bool IsLoaded<TAsset>(string assetName) where TAsset : class, IAmAAsset;
 
 		/// <summary>
 		/// Forgets holders that have been collected or destroyed and unloads every asset left with no holders.

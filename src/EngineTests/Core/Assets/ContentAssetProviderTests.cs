@@ -1,9 +1,12 @@
 ﻿using Engine.Core.Assets.Services;
 using Engine.Core.Initialization.Models;
+using Engine.Core.Initialization.Models.BuiltIn;
 using Engine.Core.Initialization.Services;
+using EngineTests.Core.Initialization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using System.Text;
+using static EngineTests.Core.Initialization.LoadingInstructionsTestHelpers;
 
 namespace EngineTests.Core.Assets
 {
@@ -11,7 +14,6 @@ namespace EngineTests.Core.Assets
 	{
 		private const string ContentManagerName = "Game";
 
-		private const string ContentFolder = "Images";
 
 		private readonly string _rootDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
 
@@ -21,18 +23,7 @@ namespace EngineTests.Core.Assets
 				Directory.Delete(this._rootDirectory, recursive: true);
 		}
 
-		private static ContentManagerLinkage Link(string contentManagerName, string contentName)
-		{
-			var result = new ContentManagerLinkage
-			{
-				ContentManagerName = contentManagerName,
-				ContentName = contentName,
-			};
-
-			return result;
-		}
-
-		private static ContentAssetProvider<FakeAsset, object> CreateProvider()
+		private static ContentAssetProvider<FakeAsset, object, ImageContentKind> CreateProvider()
 		{
 			var instructions = new LoadingInstructions
 			{
@@ -41,13 +32,10 @@ namespace EngineTests.Core.Assets
 					["Game"] = new ContentManager(new GameServiceContainer()),
 					["Editor"] = new ContentManager(new GameServiceContainer()),
 				},
-				ControlLinkages = [],
-				FontLinkages = [],
-				TilesetLinkages = [],
-				ImageLinkages = [Link("Game", "Hero"), Link("Editor", "Cursor"), Link("Editor", "Hero")],
+				Linkages = [Link<ImageContentKind>("Game", "Hero"), Link<ImageContentKind>("Editor", "Cursor"), Link<ImageContentKind>("Editor", "Hero")],
 			};
 			var loadingInstructionsService = new LoadingInstructionsService(instructions);
-			var result = new ContentAssetProvider<FakeAsset, object>(loadingInstructionsService, loadingInstructionsService.GetImageNamesForContentManager, "Images", _ => new FakeAsset());
+			var result = new ContentAssetProvider<FakeAsset, object, ImageContentKind>(loadingInstructionsService, _ => new FakeAsset());
 
 			return result;
 		}
@@ -80,20 +68,21 @@ namespace EngineTests.Core.Assets
 			fileWriter.Write(bodyBytes);
 		}
 
-		private ContentAssetProvider<TextAsset, string> CreateContentProvider(string assetName, string text)
+		/// <summary>
+		/// Creates a provider of a game defined kind, with the content written to that kind's folder, so loading it shows the
+		/// folder comes from the kind.
+		/// </summary>
+		private ContentAssetProvider<TextAsset, string, GameDefinedContentKind> CreateContentProvider(string assetName, string text)
 		{
 			var contentManager = new ContentManager(new GameServiceContainer(), this._rootDirectory);
-			WriteStringContent(Path.Combine(this._rootDirectory, ContentManagerName, ContentFolder, $"{assetName}.xnb"), text);
+			WriteStringContent(Path.Combine(this._rootDirectory, ContentManagerName, GameDefinedContentKind.ContentFolder, $"{assetName}.xnb"), text);
 			var instructions = new LoadingInstructions
 			{
 				ContentManagers = new Dictionary<string, ContentManager> { [ContentManagerName] = contentManager },
-				ControlLinkages = [],
-				FontLinkages = [],
-				TilesetLinkages = [],
-				ImageLinkages = [Link(ContentManagerName, assetName)],
+				Linkages = [Link<GameDefinedContentKind>(ContentManagerName, assetName)],
 			};
 			var loadingInstructionsService = new LoadingInstructionsService(instructions);
-			var result = new ContentAssetProvider<TextAsset, string>(loadingInstructionsService, loadingInstructionsService.GetImageNamesForContentManager, ContentFolder, text => new TextAsset { Text = text });
+			var result = new ContentAssetProvider<TextAsset, string, GameDefinedContentKind>(loadingInstructionsService, text => new TextAsset { Text = text });
 
 			return result;
 		}

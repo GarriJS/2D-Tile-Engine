@@ -1,12 +1,16 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+﻿using Engine.Core.Assets.Models.Contracts;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace Engine.Core.Assets.Models.BuiltIn
 {
 	/// <summary>
 	/// Represents a texture asset.
 	/// </summary>
-	public sealed class TextureAsset : AssetType
+	public sealed class TextureAsset : IAmAAsset
 	{
+		/// <inheritdoc />
+		public string Name { get; set; } = string.Empty;
+
 		/// <summary>
 		/// Gets or sets the texture.
 		/// </summary>

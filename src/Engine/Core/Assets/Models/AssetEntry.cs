@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Engine.Core.Assets.Models.Contracts;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -40,17 +41,17 @@ namespace Engine.Core.Assets.Models
 		/// <summary>
 		/// Gets or sets the function that loads the asset.
 		/// </summary>
-		public required Func<AssetType> Load { get; set; }
+		public required Func<IAmAAsset> Load { get; set; }
 
 		/// <summary>
 		/// Gets or sets the action that unloads the asset.
 		/// </summary>
-		public required Action<AssetType> Unload { get; set; }
+		public required Action<IAmAAsset> Unload { get; set; }
 
 		/// <summary>
 		/// Gets the loaded asset, or null when it is not loaded.
 		/// </summary>
-		public AssetType? Asset { get; private set; }
+		public IAmAAsset? Asset { get; private set; }
 
 		/// <summary>
 		/// Gets a value indicating whether the asset is loaded.
@@ -72,7 +73,7 @@ namespace Engine.Core.Assets.Models
 		/// </remarks>
 		/// <param name="holder">The object or scope using the asset.</param>
 		/// <returns>The asset.</returns>
-		public AssetType CheckOut(object holder)
+		public IAmAAsset CheckOut(object holder)
 		{
 			if (true == this._trackedHolders.TryAdd(holder, null))
 			{
@@ -132,7 +133,7 @@ namespace Engine.Core.Assets.Models
 		/// </summary>
 		/// <returns>The loaded asset.</returns>
 		/// <exception cref="InvalidOperationException">Thrown when loading produces no asset.</exception>
-		private AssetType EnsureLoaded()
+		private IAmAAsset EnsureLoaded()
 		{
 			var result = this.Asset;
 

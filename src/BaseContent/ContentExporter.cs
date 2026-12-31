@@ -21,38 +21,6 @@ namespace BaseContent
 		public List<object> InitialDiscModels { get; set; }
 
 		/// <inheritdoc />
-		public List<string> GetControlNames()
-		{
-			var result = this.GetFileNames("Controls");
-
-			return result;
-		}
-
-		/// <inheritdoc />
-		public List<string> GetFontNames()
-		{
-			var result = this.GetFileNames("Fonts");
-
-			return result;
-		}
-
-		/// <inheritdoc />
-		public List<string> GetImageNames()
-		{
-			var result = this.GetFileNames("Images");
-
-			return result;
-		}
-
-		/// <inheritdoc />
-		public List<string> GetTilesetNames()
-		{
-			var result = this.GetFileNames("Tilesets");
-
-			return result;
-		}
-
-		/// <inheritdoc />
 		/// <remarks>Loads the compiled content from the program's folder.</remarks>
 		public ContentManager InitializeContentManager(GraphicsDeviceManager graphicsDeviceManager)
 		{
@@ -62,16 +30,12 @@ namespace BaseContent
 			return contentManager;
 		}
 
-		/// <summary>
-		/// Gets the names, without extensions, of the files in one of this content's folders.
-		/// </summary>
+		/// <inheritdoc />
 		/// <remarks>
-		/// The folders are found from the program's folder, where the build puts the compiled content, so the content is found
-		/// whatever the working directory is.
+		/// The names are the file names without extensions. The folders are found from the program's folder, where the build
+		/// puts the compiled content, so the content is found whatever the working directory is.
 		/// </remarks>
-		/// <param name="folderName">The folder inside the content, such as Fonts.</param>
-		/// <returns>The file names, which are none when the folder does not exist.</returns>
-		private List<string> GetFileNames(string folderName)
+		public List<string> GetContentNames(string folderName)
 		{
 			var folderPath = Path.Combine(AppContext.BaseDirectory, this.ContentManagerName, folderName);
 

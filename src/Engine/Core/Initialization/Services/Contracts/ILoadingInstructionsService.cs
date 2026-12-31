@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework.Content;
+﻿using Engine.Core.Initialization.Models.Contracts;
+using Microsoft.Xna.Framework.Content;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 
@@ -24,31 +25,11 @@ namespace Engine.Core.Initialization.Services.Contracts
 		public IList<string> GetContentManagerNames();
 
 		/// <summary>
-		/// Gets the control names for the content manager.
+		/// Gets the names of the content of a kind that the content manager loads.
 		/// </summary>
+		/// <typeparam name="TContentKind">The content kind. Only linkages in its content folder are read.</typeparam>
 		/// <param name="contentManagerName">The content manager name.</param>
-		/// <returns>A list of control names for the content manager name.</returns>
-		public IList<string> GetControlNamesForContentManager(string contentManagerName);
-
-		/// <summary>
-		/// Gets the font names for the content manager.
-		/// </summary>
-		/// <param name="contentManagerName">The content manager name.</param>
-		/// <returns>A list of font names for the content manager name.</returns>
-		public IList<string> GetFontNamesForContentManager(string contentManagerName);
-
-		/// <summary>
-		/// Gets the tile set names for the content manager.
-		/// </summary>
-		/// <param name="contentManagerName">The content manager name.</param>
-		/// <returns>A list of tile set names for the content manager name.</returns>
-		public IList<string> GetTileSetNamesForContentManager(string contentManagerName);
-
-		/// <summary>
-		/// Gets the image names for the content manager.
-		/// </summary>
-		/// <param name="contentManagerName">The content manager name.</param>
-		/// <returns>A list of image names for the content manager name.</returns>
-		public IList<string> GetImageNamesForContentManager(string contentManagerName);
+		/// <returns>The content names, or an empty list when the kind or the content manager has none.</returns>
+		public IList<string> GetContentNamesForContentManager<TContentKind>(string contentManagerName) where TContentKind : IAmAContentKind;
 	}
 }

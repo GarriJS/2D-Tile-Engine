@@ -1,5 +1,8 @@
 ﻿using BaseContent;
+using Common.Tiling.Models;
 using Engine.Core.Initialization.Models;
+using Engine.Core.Initialization.Models.Contracts;
+using Engine.Core.Initialization.Models.BuiltIn;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using System.Collections.Generic;
@@ -20,51 +23,44 @@ namespace Common.Core.Initialization
 		public static LoadingInstructions GetLoadingInstructions(IEnumerable<IAmAContentExporter> contentExporters, GraphicsDeviceManager graphicsDeviceManager)
 		{
 			var contentManagers = new Dictionary<string, ContentManager>();
-			var controlLinkages = new List<ContentManagerLinkage>();
-			var fontLinkages = new List<ContentManagerLinkage>();
-			var tilesetLinkages = new List<ContentManagerLinkage>();
-			var imageLinkages = new List<ContentManagerLinkage>();
+			var linkages = new List<ContentManagerLinkage>();
 
 			foreach (var contentExporter in contentExporters)
 			{
 				var contentManager = contentExporter.InitializeContentManager(graphicsDeviceManager);
-				var controlNames = contentExporter.GetControlNames();
-				var fontNames = contentExporter.GetFontNames();
-				var tilesetNames = contentExporter.GetTilesetNames();
-				var imageNames = contentExporter.GetImageNames();
 
 				contentManagers.Add(contentExporter.ContentManagerName, contentManager);
-				AddLinkages(controlLinkages, contentExporter.ContentManagerName, controlNames);
-				AddLinkages(fontLinkages, contentExporter.ContentManagerName, fontNames);
-				AddLinkages(tilesetLinkages, contentExporter.ContentManagerName, tilesetNames);
-				AddLinkages(imageLinkages, contentExporter.ContentManagerName, imageNames);
+				AddLinkages<ControlContentKind>(linkages, contentExporter);
+				AddLinkages<FontContentKind>(linkages, contentExporter);
+				AddLinkages<ImageContentKind>(linkages, contentExporter);
+				AddLinkages<TileSetContentKind>(linkages, contentExporter);
 			}
 
 			var result = new LoadingInstructions
 			{
 				ContentManagers = contentManagers,
-				FontLinkages = fontLinkages,
-				ImageLinkages = imageLinkages,
-				TilesetLinkages = tilesetLinkages,
-				ControlLinkages = controlLinkages,
+				Linkages = linkages,
 			};
 
 			return result;
 		}
 
 		/// <summary>
-		/// Adds a linkage to the content manager for each name.
+		/// Adds a linkage of the content kind for each piece of content the exporter has in the kind's folder.
 		/// </summary>
+		/// <typeparam name="TContentKind">The content kind.</typeparam>
 		/// <param name="linkages">The linkages to add to.</param>
-		/// <param name="contentManagerName">The content manager name.</param>
-		/// <param name="contentNames">The content names.</param>
-		private static void AddLinkages(List<ContentManagerLinkage> linkages, string contentManagerName, IEnumerable<string> contentNames)
+		/// <param name="contentExporter">The content exporter.</param>
+		private static void AddLinkages<TContentKind>(List<ContentManagerLinkage> linkages, IAmAContentExporter contentExporter) where TContentKind : IAmAContentKind
 		{
+			var contentNames = contentExporter.GetContentNames(TContentKind.ContentFolder);
+
 			foreach (var contentName in contentNames)
 			{
 				var linkage = new ContentManagerLinkage
 				{
-					ContentManagerName = contentManagerName,
+					ContentManagerName = contentExporter.ContentManagerName,
+					ContentFolder = TContentKind.ContentFolder,
 					ContentName = contentName,
 				};
 

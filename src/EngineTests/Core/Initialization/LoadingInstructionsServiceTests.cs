@@ -1,32 +1,30 @@
 ﻿using Engine.Core.Initialization.Models;
+using Engine.Core.Initialization.Models.BuiltIn;
 using Engine.Core.Initialization.Services;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
+using static EngineTests.Core.Initialization.LoadingInstructionsTestHelpers;
 
 namespace EngineTests.Core.Initialization
 {
 	public class LoadingInstructionsServiceTests
 	{
-		private static ContentManagerLinkage Link(string contentManagerName, string contentName)
-		{
-			var result = new ContentManagerLinkage
-			{
-				ContentManagerName = contentManagerName,
-				ContentName = contentName,
-			};
-
-			return result;
-		}
-
 		private static LoadingInstructions CreateInstructions(Dictionary<string, ContentManager>? contentManagers = null)
 		{
 			var result = new LoadingInstructions
 			{
 				ContentManagers = contentManagers ?? [],
-				ControlLinkages = [Link("Game", "Controls"), Link("Editor", "EditorControls")],
-				FontLinkages = [Link("Game", "Mono"), Link("Game", "Bold"), Link("Editor", "Small")],
-				TilesetLinkages = [Link("Editor", "Grass")],
-				ImageLinkages = [Link("Game", "Hero"), Link("Editor", "Cursor")],
+				Linkages =
+				[
+					Link<ControlContentKind>("Game", "Controls"),
+					Link<ControlContentKind>("Editor", "EditorControls"),
+					Link<FontContentKind>("Game", "Mono"),
+					Link<FontContentKind>("Game", "Bold"),
+					Link<FontContentKind>("Editor", "Small"),
+					Link<ImageContentKind>("Game", "Hero"),
+					Link<ImageContentKind>("Editor", "Cursor"),
+					Link<GameDefinedContentKind>("Editor", "Grass"),
+				],
 			};
 
 			return result;
@@ -76,58 +74,68 @@ namespace EngineTests.Core.Initialization
 		}
 
 		[Fact]
-		public void GetControlNamesForContentManager_ReturnsOnlyThatManagersControls()
+		public void GetContentNamesForContentManager_ReturnsOnlyThatKindAndManagersContent()
 		{
 			var service = new LoadingInstructionsService(CreateInstructions());
 
-			Assert.Equal(["Controls"], service.GetControlNamesForContentManager("Game"));
-			Assert.Equal(["EditorControls"], service.GetControlNamesForContentManager("Editor"));
+			Assert.Equal(["Controls"], service.GetContentNamesForContentManager<ControlContentKind>("Game"));
+			Assert.Equal(["EditorControls"], service.GetContentNamesForContentManager<ControlContentKind>("Editor"));
+			Assert.Equal(["Mono", "Bold"], service.GetContentNamesForContentManager<FontContentKind>("Game"));
+			Assert.Equal(["Hero"], service.GetContentNamesForContentManager<ImageContentKind>("Game"));
 		}
 
 		[Fact]
-		public void GetFontNamesForContentManager_ReturnsOnlyThatManagersFonts()
+		public void GetContentNamesForContentManager_ReturnsAGameDefinedKind()
 		{
 			var service = new LoadingInstructionsService(CreateInstructions());
 
-			Assert.Equal(["Mono", "Bold"], service.GetFontNamesForContentManager("Game"));
+			Assert.Equal(["Grass"], service.GetContentNamesForContentManager<GameDefinedContentKind>("Editor"));
+			Assert.Empty(service.GetContentNamesForContentManager<GameDefinedContentKind>("Game"));
 		}
 
 		[Fact]
-		public void GetTileSetNamesForContentManager_ReturnsOnlyThatManagersTileSets()
+		public void GetContentNamesForContentManager_KeepsKinds_ThatShareAContentName()
+		{
+			var instructions = new LoadingInstructions
+			{
+				ContentManagers = [],
+				Linkages = [Link<FontContentKind>("Game", "Hero"), Link<ImageContentKind>("Game", "Hero"), Link<ImageContentKind>("Game", "Villain")],
+			};
+			var service = new LoadingInstructionsService(instructions);
+
+			var result = service.GetContentNamesForContentManager<ImageContentKind>("Game");
+
+			Assert.Equal(["Hero", "Villain"], result);
+			Assert.Equal(["Hero"], service.GetContentNamesForContentManager<FontContentKind>("Game"));
+		}
+
+		[Fact]
+		public void GetContentNamesForContentManager_ReturnsNothing_ForAnUnknownManager()
 		{
 			var service = new LoadingInstructionsService(CreateInstructions());
 
-			Assert.Equal(["Grass"], service.GetTileSetNamesForContentManager("Editor"));
-			Assert.Empty(service.GetTileSetNamesForContentManager("Game"));
+			Assert.Empty(service.GetContentNamesForContentManager<FontContentKind>("Missing"));
 		}
 
 		[Fact]
-		public void GetImageNamesForContentManager_ReturnsOnlyThatManagersImages()
+		public void GetContentNamesForContentManager_ReturnsNothing_ForAKindWithNoLinkages()
 		{
-			var service = new LoadingInstructionsService(CreateInstructions());
+			var instructions = new LoadingInstructions
+			{
+				ContentManagers = [],
+				Linkages = [Link<FontContentKind>("Game", "Mono")],
+			};
+			var service = new LoadingInstructionsService(instructions);
 
-			Assert.Equal(["Hero"], service.GetImageNamesForContentManager("Game"));
+			Assert.Empty(service.GetContentNamesForContentManager<GameDefinedContentKind>("Game"));
 		}
 
 		[Fact]
-		public void GetNamesForContentManager_ReturnNothing_ForAnUnknownManager()
-		{
-			var service = new LoadingInstructionsService(CreateInstructions());
-
-			Assert.Empty(service.GetControlNamesForContentManager("Missing"));
-			Assert.Empty(service.GetFontNamesForContentManager("Missing"));
-			Assert.Empty(service.GetImageNamesForContentManager("Missing"));
-		}
-
-		[Fact]
-		public void GetNamesForContentManager_ReturnNothing_WhenThereAreNoInstructions()
+		public void GetContentNamesForContentManager_ReturnsNothing_WhenThereAreNoInstructions()
 		{
 			var service = new LoadingInstructionsService(null!);
 
-			Assert.Empty(service.GetControlNamesForContentManager("Game"));
-			Assert.Empty(service.GetFontNamesForContentManager("Game"));
-			Assert.Empty(service.GetTileSetNamesForContentManager("Game"));
-			Assert.Empty(service.GetImageNamesForContentManager("Game"));
+			Assert.Empty(service.GetContentNamesForContentManager<FontContentKind>("Game"));
 		}
 	}
 }

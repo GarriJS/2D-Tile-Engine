@@ -20,28 +20,15 @@ namespace BaseContent
 		public List<object> InitialDiscModels { get; set; }
 
 		/// <summary>
-		/// Gets the control names.
+		/// Gets the names of the content in one of this content's folders.
 		/// </summary>
-		/// <returns>The control names.</returns>
-		public List<string> GetControlNames();
-
-		/// <summary>
-		/// Get the font names.
-		/// </summary>
-		/// <returns>The list of font names.</returns>
-		public List<string> GetFontNames();
-
-		/// <summary>
-		/// Gets the tile set names.
-		/// </summary>
-		/// <returns>A list of tile set names.</returns>
-		public List<string> GetImageNames();
-
-		/// <summary>
-		/// Gets the tile set names.
-		/// </summary>
-		/// <returns>A list of tile set names.</returns>
-		public List<string> GetTilesetNames();
+		/// <remarks>
+		/// The folder of each kind of content is named by the kind that uses it, so the caller gives it rather than the exporter
+		/// knowing the kinds.
+		/// </remarks>
+		/// <param name="folderName">The folder inside the content, such as Fonts.</param>
+		/// <returns>The content names, which are none when the folder does not exist.</returns>
+		public List<string> GetContentNames(string folderName);
 
 		/// <summary>
 		/// Initializes the content manager.

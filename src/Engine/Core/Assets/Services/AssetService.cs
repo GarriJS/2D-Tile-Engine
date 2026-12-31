@@ -1,4 +1,5 @@
 ﻿using Engine.Core.Assets.Models;
+using Engine.Core.Assets.Models.Contracts;
 using Engine.Core.Assets.Services.Contracts;
 using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
@@ -30,7 +31,7 @@ namespace Engine.Core.Assets.Services
 		public IReadOnlyCollection<AssetScope> Scopes { get => this._scopes; }
 
 		/// <inheritdoc />
-		public bool AddAssetType<TAsset>() where TAsset : AssetType
+		public bool AddAssetType<TAsset>() where TAsset : class, IAmAAsset
 		{
 			var collection = new AssetCollection();
 			var result = this._collections.TryAdd(typeof(TAsset), collection);
@@ -39,7 +40,7 @@ namespace Engine.Core.Assets.Services
 		}
 
 		/// <inheritdoc />
-		public bool AddProvider<TAsset>(IAssetProvider<TAsset> provider) where TAsset : AssetType
+		public bool AddProvider<TAsset>(IAssetProvider<TAsset> provider) where TAsset : class, IAmAAsset
 		{
 			ArgumentNullException.ThrowIfNull(provider);
 
@@ -61,7 +62,7 @@ namespace Engine.Core.Assets.Services
 		}
 
 		/// <inheritdoc />
-		public bool Register<TAsset>(string assetName, Func<TAsset> load, Action<TAsset> unload) where TAsset : AssetType
+		public bool Register<TAsset>(string assetName, Func<TAsset> load, Action<TAsset> unload) where TAsset : class, IAmAAsset
 		{
 			ArgumentNullException.ThrowIfNull(assetName);
 			ArgumentNullException.ThrowIfNull(load);
@@ -76,7 +77,7 @@ namespace Engine.Core.Assets.Services
 		}
 
 		/// <inheritdoc />
-		public bool TryCheckout<TAsset>(string assetName, object holder, out TAsset asset) where TAsset : AssetType
+		public bool TryCheckout<TAsset>(string assetName, object holder, out TAsset asset) where TAsset : class, IAmAAsset
 		{
 			ArgumentNullException.ThrowIfNull(holder);
 
@@ -117,7 +118,7 @@ namespace Engine.Core.Assets.Services
 		}
 
 		/// <inheritdoc />
-		public bool Persist<TAsset>(string assetName, AssetScope scope) where TAsset : AssetType
+		public bool Persist<TAsset>(string assetName, AssetScope scope) where TAsset : class, IAmAAsset
 		{
 			ArgumentNullException.ThrowIfNull(scope);
 
@@ -135,7 +136,7 @@ namespace Engine.Core.Assets.Services
 		}
 
 		/// <inheritdoc />
-		public IReadOnlyCollection<string> GetAssetNames<TAsset>() where TAsset : AssetType
+		public IReadOnlyCollection<string> GetAssetNames<TAsset>() where TAsset : class, IAmAAsset
 		{
 			var result = new List<string>();
 
@@ -146,7 +147,7 @@ namespace Engine.Core.Assets.Services
 		}
 
 		/// <inheritdoc />
-		public bool IsLoaded<TAsset>(string assetName) where TAsset : AssetType
+		public bool IsLoaded<TAsset>(string assetName) where TAsset : class, IAmAAsset
 		{
 			var result = (true == this.TryGetEntry<TAsset>(assetName, out var entry)) &&
 						 (true == entry.IsLoaded);
@@ -177,7 +178,7 @@ namespace Engine.Core.Assets.Services
 		/// <param name="assetName">The asset name.</param>
 		/// <param name="entry">The entry.</param>
 		/// <returns>A value indicating whether the asset is registered.</returns>
-		private bool TryGetEntry<TAsset>(string assetName, [NotNullWhen(true)] out AssetEntry? entry) where TAsset : AssetType
+		private bool TryGetEntry<TAsset>(string assetName, [NotNullWhen(true)] out AssetEntry? entry) where TAsset : class, IAmAAsset
 		{
 			entry = null;
 			var result = (true == this._collections.TryGetValue(typeof(TAsset), out var collection)) &&

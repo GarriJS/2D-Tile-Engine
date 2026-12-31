@@ -1,5 +1,7 @@
 ﻿using Engine.Core.Assets.Models;
+using Engine.Core.Assets.Models.Contracts;
 using Engine.Core.Assets.Services.Contracts;
+using Engine.Core.Initialization.Models.Contracts;
 using Engine.Core.Initialization.Services.Contracts;
 using System;
 using System.Collections.Generic;
@@ -12,19 +14,16 @@ namespace Engine.Core.Assets.Services
 	/// </summary>
 	/// <typeparam name="TAsset">The asset type.</typeparam>
 	/// <typeparam name="TContent">The class the content pipeline loads, such as a texture.</typeparam>
+	/// <typeparam name="TContentKind">
+	/// The content kind, which gives the asset names from its linkages and the folder they are in.
+	/// </typeparam>
 	/// <param name="loadingInstructionsService">The loading instructions service.</param>
-	/// <param name="getAssetNamesForContentManager">Gets the names of the assets a content manager has, by content manager name.</param>
-	/// <param name="contentFolder">The folder the assets are in, inside each content manager.</param>
 	/// <param name="createAsset">Creates the asset from the loaded content.</param>
-	public sealed class ContentAssetProvider<TAsset, TContent>(
+	public sealed class ContentAssetProvider<TAsset, TContent, TContentKind>(
 		ILoadingInstructionsService loadingInstructionsService,
-		Func<string, IList<string>> getAssetNamesForContentManager,
-		string contentFolder,
-		Func<TContent, TAsset> createAsset) : IAssetProvider<TAsset> where TAsset : AssetType where TContent : class
+		Func<TContent, TAsset> createAsset) : IAssetProvider<TAsset> where TAsset : class, IAmAAsset where TContent : class where TContentKind : IAmAContentKind
 	{
 		private readonly ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
-		private readonly Func<string, IList<string>> _getAssetNamesForContentManager = getAssetNamesForContentManager;
-		private readonly string _contentFolder = contentFolder;
 		private readonly Func<TContent, TAsset> _createAsset = createAsset;
 
 		/// <summary>
@@ -104,10 +103,10 @@ namespace Engine.Core.Assets.Services
 				if (false == this._loadingInstructionsService.TryGetContentManager(contentManagerName, out var contentManager))
 					continue;
 
-				foreach (var assetName in this._getAssetNamesForContentManager(contentManagerName))
+				foreach (var assetName in this._loadingInstructionsService.GetContentNamesForContentManager<TContentKind>(contentManagerName))
 				{
 					// The content manager keeps assets under a forward slash path and unloads by that exact path, so a backslash path would load but never unload.
-					var contentPath = $"{contentManagerName}/{this._contentFolder}/{assetName}";
+					var contentPath = $"{contentManagerName}/{TContentKind.ContentFolder}/{assetName}";
 
 					var source = new AssetSource
 					{

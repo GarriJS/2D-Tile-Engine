@@ -2,6 +2,7 @@
 using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Files.Services.Contracts;
+using Engine.Core.Initialization.Models.BuiltIn;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.DiskModels;
 using Engine.DiskModels.Controls;
@@ -22,11 +23,6 @@ namespace Engine.Controls.Services
 		private readonly IJsonService _jsonService = jsonService;
 		private readonly ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
 
-		/// <summary>
-		/// The folder the controls files are in, inside each content folder.
-		/// </summary>
-		private const string ControlsFolderName = "Controls";
-
 		/// <inheritdoc />
 		public List<ActionControlConfiguration> GetActionControls()
 		{
@@ -38,7 +34,7 @@ namespace Engine.Controls.Services
 				if (false == this._loadingInstructionsService.TryGetContentManager(contentManagerName, out _))
 					continue;
 
-				var controlNames = this._loadingInstructionsService.GetControlNamesForContentManager(contentManagerName);
+				var controlNames = this._loadingInstructionsService.GetContentNamesForContentManager<ControlContentKind>(contentManagerName);
 
 				foreach (var controlName in controlNames)
 				{
@@ -98,7 +94,7 @@ namespace Engine.Controls.Services
 		/// <exception cref="InvalidOperationException">Thrown when the file is not valid JSON, naming the file.</exception>
 		private ActionControlModel[] ReadControlsFile(string contentManagerName, string controlName)
 		{
-			using var stream = this._jsonService.GetJsonFileStream(contentManagerName, ControlsFolderName, controlName);
+			using var stream = this._jsonService.GetJsonFileStream(contentManagerName, ControlContentKind.ContentFolder, controlName);
 
 			if (stream is null)
 				return [];

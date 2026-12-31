@@ -101,7 +101,7 @@ namespace Common.Core.Initialization
 			var cursorService = gameServices.GetRequiredService<ICursorService>();
 
 			// Tile sets are textures too, so a texture name can refer to either.
-			var tilesetProvider = new ContentAssetProvider<TextureAsset, Texture2D>(loadingInstructionsService, loadingInstructionsService.GetTileSetNamesForContentManager, "TileSets", texture => new TextureAsset { Texture = texture });
+			var tilesetProvider = new ContentAssetProvider<TextureAsset, Texture2D, TileSetContentKind>(loadingInstructionsService, texture => new TextureAsset { Texture = texture });
 
 			var tileMapProcessor = ModelProcessor.For<TileMapModel, TileMap>(model => tileService.GetTileMapFromModel(model));
 			var tileProcessor = ModelProcessor.For<TileModel, Tile>(model => tileService.GetTileFromModel(model));

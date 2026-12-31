@@ -2,6 +2,7 @@
 using Engine.Core.Assets.Models.BuiltIn;
 using Engine.Core.Assets.Services;
 using Engine.Core.Assets.Services.Contracts;
+using Engine.Core.Initialization.Models.BuiltIn;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.Monogame;
 using Microsoft.Xna.Framework;
@@ -46,8 +47,8 @@ namespace Engine.Core.Assets
 		private static AssetRegistration[] GetAssetRegistrations(GameServiceContainer gameServices)
 		{
 			var loadingInstructionsService = gameServices.GetRequiredService<ILoadingInstructionsService>();
-			var imageProvider = new ContentAssetProvider<TextureAsset, Texture2D>(loadingInstructionsService, loadingInstructionsService.GetImageNamesForContentManager, "Images", texture => new TextureAsset { Texture = texture });
-			var fontProvider = new ContentAssetProvider<SpriteFontAsset, SpriteFont>(loadingInstructionsService, loadingInstructionsService.GetFontNamesForContentManager, "Fonts", spriteFont => new SpriteFontAsset { SpriteFont = spriteFont });
+			var imageProvider = new ContentAssetProvider<TextureAsset, Texture2D, ImageContentKind>(loadingInstructionsService, texture => new TextureAsset { Texture = texture });
+			var fontProvider = new ContentAssetProvider<SpriteFontAsset, SpriteFont, FontContentKind>(loadingInstructionsService, spriteFont => new SpriteFontAsset { SpriteFont = spriteFont });
 
 			// Sound effects and songs have no content to load from yet.
 			AssetRegistration[] result =

@@ -1,5 +1,5 @@
-﻿using Engine.Core.Assets.Models;
-using Engine.Core.Assets.Models.BuiltIn;
+﻿using Engine.Core.Assets.Models.BuiltIn;
+using Engine.Core.Assets.Models.Contracts;
 using Engine.Core.Assets.Services;
 using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
@@ -21,7 +21,7 @@ namespace EngineTests.Core.Assets
 		}
 
 		[MethodImpl(MethodImplOptions.NoInlining)]
-		private static void CheckoutAndDrop<TAsset>(AssetService service, string assetName) where TAsset : AssetType
+		private static void CheckoutAndDrop<TAsset>(AssetService service, string assetName) where TAsset : class, IAmAAsset
 		{
 			var holder = new object();
 			_ = service.TryCheckout<TAsset>(assetName, holder, out _);

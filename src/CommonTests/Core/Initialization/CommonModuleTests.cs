@@ -1,5 +1,6 @@
 ﻿using Common.Controls.Cursors.Services.Contracts;
 using Common.Core.Initialization;
+using Common.Tiling.Models;
 using Common.Tiling.Services.Contracts;
 using Common.UserInterface.Services.Contracts;
 using Engine.Core.Assets.Models.BuiltIn;
@@ -21,10 +22,7 @@ namespace CommonTests.Core.Initialization
 			var instructions = new LoadingInstructions
 			{
 				ContentManagers = new Dictionary<string, ContentManager> { ["Game"] = new ContentManager(new GameServiceContainer()) },
-				ControlLinkages = [],
-				FontLinkages = [],
-				TilesetLinkages = [new ContentManagerLinkage { ContentManagerName = "Game", ContentName = "Grass" }],
-				ImageLinkages = [],
+				Linkages = [new ContentManagerLinkage { ContentManagerName = "Game", ContentFolder = TileSetContentKind.ContentFolder, ContentName = "Grass" }],
 			};
 			var gameServices = new GameServiceContainer();
 			gameServices.AddService(typeof(ILoadingInstructionsService), new LoadingInstructionsService(instructions));

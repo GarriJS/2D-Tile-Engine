@@ -2,12 +2,14 @@
 using Engine.Controls.Services;
 using Engine.Core.Files.Services.Contracts;
 using Engine.Core.Initialization.Models;
+using Engine.Core.Initialization.Models.BuiltIn;
 using Engine.Core.Initialization.Services;
 using Engine.DiskModels.Controls;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Input;
 using Moq;
+using static EngineTests.Core.Initialization.LoadingInstructionsTestHelpers;
 
 namespace EngineTests.Controls.Services
 {
@@ -26,10 +28,7 @@ namespace EngineTests.Controls.Services
 			var resolvedLoadingInstructions = loadingInstructions ?? new LoadingInstructions
 			{
 				ContentManagers = [],
-				ControlLinkages = [],
-				FontLinkages = [],
-				TilesetLinkages = [],
-				ImageLinkages = [],
+				Linkages = [],
 			};
 			var result = new ActionControlService(jsonService ?? new Mock<IJsonService>().Object, new LoadingInstructionsService(resolvedLoadingInstructions));
 
@@ -87,10 +86,7 @@ namespace EngineTests.Controls.Services
 			var loadingInstructions = new LoadingInstructions
 			{
 				ContentManagers = new Dictionary<string, ContentManager> { ["Content"] = new ContentManager(new GameServiceContainer()) },
-				ControlLinkages = [new ContentManagerLinkage { ContentManagerName = "Content", ContentName = "Controls" }],
-				FontLinkages = [],
-				TilesetLinkages = [],
-				ImageLinkages = [],
+				Linkages = [Link<ControlContentKind>("Content", "Controls")],
 			};
 			var result = CreateService(jsonService.Object, loadingInstructions);
 

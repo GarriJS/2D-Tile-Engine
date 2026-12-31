@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Engine.Core.Assets.Models.Contracts;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 
@@ -29,7 +30,7 @@ namespace Engine.Core.Assets.Models
 		/// <param name="load">The function that loads the asset.</param>
 		/// <param name="unload">The action that unloads the asset.</param>
 		/// <returns>A value indicating whether the asset was registered, which it is not when the name is taken.</returns>
-		public bool TryAdd<TAsset>(string assetName, Func<TAsset> load, Action<TAsset> unload) where TAsset : AssetType
+		public bool TryAdd<TAsset>(string assetName, Func<TAsset> load, Action<TAsset> unload) where TAsset : class, IAmAAsset
 		{
 			var entry = new AssetEntry
 			{
