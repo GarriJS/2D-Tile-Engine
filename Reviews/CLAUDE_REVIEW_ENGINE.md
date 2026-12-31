@@ -2,32 +2,32 @@
 
 `Engine` is the core of the game: start-up and modules, assets, disk models, the update and draw loop, graphics and text, input and text editing, the camera, areas and collisions, and debugging and logging. This review covers `src/Engine` and its tests in `src/EngineTests`.
 
-**Basis:** a full read of every source folder (code read in full, XML docs checked by search and sampling), with the debugging, function registration, model-building and draw manager code read again in its current form, a full solution build, and the full test run with coverage. The tests were read only for structure and duplication. Nothing was run in a window.
+**Basis:** a full read of every source folder (code read in full, XML docs checked by search and sampling), with the debugging, function registration, model-building, draw manager, asset, loading instruction and area code read again in its current form, a full solution build, and the full test run with coverage. The tests were read only for structure and duplication. Nothing was run in a window.
 
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 791 passed, 0 skipped, 0 failed |
-| Coverage | 87.9% of lines, 87.3% of branches |
-| Size | 13,272 lines of C# in 216 files, plus 11,380 lines of tests in 114 files |
+| Tests | 796 passed, 0 skipped, 0 failed |
+| Coverage | 87.9% of lines, 87.8% of branches |
+| Size | 13,242 lines of C# in 215 files, plus 11,487 lines of tests in 117 files |
 
 ## Scorecard
 
 | Category | Score |
 |---|---|
-| Architecture and design | 9.5 / 10 |
+| Architecture and design | 9.75 / 10 |
 | Code quality and consistency | 9.5 / 10 |
 | Correctness and robustness | 9 / 10 |
 | Testing | 9 / 10 |
 | Documentation | 8 / 10 |
 | Performance | 6.5 / 10 |
 | Build, tooling and repository | 7.5 / 10 |
-| Features | 7.32 / 10 |
-| **Overall (average)** | **8.29 / 10** |
+| Features | 7.41 / 10 |
+| **Overall (average)** | **8.33 / 10** |
 
 ---
 
-## 1. Architecture and design: 9.5 / 10
+## 1. Architecture and design: 9.75 / 10
 
 **Positives**
 - The engine depends on nothing else in the solution. A game plugs in one `IEngineModule` per layer, and container lookups happen only in composition roots (`ServiceInitializer`, `ModelMapper`, `AssetRegistrationMapper`).
@@ -37,18 +37,18 @@
 - Collision detection loops over `IAmACollisionArea.SimpleCollisionAreas`, so any collision area made of rectangles works. One project rule (a named `Func<CollisionContext, bool>`) decides which overlaps count, and collision types are opaque to the engine.
 - Assets load on first use, holders are tracked weakly, scopes keep assets alive across a level, and a game can add asset types through providers.
 - Model processors are typed (`ModelProcessor.For<TModel, TResult>`) and duplicates fail at start-up. Module functions are registered in typed `FunctionGroup<T>` blocks, so the compiler checks each function against its group's delegate type.
+- Asset types (`IAmAAsset`) and content kinds (`IAmAContentKind`) are interfaces, and each type or kind is its own class. `AssetRegistration`, like `ModelProcessor`, is one sealed class built only through a typed `For<TAsset>`, so a provider can only be registered with its own asset type. Loading instructions hold plain linkages and are read through a typed `GetContentNamesForContentManager<TContentKind>`, so the engine's start-up contract names only the content it loads.
+- Each content kind names its folder once (`IAmAContentKind.ContentFolder`), and content providers and the controls reader take the folder from the kind.
+- Areas are only geometry. Drawing one goes through an `AreaOutline` that holds the draw layer and color, the way collision areas leave drawing to their owner.
 - The debug runtimes are in the draw and update loops only while the debug flag is on, so anything added to them shows only in debug mode.
 
 **Negatives**
-- `LoadingInstructions.TilesetLinkages` and `ILoadingInstructionsService.GetTileSetNamesForContentManager` are part of the engine's start-up contract, but nothing in the engine reads them. Tile sets are a game concept, and every game must fill in a tile set list to start the engine.
-- Several public types have no use in the engine and no tests: `IAmSubUpdateable`, `IHaveAnImage`, `IHaveAnAnimation`, `IHaveGraphicText`, `IHaveArea` and `ExitToNextControlContextComponent`.
-- Areas carry draw state (`DrawLayer`, `OutlineColor`) on the same objects used for hit testing.
+- `ExitToNextControlContextComponent` has no use in the engine and no tests.
 - `Animation` holds an `IRandomService` as a required property, so building an animation by hand needs a service.
 - Some disk models hold logic that duplicates the live types: `CompositeImageModel.SetDrawDimensions` repeats `CompositeImage.SetDrawDimensions`, and `CompositeImageModel.GetDimensions` measures differently (largest row) from `CompositeImage.Dimensions` (first row and column).
 
 **Improve**
-- Take tile set linkages out of the engine's loading instructions.
-- Remove the unused interfaces and `ExitToNextControlContextComponent`, or give each a use and a test.
+- Remove `ExitToNextControlContextComponent`, or give it a use and a test.
 
 ## 2. Code quality and consistency: 9.5 / 10
 
@@ -79,7 +79,7 @@
 - A model that can't be built always throws, including a missing texture or font, and the reason is logged as an error first through `ILoggingService.LogAsError`, so it is in the log even when something catches the exception.
 
 **Negatives**
-- `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` always include the collection's own position, so sub areas offset away from it give bounds larger than the sub areas.
+- `IAmAAsset.Name` has a public setter, as an interface can't limit it to the engine, so any code can rename a loaded asset. Only its documentation says not to.
 - Positions are cut to whole pixels with `(int)`, which rounds towards zero, so negative coordinates draw one pixel off.
 - `DrawingService` never disposes its `SpriteBatch` and pixel texture.
 
@@ -125,7 +125,7 @@
 **Negatives**
 - Nothing has been measured.
 - Each frame builds a new `ControlState` and four lists, and every `ForEachActive` call in the runtime managers and debug runtimes allocates a closure.
-- `CompositeImage.Dimensions` builds a new `SubArea` and runs two LINQ sums on every read. `AreaCollection.Width` and `Height` each loop over the sub areas twice.
+- `CompositeImage.Dimensions` builds a new `SubArea` and runs two LINQ sums on every read, and `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` each loop over the sub areas on every read.
 - `Camera.Transform` and `Camera.VisibleArea` recompute the matrix on every read, and `VisibleArea` also inverts it and allocates an array.
 - `CameraManager.ApplyControls` calls LINQ `Contains` on an `IReadOnlyList` every frame, and `RectangleExtensions.GetEdgeRectangles` is an iterator that allocates for every outline drawn.
 - Nothing is culled against `Camera.VisibleArea`, and collisions have no broad phase (by design, as callers pass only nearby owners).
@@ -165,17 +165,18 @@
 **Improve**
 - Add audio playback and transformed drawing, as those are the gaps a game would hit soonest. Gamepad actions and collision overlap depth come next.
 
-### Start-up and modules: 9 / 10
+### Start-up and modules: 9.5 / 10
 
 A game adds one module per layer. Each supplies its services, its registrations (processors, asset types, functions, disk model assemblies), its start-up models and a control context, and the engine runs the phases in layer order.
 
 **Positives**
 - Program set-up is a short list of modules, and the order rules are enforced, not just documented.
 - Settings (window, quit and debug keys, background color, log folder and level, collision rule) are in one `EngineSettings`.
+- Loading instructions are a set of content managers and plain linkages (content manager, folder, name). A game adds a kind of content by adding a class that implements `IAmAContentKind`.
 
 **Negatives**
 - When more than one module supplies a start-up control context, the last one silently wins.
-- The loading instructions ask for tile set linkages that the engine never uses.
+- A linkage's `ContentFolder` is a plain string, so a linkage written by hand with a mistyped folder is silently never read.
 
 **Improve**
 - Log a warning when a later module replaces an earlier module's control context.
@@ -187,6 +188,7 @@ Textures, fonts, sounds and songs are registered by name and loaded on first use
 **Positives**
 - Weak holders mean nothing has to remember to release an asset, and scopes keep assets alive across a level.
 - A game can add its own asset types and providers, and conflicting names are reported.
+- Asset types implement `IAmAAsset`, and a registration keeps its asset type, so a provider can't be registered under the wrong type.
 
 **Negatives**
 - Sound and song assets have no content provider and nothing that uses them.
@@ -288,18 +290,19 @@ The camera moves, zooms and rotates, stays inside optional world limits, and run
 **Improve**
 - Add a shake task.
 
-### Areas and collisions: 7 / 10
+### Areas and collisions: 7.5 / 10
 
 Areas, sub areas and collision areas are rectangles, alone or in collections, with half-open edges. Collision detection finds overlaps between owners' collision areas and asks one project rule which ones count.
 
 **Positives**
 - Collision areas have no position of their own, so they move with their owner and can be shared.
 - Collision checks allocate nothing, and results go into a list the caller reuses.
+- Area collection bounds are exactly the box around their sub areas, so they agree with `Contains`.
+- Areas are drawn through an `AreaOutline`, so areas that are never drawn carry no draw state.
 
 **Negatives**
 - Only axis-aligned rectangles; no circles or other shapes.
 - Collisions are found but not resolved; pushing things apart is left to the game.
-- `AreaCollection` bounds include its own position even when no sub area covers it.
 
 **Improve**
 - Add a helper that gives the overlap depth of a collision, which resolution needs.
@@ -336,10 +339,7 @@ Sound effect and song asset types can be registered, but no content provider loa
 ## Work list
 
 **Needs the user**
-- Remove tile set linkages from the engine's loading instructions (Architecture)
-- Remove or use the unused interfaces and `ExitToNextControlContextComponent` (Architecture)
-- Decide whether `AreaCollection` bounds should include its position (Correctness)
-- Decide whether draw state stays on areas (Architecture)
+- Remove or use `ExitToNextControlContextComponent` and its unused `NextControlContext` (Architecture, Code quality)
 
 **Longer work**
 - Find the intermittent test host crash, then run the CI suite once (Build)
@@ -358,10 +358,11 @@ Sound effect and song asset types can be registered, but no content provider loa
 - Animation events
 - Text line limits by width, and word wrapping
 
-The decisions under Needs the user would lift Architecture and Code quality, and the longer work would lift Performance, Build and Documentation. Audio and transformed drawing would add the most to Features.
+The decision under Needs the user would lift Architecture and Code quality, and the longer work would lift Performance, Build and Documentation. Audio and transformed drawing would add the most to Features.
 
 ## History
 
+- 2026-12-30: Partial review of typed content kinds and asset types through interfaces, single-class asset registrations, the unused interfaces removed, and areas made pure geometry with tight collection bounds and `AreaOutline`. 8.33 / 10.
 - 2026-12-30: Partial review of the removal of the unused pre-render pipeline and `ShaderAsset`, with the screen clear moved into `Engine.Draw`. 8.29 / 10.
 - 2026-12-30: Partial review of the debug runtimes following the debug flag, one throw-and-log policy for models that can't be built, and typed function groups for module registrations. 8.29 / 10.
 - 2026-12-30: Small fixes: `GetRandomInt` overflow, style fixes in `RectangleJsonConverter`, `CompositeImageModel` and `WritingService`, and nested test helper types moved to their own files. 8.22 / 10.
