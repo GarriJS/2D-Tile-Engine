@@ -15,24 +15,24 @@ namespace Engine.Controls.Typing
 	public static class KeyboardHelper
 	{
 		/// <summary>
-		/// How long a key must be held, in milliseconds, before it starts repeating.
+		/// Gets how long a key must be held, in milliseconds, before it starts repeating.
 		/// </summary>
-		public static readonly int LongPressTime = 500;
+		public static int LONG_PRESS_TIME { get; } = 500;
 
 		/// <summary>
-		/// The time between repeats of a held key, in milliseconds, once it has been held past <see cref="LongPressTime"/>.
+		/// Gets the time between repeats of a held key, in milliseconds, once it has been held past <see cref="LONG_PRESS_TIME"/>.
 		/// </summary>
-		public static readonly int RepeatInterval = 40;
+		public static int REPEAT_INTERVAL { get; } = 40;
 
 		/// <summary>
-		/// The shift keys.
+		/// Gets the shift keys, which extend a highlight while held.
 		/// </summary>
-		public static readonly Keys[] ShiftKeys = [Keys.LeftShift, Keys.RightShift];
+		public static IReadOnlyList<Keys> SHIFT_KEYS { get; } = [Keys.LeftShift, Keys.RightShift];
 
 		/// <summary>
-		/// The new line keys.
+		/// Gets the keys that start a new line.
 		/// </summary>
-		public static readonly Keys[] NewLineKeys = [Keys.Enter];
+		public static IReadOnlyList<Keys> NEW_LINE_KEYS { get; } = [Keys.Enter];
 
 		/// <summary>
 		/// Formats the text for drawing by replacing each tab with four spaces, so a tab takes up space when drawn.
@@ -78,10 +78,11 @@ namespace Engine.Controls.Typing
 		/// <param name="pressedKeys">The pressed keys.</param>
 		/// <param name="ignoreTime">A value indicating whether to ignore the time the key has been pressed.</param>
 		/// <returns>A value indicating whether any of the keys are active.</returns>
-		public static bool AnyKeyIsActive(Keys[] keys, IReadOnlyList<Keys> freshKeys, IReadOnlyList<ElapsedTimeExtender<Keys>> pressedKeys, bool ignoreTime = false)
+		public static bool AnyKeyIsActive(IReadOnlyList<Keys> keys, IReadOnlyList<Keys> freshKeys, IReadOnlyList<ElapsedTimeExtender<Keys>> pressedKeys, bool ignoreTime = false)
 		{
-			foreach (var key in keys)
-				if (true == KeyIsActive(key, freshKeys, pressedKeys, ignoreTime))
+			// Indexed rather than foreach, which would allocate an enumerator through the interface on every check.
+			for (var i = 0; i < keys.Count; i++)
+				if (true == KeyIsActive(keys[i], freshKeys, pressedKeys, ignoreTime))
 					return true;
 
 			return false;
@@ -89,7 +90,7 @@ namespace Engine.Controls.Typing
 
 		/// <summary>
 		/// Determines if the key acts this frame: when it was pressed this frame, or, once held past
-		/// <see cref="LongPressTime"/>, on each frame a repeat falls due, every <see cref="RepeatInterval"/>.
+		/// <see cref="LONG_PRESS_TIME"/>, on each frame a repeat falls due, every <see cref="REPEAT_INTERVAL"/>.
 		/// </summary>
 		/// <remarks>
 		/// Repeats follow the time the key has been held rather than the frame count, so they come at the same rate at any frame
@@ -148,10 +149,10 @@ namespace Engine.Controls.Typing
 		/// <returns>The number of repeats.</returns>
 		private static double GetRepeatCount(double heldTime)
 		{
-			if (heldTime <= LongPressTime)
+			if (heldTime <= LONG_PRESS_TIME)
 				return 0;
 
-			var result = 1 + Math.Floor((heldTime - LongPressTime) / RepeatInterval);
+			var result = 1 + Math.Floor((heldTime - LONG_PRESS_TIME) / REPEAT_INTERVAL);
 
 			return result;
 		}

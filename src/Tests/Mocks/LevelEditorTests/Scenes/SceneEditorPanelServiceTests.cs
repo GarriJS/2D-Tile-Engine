@@ -1,6 +1,11 @@
-﻿using Common.UserInterface.Models;
+﻿using Common.UserInterface.Layout;
+using Common.UserInterface.Models;
 using Common.UserInterface.Nodes;
 using Common.UserInterface.Services.Contracts;
+using Engine.DiskModels.Drawing.Abstract;
+using Engine.Graphics.Models.Contracts;
+using Engine.Graphics.Services.Contracts;
+using Engine.Physics.Areas.Models.SubAreas;
 using LevelEditor.Scenes.Services;
 using LevelEditor.Scenes.Services.Contracts;
 using LevelEditor.Spritesheets.Services;
@@ -17,7 +22,11 @@ namespace LevelEditorTests.Scenes
 
 		private SceneEditorPanelService CreateService()
 		{
-			var result = new SceneEditorPanelService(this._uiService.Object, this._tileMapStorageService.Object, this._spritesheetButtonService.Object);
+			var image = new Mock<IAmAImage>();
+			_ = image.Setup(e => e.Dimensions).Returns(new SubArea { Width = 24, Height = 24 });
+			var imageService = new Mock<IImageService>();
+			_ = imageService.Setup(e => e.GetImageFromModel(It.IsAny<ImageBaseModel>())).Returns(image.Object);
+			var result = new SceneEditorPanelService(this._uiService.Object, this._tileMapStorageService.Object, this._spritesheetButtonService.Object, imageService.Object);
 
 			return result;
 		}
@@ -88,6 +97,18 @@ namespace LevelEditorTests.Scenes
 
 			Assert.Equal(SceneEditorPanelService.TileGridPanelName, panel.Id);
 			Assert.NotNull(Find(panel, "Toggle Tile Grid Button"));
+		}
+
+		[Fact]
+		public void GetTileGridPanelModel_SizesTheToggleButton_ToItsRestingImage()
+		{
+			var service = this.CreateService();
+
+			var panel = service.GetTileGridPanelModel();
+
+			var button = Assert.IsType<ButtonNodeModel>(Find(panel, "Toggle Tile Grid Button"));
+			Assert.Equal(UiLength.Pixels(24), button.Width);
+			Assert.Equal(UiLength.Pixels(24), button.Height);
 		}
 
 		[Fact]

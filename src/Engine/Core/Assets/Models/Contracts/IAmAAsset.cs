@@ -6,14 +6,10 @@
 	/// <remarks>
 	/// Each type of asset is its own class, and that exact class is the key assets are looked up by, so assets are named
 	/// within their class and the same name can be used by different classes. Several classes may hold the same raw
-	/// information, such as a texture.
+	/// information, such as a texture. An asset doesn't carry its name: whoever checks it out already looked it up by that
+	/// name, so there is nothing on the asset to rename.
 	/// </remarks>
 	public interface IAmAAsset
 	{
-		/// <summary>
-		/// Gets or sets the name the asset is looked up by.
-		/// </summary>
-		/// <remarks>The asset service sets it when the asset is loaded, so nothing else should set it.</remarks>
-		public string Name { get; set; }
 	}
 }

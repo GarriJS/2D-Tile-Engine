@@ -61,7 +61,7 @@ namespace EngineTests.Controls.Typing
 		[Fact]
 		public void KeyIsActive_ReturnsFalse_WhenTheKeyWasJustHeldDown()
 		{
-			var (fresh, pressed) = Hold(KeyboardHelper.LongPressTime, Keys.A);
+			var (fresh, pressed) = Hold(KeyboardHelper.LONG_PRESS_TIME, Keys.A);
 
 			var result = KeyboardHelper.KeyIsActive(Keys.A, fresh, pressed);
 
@@ -71,7 +71,7 @@ namespace EngineTests.Controls.Typing
 		[Fact]
 		public void KeyIsActive_ReturnsTrue_WhenTheKeyHasBeenHeldPastTheLongPressTime()
 		{
-			var (fresh, pressed) = Hold(KeyboardHelper.LongPressTime + 1, Keys.A);
+			var (fresh, pressed) = Hold(KeyboardHelper.LONG_PRESS_TIME + 1, Keys.A);
 
 			var result = KeyboardHelper.KeyIsActive(Keys.A, fresh, pressed);
 
@@ -81,7 +81,7 @@ namespace EngineTests.Controls.Typing
 		[Fact]
 		public void KeyIsActive_ReturnsFalse_BetweenRepeats()
 		{
-			var priorElapsed = KeyboardHelper.LongPressTime + KeyboardHelper.RepeatInterval + 10;
+			var priorElapsed = KeyboardHelper.LONG_PRESS_TIME + KeyboardHelper.REPEAT_INTERVAL + 10;
 			var (fresh, pressed) = HoldBetween(priorElapsed, priorElapsed + 10, Keys.A);
 
 			var result = KeyboardHelper.KeyIsActive(Keys.A, fresh, pressed);
@@ -92,7 +92,7 @@ namespace EngineTests.Controls.Typing
 		[Fact]
 		public void KeyIsActive_ReturnsTrue_OnTheFrameARepeatFallsDue()
 		{
-			var repeatTime = KeyboardHelper.LongPressTime + (2 * KeyboardHelper.RepeatInterval) + 1;
+			var repeatTime = KeyboardHelper.LONG_PRESS_TIME + (2 * KeyboardHelper.REPEAT_INTERVAL) + 1;
 			var (fresh, pressed) = HoldBetween(repeatTime - 5, repeatTime, Keys.A);
 
 			var result = KeyboardHelper.KeyIsActive(Keys.A, fresh, pressed);
@@ -118,7 +118,7 @@ namespace EngineTests.Controls.Typing
 					repeatCount++;
 			}
 
-			var expected = 1 + (int)((heldTime - KeyboardHelper.LongPressTime) / KeyboardHelper.RepeatInterval);
+			var expected = 1 + (int)((heldTime - KeyboardHelper.LONG_PRESS_TIME) / KeyboardHelper.REPEAT_INTERVAL);
 			Assert.Equal(expected, repeatCount);
 		}
 
@@ -155,9 +155,21 @@ namespace EngineTests.Controls.Typing
 		{
 			var (fresh, pressed) = Tap(Keys.RightShift);
 
-			var result = KeyboardHelper.AnyKeyIsActive(KeyboardHelper.ShiftKeys, fresh, pressed);
+			var result = KeyboardHelper.AnyKeyIsActive(KeyboardHelper.SHIFT_KEYS, fresh, pressed);
 
 			Assert.True(result);
+		}
+
+		[Fact]
+		public void KeyLists_CannotBeChanged_FromOutside()
+		{
+			var shiftKeys = KeyboardHelper.SHIFT_KEYS;
+			var newLineKeys = KeyboardHelper.NEW_LINE_KEYS;
+
+			Assert.IsNotType<Keys[]>(shiftKeys);
+			Assert.IsNotType<Keys[]>(newLineKeys);
+			Assert.False(shiftKeys is ICollection<Keys> { IsReadOnly: false });
+			Assert.False(newLineKeys is ICollection<Keys> { IsReadOnly: false });
 		}
 
 		[Fact]
@@ -165,7 +177,7 @@ namespace EngineTests.Controls.Typing
 		{
 			var (fresh, pressed) = Tap(Keys.A);
 
-			var result = KeyboardHelper.AnyKeyIsActive(KeyboardHelper.ShiftKeys, fresh, pressed);
+			var result = KeyboardHelper.AnyKeyIsActive(KeyboardHelper.SHIFT_KEYS, fresh, pressed);
 
 			Assert.False(result);
 		}

@@ -7,6 +7,5 @@ namespace EngineTests.Core.Assets
 	/// </summary>
 	public sealed class OtherAsset : IAmAAsset
 	{
-		public string Name { get; set; } = string.Empty;
 	}
 }

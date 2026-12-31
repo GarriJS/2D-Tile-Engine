@@ -8,9 +8,6 @@ namespace Engine.Core.Assets.Models.BuiltIn
 	/// </summary>
 	public sealed class SpriteFontAsset : IAmAAsset
 	{
-		/// <inheritdoc />
-		public string Name { get; set; } = string.Empty;
-
 		/// <summary>
 		/// Gets or sets the sprite font.
 		/// </summary>

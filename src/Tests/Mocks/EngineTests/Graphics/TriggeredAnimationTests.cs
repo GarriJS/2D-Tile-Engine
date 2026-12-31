@@ -19,7 +19,7 @@ namespace EngineTests.Graphics
 								   .ToArray();
 			var result = new TriggeredAnimation
 			{
-				RandomService = new Mock<IRandomService>().Object,
+				RandomState = 12345,
 				CurrentFrameIndex = restingFrameIndex,
 				CurrentFrameDuration = 100,
 				FrameMinDuration = null,

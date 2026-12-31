@@ -86,7 +86,18 @@ namespace EngineTests.Graphics
 			var result = animationService.GetAnimationFromModel(CreateModel(duration: 40, minDuration: 50, maxDuration: 150));
 
 			Assert.Equal(40, result.CurrentFrameDuration);
-			this._randomService.Verify(e => e.GetRandomInt(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+			this._randomService.Verify(e => e.GetRandomInt(50, 150), Times.Never);
+		}
+
+		[Fact]
+		public void GetAnimationFromModel_SeedsTheAnimationsRandomState_FromTheRandomService()
+		{
+			var animationService = this.CreateAnimationService();
+			_ = this._randomService.Setup(e => e.GetRandomInt(int.MinValue, int.MaxValue)).Returns(-1);
+
+			var result = animationService.GetAnimationFromModel(CreateModel(minDuration: 50, maxDuration: 150));
+
+			Assert.Equal(uint.MaxValue, result.RandomState);
 		}
 
 		[Fact]

@@ -1,7 +1,4 @@
 ﻿using Engine.DiskModels.Drawing.Abstract;
-using Engine.DiskModels.Physics;
-using Engine.Physics.Areas.Models.SubAreas;
-using System.Linq;
 using System.Text.Json.Serialization;
 
 namespace Engine.DiskModels.Drawing
@@ -22,31 +19,5 @@ namespace Engine.DiskModels.Drawing
 
 		[JsonPropertyName("frames")]
 		public ImageBaseModel[]? Frames { get; set; }
-
-		public override SubArea GetDimensions()
-		{
-			var dimensions = this.Frames?.FirstOrDefault()?.GetDimensions();
-			var result = dimensions ?? new SubArea
-			{
-				Width = 0,
-				Height = 0,
-			};
-
-			return result;
-		}
-
-		public override void SetDrawDimensions(SubAreaModel dimensions)
-		{
-			foreach (var frame in this.Frames ?? [])
-			{
-				var frameDimensions = new SubAreaModel
-				{
-					Width = dimensions.Width,
-					Height = dimensions.Height,
-				};
-
-				frame.SetDrawDimensions(frameDimensions);
-			}
-		}
 	}
 }

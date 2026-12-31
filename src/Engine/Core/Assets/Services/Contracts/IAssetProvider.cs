@@ -29,7 +29,7 @@ namespace Engine.Core.Assets.Services.Contracts
 		/// been unloaded.
 		/// </summary>
 		/// <param name="assetName">The asset name.</param>
-		/// <returns>The asset. Its name is set by the asset service.</returns>
+		/// <returns>The asset.</returns>
 		public TAsset Load(string assetName);
 
 		/// <summary>

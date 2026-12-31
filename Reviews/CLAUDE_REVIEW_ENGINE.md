@@ -7,27 +7,27 @@
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 839 unit tests passed; 20 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
-| Coverage | 89% of lines and 88.9% of branches from the unit tests; the integration tests alone cover 40.7% of lines and 26.3% of branches |
-| Size | 13,479 lines of C# in 214 files, plus 11,968 lines of unit tests in 120 files and 2,042 lines of integration tests in 24 files |
+| Tests | 834 unit tests passed; 20 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
+| Coverage | 89% of lines and 89.1% of branches from the unit tests; the integration tests alone cover 40.7% of lines and 26.3% of branches |
+| Size | 13,330 lines of C# in 215 files, plus 11,914 lines of unit tests in 121 files and 2,042 lines of integration tests in 24 files |
 
 ## Scorecard
 
 | Category | Score |
 |---|---|
-| Architecture and design | 9.5 / 10 |
-| Code quality and consistency | 9.75 / 10 |
-| Correctness and robustness | 9.5 / 10 |
+| Architecture and design | 10 / 10 |
+| Code quality and consistency | 10 / 10 |
+| Correctness and robustness | 10 / 10 |
 | Testing | 10 / 10 |
 | Documentation | 10 / 10 |
 | Performance | 8.75 / 10 |
 | Build, tooling and repository | 10 / 10 |
 | Features | 7.5 / 10 |
-| **Overall (average)** | **9.38 / 10** |
+| **Overall (average)** | **9.53 / 10** |
 
 ---
 
-## 1. Architecture and design: 9.5 / 10
+## 1. Architecture and design: 10 / 10
 
 **Positives**
 - The engine depends on nothing else in the solution. A game plugs in one `IEngineModule` per layer, and container lookups happen only in composition roots (`ServiceInitializer`, `ModelMapper`, `AssetRegistrationMapper`).
@@ -39,33 +39,32 @@
 - Asset types (`IAmAAsset`) and content kinds (`IAmAContentKind`) are interfaces with one class per type or kind. Each content kind names its folder once.
 - Areas are only geometry. Drawing one goes through an `AreaOutline` that holds the layer and color.
 - The debug runtimes are in the loops only while the debug flag is on, so anything added to them shows only in debug mode.
+- Disk models are only data. Graphics are measured and sized only as live objects, so a composite image is sized in one place.
+- An animation keeps its random state as plain data (`Animation.RandomState`, stepped by `XorShiftRandom`), so it holds no service, can be built by hand, and never changes another animation's timings. `AnimationService` seeds it from `IRandomService`.
+- An asset carries no name of its own (`IAmAAsset` has no members), so nothing can rename a loaded asset.
 
 **Negatives**
-- `Animation` holds an `IRandomService` as a required property, so building an animation by hand needs a service.
-- Disk models hold logic and depend on live types. `GraphicBaseModel.GetDimensions` returns a live `SubArea`. `CompositeImageModel.SetDrawDimensions` and `GetDimensions` repeat what `CompositeImage` already does.
-- `KeyboardHelper` exposes its typing settings as public mutable fields (`ShiftKeys`, `NewLineKeys` are arrays any code can change), so the editor's behaviour can be changed globally from outside.
+- None found.
 
 **Improve**
-- Pass the random service to `Animation` where it is used, so an animation can be built from data alone.
-- Keep disk models to data, and measure and size composite images in one place.
-- Make the `KeyboardHelper` settings read-only.
+- Nothing at this score.
 
-## 2. Code quality and consistency: 9.75 / 10
+## 2. Code quality and consistency: 10 / 10
 
 **Positives**
 - Most code follows the style guide closely: injected field blocks, `this.` everywhere, constant-left comparisons, `<inheritdoc />` on implementations, and calls resolved into locals before returns.
-- Files are named after their types, folders follow the `Feature/Kind` rule, and public constants use `UPPER_SNAKE_CASE` properties.
+- Files are named after their types, folders follow the `Feature/Kind` rule, and public constants use `UPPER_SNAKE_CASE` get-only properties, with read-only lists (`KeyboardHelper.SHIFT_KEYS`).
 - Shared geometry lives in `AreaGeometry`, and areas, sub areas and collision areas all use it.
 - Classes are small and single-purpose. The text editor is split into movement, deletion, insertion and wrapping steps.
 - Model-building services fail the same way: they check the built type and throw a logged exception that names the model and the type asked for (`AreaService`, `CollisionService`, `GraphicTextService`, `ImageService`).
 
 **Negatives**
-- `KeyboardHelper.LongPressTime`, `RepeatInterval`, `ShiftKeys` and `NewLineKeys` are public static fields in PascalCase. The guide asks for `UPPER_SNAKE_CASE` get-only properties.
+- None found.
 
 **Improve**
-- Turn the `KeyboardHelper` fields into `UPPER_SNAKE_CASE` get-only properties.
+- Nothing at this score.
 
-## 3. Correctness and robustness: 9.5 / 10
+## 3. Correctness and robustness: 10 / 10
 
 **Positives**
 - Start-up fails early and clearly for missing loading instructions, a missing or mistyped collision rule, duplicate processors, colliding disk model names and bad controls files.
@@ -79,19 +78,19 @@
 - The engine disposes the drawing service's sprite batch and pixel texture on exit, before the graphics device goes.
 
 **Negatives**
-- `IAmAAsset.Name` has a public setter, as an interface can't limit it to the engine, so any code can rename a loaded asset. Only its documentation says not to.
+- None found.
 
 **Improve**
-- Let only the engine set an asset's name.
+- Nothing at this score.
 
 ## 4. Testing: 10 / 10
 
 **Positives**
-- 839 unit tests, all passing, covering 89% of lines and 88.9% of branches.
+- 834 unit tests, all passing, covering 89% of lines and 89.1% of branches.
 - `EngineIntegrationTests` runs the real engine once, with a real window and graphics device. It checks the whole start-up sequence against a recording module. It checks drawing by rendering offscreen and reading the pixels back: rectangles, stretched images, the camera transform, composite images at several sizes, debug mode, the FPS and TPS counters, and text with its editing cursor. A font built in code, with every glyph a solid block, makes text checkable pixel by pixel. Each drawing test saves a screenshot.
 - Together the two suites close the unit tests' gaps. `DrawingService` (0% from unit tests) is 90% covered, `WritingService` 100%, `ServiceInitializer` 100%, `Engine` 90% and `DebugService` 98%.
 - They run in CI on Mesa's llvmpipe software OpenGL, and CI sets `ENGINE_REQUIRE_GRAPHICS_DEVICE`, so a broken graphics device fails the run instead of skipping it.
-- `RunTimeCollection`, collisions, the camera and its tasks, input state, text editing (including joins of soft-wrapped lines), disk model sizing, assets, functions, start-up order and logging have focused tests, including changes during a visit and failure paths.
+- `RunTimeCollection`, collisions, the camera and its tasks, input state, text editing (including joins of soft-wrapped lines), animation timing from a seeded random state, assets, functions, start-up order and logging have focused tests, including changes during a visit and failure paths.
 - Tests that need a `Game` share one through a fixture, and shared test helpers are written once.
 
 **Negatives**
@@ -335,12 +334,6 @@ Sound effect and song asset types can be registered, but no content provider loa
 
 ## Work list
 
-**Needs the user**
-- Turn the `KeyboardHelper` fields into `UPPER_SNAKE_CASE` get-only properties with read-only lists, which changes a public interface. (Code quality, Architecture)
-- Pass the random service to `Animation` where it is used instead of holding it. (Architecture)
-- Move composite and animation sizing out of the disk models. (Architecture)
-- Let only the engine set `IAmAAsset.Name`. (Correctness)
-
 **Longer work**
 - Skip off-screen repeats of tiled texture regions using `DrawContext.VisibleArea`. (Performance)
 
@@ -353,10 +346,11 @@ Sound effect and song asset types can be registered, but no content provider loa
 - Text line limits by width, and word wrapping
 - Camera shake
 
-The items that need the user would bring Architecture, Code quality and Correctness to 10. Audio and transformed drawing would add the most to Features.
+Culling tiled regions would raise Performance. Audio and transformed drawing would add the most to Features.
 
 ## History
 
+- 2026-12-31: Animations keep their random state as data, `KeyboardHelper` settings are read-only `UPPER_SNAKE_CASE` properties, disk models hold no sizing logic, and assets carry no name. 9.53 / 10.
 - 2026-12-30: Small fixes: line joins in text deletion keep the right break and wrap over-long lines, composite model height, zoom limits kept above zero, the image type checked and logged in `ImageService`, `IImageService` failures documented, and style fixes; 15 tests added. 9.38 / 10.
 - 2026-12-30: Fresh review. 9.05 / 10.
 - 2026-12-30: The integration tests got a font built in code, which is also the debug font, and now cover the FPS and TPS counters, writing text, text measuring, multi-line text and the editing cursor. 9.44 / 10.

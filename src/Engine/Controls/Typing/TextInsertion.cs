@@ -25,7 +25,7 @@ namespace Engine.Controls.Typing
 		/// <returns>The text edit state.</returns>
 		internal static TextEditState ApplyNewLine(List<TextLine> textLines, TextEditState textEditState, IReadOnlyList<Keys> freshKeys, IReadOnlyList<ElapsedTimeExtender<Keys>> pressedKeys)
 		{
-			var newLineActive = KeyboardHelper.AnyKeyIsActive(KeyboardHelper.NewLineKeys, freshKeys, pressedKeys);
+			var newLineActive = KeyboardHelper.AnyKeyIsActive(KeyboardHelper.NEW_LINE_KEYS, freshKeys, pressedKeys);
 
 			if (false == newLineActive)
 				return textEditState;

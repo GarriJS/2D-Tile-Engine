@@ -2,8 +2,8 @@
 using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Models.Contracts;
 using Engine.Physics.Areas.Models.SubAreas;
+using Engine.RunTime;
 using Engine.RunTime.Models;
-using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using System;
 using System.Linq;
@@ -26,9 +26,14 @@ namespace Engine.Graphics.Models
 		private TimeSpan? _advancedTo;
 
 		/// <summary>
-		/// Gets the random service.
+		/// Gets or sets the state of the animation's own random numbers, which pick each frame's duration when the animation has
+		/// a duration range.
 		/// </summary>
-		public required IRandomService RandomService { protected get; init; }
+		/// <remarks>
+		/// The state is plain data, so the animation needs no service, and drawing one animation never changes another's
+		/// durations. The same state always gives the same durations, and a state of zero works like any other.
+		/// </remarks>
+		public required uint RandomState { get; set; }
 
 		/// <summary>
 		/// Gets or sets the current frame index.
@@ -160,9 +165,13 @@ namespace Engine.Graphics.Models
 			else
 				this.CurrentFrameIndex = 0;
 
-			if ((true == this.FrameMinDuration.HasValue) &&
-				(true == this.FrameMaxDuration.HasValue))
-				this.CurrentFrameDuration = this.RandomService.GetRandomInt(this.FrameMinDuration.Value, this.FrameMaxDuration.Value);
+			if ((false == this.FrameMinDuration.HasValue) ||
+				(false == this.FrameMaxDuration.HasValue))
+				return;
+
+			var randomState = this.RandomState;
+			this.CurrentFrameDuration = XorShiftRandom.GetRandomInt(ref randomState, this.FrameMinDuration.Value, this.FrameMaxDuration.Value);
+			this.RandomState = randomState;
 		}
 
 		/// <inheritdoc />

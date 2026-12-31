@@ -13,7 +13,9 @@ namespace Engine.Graphics.Services
 	/// Builds animations and triggered animations, with their frames built by the image service.
 	/// </summary>
 	/// <param name="imageService">The image service.</param>
-	/// <param name="randomService">The random service.</param>
+	/// <param name="randomService">
+	/// The random service, which picks a first frame duration from a range and seeds each animation's own random state.
+	/// </param>
 	/// <param name="loggingService">The logging service, which explains why a model could not be built.</param>
 	public sealed class AnimationService(IImageService imageService, IRandomService randomService, ILoggingService loggingService) : IAnimationService
 	{
@@ -36,6 +38,8 @@ namespace Engine.Graphics.Services
 				frames[i] = this._imageService.GetImageFromModel(frameModels[i]);
 
 			var frameDuration = this.GetFirstFrameDuration(animationModel);
+			// Seeded once from the service, so all randomness starts there while the animation keeps its own state as data.
+			var randomState = unchecked((uint)this._randomService.GetRandomInt(int.MinValue, int.MaxValue));
 			Animation result = animationModel switch
 			{
 				TriggeredAnimationModel triggeredAnimationModel => new TriggeredAnimation
@@ -45,7 +49,7 @@ namespace Engine.Graphics.Services
 					FrameMinDuration = triggeredAnimationModel.FrameMinDuration,
 					FrameMaxDuration = triggeredAnimationModel.FrameMaxDuration,
 					ElapsedFrameDuration = 0,
-					RandomService = this._randomService,
+					RandomState = randomState,
 					Frames = frames,
 					RestingFrameIndex = triggeredAnimationModel.RestingFrameIndex,
 				},
@@ -56,7 +60,7 @@ namespace Engine.Graphics.Services
 					FrameMinDuration = animationModel.FrameMinDuration,
 					FrameMaxDuration = animationModel.FrameMaxDuration,
 					ElapsedFrameDuration = 0,
-					RandomService = this._randomService,
+					RandomState = randomState,
 					Frames = frames
 				}
 			};

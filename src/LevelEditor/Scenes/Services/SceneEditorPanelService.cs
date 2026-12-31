@@ -2,6 +2,7 @@
 using Common.UserInterface.Layout;
 using Common.UserInterface.Models;
 using Common.UserInterface.Services.Contracts;
+using Engine.Graphics.Services.Contracts;
 using LevelEditor.Core.Constants;
 using LevelEditor.LevelEditorContent.Images.Manifests;
 using LevelEditor.Scenes.Services.Contracts;
@@ -17,11 +18,13 @@ namespace LevelEditor.Scenes.Services
 	/// <param name="uiService">The ui service.</param>
 	/// <param name="tileMapStorageService">The tile map storage service.</param>
 	/// <param name="spritesheetButtonService">The spritesheet button service.</param>
-	public sealed class SceneEditorPanelService(IUiService uiService, ITileMapStorageService tileMapStorageService, ISpritesheetButtonService spritesheetButtonService) : ISceneEditorPanelService
+	/// <param name="imageService">The image service, which builds button images to measure them.</param>
+	public sealed class SceneEditorPanelService(IUiService uiService, ITileMapStorageService tileMapStorageService, ISpritesheetButtonService spritesheetButtonService, IImageService imageService) : ISceneEditorPanelService
 	{
 		private readonly IUiService _uiService = uiService;
 		private readonly ITileMapStorageService _tileMapStorageService = tileMapStorageService;
 		private readonly ISpritesheetButtonService _spritesheetButtonService = spritesheetButtonService;
+		private readonly IImageService _imageService = imageService;
 
 		/// <summary>
 		/// The tile grid panel name.
@@ -56,7 +59,7 @@ namespace LevelEditor.Scenes.Services
 		/// <inheritdoc />
 		public PanelNodeModel GetTileGridPanelModel()
 		{
-			var toggleButton = LevelEditorUiFactory.Button("Toggle Tile Grid Button", DarkBlueButtonsManifest.UnpressedTabButton, DarkBlueButtonsManifest.PressedTabButton, UiEventName.ToggleTileGridClick);
+			var toggleButton = LevelEditorUiFactory.Button(this._imageService, "Toggle Tile Grid Button", DarkBlueButtonsManifest.UnpressedTabButton, DarkBlueButtonsManifest.PressedTabButton, UiEventName.ToggleTileGridClick);
 
 			var frame = LevelEditorUiFactory.Frame(
 				TileGridPanelName,

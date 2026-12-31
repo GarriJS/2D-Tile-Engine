@@ -1,6 +1,5 @@
 ﻿using Engine.DiskModels.Physics;
 using Engine.Graphics.Enums;
-using Engine.Physics.Areas.Models.SubAreas;
 using Microsoft.Xna.Framework;
 using System;
 using System.Text.Json.Serialization;
@@ -17,17 +16,6 @@ namespace Engine.DiskModels.Drawing
 
 		[JsonPropertyName("displayArea")]
 		public SubAreaModel? DisplayArea { get; set; }
-
-		public SubArea GetDimensions()
-		{
-			var result = new SubArea
-			{
-				Width = this.DisplayArea?.Width ?? this.TextureBox.Width,
-				Height = this.DisplayArea?.Height ?? this.TextureBox.Height
-			};
-
-			return result;
-		}
 
 		public override bool Equals(object? obj)
 		{
@@ -54,7 +42,7 @@ namespace Engine.DiskModels.Drawing
 
 		public override int GetHashCode()
 		{
-			// DisplayArea is left out because it is changed after creation by SetDrawDimensions.
+			// DisplayArea is left out because it is a mutable object that can be resized after the model is created.
 			var result = HashCode.Combine(this.TextureRegionType, this.TextureBox);
 
 			return result;

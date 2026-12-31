@@ -57,6 +57,7 @@ namespace LevelEditor.Core.Initialization
 			var cursorService = gameServices.GetRequiredService<ICursorService>();
 			var hoverStateService = gameServices.GetRequiredService<IHoverStateService>();
 			var graphicService = gameServices.GetRequiredService<IGraphicService>();
+			var imageService = gameServices.GetRequiredService<IImageService>();
 			var cameraService = gameServices.GetRequiredService<ICameraService>();
 			var tileService = gameServices.GetRequiredService<ITileService>();
 			var uiService = gameServices.GetRequiredService<IUiService>();
@@ -71,7 +72,7 @@ namespace LevelEditor.Core.Initialization
 			var levelsDirectory = levelDirectoryService.GetLevelsDirectory();
 			var levelJsonService = new JsonService(levelsDirectory);
 			var tileMapStorageService = new TileMapStorageService(levelJsonService, diskModelTypeResolver);
-			var sceneEditorPanelService = new SceneEditorPanelService(uiService, tileMapStorageService, spritesheetButtonService);
+			var sceneEditorPanelService = new SceneEditorPanelService(uiService, tileMapStorageService, spritesheetButtonService, imageService);
 			var sceneEditService = new SceneEditService(areaService, runtimeWorldDrawService, sceneEditorPanelService, controlService, editorState, cursorService, hoverStateService, tileService, graphicService, cameraService, assetService);
 			var sceneCursorInteractionService = new SceneCursorInteractionService(sceneEditService, tileMapStorageService, sceneEditorPanelService, tileService, uiService, jsonService);
 
@@ -137,6 +138,7 @@ namespace LevelEditor.Core.Initialization
 			var hoverStateService = gameServices.GetRequiredService<IHoverStateService>();
 			var sceneEditorPanelService = gameServices.GetRequiredService<ISceneEditorPanelService>();
 			var cameraService = gameServices.GetRequiredService<ICameraService>();
+			var imageService = gameServices.GetRequiredService<IImageService>();
 
 			VerifyClickHandlers(functionService);
 
@@ -162,11 +164,11 @@ namespace LevelEditor.Core.Initialization
 					10,
 					new UiEdges(16, 14, 16, 14),
 					LevelEditorUiFactory.LabeledButtonRow("Create Level Row", "Create Level Label", "Create Level",
-						LevelEditorUiFactory.Button("Create Level Button", DarkBlueButtonsManifest.UnpressedPlusButton, DarkBlueButtonsManifest.PressedPlusButton, UiEventName.CreateSceneClick)),
+						LevelEditorUiFactory.Button(imageService, "Create Level Button", DarkBlueButtonsManifest.UnpressedPlusButton, DarkBlueButtonsManifest.PressedPlusButton, UiEventName.CreateSceneClick)),
 					LevelEditorUiFactory.LabeledButtonRow("Save Level Row", "Save Element Label", "Save Level",
-						LevelEditorUiFactory.Button("Save Level Button", DarkBlueButtonsManifest.UnpressedEnterButton, DarkBlueButtonsManifest.PressedEnterButton, UiEventName.OpenSaveSceneModalClick)),
+						LevelEditorUiFactory.Button(imageService, "Save Level Button", DarkBlueButtonsManifest.UnpressedEnterButton, DarkBlueButtonsManifest.PressedEnterButton, UiEventName.OpenSaveSceneModalClick)),
 					LevelEditorUiFactory.LabeledButtonRow("Unload Level Row", "Unload Level Label", "Unload Level",
-						LevelEditorUiFactory.Button("Unload Level Button", DarkBlueButtonsManifest.UnpressedMinusButton, DarkBlueButtonsManifest.PressedMinusButton, UiEventName.UnloadSceneClick))));
+						LevelEditorUiFactory.Button(imageService, "Unload Level Button", DarkBlueButtonsManifest.UnpressedMinusButton, DarkBlueButtonsManifest.PressedMinusButton, UiEventName.UnloadSceneClick))));
 
 			var savedLevelsPanel = sceneEditorPanelService.GetSavedLevelsPanelModel();
 

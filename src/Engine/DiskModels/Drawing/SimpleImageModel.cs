@@ -1,6 +1,4 @@
 ﻿using Engine.DiskModels.Drawing.Abstract;
-using Engine.DiskModels.Physics;
-using Engine.Physics.Areas.Models.SubAreas;
 using System;
 using System.Text.Json.Serialization;
 
@@ -10,20 +8,6 @@ namespace Engine.DiskModels.Drawing
 	{
 		[JsonPropertyName("textureRegion")]
 		public TextureRegionModel? TextureRegion { get; set; }
-
-		public override SubArea GetDimensions()
-		{
-			var textureRegion = this.TextureRegion ?? throw new InvalidOperationException("The image has no texture region.");
-			var result = textureRegion.GetDimensions();
-
-			return result;
-		}
-
-		public override void SetDrawDimensions(SubAreaModel dimensions)
-		{
-			var textureRegion = this.TextureRegion ?? throw new InvalidOperationException("The image has no texture region.");
-			textureRegion.DisplayArea = dimensions;
-		}
 
 		public override bool Equals(object? obj)
 		{

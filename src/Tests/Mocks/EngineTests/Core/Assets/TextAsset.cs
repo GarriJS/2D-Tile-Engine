@@ -7,8 +7,6 @@ namespace EngineTests.Core.Assets
 	/// </summary>
 	public sealed class TextAsset : IAmAAsset
 	{
-		public string Name { get; set; } = string.Empty;
-
 		public required string Text { get; set; }
 	}
 }

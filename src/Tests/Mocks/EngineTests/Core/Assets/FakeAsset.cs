@@ -7,6 +7,5 @@ namespace EngineTests.Core.Assets
 	/// </summary>
 	public class FakeAsset : IAmAAsset
 	{
-		public string Name { get; set; } = string.Empty;
 	}
 }

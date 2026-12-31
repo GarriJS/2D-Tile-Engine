@@ -143,7 +143,7 @@ namespace EngineTests.Core.Assets
 		}
 
 		[Fact]
-		public void TryCheckout_ReturnsTheAssetOfTheRequestedType_WithItsName()
+		public void TryCheckout_ReturnsTheAssetOfTheRequestedType()
 		{
 			var (service, _) = CreateService();
 			var holder = new object();
@@ -151,8 +151,7 @@ namespace EngineTests.Core.Assets
 			var found = service.TryCheckout<FakeAsset>("grass", holder, out var asset);
 
 			Assert.True(found);
-			Assert.NotNull(asset);
-			Assert.Equal("grass", asset.Name);
+			_ = Assert.IsType<FakeAsset>(asset);
 			GC.KeepAlive(holder);
 		}
 
@@ -167,10 +166,8 @@ namespace EngineTests.Core.Assets
 			_ = service.TryCheckout<FakeAsset>("grass", holder, out var fake);
 			_ = service.TryCheckout<SheetAsset>("grass", holder, out var tileset);
 
-			Assert.NotNull(fake);
-			Assert.NotNull(tileset);
-			Assert.Equal("grass", fake.Name);
-			Assert.Equal("grass", tileset.Name);
+			_ = Assert.IsType<FakeAsset>(fake);
+			_ = Assert.IsType<SheetAsset>(tileset);
 			GC.KeepAlive(holder);
 		}
 
@@ -587,7 +584,6 @@ namespace EngineTests.Core.Assets
 
 			Assert.True(found);
 			Assert.Same(customAsset, asset);
-			Assert.Equal("one", asset.Name);
 			GC.KeepAlive(holder);
 		}
 	}

@@ -13,7 +13,6 @@ namespace EngineTests.Graphics
 {
 	public class AnimationTests
 	{
-		private readonly Mock<IRandomService> _randomService = new();
 		private readonly DrawContext _drawContext = CreateDrawContext(new Mock<IDrawingService>());
 
 		private static Mock<IAmAImage>[] CreateFrames(int count)
@@ -29,7 +28,7 @@ namespace EngineTests.Graphics
 		{
 			var result = new Animation
 			{
-				RandomService = this._randomService.Object,
+				RandomState = 12345,
 				CurrentFrameIndex = 0,
 				CurrentFrameDuration = duration,
 				FrameMinDuration = minDuration,
@@ -136,14 +135,15 @@ namespace EngineTests.Graphics
 		public void Draw_CatchesUpByAtMostOneLoop_AfterNotBeingDrawnForALongTime()
 		{
 			var frames = CreateFrames(3);
-			_ = this._randomService.Setup(e => e.GetRandomInt(50, 150)).Returns(100);
-			var animation = this.CreateAnimation(frames, minDuration: 50, maxDuration: 150);
+			var animation = this.CreateAnimation(frames);
 			this.Draw(animation, 0);
 
-			_ = this.Tick(3_600_000);
+			// Without the limit, the 50 left over after whole loops would carry into the frame.
+			_ = this.Tick(3_600_050);
 			this.Draw(animation, 0);
 
-			this._randomService.Verify(e => e.GetRandomInt(50, 150), Times.Exactly(4));
+			Assert.Equal(0, animation.CurrentFrameIndex);
+			Assert.Equal(0, animation.ElapsedFrameDuration);
 		}
 
 		[Fact]
@@ -176,13 +176,48 @@ namespace EngineTests.Graphics
 		public void Draw_PicksANewRandomDuration_WhenAMinAndMaxAreSet()
 		{
 			var frames = CreateFrames(2);
-			_ = this._randomService.Setup(e => e.GetRandomInt(50, 150)).Returns(75);
 			var animation = this.CreateAnimation(frames, minDuration: 50, maxDuration: 150);
+			var randomState = animation.RandomState;
 			animation.ElapsedFrameDuration = 101;
 
 			this.Draw(animation, 16);
 
-			Assert.Equal(75, animation.CurrentFrameDuration);
+			Assert.InRange(animation.CurrentFrameDuration!.Value, 50, 150);
+			Assert.NotEqual(randomState, animation.RandomState);
+		}
+
+		[Fact]
+		public void Draw_KeepsEveryRandomDurationInTheRange()
+		{
+			var frames = CreateFrames(3);
+			var animation = this.CreateAnimation(frames, minDuration: 50, maxDuration: 150);
+
+			for (var i = 0; i < 200; i++)
+			{
+				this.Draw(animation, 160);
+				Assert.InRange(animation.CurrentFrameDuration!.Value, 50, 150);
+			}
+		}
+
+		[Fact]
+		public void Draw_PicksTheSameDurations_ForTheSameRandomState()
+		{
+			var first = this.CreateAnimation(CreateFrames(3), minDuration: 50, maxDuration: 150);
+			var second = this.CreateAnimation(CreateFrames(3), minDuration: 50, maxDuration: 150);
+			var firstDurations = new List<int?>();
+			var secondDurations = new List<int?>();
+
+			for (var i = 0; i < 20; i++)
+			{
+				var gameTime = this.Tick(160);
+				first.Draw(gameTime, this._drawContext, Vector2.Zero, Color.White);
+				second.Draw(gameTime, this._drawContext, Vector2.Zero, Color.White);
+				firstDurations.Add(first.CurrentFrameDuration);
+				secondDurations.Add(second.CurrentFrameDuration);
+			}
+
+			Assert.Equal(firstDurations, secondDurations);
+			Assert.True(1 < firstDurations.Distinct().Count());
 		}
 
 		[Fact]
@@ -195,7 +230,7 @@ namespace EngineTests.Graphics
 			this.Draw(animation, 16);
 
 			Assert.Equal(100, animation.CurrentFrameDuration);
-			this._randomService.Verify(e => e.GetRandomInt(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+			Assert.Equal(12345u, animation.RandomState);
 		}
 
 		[Fact]
@@ -260,7 +295,7 @@ namespace EngineTests.Graphics
 			if (true == triggered)
 				animation = new TriggeredAnimation
 				{
-					RandomService = this._randomService.Object,
+					RandomState = 12345,
 					CurrentFrameIndex = 0,
 					CurrentFrameDuration = 100,
 					FrameMinDuration = null,

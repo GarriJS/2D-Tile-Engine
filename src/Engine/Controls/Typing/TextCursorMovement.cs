@@ -45,7 +45,7 @@ namespace Engine.Controls.Typing
 			}
 
 			var textCursorPosition = textEditState.TextCursorPosition;
-			var highlightKeyActive = KeyboardHelper.AnyKeyIsActive(KeyboardHelper.ShiftKeys, freshKeys, pressedKeys, ignoreTime: true);
+			var highlightKeyActive = KeyboardHelper.AnyKeyIsActive(KeyboardHelper.SHIFT_KEYS, freshKeys, pressedKeys, ignoreTime: true);
 			var highlightTextAnchor = textEditState.TextHighlightingState.TextAnchor;
 
 			// Shift starts a highlight where the cursor was, or keeps the one already started. Moving without it ends the highlight.

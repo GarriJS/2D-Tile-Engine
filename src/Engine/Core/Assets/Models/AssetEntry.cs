@@ -129,7 +129,7 @@ namespace Engine.Core.Assets.Models
 		}
 
 		/// <summary>
-		/// Loads the asset and gives it its name if it is not loaded.
+		/// Loads the asset if it is not loaded.
 		/// </summary>
 		/// <returns>The loaded asset.</returns>
 		/// <exception cref="InvalidOperationException">Thrown when loading produces no asset.</exception>
@@ -140,7 +140,6 @@ namespace Engine.Core.Assets.Models
 			if (result is null)
 			{
 				var loadedAsset = this.Load() ?? throw new InvalidOperationException($"Loading the asset {this.Name} produced nothing.");
-				loadedAsset.Name = this.Name;
 				this.Asset = loadedAsset;
 				result = loadedAsset;
 			}

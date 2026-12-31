@@ -6,6 +6,7 @@ using Common.UserInterface.Models;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Enums;
+using Engine.Graphics.Services.Contracts;
 using LevelEditor.LevelEditorContent.Images.Manifests;
 using Microsoft.Xna.Framework;
 
@@ -60,16 +61,18 @@ namespace LevelEditor.UserInterface
 		}
 
 		/// <summary>
-		/// Creates a button showing an image, which animates when clicked.
+		/// Creates a button showing an image, which animates when clicked. The button is the size of its resting frame.
 		/// </summary>
+		/// <param name="imageService">The image service, which builds the resting frame to measure it.</param>
 		/// <param name="id">The node id.</param>
 		/// <param name="unpressed">The resting frame.</param>
 		/// <param name="pressed">The pressed frame.</param>
 		/// <param name="clickEventName">The click event name.</param>
 		/// <returns>The node model.</returns>
-		internal static ButtonNodeModel Button(string id, ImageBaseModel unpressed, ImageBaseModel pressed, string clickEventName)
+		internal static ButtonNodeModel Button(IImageService imageService, string id, ImageBaseModel unpressed, ImageBaseModel pressed, string clickEventName)
 		{
-			var size = unpressed.GetDimensions();
+			var unpressedImage = imageService.GetImageFromModel(unpressed);
+			var size = unpressedImage.Dimensions;
 			var buttonWidth = UiLength.Pixels(size.Width);
 			var buttonHeight = UiLength.Pixels(size.Height);
 			var clickAnimation = ClickAnimation(unpressed, pressed);

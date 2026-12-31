@@ -87,22 +87,6 @@ namespace EngineTests.Graphics
 			Assert.All(image.TextureRegions[0].Concat(image.TextureRegions[^1]), e => Assert.Equal(10f, e.DisplayArea.Height));
 		}
 
-		[Theory]
-		[InlineData(3, 3)]
-		[InlineData(3, 4)]
-		[InlineData(4, 3)]
-		[InlineData(5, 3)]
-		public void ModelSetDrawDimensions_StretchesOnlyTheMiddle_ToTheRequestedSize(int rows, int columns)
-		{
-			var model = CreateModel(rows, columns);
-
-			model.SetDrawDimensions(new SubAreaModel { Width = 100, Height = 80 });
-			var image = LoadImage(model);
-
-			Assert.Equal((100f, 80f), (image.Dimensions.Width, image.Dimensions.Height));
-			Assert.All(image.TextureRegions, row => Assert.Equal((10f, 10f), (row[0].DisplayArea.Width, row[^1].DisplayArea.Width)));
-		}
-
 		[Fact]
 		public void Dimensions_FollowsSetDrawDimensions_WithoutBuildingANewObjectEachRead()
 		{

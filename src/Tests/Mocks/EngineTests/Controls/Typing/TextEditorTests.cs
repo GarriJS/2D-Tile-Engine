@@ -233,7 +233,7 @@ namespace EngineTests.Controls.Typing
 		public void ModifyTextLines_RepeatsBackspace_WhenHeldPastTheLongPressTime()
 		{
 			var editor = CreateEditor("abc");
-			var (fresh, pressed) = Hold(KeyboardHelper.LongPressTime + 1, Keys.Back);
+			var (fresh, pressed) = Hold(KeyboardHelper.LONG_PRESS_TIME + 1, Keys.Back);
 
 			_ = editor.ModifyTextLines(CreateConstraints(), At(0, 3), fresh, pressed);
 
