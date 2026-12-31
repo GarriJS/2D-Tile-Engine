@@ -108,10 +108,11 @@ namespace Engine.Debugging.Services
 				Font = spriteFont,
 				Position = fpsPosition
 			};
+			// One line of the font down, so the counters never overlap whatever the font's size.
 			var tpsPositionModel = new PositionModel
 			{
-				X = 5,
-				Y = 0,
+				X = fpsPositionModel.X,
+				Y = fpsPositionModel.Y + spriteFont.LineSpacing,
 			};
 			var tpsPosition = this._positionService.GetPositionFromModel(tpsPositionModel);
 			this.TpsCounter = new TpsCounter

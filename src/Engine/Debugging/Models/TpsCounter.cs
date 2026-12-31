@@ -12,15 +12,6 @@ namespace Engine.Debugging.Models
 	/// </summary>
 	internal sealed class TpsCounter : IAmDebugDrawable, IAmDebugUpdateable
 	{
-		/// <summary>
-		/// The draw offset.
-		/// </summary>
-		private readonly Vector2 _offset = new()
-		{
-			X = 0,
-			Y = 20
-		};
-
 		/// <inheritdoc />
 		public required int DrawLayer { get; set; }
 
@@ -38,7 +29,7 @@ namespace Engine.Debugging.Models
 		public required RateMeter RateMeter { get; init; }
 
 		/// <summary>
-		/// Gets or sets the position.
+		/// Gets or sets the position, which the debug service puts one line of the font below the FPS counter.
 		/// </summary>
 		public required Position Position { get; set; }
 
@@ -50,7 +41,7 @@ namespace Engine.Debugging.Models
 		/// <inheritdoc />
 		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
 		{
-			drawContext.WritingService.Draw(this.Font, this.TpsText, this.Position.Coordinates + this._offset, Color.MonoGameOrange);
+			drawContext.WritingService.Draw(this.Font, this.TpsText, this.Position.Coordinates, Color.MonoGameOrange);
 		}
 
 		/// <inheritdoc />

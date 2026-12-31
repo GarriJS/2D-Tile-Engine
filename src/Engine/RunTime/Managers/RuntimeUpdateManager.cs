@@ -55,7 +55,7 @@ namespace Engine.RunTime.Managers
 		/// <param name="gameTime">The game time.</param>
 		public override void Update(GameTime gameTime)
 		{
-			this._runTimeCollection.ForEachActive(updateable => updateable.Update(gameTime));
+			this._runTimeCollection.ForEachActive(static (updateable, state) => updateable.Update(state), gameTime);
 
 			base.Update(gameTime);
 		}

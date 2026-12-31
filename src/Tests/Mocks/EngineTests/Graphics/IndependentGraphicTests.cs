@@ -42,6 +42,14 @@ namespace EngineTests.Graphics
 		}
 
 		[Fact]
+		public void GetIndependentGraphicFromModel_ThrowsArgumentNullException_WhenTheModelIsNull()
+		{
+			var service = CreateService();
+
+			_ = Assert.Throws<ArgumentNullException>(() => service.GetIndependentGraphicFromModel(null!));
+		}
+
+		[Fact]
 		public void GetIndependentGraphicFromModel_Throws_WhenTheGraphicServiceGivesNoGraphic()
 		{
 			var graphicService = new Mock<IGraphicService>();

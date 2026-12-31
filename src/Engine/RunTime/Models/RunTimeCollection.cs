@@ -155,6 +155,24 @@ namespace Engine.RunTime.Models
 		{
 			ArgumentNullException.ThrowIfNull(action);
 
+			this.ForEachActive(static (model, modelAction) => modelAction(model), action);
+		}
+
+		/// <summary>
+		/// Performs the action on every model in key order, passing it the state, then applies the changes made while visiting.
+		/// </summary>
+		/// <remarks>
+		/// Passing what the action needs as state lets it be a static lambda, so a visit made every frame doesn't allocate a
+		/// closure. The changes are applied even when the action throws, so the collection is never left mid-visit.
+		/// </remarks>
+		/// <typeparam name="TState">The type of the state.</typeparam>
+		/// <param name="action">The action to perform on each model, given the model and the state.</param>
+		/// <param name="state">The state passed to every call of the action.</param>
+		/// <exception cref="InvalidOperationException">Thrown when called from inside a visit of the same collection.</exception>
+		public void ForEachActive<TState>(Action<T, TState> action, TState state)
+		{
+			ArgumentNullException.ThrowIfNull(action);
+
 			if (true == this._currentKey.HasValue)
 				throw new InvalidOperationException("The collection is already being visited, so it cannot be visited again from inside the visit.");
 
@@ -169,7 +187,7 @@ namespace Engine.RunTime.Models
 						if (true == this._pendingRemovals.Contains(model))
 							continue;
 
-						action(model);
+						action(model, state);
 					}
 
 					this.ResolvePendingModels();

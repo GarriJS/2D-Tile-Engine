@@ -104,6 +104,11 @@ namespace Engine.Graphics.Services
 				(frameCount <= animationModel.CurrentFrameIndex))
 				throw this._loggingService.LogAsError(nameof(AnimationService), new ArgumentException($"Animation current frame index {animationModel.CurrentFrameIndex} is not one of its {frameCount} frames.", nameof(animationModel)));
 
+			// Triggering plays from the frame after the resting frame, which with one frame is the resting frame itself.
+			if ((animationModel is TriggeredAnimationModel) &&
+				(2 > frameCount))
+				throw this._loggingService.LogAsError(nameof(AnimationService), new ArgumentException("Triggered animation does not have valid frames. It needs at least two frames, a resting frame and one to play.", nameof(animationModel)));
+
 			if ((animationModel is TriggeredAnimationModel triggeredAnimationModel) &&
 				((0 > triggeredAnimationModel.RestingFrameIndex) ||
 				 (frameCount <= triggeredAnimationModel.RestingFrameIndex)))

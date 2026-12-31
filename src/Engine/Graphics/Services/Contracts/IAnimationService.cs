@@ -15,9 +15,9 @@ namespace Engine.Graphics.Services.Contracts
 		/// <returns>The animation.</returns>
 		/// <exception cref="System.ArgumentNullException">Thrown when the model is null.</exception>
 		/// <exception cref="System.ArgumentException">
-		/// Thrown when the model has no frames or a missing frame, a current or resting frame index that is not one of its
-		/// frames, or no usable frame duration: it needs a duration above 0, or a range whose minimum is above 0 and no more than
-		/// its maximum.
+		/// Thrown when the model has no frames or a missing frame, a triggered animation model has fewer than two frames, a
+		/// current or resting frame index is not one of its frames, or the model has no usable frame duration: it needs a
+		/// duration above 0, or a range whose minimum is above 0 and no more than its maximum.
 		/// </exception>
 		public Animation GetAnimationFromModel(AnimationModel animationModel);
 	}

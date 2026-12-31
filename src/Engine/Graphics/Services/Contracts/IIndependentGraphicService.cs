@@ -1,5 +1,6 @@
 ﻿using Engine.DiskModels.Drawing;
 using Engine.Graphics.Models;
+using System;
 
 namespace Engine.Graphics.Services.Contracts
 {
@@ -14,6 +15,11 @@ namespace Engine.Graphics.Services.Contracts
 		/// <param name="independentGraphicModel">The independent graphic model.</param>
 		/// <param name="drawLayer">The draw layer, which replaces the one in the model when given.</param>
 		/// <returns>The independent graphic.</returns>
+		/// <exception cref="ArgumentNullException">Thrown when the model is null.</exception>
+		/// <exception cref="ArgumentException">
+		/// Thrown, and logged, when the model has no graphic. Building the graphic can also throw what
+		/// <see cref="IGraphicService.GetGraphicFromModel"/> throws.
+		/// </exception>
 		public IndependentGraphic GetIndependentGraphicFromModel(IndependentGraphicModel independentGraphicModel, int? drawLayer = null);
 	}
 }

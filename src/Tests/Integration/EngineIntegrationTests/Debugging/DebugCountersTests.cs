@@ -25,9 +25,9 @@ namespace EngineIntegrationTests.Debugging
 		private static readonly Point FpsGlyph = new(5, 0);
 
 		/// <summary>
-		/// Where the TPS counter writes: 20 pixels below the FPS counter.
+		/// Where the TPS counter writes: one line of the font below the FPS counter.
 		/// </summary>
-		private static readonly Point TpsGlyph = new(5, 20);
+		private static readonly Point TpsGlyph = new(5, IntegrationFont.LineSpacing);
 
 		[SkippableFact]
 		public void DebugCounters_WriteTheFpsAndTps_InDebugMode_UntilTheyAreTurnedOff()

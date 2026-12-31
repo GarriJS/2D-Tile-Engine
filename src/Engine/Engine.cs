@@ -169,19 +169,21 @@ namespace Engine
 
 		/// <summary>
 		/// Processes the initial models of each module in layer order, then sets the initial control context. When more
-		/// than one module supplies a control context, the last one wins.
+		/// than one module supplies a control context, the last one wins, and a warning names the modules and contexts.
 		/// </summary>
 		private void StartModules()
 		{
-			ControlContext? initialControlContext = null;
+			var controlContextOffers = new List<(IEngineModule Module, ControlContext? ControlContext)>();
 
 			foreach (var module in this.Modules)
 			{
 				var startup = module.GetStartup(this.Services);
 
 				this._modelProcessingService.ProcessInitialModels(startup.InitialModels);
-				initialControlContext = startup.InitialControlContext ?? initialControlContext;
+				controlContextOffers.Add((module, startup.InitialControlContext));
 			}
+
+			var initialControlContext = StartupControlContextChooser.Choose(controlContextOffers, this._loggingService);
 
 			if (initialControlContext is not null)
 				this._controlService.SetControlContext(initialControlContext);

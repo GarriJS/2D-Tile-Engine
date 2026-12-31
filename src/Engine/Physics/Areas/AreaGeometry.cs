@@ -56,10 +56,17 @@ namespace Engine.Physics.Areas
 		internal static void DrawOutline(DrawContext drawContext, Vector2 topLeft, Vector2 size, Color color)
 		{
 			var rectangle = topLeft.ToPixelRectangle(size);
-			var edgeRectangles = rectangle.GetEdgeRectangles(1);
 
-			foreach (var edgeRectangle in edgeRectangles)
-				drawContext.DrawingService.DrawRectangle(edgeRectangle, color);
+			// The same edges as RectangleExtensions.GetEdgeRectangles, drawn directly, as its iterator would allocate for every
+			// outline drawn each frame.
+			var top = new Rectangle(rectangle.X, rectangle.Y, rectangle.Width, 1);
+			var bottom = new Rectangle(rectangle.X, rectangle.Bottom - 1, rectangle.Width, 1);
+			var left = new Rectangle(rectangle.X, rectangle.Y, 1, rectangle.Height);
+			var right = new Rectangle(rectangle.Right - 1, rectangle.Y, 1, rectangle.Height);
+			drawContext.DrawingService.DrawRectangle(top, color);
+			drawContext.DrawingService.DrawRectangle(bottom, color);
+			drawContext.DrawingService.DrawRectangle(left, color);
+			drawContext.DrawingService.DrawRectangle(right, color);
 		}
 	}
 }

@@ -89,7 +89,7 @@ namespace Engine.RunTime.Managers
 			this._drawContext.VisibleArea = visibleArea;
 			this._drawContext.DrawingService.BeginDraw(transform);
 
-			this._runTimeCollection.ForEachActive(drawable => drawable.Draw(gameTime, this._drawContext));
+			this._runTimeCollection.ForEachActive(static (drawable, state) => drawable.Draw(state.GameTime, state.DrawContext), (GameTime: gameTime, DrawContext: this._drawContext));
 
 			base.Draw(gameTime);
 			this._drawContext.DrawingService.EndDraw();

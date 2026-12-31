@@ -218,7 +218,7 @@ public sealed class MyGameModule : IEngineModule
   - `Functions`: named functions in `FunctionGroup<T>` blocks (see [Named functions](#named-functions)).
 - **`GetStartup`** returns a `ModuleStartup`:
   - `InitialModels`: models processed in order when the game starts, through the model processors. A model with no processor is skipped and logged.
-  - `InitialControlContext`: the control context that receives input first, or `null`. When several modules give one, the last module's wins.
+  - `InitialControlContext`: the control context that receives input first, or `null`. When several modules give one, the last module's wins, and a warning naming both is logged.
 
 Modules are **layers**. A module may use whatever the engine and the modules before it registered, never the modules after it.
 

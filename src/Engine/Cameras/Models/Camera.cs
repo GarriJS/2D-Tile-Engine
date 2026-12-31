@@ -101,12 +101,20 @@ namespace Engine.Cameras.Models
 
 		/// <summary>
 		/// Gets or sets the zoom, where 1 draws one world unit as one pixel and 2 draws it as two. It is kept between
-		/// <see cref="MinimumZoom"/> and <see cref="MaximumZoom"/>, including when a limit changes.
+		/// <see cref="MinimumZoom"/> and <see cref="MaximumZoom"/>, including when a limit changes. Setting it to a value that
+		/// is not a number changes nothing.
 		/// </summary>
 		public float Zoom
 		{
 			get => this._zoom;
-			set => this._zoom = Math.Clamp(value, this.MinimumZoom, this.MaximumZoom);
+			set
+			{
+				// Clamping keeps a value that is not a number, which would break the transform and the visible area.
+				if (true == float.IsNaN(value))
+					return;
+
+				this._zoom = Math.Clamp(value, this.MinimumZoom, this.MaximumZoom);
+			}
 		}
 
 		/// <summary>
@@ -174,12 +182,13 @@ namespace Engine.Cameras.Models
 		}
 
 		/// <summary>
-		/// Multiplies the zoom by the factor. Factors of 0 or less change nothing.
+		/// Multiplies the zoom by the factor. Factors of 0 or less, and a factor that is not a number, change nothing.
 		/// </summary>
 		/// <param name="factor">The factor, where 1 changes nothing and 2 zooms in twice as close.</param>
 		public void ZoomBy(float factor)
 		{
-			if (0 >= factor)
+			if ((0 >= factor) ||
+				(true == float.IsNaN(factor)))
 				return;
 
 			this.Zoom *= factor;

@@ -7,9 +7,9 @@
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 843 unit tests passed; 20 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
-| Coverage | 88.8% of lines and 89% of branches from the unit tests; the integration tests alone cover 40.7% of lines and 26.3% of branches |
-| Size | 13,321 lines of C# in 215 files, plus 11,992 lines of unit tests in 121 files and 2,042 lines of integration tests in 24 files |
+| Tests | 852 unit tests passed; 20 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
+| Coverage | 88.9% of lines and 89.3% of branches from the unit tests; the integration tests alone cover 40.7% of lines and 26.3% of branches |
+| Size | 13,407 lines of C# in 216 files, plus 12,111 lines of unit tests in 122 files and 2,042 lines of integration tests in 24 files |
 
 ## Scorecard
 
@@ -17,13 +17,13 @@
 |---|---|
 | Architecture and design | 10 / 10 |
 | Code quality and consistency | 10 / 10 |
-| Correctness and robustness | 10 / 10 |
+| Correctness and robustness | 9.75 / 10 |
 | Testing | 10 / 10 |
 | Documentation | 10 / 10 |
-| Performance | 9 / 10 |
+| Performance | 9.25 / 10 |
 | Build, tooling and repository | 10 / 10 |
-| Features | 7.5 / 10 |
-| **Overall (average)** | **9.56 / 10** |
+| Features | 7.52 / 10 |
+| **Overall (average)** | **9.57 / 10** |
 
 ---
 
@@ -64,13 +64,13 @@
 **Improve**
 - Nothing at this score.
 
-## 3. Correctness and robustness: 10 / 10
+## 3. Correctness and robustness: 9.75 / 10
 
 **Positives**
 - Start-up fails early and clearly for missing loading instructions, a missing or mistyped collision rule, duplicate processors, colliding disk model names and bad controls files.
-- Animations, composite images and tiled texture regions are checked when built from their models, so bad data fails at load, not during play. A model that can't be built throws, and the reason is logged first through `ILoggingService.LogAsError`.
+- Animations (including triggered animations with fewer than two frames), composite images and tiled texture regions are checked when built from their models, so bad data fails at load, not during play. A model that can't be built throws, and the reason is logged first through `ILoggingService.LogAsError`.
 - `RunTimeCollection` stays consistent when the visited action throws, and records each model's key so it can always be removed.
-- The camera's zoom limits can't cross or drop to zero, and its task queue caps how many tasks finish in one frame.
+- The camera's zoom limits can't cross or drop to zero, its zoom ignores NaN, and its task queue caps how many tasks finish in one frame.
 - Logging never blocks the game. Lines go through a bounded queue to a background writer, dropped lines are counted, and the log is flushed on crash and on exit.
 - `ModelSerializer.Serialize` writes to a temporary file and moves it over the old one, so a failed save doesn't corrupt the old file.
 - Text editing keeps line breaks where they belong when lines join: Delete, backspace and deleting a selection take the break of the last joined line, and a joined line over the character limit wraps onto the next line.
@@ -78,10 +78,11 @@
 - The engine disposes the drawing service's sprite batch and pixel texture on exit, before the graphics device goes.
 
 **Negatives**
-- None found.
+- A `Simple` texture region draws at its texture box size but reports its display area as its `Dimensions`. When the two differ, an `IndependentGraphic` culls against the wrong bounds and can disappear while part of it is still on screen.
+- `IJsonService.GetJsonFilePath` trusts the file name. A name with `..` or a path separator reaches outside the folder unless the caller checks `IsValidFileName` first.
 
 **Improve**
-- Nothing at this score.
+- Make a `Simple` region's dimensions its texture box size, and have the JSON service reject file names that aren't valid.
 
 ## 4. Testing: 10 / 10
 
@@ -114,24 +115,25 @@
 **Improve**
 - Nothing at this score.
 
-## 6. Performance: 9 / 10
+## 6. Performance: 9.25 / 10
 
 **Positives**
 - Frames are measured. The frame scenario in `EngineIntegrationTests` runs real frames in a Release build and writes a report. Its last report, from the development machine, put an empty 320×180 scene at about 0.23 ms a frame and about 820 bytes allocated, and neither that scene nor a 10,000 tile scene ran the garbage collector in 600 frames.
 - World drawing is culled. The world draw manager puts the camera's visible area on `DrawContext` once per draw, and independent graphics, area outlines and drawable rectangles skip themselves when off screen. A tiled texture region draws only the repeats that overlap the visible area, so a large tiled background costs only what is on screen.
-- Collision checks, key reads and control state queries allocate nothing per frame, using indexed loops and a reused key buffer.
+- Collision checks, key reads and control state queries allocate nothing per frame, using indexed loops and a reused key buffer. The runtime managers and debug runtimes visit their collections with static actions and state (`RunTimeCollection.ForEachActive<TState>`), so they allocate no closure, and outlines are drawn as four rectangles without an iterator.
 - `CompositeImage.Dimensions` is worked out when the regions are set or resized, so culling reads it for free.
 - Assets unload once nothing uses them, and holder lists prune themselves.
 
 **Negatives**
 - Culling visits every drawable to check it. A spatial index would fix that, but isn't worth it at the sizes measured.
-- Each frame builds a new `ControlState` and four lists, and every `ForEachActive` call in the runtime managers and debug runtimes allocates a closure. The last measurement put this under 1 KB a frame.
+- Each frame builds a new `ControlState` and four lists, and each visit of a `RunTimeCollection` walks a `SortedDictionary`, whose enumerator allocates a stack. The last measurement put the per-frame allocation under 1 KB.
 - `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` each loop over the sub areas on every read. `Camera.Transform` and `Camera.VisibleArea` rebuild the matrix on every read, and `VisibleArea` also inverts it.
-- `CameraManager.ApplyControls` calls LINQ `Contains` on an `IReadOnlyList` every frame, and `RectangleExtensions.GetEdgeRectangles` is an iterator that allocates for every outline drawn.
+- `CameraManager.ApplyControls` calls LINQ `Contains` on an `IReadOnlyList` every frame.
 - Collisions have no broad phase. This is by design: callers pass only nearby owners.
 
 **Improve**
-- Leave the small per-frame allocations and uncached reads until a scenario shows them.
+- Reuse the control state's lists between frames, and keep the runtime collections' keys in a structure whose visit doesn't allocate.
+- Leave the uncached reads until a scenario shows them.
 
 ## 7. Build, tooling and repository: 10 / 10
 
@@ -147,7 +149,7 @@
 **Improve**
 - Nothing at this score.
 
-## 8. Features: 7.5 / 10
+## 8. Features: 7.52 / 10
 
 **Positives**
 - Broad for its size: modules, assets, saving, layered drawing, images, animations, text editing, input actions, a camera with tasks, collision detection, and debugging and logging all work together.
@@ -162,21 +164,20 @@
 **Improve**
 - Add audio playback and transformed drawing first, as those are the gaps a game would hit soonest. Gamepad actions and collision overlap depth come next.
 
-### Start-up and modules: 9.5 / 10
+### Start-up and modules: 9.75 / 10
 
 A game adds one module per layer. Each supplies its services, its registrations (processors, asset types, functions, disk model assemblies), its start-up models and a control context, and the engine runs the phases in layer order.
 
 **Positives**
-- Program set-up is a short list of modules, and the order rules are enforced, not just documented.
+- Program set-up is a short list of modules, and the order rules are enforced, not just documented. When several modules supply a start-up control context, the last wins and a warning names the modules and contexts.
 - Settings (window, quit and debug keys, background color, log folder and level, collision rule) are in one `EngineSettings`.
 - Loading instructions are a set of content managers and plain linkages, and a game adds a kind of content with one class that implements `IAmAContentKind`.
 
 **Negatives**
-- When more than one module supplies a start-up control context, the last one silently wins.
 - A linkage's `ContentFolder` is a plain string, so a linkage written by hand with a mistyped folder is silently never read.
 
 **Improve**
-- Log a warning when a later module replaces an earlier module's control context.
+- Register content kinds, so start-up can warn about a linkage whose folder no kind reads.
 
 ### Assets: 8.5 / 10
 
@@ -304,7 +305,7 @@ Areas, sub areas and collision areas are rectangles, alone or in collections, wi
 
 ### Debugging and logging: 8 / 10
 
-A debug key toggles a debug flag, which shows FPS and TPS counters. While the flag is on, debug runtimes in the world and the overlay draw and update anything that opts in. Logging writes to the debugger and to a file per run, keeping the last five.
+A debug key toggles a debug flag, which shows FPS and TPS counters, one line of the debug font apart. While the flag is on, debug runtimes in the world and the overlay draw and update anything that opts in. Logging writes to the debugger and to a file per run, keeping the last five.
 
 **Positives**
 - Logging never stalls the game and survives a crash.
@@ -333,19 +334,37 @@ Sound effect and song asset types can be registered, but no content provider loa
 
 ## Work list
 
+**Needs the user**
+- Have modules register their content kinds, so start-up can warn about a linkage whose content folder no kind reads. The engine only meets a kind as a type argument today, so it has no list to check against. (Features)
+- Make a `Simple` texture region's dimensions its texture box size, which changes what resizing a simple image does. (Correctness)
+- Have `IJsonService.GetJsonFilePath` reject file names that `IsValidFileName` refuses, instead of leaving the check to callers. (Correctness)
+- Fall back to the nearest base type's processor when a model type has no processor of its own. (Features)
+- Save keys and mouse buttons by name in controls files, which changes the file format. (Features)
+- Let fonts unload: check a font out where it is used instead of holding every font in `FontService` for the whole run. (Features)
+
+**Longer work**
+- Reuse the control state's lists between frames, double-buffered so the prior state stays valid. (Performance)
+- Keep the runtime collections' keys in a structure whose visit doesn't allocate, in place of the `SortedDictionary`. (Performance)
+- Load assets off the main thread, so a large first use doesn't stall a frame. (Features)
+
 **Features**
-- Audio playback for sound effects and songs
+- Audio playback for sound effects and songs, with content providers for both
 - Rotation, scale, origin and flip when drawing
 - Gamepad buttons and sticks for actions
+- Rebinding actions while the game runs
 - Overlap depth for collisions
+- Circles and other collision shapes
 - Animation events
 - Text line limits by width, and word wrapping
 - Camera shake
+- Recent warnings and errors shown on screen in debug mode
 
-Audio and transformed drawing would add the most to Features.
+The two Correctness items that need the user would bring Correctness to 10. Audio and transformed drawing would add the most to Features.
 
 ## History
 
+- 2026-12-31: Small fixes: NaN zoom ignored, a null independent graphic model and one-frame triggered animations rejected, the TPS counter placed by the font's line spacing, a warning when a module replaces the start-up control context, and no per-frame closures or outline iterators. 9.57 / 10.
+- 2026-12-31: Work list filled in from a second look at the code, which found five robustness gaps and the TPS counter overlap. 9.5 / 10.
 - 2026-12-31: Tiled texture regions draw only their repeats inside the camera's visible area. 9.56 / 10.
 - 2026-12-31: Animations keep their random state as data, `KeyboardHelper` settings are read-only `UPPER_SNAKE_CASE` properties, disk models hold no sizing logic, and assets carry no name. 9.53 / 10.
 - 2026-12-30: Small fixes: line joins in text deletion keep the right break and wrap over-long lines, composite model height, zoom limits kept above zero, the image type checked and logged in `ImageService`, `IImageService` failures documented, and style fixes; 15 tests added. 9.38 / 10.

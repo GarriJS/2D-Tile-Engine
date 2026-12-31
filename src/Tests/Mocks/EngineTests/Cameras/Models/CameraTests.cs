@@ -195,6 +195,28 @@ namespace EngineTests.Cameras.Models
 		}
 
 		[Fact]
+		public void Zoom_ChangesNothing_WhenSetToNotANumber()
+		{
+			var camera = CreateCamera();
+			camera.Zoom = 2;
+
+			camera.Zoom = float.NaN;
+
+			Assert.Equal(2, camera.Zoom);
+		}
+
+		[Fact]
+		public void ZoomBy_ChangesNothing_ForAFactorThatIsNotANumber()
+		{
+			var camera = CreateCamera();
+			camera.Zoom = 2;
+
+			camera.ZoomBy(float.NaN);
+
+			Assert.Equal(2, camera.Zoom);
+		}
+
+		[Fact]
 		public void ZoomBy_ChangesNothing_ForAFactorOfZero()
 		{
 			var camera = CreateCamera();

@@ -22,6 +22,8 @@ namespace Engine.Graphics.Services
 		/// <inheritdoc />
 		public IndependentGraphic GetIndependentGraphicFromModel(IndependentGraphicModel independentGraphicModel, int? drawLayer = null)
 		{
+			ArgumentNullException.ThrowIfNull(independentGraphicModel);
+
 			var graphic = this._graphicService.GetGraphicFromModel(independentGraphicModel.Graphic);
 
 			if (graphic is null)

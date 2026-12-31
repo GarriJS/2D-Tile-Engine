@@ -58,7 +58,7 @@ namespace Engine.Debugging.Models
 		/// <inheritdoc />
 		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
-			this._runTimeCollection.ForEachActive(drawable => drawable.DrawDebug(gameTime, drawContext));
+			this._runTimeCollection.ForEachActive(static (drawable, state) => drawable.DrawDebug(state.GameTime, state.DrawContext), (GameTime: gameTime, DrawContext: drawContext));
 		}
 	}
 }

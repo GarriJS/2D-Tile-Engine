@@ -85,6 +85,32 @@ namespace EngineTests.RunTime
 		}
 
 		[Fact]
+		public void ForEachActive_PassesTheStateToEveryModel_InKeyOrder()
+		{
+			var first = new Item("first", 1);
+			var second = new Item("second", 2);
+			var collection = CreateCollection(second, first);
+			var visited = new List<(Item Item, string State)>();
+
+			collection.ForEachActive(static (item, state) => state.Visited.Add((item, state.Label)), (Visited: visited, Label: "state"));
+
+			Assert.Equal([(first, "state"), (second, "state")], visited);
+		}
+
+		[Fact]
+		public void ForEachActive_AppliesChangesMadeDuringTheVisit_WhenGivenState()
+		{
+			var first = new Item("first", 1);
+			var added = new Item("added", 2);
+			var collection = CreateCollection(first);
+
+			collection.ForEachActive(static (item, state) => state.AddModel(state.Added), (Added: added, AddModel: (Action<Item>)collection.AddModel));
+			var visited = Visit(collection);
+
+			Assert.Equal([first, added], visited);
+		}
+
+		[Fact]
 		public void ForEachActive_VisitsModelsOfOneKeyInTheOrderTheyWereAdded()
 		{
 			var a = new Item("a", 1);

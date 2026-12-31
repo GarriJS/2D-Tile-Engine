@@ -55,7 +55,7 @@ namespace Engine.Debugging.Models
 		/// <remarks>Updates only the active updateables.</remarks>
 		public void Update(GameTime gameTime)
 		{
-			this._runTimeCollection.ForEachActive(updateable => updateable.UpdateDebug(gameTime));
+			this._runTimeCollection.ForEachActive(static (updateable, state) => updateable.UpdateDebug(state), gameTime);
 		}
 	}
 }

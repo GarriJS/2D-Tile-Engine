@@ -95,14 +95,14 @@ namespace EngineTests.Debugging
 		}
 
 		[Fact]
-		public void TpsCounterDrawDebug_WritesTheTextBelowThePosition()
+		public void TpsCounterDrawDebug_WritesTheTextAtItsPosition()
 		{
 			var writingService = new Mock<IWritingService>();
 			var counter = new TpsCounter { DrawLayer = 0, UpdateOrder = 0, RateMeter = CreateRateMeter(0), Position = CreatePosition(), Font = null!, TpsText = "TPS: 60" };
 
 			counter.DrawDebug(CreateGameTime(16), CreateDrawContext(new Mock<IDrawingService>(), writingService));
 
-			writingService.Verify(e => e.Draw(It.IsAny<SpriteFont>(), "TPS: 60", new Vector2(10, 40), Color.MonoGameOrange), Times.Once);
+			writingService.Verify(e => e.Draw(It.IsAny<SpriteFont>(), "TPS: 60", new Vector2(10, 20), Color.MonoGameOrange), Times.Once);
 		}
 	}
 }
