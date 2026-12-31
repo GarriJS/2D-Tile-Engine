@@ -21,9 +21,9 @@
 | Testing | 5 / 10 |
 | Documentation | 7 / 10 |
 | Performance | 6 / 10 |
-| Build, tooling and repository | 7.5 / 10 |
+| Build, tooling and repository | 8 / 10 |
 | Features | 4.75 / 10 |
-| **Overall (average)** | **6.22 / 10** |
+| **Overall (average)** | **6.28 / 10** |
 
 ---
 
@@ -114,15 +114,15 @@
 **Improve**
 - Skip placement when the cell already holds the same graphic, and only re-add the map when a new layer was created.
 
-## 7. Build, tooling and repository: 7.5 / 10
+## 7. Build, tooling and repository: 8 / 10
 
 **Positives**
-- Builds with no warnings, with warnings as errors, and is built and tested in CI on every push.
+- Builds with no warnings, with warnings as errors, and is built, format-checked and tested in CI on every push.
 - Saved levels live in the repository, so they are versioned with the code.
+- The code is under the MIT License.
 
 **Negatives**
 - Nullable reference types are off.
-- There is no license file.
 
 **Improve**
 - Turn on nullable reference types and fix what it finds.
@@ -252,6 +252,7 @@ The small items would take Correctness to about 7.5, for about 6.5. Erase, undo 
 
 ## History
 
+- 2026-12-30: Added the MIT License, and CI now checks formatting. 6.28 / 10.
 - 2026-12-30: Type summaries that restated the name rewritten to say what each type is for. 6.22 / 10.
 - 2026-12-30: Rewritten under the new review rules, with every finding checked against the current code. The camera, the grid following it, the README, crash logging and matching draw layers had already come in; found that tiles are placed in screen coordinates. 6.16 / 10.
 - 2026-12-14: First review of `LevelEditor` on its own. 5.9 / 10.

@@ -21,9 +21,9 @@
 | Testing | 5.5 / 10 |
 | Documentation | 6 / 10 |
 | Performance | 6 / 10 |
-| Build, tooling and repository | 7.5 / 10 |
+| Build, tooling and repository | 8 / 10 |
 | Features | 5.9 / 10 |
-| **Overall (average)** | **6.3 / 10** |
+| **Overall (average)** | **6.36 / 10** |
 
 ---
 
@@ -119,15 +119,15 @@
 - Only swap cursors when the hover state changes.
 - Skip tiles outside the camera's visible area.
 
-## 7. Build, tooling and repository: 7.5 / 10
+## 7. Build, tooling and repository: 8 / 10
 
 **Positives**
-- Builds with no warnings, with warnings as errors, and is built and tested in CI on every push.
+- Builds with no warnings, with warnings as errors, and is built, format-checked and tested in CI on every push.
 - No tool manifest or settings of its own; it uses the shared ones.
+- The code is under the MIT License.
 
 **Negatives**
 - Nullable reference types are off.
-- There is no license file.
 
 **Improve**
 - Turn on nullable reference types and fix what it finds.
@@ -254,6 +254,7 @@ The small items and the tiling decisions would take Correctness to about 7.5 and
 
 ## History
 
+- 2026-12-30: Added the MIT License, and CI now checks formatting. 6.36 / 10.
 - 2026-12-30: Type summaries that restated the name, and the garbled ones in `TileMap`, `Tile`, `CursorControlComponent` and `CursorService`, rewritten to say what each type is for. 6.3 / 10.
 - 2026-12-30: Rewritten under the new review rules, with every finding checked against the current code. The tile layer order bug was already fixed by drawable groups. Found that the tile grid cursor snaps in screen coordinates. 6.24 / 10.
 - 2026-12-14: First review of `Common` on its own. 6.5 / 10.

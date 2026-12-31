@@ -129,3 +129,9 @@ CI also fails when formatting doesn't match `.editorconfig` (whitespace, line en
 dotnet format src/Game.sln --verify-no-changes
 dotnet format src/Game.sln
 ```
+
+## License
+
+The code is free to use under the [MIT License](LICENSE).
+
+The fonts in `src/BaseContent/BaseContent/Fonts` are not covered by it. They keep their own creators' terms, which have not been checked yet, so check them before reusing the fonts.

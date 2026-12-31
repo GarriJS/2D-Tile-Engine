@@ -21,9 +21,9 @@
 | Testing | 3 / 10 |
 | Documentation | 6 / 10 |
 | Performance | — (not scored) |
-| Build, tooling and repository | 6.5 / 10 |
+| Build, tooling and repository | 7 / 10 |
 | Features | 6.25 / 10 |
-| **Overall (average)** | **5.61 / 10** |
+| **Overall (average)** | **5.68 / 10** |
 
 ---
 
@@ -93,15 +93,16 @@
 
 Not relevant to this project.
 
-## 7. Build, tooling and repository: 6.5 / 10
+## 7. Build, tooling and repository: 7 / 10
 
 **Positives**
 - `Content.mgcb` builds the content, and the project uses the shared tool manifest.
-- Built in CI on every push.
+- Built and format-checked in CI on every push.
+- The code is under the MIT License, and the README says the fonts are not covered by it.
 
 **Negatives**
 - Nullable reference types are off.
-- No license file, and the fonts have no license text.
+- The fonts have no license text.
 
 **Improve**
 - Turn on nullable reference types; the project is small enough to do in one go.
@@ -192,6 +193,7 @@ The small items and a test project would take it to about 6.5.
 
 ## History
 
+- 2026-12-30: Added the MIT License for the code, with the README noting the fonts keep their own terms, and CI now checks formatting. 5.68 / 10.
 - 2026-12-30: Type summaries rewritten to say what each type is for, and the copied comment and slips fixed. 5.61 / 10.
 - 2026-12-30: Rewritten under the new review rules, with every finding checked against the current code. Content paths and the duplicated name methods had already been fixed. 5.46 / 10.
 - 2026-12-14: First review of `BaseContent` on its own. 5.0 / 10.

@@ -21,9 +21,9 @@
 | Testing | 9 / 10 |
 | Documentation | 9.5 / 10 |
 | Performance | 6.5 / 10 |
-| Build, tooling and repository | 9 / 10 |
+| Build, tooling and repository | 10 / 10 |
 | Features | 7.41 / 10 |
-| **Overall (average)** | **8.83 / 10** |
+| **Overall (average)** | **8.96 / 10** |
 
 ---
 
@@ -135,18 +135,19 @@
 - Measure a frame first, then cull with `Camera.VisibleArea` if drawing is the cost.
 - Cache `CompositeImage.Dimensions` and the camera transform, and replace the per-frame closures and LINQ where measurement shows they matter.
 
-## 7. Build, tooling and repository: 9 / 10
+## 7. Build, tooling and repository: 10 / 10
 
 **Positives**
 - Builds with no warnings, with warnings as errors and nullable reference types on, and `.editorconfig` enforces much of the style guide in the build.
 - GitHub Actions builds, checks formatting with `dotnet format --verify-no-changes`, and tests every push and pull request. The suite runs once: the tests that need a game share one through `GameFixture`, and it passed 20 runs in a row.
 - Package versions are pinned in one place, with one shared tool manifest.
+- The code is under the MIT License, in `LICENSE` at the repository root.
 
 **Negatives**
-- There is no license file.
+- None found.
 
 **Improve**
-- Add a license file.
+- Nothing at this score.
 
 ## 8. Features: 7.41 / 10
 
@@ -336,9 +337,6 @@ Sound effect and song asset types can be registered, but no content provider loa
 
 ## Work list
 
-**Needs the user**
-- Choose a license and add the license file (Build)
-
 **Longer work**
 - Measure a frame, then cull with `Camera.VisibleArea` and cut per-frame allocations where it matters (Performance)
 - Start-up and drawing tests against a test game (Testing)
@@ -352,10 +350,11 @@ Sound effect and song asset types can be registered, but no content provider loa
 - Animation events
 - Text line limits by width, and word wrapping
 
-The license would finish Build, and the longer work would lift Performance, Testing and Documentation. Audio and transformed drawing would add the most to Features.
+The longer work would lift Performance, Testing and Documentation. Audio and transformed drawing would add the most to Features.
 
 ## History
 
+- 2026-12-30: Added the MIT License. 8.96 / 10.
 - 2026-12-30: `IGameStateService` and `IJsonService` members say what they return and when they fail, which corrected a wrong return doc on `CreateGameStateFlag`; removed the unused `IAmDebugSubUpdateable`. 8.83 / 10.
 - 2026-12-30: CI checks formatting and runs the suite once; the test host crash was already fixed by the shared `GameFixture`, and the suite passed 20 runs in a row. `.editorconfig` now asks for final newlines, as the code has them. 8.77 / 10.
 - 2026-12-30: Type summaries that restated the name rewritten to say what the type is for; found `IAmDebugSubUpdateable` unused. 8.58 / 10.
