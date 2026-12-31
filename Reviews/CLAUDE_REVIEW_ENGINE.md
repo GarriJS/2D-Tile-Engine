@@ -2,14 +2,14 @@
 
 `Engine` is the core of the game: start-up and modules, assets, disk models, the update and draw loop, graphics and text, input and text editing, the camera, areas and collisions, and debugging and logging. This review covers `src/Engine` and its tests in `src/EngineTests`.
 
-**Basis:** a full read of every source folder (code read in full, XML docs checked by search and sampling), with the debugging, function registration and model-building code read again in its current form, a full solution build, and the full test run with coverage. The tests were read only for structure and duplication. Nothing was run in a window.
+**Basis:** a full read of every source folder (code read in full, XML docs checked by search and sampling), with the debugging, function registration, model-building and draw manager code read again in its current form, a full solution build, and the full test run with coverage. The tests were read only for structure and duplication. Nothing was run in a window.
 
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 804 passed, 0 skipped, 0 failed |
-| Coverage | 87.9% of lines, 87.4% of branches |
-| Size | 13,559 lines of C# in 221 files, plus 11,615 lines of tests in 115 files |
+| Tests | 791 passed, 0 skipped, 0 failed |
+| Coverage | 87.9% of lines, 87.3% of branches |
+| Size | 13,272 lines of C# in 216 files, plus 11,380 lines of tests in 114 files |
 
 ## Scorecard
 
@@ -33,7 +33,7 @@
 - The engine depends on nothing else in the solution. A game plugs in one `IEngineModule` per layer, and container lookups happen only in composition roots (`ServiceInitializer`, `ModelMapper`, `AssetRegistrationMapper`).
 - Start-up runs in clear phases (configure, register, load content, post-load, start modules). `ServiceLifecycleOrder` reads each service's constructor and runs a service before the services it depends on, so the order in the registration list can't cause a phase bug.
 - `RunTimeCollection` is the one place that keeps things by layer or order. It handles adds, removes and layer changes during a visit, and the update manager, both draw managers and the debug runtimes all use it.
-- `RuntimeDrawManager` holds the shared drawing code. `RuntimeWorldDrawManager` and `RuntimeOverlaidDrawManager` only supply their transform and pre-render list.
+- `RuntimeDrawManager` holds the shared drawing code. `RuntimeWorldDrawManager` and `RuntimeOverlaidDrawManager` only supply their transform.
 - Collision detection loops over `IAmACollisionArea.SimpleCollisionAreas`, so any collision area made of rectangles works. One project rule (a named `Func<CollisionContext, bool>`) decides which overlaps count, and collision types are opaque to the engine.
 - Assets load on first use, holders are tracked weakly, scopes keep assets alive across a level, and a game can add asset types through providers.
 - Model processors are typed (`ModelProcessor.For<TModel, TResult>`) and duplicates fail at start-up. Module functions are registered in typed `FunctionGroup<T>` blocks, so the compiler checks each function against its group's delegate type.
@@ -41,14 +41,14 @@
 
 **Negatives**
 - `LoadingInstructions.TilesetLinkages` and `ILoadingInstructionsService.GetTileSetNamesForContentManager` are part of the engine's start-up contract, but nothing in the engine reads them. Tile sets are a game concept, and every game must fill in a tile set list to start the engine.
-- Several public types have no use in the engine and no tests: `IAmSubPreRenderable`, `IAmSubUpdateable`, `IHaveAnImage`, `IHaveAnAnimation`, `IHaveGraphicText`, `IHaveArea` and `ExitToNextControlContextComponent`. Nothing implements `IAmPreRenderable` or uses `ShaderAsset` either, so the pre-render pipeline has nothing to show it works.
+- Several public types have no use in the engine and no tests: `IAmSubUpdateable`, `IHaveAnImage`, `IHaveAnAnimation`, `IHaveGraphicText`, `IHaveArea` and `ExitToNextControlContextComponent`.
 - Areas carry draw state (`DrawLayer`, `OutlineColor`) on the same objects used for hit testing.
 - `Animation` holds an `IRandomService` as a required property, so building an animation by hand needs a service.
 - Some disk models hold logic that duplicates the live types: `CompositeImageModel.SetDrawDimensions` repeats `CompositeImage.SetDrawDimensions`, and `CompositeImageModel.GetDimensions` measures differently (largest row) from `CompositeImage.Dimensions` (first row and column).
 
 **Improve**
 - Take tile set linkages out of the engine's loading instructions.
-- Remove the unused interfaces and `ExitToNextControlContextComponent`, or give each a use and a test. Decide the same for the pre-render pipeline and `ShaderAsset`.
+- Remove the unused interfaces and `ExitToNextControlContextComponent`, or give each a use and a test.
 
 ## 2. Code quality and consistency: 9.5 / 10
 
@@ -90,9 +90,9 @@
 ## 4. Testing: 9 / 10
 
 **Positives**
-- 804 tests, all passing, covering 87.9% of lines and 87.4% of branches.
+- 791 tests, all passing, covering 87.9% of lines and 87.3% of branches.
 - `RunTimeCollection`, collisions, the camera and its tasks, input state, text editing (including full lines, trailing spaces and over-long loaded lines), assets, functions, start-up order and logging have focused tests, including changes during a visit and failure paths.
-- The shared draw manager code is tested once through a small test subclass, and each draw manager's tests cover only its transform and pre-render list.
+- The shared draw manager code is tested once through a small test subclass, and each draw manager's tests cover only its transform.
 - Tests that need a `Game` share one through a fixture, so they stay fast.
 - Test helper types each have their own file, and shared ones (`FakeAsset`, `FakeProvider`, `TestTarget`) are written once.
 
@@ -107,7 +107,7 @@
 
 **Positives**
 - Every member has XML docs, checked by the compiler.
-- The important types explain why: `RunTimeCollection`, `ServiceLifecycleOrder`, `ICollisionService`, `IHaveDrawables`, `IDebugService`, `CameraManager`, `LoggingService` and `PreRenderManager`.
+- The important types explain why: `RunTimeCollection`, `ServiceLifecycleOrder`, `ICollisionService`, `IHaveDrawables`, `IDebugService`, `CameraManager` and `LoggingService`.
 - Inline comments explain non-obvious choices, such as the forward-slash content paths, the whole-pixel camera offset and indexed loops that avoid allocations.
 
 **Negatives**
@@ -182,14 +182,14 @@ A game adds one module per layer. Each supplies its services, its registrations 
 
 ### Assets: 8.5 / 10
 
-Textures, fonts, sounds, songs and shaders are registered by name and loaded on first use. They unload on a sweep once no holder or scope keeps them.
+Textures, fonts, sounds and songs are registered by name and loaded on first use. They unload on a sweep once no holder or scope keeps them.
 
 **Positives**
 - Weak holders mean nothing has to remember to release an asset, and scopes keep assets alive across a level.
 - A game can add its own asset types and providers, and conflicting names are reported.
 
 **Negatives**
-- Sound, song and shader assets have no content provider and nothing that uses them.
+- Sound and song assets have no content provider and nothing that uses them.
 - Loading is synchronous, so a large first use stalls the frame. Sweeping is manual (`Sweep`, `CollectAndSweep`), so nothing unloads unless the game asks.
 - `FontService` checks out every font at load and never lets go, so fonts never unload.
 
@@ -222,7 +222,6 @@ Updateables run by update order and drawables by draw layer, in a world pass thr
 
 **Negatives**
 - No culling, so everything added is drawn every frame.
-- The pre-render pipeline has no use.
 
 **Improve**
 - Cull world drawables against `Camera.VisibleArea`.
@@ -338,7 +337,7 @@ Sound effect and song asset types can be registered, but no content provider loa
 
 **Needs the user**
 - Remove tile set linkages from the engine's loading instructions (Architecture)
-- Remove or use the unused interfaces, `ExitToNextControlContextComponent`, the pre-render pipeline and `ShaderAsset` (Architecture)
+- Remove or use the unused interfaces and `ExitToNextControlContextComponent` (Architecture)
 - Decide whether `AreaCollection` bounds should include its position (Correctness)
 - Decide whether draw state stays on areas (Architecture)
 
@@ -363,6 +362,7 @@ The decisions under Needs the user would lift Architecture and Code quality, and
 
 ## History
 
+- 2026-12-30: Partial review of the removal of the unused pre-render pipeline and `ShaderAsset`, with the screen clear moved into `Engine.Draw`. 8.29 / 10.
 - 2026-12-30: Partial review of the debug runtimes following the debug flag, one throw-and-log policy for models that can't be built, and typed function groups for module registrations. 8.29 / 10.
 - 2026-12-30: Small fixes: `GetRandomInt` overflow, style fixes in `RectangleJsonConverter`, `CompositeImageModel` and `WritingService`, and nested test helper types moved to their own files. 8.22 / 10.
 - 2026-12-30: Small fixes: text insertion at full lines, blank-line height, over-long soft lines, pre-render list changes while drawing, debug toggle timing, zoom re-clamping, file and constant naming, text cursor and highlight, area build errors, and shared draw manager tests. 8.1 / 10.

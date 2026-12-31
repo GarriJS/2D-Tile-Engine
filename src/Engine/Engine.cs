@@ -199,6 +199,14 @@ namespace Engine
 			}
 		}
 
+		/// <inheritdoc />
+		/// <remarks>Clears the screen to the background color before the game components draw.</remarks>
+		protected override void Draw(GameTime gameTime)
+		{
+			this.GraphicsDevice.Clear(this.Settings.BackgroundColor);
+			base.Draw(gameTime);
+		}
+
 		/// <summary>
 		/// Logs an exception nothing caught, then writes out the log before the process ends.
 		/// </summary>

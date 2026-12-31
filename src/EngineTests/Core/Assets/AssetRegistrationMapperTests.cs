@@ -77,7 +77,6 @@ namespace EngineTests.Core.Assets
 			Assert.False(assetService.AddAssetType<SpriteFontAsset>());
 			Assert.False(assetService.AddAssetType<SoundEffectAsset>());
 			Assert.False(assetService.AddAssetType<SongAsset>());
-			Assert.False(assetService.AddAssetType<ShaderAsset>());
 		}
 
 		[Fact]

@@ -166,31 +166,6 @@ namespace EngineTests.RunTime
 		}
 
 		[Fact]
-		public void AddDrawable_AddsAPreRenderableDrawableToThePrerenders()
-		{
-			var manager = this.CreateManager();
-			var drawableMock = new Mock<IAmDrawable>();
-			var preRenderable = drawableMock.As<IAmPreRenderable>();
-
-			manager.AddDrawable(drawableMock.Object);
-
-			Assert.Equal([preRenderable.Object], manager.PreRenders);
-		}
-
-		[Fact]
-		public void RemoveDrawable_RemovesAPreRenderableDrawableFromThePrerenders()
-		{
-			var manager = this.CreateManager();
-			var drawableMock = new Mock<IAmDrawable>();
-			_ = drawableMock.As<IAmPreRenderable>();
-			manager.AddDrawable(drawableMock.Object);
-
-			manager.RemoveDrawable(drawableMock.Object);
-
-			Assert.Empty(manager.PreRenders);
-		}
-
-		[Fact]
 		public void Draw_BeginsWithTheTransform_DrawsEachDrawableOnce_AndEnds()
 		{
 			var drawingService = new Mock<IDrawingService>();

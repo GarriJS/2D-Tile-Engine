@@ -78,8 +78,8 @@ Always qualify instance members with `this.` (fields, properties, methods): `thi
 
 ```csharp
 /// <inheritdoc />
-/// <remarks>Does nothing if the prerender is already added, so a single removal always removes it.</remarks>
-public void AddPrerender(IAmPreRenderable prerender)
+/// <remarks>Loads every sprite font, as the service uses all of them for as long as it lives.</remarks>
+public void LoadContent()
 ```
 
 - Summary phrasing: properties `Gets or sets the ...` / `Gets the ...`; methods start with a verb (`Gets`, `Sets`, `Loads`, `Determines if`); booleans return `A value indicating whether ...`; types `Represents a ...`.

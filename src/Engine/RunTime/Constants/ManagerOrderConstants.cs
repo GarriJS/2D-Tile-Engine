@@ -27,12 +27,6 @@
 		public static int CAMERA_MANAGER_UPDATE_ORDER { get; } = 3;
 
 		/// <summary>
-		/// Gets the pre-render manager draw order. It comes before everything else, as it clears the screen after drawing the
-		/// pre-renders.
-		/// </summary>
-		public static int PRE_RENDER_MANAGER_DRAW_ORDER { get; } = int.MinValue;
-
-		/// <summary>
 		/// Gets the world draw manager draw order.
 		/// </summary>
 		public static int WORLD_DRAW_MANAGER_DRAW_ORDER { get; } = 1;

@@ -118,7 +118,6 @@ namespace Engine.Core.Initialization
 			var drawingService = new DrawingService(graphicsDeviceService);
 			var writingService = new WritingService(drawingService, fontService);
 			var drawContext = new DrawContext(drawingService, writingService, graphicsDeviceService);
-			var preRenderService = new PreRenderManager(engine, drawContext, engine.Settings.BackgroundColor);
 			var runtimeUpdateService = new RuntimeUpdateManager(engine);
 			var loadingInstructionsService = new LoadingInstructionsService(loadingInstructions);
 			var jsonService = new JsonService();
@@ -126,8 +125,8 @@ namespace Engine.Core.Initialization
 			var controlService = new ControlManager(engine, actionControlService);
 			var camera = CreateCamera(engine);
 			var cameraService = new CameraManager(engine, graphicsDeviceService, controlService, loggingService, camera);
-			var runtimeWorldDrawService = new RuntimeWorldDrawManager(engine, preRenderService, drawContext, cameraService);
-			var runtimeOverlaidDrawService = new RuntimeOverlaidDrawManager(engine, preRenderService, drawContext);
+			var runtimeWorldDrawService = new RuntimeWorldDrawManager(engine, drawContext, cameraService);
+			var runtimeOverlaidDrawService = new RuntimeOverlaidDrawManager(engine, drawContext);
 			var modelProcessingService = new ModelProcessingService(loggingService);
 			var functionService = new FunctionService();
 			var gameStateService = new GameStateService(loggingService);
@@ -148,7 +147,6 @@ namespace Engine.Core.Initialization
 			[
 				(typeof(ContentManager), engine.Content),
 				(typeof(ILoggingService), loggingService),
-				(typeof(IPreRenderService), preRenderService),
 				(typeof(IRuntimeUpdateService), runtimeUpdateService),
 				(typeof(ICameraService), cameraService),
 				(typeof(IRuntimeWorldDrawService), runtimeWorldDrawService),
