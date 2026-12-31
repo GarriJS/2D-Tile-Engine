@@ -85,7 +85,7 @@ namespace EngineTests.Physics.Areas
 		}
 
 		[Fact]
-		public void GetAreaFromModel_SizesAnAreaCollection_ToReachTheFurthestEdgeOfItsSubAreas()
+		public void GetAreaFromModel_SizesAnAreaCollection_ToCoverOnlyItsSubAreas()
 		{
 			var model = new AreaCollectionModel
 			{
@@ -100,7 +100,7 @@ namespace EngineTests.Physics.Areas
 			var result = CreateService().GetAreaFromModel(model);
 
 			var collection = Assert.IsType<AreaCollection>(result);
-			Assert.Equal((12f, 24f), (collection.Width, collection.Height));
+			Assert.Equal((9f, 20f), (collection.Width, collection.Height));
 		}
 
 		[Fact]

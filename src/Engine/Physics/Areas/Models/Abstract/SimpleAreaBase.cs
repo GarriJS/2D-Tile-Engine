@@ -8,7 +8,7 @@ using Microsoft.Xna.Framework;
 namespace Engine.Physics.Areas.Models.Abstract
 {
 	/// <summary>
-	/// Represents an area with one rectangle, placed by its top left corner. Measuring, testing and drawing all follow
+	/// Represents an area with one rectangle, placed by its top left corner. Measuring, testing and outlining all follow
 	/// <see cref="TopLeft"/>, so each kind of simple area only decides where that corner is and how it is saved.
 	/// </summary>
 	public abstract class SimpleAreaBase : IAmAArea, ICanBeSerialized<SimpleAreaBaseModel>
@@ -25,12 +25,6 @@ namespace Engine.Physics.Areas.Models.Abstract
 		/// changing the position's coordinates.
 		/// </remarks>
 		public required Position Position { get; init; }
-
-		/// <inheritdoc />
-		public int DrawLayer { get; set; }
-
-		/// <inheritdoc />
-		public Color OutlineColor { get; set; } = Color.White;
 
 		/// <inheritdoc />
 		public Vector2 Size
@@ -59,17 +53,9 @@ namespace Engine.Physics.Areas.Models.Abstract
 		}
 
 		/// <inheritdoc />
-		/// <remarks>Draws a one pixel wide outline of the area in the outline color.</remarks>
-		public void Draw(GameTime gameTime, DrawContext drawContext)
+		public void DrawOutline(GameTime gameTime, DrawContext drawContext, Color color)
 		{
-			AreaGeometry.DrawOutline(drawContext, this.TopLeft, this.Size, this.OutlineColor);
-		}
-
-		/// <inheritdoc />
-		/// <remarks>Draws a one pixel wide outline of the area in the outline color.</remarks>
-		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
-		{
-			AreaGeometry.DrawOutline(drawContext, this.TopLeft, this.Size, this.OutlineColor);
+			AreaGeometry.DrawOutline(drawContext, this.TopLeft, this.Size, color);
 		}
 
 		/// <inheritdoc />

@@ -73,25 +73,12 @@ namespace EngineTests.Physics.Areas
 		}
 
 		[Fact]
-		public void Draw_OutlinesTheShiftedArea()
+		public void DrawOutline_OutlinesTheShiftedArea()
 		{
 			var drawingService = new Mock<IDrawingService>();
 			var area = CreateArea();
-			area.OutlineColor = Color.Blue;
 
-			area.Draw(CreateGameTime(16), CreateDrawContext(drawingService));
-
-			VerifyOutlineDrawn(drawingService, new Rectangle(15, 15, 30, 40), Color.Blue);
-		}
-
-		[Fact]
-		public void DrawDebug_OutlinesTheShiftedArea()
-		{
-			var drawingService = new Mock<IDrawingService>();
-			var area = CreateArea();
-			area.OutlineColor = Color.Blue;
-
-			area.DrawDebug(CreateGameTime(16), CreateDrawContext(drawingService));
+			area.DrawOutline(CreateGameTime(16), CreateDrawContext(drawingService), Color.Blue);
 
 			VerifyOutlineDrawn(drawingService, new Rectangle(15, 15, 30, 40), Color.Blue);
 		}

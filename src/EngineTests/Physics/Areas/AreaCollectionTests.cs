@@ -91,9 +91,39 @@ namespace EngineTests.Physics.Areas
 		}
 
 		[Fact]
-		public void TopLeft_IsThePosition_WhenNoOffsetIsNegative()
+		public void Size_CoversOnlyTheSubAreas_WhenTheyAreAwayFromThePosition()
+		{
+			var collection = CreateCollection(CreateSubArea(50, 50, 10, 10));
+
+			var result = (collection.Width, collection.Height);
+
+			Assert.Equal((10f, 10f), result);
+		}
+
+		[Fact]
+		public void Size_IsZero_WhenThereAreNoSubAreas()
+		{
+			var collection = CreateCollection();
+
+			var result = (collection.Width, collection.Height);
+
+			Assert.Equal((0f, 0f), result);
+		}
+
+		[Fact]
+		public void TopLeft_IsTheFurthestTopLeftOfTheSubAreas()
 		{
 			var collection = CreateCollection(CreateSubArea(5, 10, 20, 30));
+
+			var result = collection.TopLeft;
+
+			Assert.Equal(new Vector2(105, 110), result);
+		}
+
+		[Fact]
+		public void TopLeft_IsThePosition_WhenThereAreNoSubAreas()
+		{
+			var collection = CreateCollection();
 
 			var result = collection.TopLeft;
 
@@ -111,7 +141,7 @@ namespace EngineTests.Physics.Areas
 		}
 
 		[Fact]
-		public void Bounds_StartsAtThePosition_WhenNoOffsetIsNegative()
+		public void Bounds_CoversEverySubArea()
 		{
 			var collection = CreateCollection(CreateSubArea(0, 0, 10, 10), CreateSubArea(50, 50, 20, 20));
 
@@ -121,13 +151,23 @@ namespace EngineTests.Physics.Areas
 		}
 
 		[Fact]
+		public void Bounds_LeavesOutThePosition_WhenNoSubAreaCoversIt()
+		{
+			var collection = CreateCollection(CreateSubArea(50, 50, 10, 10));
+
+			var result = collection.Bounds;
+
+			Assert.Equal(new Rectangle(150, 150, 10, 10), result);
+		}
+
+		[Fact]
 		public void Bounds_CoversSubAreas_WithNegativeOffsets()
 		{
 			var collection = CreateCollection(CreateSubArea(-10, -20, 5, 5));
 
 			var result = collection.Bounds;
 
-			Assert.Equal(new Rectangle(90, 80, 10, 20), result);
+			Assert.Equal(new Rectangle(90, 80, 5, 5), result);
 		}
 
 		[Fact]
@@ -137,7 +177,7 @@ namespace EngineTests.Physics.Areas
 
 			var result = collection.Bounds;
 
-			Assert.Equal(new Rectangle(90, 80, 10, 20), result);
+			Assert.Equal(new Rectangle(90, 80, 5, 5), result);
 		}
 
 		[Fact]
@@ -154,38 +194,23 @@ namespace EngineTests.Physics.Areas
 		}
 
 		[Fact]
-		public void Draw_OutlinesEachSubArea()
+		public void DrawOutline_OutlinesEachSubArea()
 		{
 			var drawingService = new Mock<IDrawingService>();
 			var collection = CreateCollection(CreateSubArea(0, 0, 10, 10), CreateSubArea(50, 50, 20, 20));
-			collection.OutlineColor = Color.Green;
 
-			collection.Draw(CreateGameTime(16), CreateDrawContext(drawingService));
+			collection.DrawOutline(CreateGameTime(16), CreateDrawContext(drawingService), Color.Green);
 
 			drawingService.Verify(e => e.DrawRectangle(It.IsAny<Rectangle>(), Color.Green), Times.Exactly(8));
 		}
 
 		[Fact]
-		public void Draw_OutlinesEachSubAreaAtItsOffset()
+		public void DrawOutline_OutlinesEachSubAreaAtItsOffset()
 		{
 			var drawingService = new Mock<IDrawingService>();
 			var collection = CreateCollection(CreateSubArea(0, 0, 10, 10), CreateSubArea(50, 50, 20, 20));
-			collection.OutlineColor = Color.Green;
 
-			collection.Draw(CreateGameTime(16), CreateDrawContext(drawingService));
-
-			drawingService.Verify(e => e.DrawRectangle(new Rectangle(100, 100, 10, 1), Color.Green), Times.Once);
-			drawingService.Verify(e => e.DrawRectangle(new Rectangle(150, 150, 20, 1), Color.Green), Times.Once);
-		}
-
-		[Fact]
-		public void DrawDebug_OutlinesEachSubAreaAtItsOffset()
-		{
-			var drawingService = new Mock<IDrawingService>();
-			var collection = CreateCollection(CreateSubArea(0, 0, 10, 10), CreateSubArea(50, 50, 20, 20));
-			collection.OutlineColor = Color.Green;
-
-			collection.DrawDebug(CreateGameTime(16), CreateDrawContext(drawingService));
+			collection.DrawOutline(CreateGameTime(16), CreateDrawContext(drawingService), Color.Green);
 
 			drawingService.Verify(e => e.DrawRectangle(new Rectangle(100, 100, 10, 1), Color.Green), Times.Once);
 			drawingService.Verify(e => e.DrawRectangle(new Rectangle(150, 150, 20, 1), Color.Green), Times.Once);

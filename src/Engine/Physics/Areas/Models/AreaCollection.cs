@@ -17,43 +17,72 @@ namespace Engine.Physics.Areas.Models
 	{
 		/// <inheritdoc />
 		/// <remarks>
-		/// It reaches from <see cref="TopLeft"/> to the furthest right edge of the sub areas, so it covers sub areas left of the
-		/// position too, and follows them as they change.
+		/// It reaches from the furthest left edge of the sub areas to the furthest right edge, and follows them as they change. It
+		/// is 0 when there are no sub areas.
 		/// </remarks>
-		public float Width { get => this.GetFurthestRightEdge() - this.GetFurthestLeftEdge(); }
-
-		/// <inheritdoc />
-		/// <remarks>
-		/// It reaches from <see cref="TopLeft"/> to the furthest bottom edge of the sub areas, so it covers sub areas above the
-		/// position too, and follows them as they change.
-		/// </remarks>
-		public float Height { get => this.GetFurthestBottomEdge() - this.GetFurthestTopEdge(); }
-
-		/// <summary>
-		/// Gets the top left corner of the box around the position and every sub area. It is the position unless a sub area has
-		/// a negative offset, without cutting it to whole pixels like <see cref="Bounds"/>.
-		/// </summary>
-		public Vector2 TopLeft
+		public float Width
 		{
-			get => new()
+			get
 			{
-				X = this.Position.X + this.GetFurthestLeftEdge(),
-				Y = this.Position.Y + this.GetFurthestTopEdge(),
-			};
+				var edges = this.GetEdges();
+
+				return edges.Right - edges.Left;
+			}
 		}
 
 		/// <inheritdoc />
-		/// <remarks>It starts at <see cref="TopLeft"/>, so it covers sub areas left of or above the position.</remarks>
+		/// <remarks>
+		/// It reaches from the furthest top edge of the sub areas to the furthest bottom edge, and follows them as they change. It
+		/// is 0 when there are no sub areas.
+		/// </remarks>
+		public float Height
+		{
+			get
+			{
+				var edges = this.GetEdges();
+
+				return edges.Bottom - edges.Top;
+			}
+		}
+
+		/// <summary>
+		/// Gets the top left corner of the box around the sub areas, without cutting it to whole pixels like <see cref="Bounds"/>.
+		/// The position itself is only inside the box when a sub area covers it, and the corner is the position when there are
+		/// no sub areas.
+		/// </summary>
+		public Vector2 TopLeft
+		{
+			get
+			{
+				var edges = this.GetEdges();
+				var result = new Vector2
+				{
+					X = this.Position.X + edges.Left,
+					Y = this.Position.Y + edges.Top,
+				};
+
+				return result;
+			}
+		}
+
+		/// <inheritdoc />
+		/// <remarks>It is the box around the sub areas, starting at <see cref="TopLeft"/>.</remarks>
 		public Rectangle Bounds
 		{
 			get
 			{
+				var edges = this.GetEdges();
+				var topLeft = new Vector2
+				{
+					X = this.Position.X + edges.Left,
+					Y = this.Position.Y + edges.Top,
+				};
 				var size = new Vector2
 				{
-					X = this.Width,
-					Y = this.Height,
+					X = edges.Right - edges.Left,
+					Y = edges.Bottom - edges.Top,
 				};
-				var result = AreaGeometry.ToRectangle(this.TopLeft, size);
+				var result = AreaGeometry.ToRectangle(topLeft, size);
 
 				return result;
 			}
@@ -65,12 +94,6 @@ namespace Engine.Physics.Areas.Models
 		/// changing the position's coordinates.
 		/// </remarks>
 		public required Position Position { get; init; }
-
-		/// <inheritdoc />
-		public int DrawLayer { get; set; }
-
-		/// <inheritdoc />
-		public Color OutlineColor { get; set; } = Color.White;
 
 		/// <summary>
 		/// Gets or sets the sub areas.
@@ -88,71 +111,38 @@ namespace Engine.Physics.Areas.Models
 		}
 
 		/// <inheritdoc />
-		public void Draw(GameTime gameTime, DrawContext drawContext)
+		/// <remarks>Outlines each sub area on its own, not the box around them.</remarks>
+		public void DrawOutline(GameTime gameTime, DrawContext drawContext, Color color)
 		{
 			foreach (var subArea in this.SubAreas)
-				subArea.Draw(gameTime, drawContext, this.Position.Coordinates, this.OutlineColor);
-		}
-
-		/// <inheritdoc />
-		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
-		{
-			foreach (var subArea in this.SubAreas)
-				subArea.DrawDebug(gameTime, drawContext, this.Position.Coordinates, this.OutlineColor);
+				subArea.Draw(gameTime, drawContext, this.Position.Coordinates, color);
 		}
 
 		/// <summary>
-		/// Gets the furthest left edge of the sub areas, measured from the position.
+		/// Gets the furthest edges of the sub areas in each direction, measured from the position.
 		/// </summary>
-		/// <returns>The edge, or 0 when no sub area reaches left of the position.</returns>
-		private float GetFurthestLeftEdge()
+		/// <returns>The edges, or all 0 when there are no sub areas.</returns>
+		private (float Left, float Top, float Right, float Bottom) GetEdges()
 		{
-			var result = 0f;
+			var result = (Left: 0f, Top: 0f, Right: 0f, Bottom: 0f);
+
+			if (0 == this.SubAreas.Length)
+				return result;
+
+			// Start from the first sub area, not 0, so the position only counts when a sub area covers it.
+			var firstSubArea = this.SubAreas[0];
+			result.Left = firstSubArea.HorizontalOffset;
+			result.Top = firstSubArea.VerticalOffset;
+			result.Right = firstSubArea.HorizontalOffset + firstSubArea.Width;
+			result.Bottom = firstSubArea.VerticalOffset + firstSubArea.Height;
 
 			foreach (var subArea in this.SubAreas)
-				result = Math.Min(result, subArea.HorizontalOffset);
-
-			return result;
-		}
-
-		/// <summary>
-		/// Gets the furthest top edge of the sub areas, measured from the position.
-		/// </summary>
-		/// <returns>The edge, or 0 when no sub area reaches above the position.</returns>
-		private float GetFurthestTopEdge()
-		{
-			var result = 0f;
-
-			foreach (var subArea in this.SubAreas)
-				result = Math.Min(result, subArea.VerticalOffset);
-
-			return result;
-		}
-
-		/// <summary>
-		/// Gets the furthest right edge of the sub areas, measured from the position.
-		/// </summary>
-		/// <returns>The edge, or 0 when no sub area reaches right of the position.</returns>
-		private float GetFurthestRightEdge()
-		{
-			var result = 0f;
-
-			foreach (var subArea in this.SubAreas)
-				result = Math.Max(result, subArea.HorizontalOffset + subArea.Width);
-
-			return result;
-		}
-
-		/// <summary>
-		/// Gets the furthest bottom edge of the sub areas, measured from the position.
-		/// </summary>
-		/// <returns>The edge, or 0 when no sub area reaches below the position.</returns>
-		private float GetFurthestBottomEdge()
-		{
-			var result = 0f;
-
-			foreach (var subArea in this.SubAreas)
-				result = Math.Max(result, subArea.VerticalOffset + subArea.Height);
+			{
+				result.Left = Math.Min(result.Left, subArea.HorizontalOffset);
+				result.Top = Math.Min(result.Top, subArea.VerticalOffset);
+				result.Right = Math.Max(result.Right, subArea.HorizontalOffset + subArea.Width);
+				result.Bottom = Math.Max(result.Bottom, subArea.VerticalOffset + subArea.Height);
+			}
 
 			return result;
 		}
