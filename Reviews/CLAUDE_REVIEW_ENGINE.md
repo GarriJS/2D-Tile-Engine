@@ -1,15 +1,15 @@
 ﻿# Claude Review: Engine
 
-`Engine` is the core of the game: start-up and modules, assets, disk models, the update and draw loop, graphics and text, input and text editing, the camera, areas and collisions, and debugging and logging. This review covers `src/Engine` and its tests in `src/EngineTests`.
+`Engine` is the core of the game: start-up and modules, assets, disk models, the update and draw loop, graphics and text, input and text editing, the camera, areas and collisions, and debugging and logging. This review covers `src/Engine` and its tests in `src/EngineTests` and `src/EngineIntegrationTests`.
 
-**Basis:** a full read of every source folder (code read in full; type summaries and every contract member's docs checked one by one, other XML docs by search and sampling), with the debugging, function registration, model-building, draw manager, asset, loading instruction and area code read again in its current form, a full solution build, and the full test run with coverage. The tests were read only for structure and duplication. Nothing was run in a window.
+**Basis:** a full read of every source folder (code read in full; type summaries and every contract member's docs checked one by one, other XML docs by search and sampling), with the debugging, function registration, model-building, draw manager, asset, loading instruction and area code read again in its current form, a full solution build, and the full test run with coverage. The tests were read only for structure and duplication. The engine was run in a window by the integration tests and the frame scenario, on the development machine only; the game itself was not played.
 
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 801 passed, 0 skipped, 0 failed |
-| Coverage | 87.9% of lines, 87.8% of branches |
-| Size | 13,284 lines of C# in 214 files, plus 11,531 lines of tests in 118 files |
+| Tests | 801 unit tests passed; 5 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
+| Coverage | 87.9% of lines and 87.8% of branches from the unit tests; the integration tests are measured on their own (see Testing) |
+| Size | 13,284 lines of C# in 214 files, plus 11,531 lines of unit tests in 118 files and 1,104 lines of integration tests in 14 files |
 
 ## Scorecard
 
@@ -18,12 +18,12 @@
 | Architecture and design | 9.75 / 10 |
 | Code quality and consistency | 10 / 10 |
 | Correctness and robustness | 9.5 / 10 |
-| Testing | 9 / 10 |
+| Testing | 9.5 / 10 |
 | Documentation | 10 / 10 |
-| Performance | 6.5 / 10 |
+| Performance | 7.5 / 10 |
 | Build, tooling and repository | 10 / 10 |
 | Features | 7.41 / 10 |
-| **Overall (average)** | **9.02 / 10** |
+| **Overall (average)** | **9.21 / 10** |
 
 ---
 
@@ -86,21 +86,23 @@
 **Improve**
 - Let only the engine set an asset's name, for example by having the asset service set it when the asset loads.
 
-## 4. Testing: 9 / 10
+## 4. Testing: 9.5 / 10
 
 **Positives**
-- 791 tests, all passing, covering 87.9% of lines and 87.3% of branches.
+- 801 unit tests, all passing, covering 87.9% of lines and 87.8% of branches.
+- `EngineIntegrationTests` runs the real engine once, with a real window and graphics device, on a thread of its own. Its tests check the whole start-up sequence against a recording module, and check real drawing by rendering offscreen and reading the pixels back: filled rectangles, a stretched image staying sharp, and the world draw going through the camera. Each drawing test saves a screenshot. On their own they cover `ServiceInitializer` at 97%, `Engine` at 87% and `DrawingService` at 90%, and they skip instead of failing where no graphics device can be created. They passed 10 runs in a row.
 - `RunTimeCollection`, collisions, the camera and its tasks, input state, text editing (including full lines, trailing spaces and over-long loaded lines), assets, functions, start-up order and logging have focused tests, including changes during a visit and failure paths.
 - The shared draw manager code is tested once through a small test subclass, and each draw manager's tests cover only its transform.
 - Tests that need a `Game` share one through a fixture, so they stay fast.
 - Test helper types each have their own file, and shared ones (`FakeAsset`, `FakeProvider`, `TestTarget`) are written once.
 
 **Negatives**
-- `DrawingService`, `WritingService` and `DrawableRectangle` have no coverage. `ServiceInitializer` is at 19%, `Engine` at 28%, the debug runtimes at 21% and `DebugService` at 48%.
-- `FreeMovementCameraTask` is at 56%, and `CompositeImage` and `SimpleImage` at about 63%.
+- The debug runtimes are at 21% and `DebugService` at 48%: nothing turns debug mode on and checks what it draws.
+- `FreeMovementCameraTask` is at 56%, and `CompositeImage` and `SimpleImage` at about 63%. `WritingService` is only half covered, as the integration tests have no font to write with.
+- It is not yet known whether CI can create a graphics device; if it can't, the integration tests skip there and only run locally.
 
 **Improve**
-- Add start-up and drawing tests through a mocked drawing service, and cover the free movement camera task and the images.
+- Add integration tests that turn debug mode on, draw a composite image at several sizes, and cover the free movement camera task.
 
 ## 5. Documentation: 10 / 10
 
@@ -117,23 +119,24 @@
 **Improve**
 - Nothing at this score.
 
-## 6. Performance: 6.5 / 10
+## 6. Performance: 7.5 / 10
 
 **Positives**
+- Frames are measured. The frame scenario in `EngineIntegrationTests` runs real frames and writes a report. On the development machine, with a 320×180 window and vsync off, an empty scene takes about 0.26 ms a frame and allocates about 820 bytes. A grid of 10,000 tiles takes about 0.72 ms a frame, of which the world draw is about 0.58 ms, and allocates about 990 bytes. Neither ran the garbage collector once in 600 frames.
 - Collision checks, key reads and control state queries allocate nothing per frame (indexed loops, a reused key buffer).
 - Assets unload once nothing uses them, and holder lists prune themselves.
 
 **Negatives**
-- Nothing has been measured.
-- Each frame builds a new `ControlState` and four lists, and every `ForEachActive` call in the runtime managers and debug runtimes allocates a closure.
+- Nothing is culled against `Camera.VisibleArea`. In the 10,000 tile scenario only 60 tiles were on screen, but every tile was drawn, which is most of the 0.58 ms world draw. The cost grows with the size of the level, not with what is visible.
+- Each frame builds a new `ControlState` and four lists, and every `ForEachActive` call in the runtime managers and debug runtimes allocates a closure. Measured, this is under 1 KB a frame, too little to trigger garbage collection in 600 frames.
 - `CompositeImage.Dimensions` builds a new `SubArea` and runs two LINQ sums on every read, and `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` each loop over the sub areas on every read.
 - `Camera.Transform` and `Camera.VisibleArea` recompute the matrix on every read, and `VisibleArea` also inverts it and allocates an array.
 - `CameraManager.ApplyControls` calls LINQ `Contains` on an `IReadOnlyList` every frame, and `RectangleExtensions.GetEdgeRectangles` is an iterator that allocates for every outline drawn.
-- Nothing is culled against `Camera.VisibleArea`, and collisions have no broad phase (by design, as callers pass only nearby owners).
+- Collisions have no broad phase (by design, as callers pass only nearby owners).
 
 **Improve**
-- Measure a frame first, then cull with `Camera.VisibleArea` if drawing is the cost.
-- Cache `CompositeImage.Dimensions` and the camera transform, and replace the per-frame closures and LINQ where measurement shows they matter.
+- Cull world drawables outside `Camera.VisibleArea`, and check the gain with the frame scenario.
+- The per-frame allocations and the uncached reads are small by measurement, so they can wait until a scenario shows them.
 
 ## 7. Build, tooling and repository: 10 / 10
 
@@ -338,8 +341,9 @@ Sound effect and song asset types can be registered, but no content provider loa
 ## Work list
 
 **Longer work**
-- Measure a frame, then cull with `Camera.VisibleArea` and cut per-frame allocations where it matters (Performance)
-- Start-up and drawing tests against a test game (Testing)
+- Cull world drawables outside `Camera.VisibleArea`, and check the gain with the frame scenario (Performance)
+- Integration tests for debug mode, composite images at several sizes and the free movement camera task (Testing)
+- See whether CI can create a graphics device, so the integration tests run there too (Testing)
 
 **Features**
 - Audio playback for sound effects and songs
@@ -353,6 +357,7 @@ The longer work would lift Performance and Testing. Audio and transformed drawin
 
 ## History
 
+- 2026-12-30: Added `EngineIntegrationTests`, which runs the real engine with a graphics device: start-up and drawing tests with screenshots, and an opt-in frame scenario whose first report measured frame times and allocations. 9.21 / 10.
 - 2026-12-30: Every contract member checked one by one; the ones that only restated their names now say what they return, when they fail and what they change, and wrong docs on `IAmAImage`, `IIndependentGraphicService` and `IHaveATextHighlightingState` were fixed. 9.02 / 10.
 - 2026-12-30: Added the MIT License. 8.96 / 10.
 - 2026-12-30: `IGameStateService` and `IJsonService` members say what they return and when they fail, which corrected a wrong return doc on `CreateGameStateFlag`; removed the unused `IAmDebugSubUpdateable`. 8.83 / 10.

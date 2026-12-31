@@ -8,6 +8,7 @@ Conventions observed in this codebase (C#, .NET 8, MonoGame). Match them when ad
 - `BaseContent` – content/assets and content exporters.
 - `LevelEditor` – the level editor application.
 - `EngineTests`, `CommonTests` – xUnit tests.
+- `EngineIntegrationTests` – xUnit tests against the real engine, with a real window and graphics device (see the README).
 
 Folders are organized by feature, then by kind: `Feature/Models`, `Feature/Services`, `Feature/Services/Contracts`, `Feature/Enums`, `Feature/Constants`. Namespaces match the folder path exactly (`Common.Tiling.Services.Contracts`).
 

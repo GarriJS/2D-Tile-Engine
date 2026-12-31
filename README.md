@@ -45,6 +45,7 @@ Levels are saved as JSON in `Levels/LevelEditorContent/TileMaps/` in the reposit
 | `Common` | Shared game features built on the engine: the user interface, cursors and tiling |
 | `LevelEditor` | The level editor application |
 | `EngineTests`, `CommonTests`, `LevelEditorTests` | xUnit tests, mirroring the folders of the project they test |
+| `EngineIntegrationTests` | xUnit tests that run the real engine, with a real window and graphics device |
 
 Each project depends only on the ones above it in this table.
 
@@ -118,6 +119,23 @@ dotnet test src/Game.sln
 - Tests use xUnit and Moq. Shared helpers live in a `...TestHelpers` static class, imported with `using static`.
 - Test parallelization is turned off in `EngineTests`.
 - Creating a MonoGame `Game` opens a native SDL window, and creating dozens of them from test threads has crashed the test host. Tests that need a `Game` share one through `GameFixture`: derive from `GameTestBase` and put the class in `[Collection(GameCollection.Name)]`. Do not create a `Game` of your own in a test, and do not register services on the shared one.
+
+### Integration tests
+
+`EngineIntegrationTests` starts the real engine once, with a small window and a real graphics device, and runs it frame by frame. A test module records each step of start-up, and textures are built in code, so the project needs no content.
+
+- Put each test class in `[Collection(EngineCollection.Name)]` and take the `EngineHost` in its constructor. Use `[SkippableFact]` and start with `Skip.IfNot(engineHost.IsAvailable, engineHost.UnavailableReason)`, so the tests skip on a machine with no graphics device instead of failing.
+- The window and its graphics context belong to the engine's own thread, so do all engine work inside `engineHost.Invoke(...)`. `engineHost.RunFrames(n)` runs whole frames: one update and one draw each.
+- Leave the engine as you found it: remove anything you add to it and put the camera back, as every test shares it.
+- `Render(...)` in `IntegrationTestHelpers` draws offscreen and returns the pixels to assert on. It also saves a screenshot to `TestResults/EngineIntegrationTests/Screenshots/`, so you can see what was drawn.
+
+The frame scenario measures real frames (time, managed memory allocated and garbage collections) for an empty scene and a 10,000 tile grid, and writes `TestResults/EngineIntegrationTests/frame-report.md`. It takes a few seconds and its times depend on the machine, so it only runs when asked:
+
+```
+ENGINE_FRAME_SCENARIO=1 dotnet test src/EngineIntegrationTests --filter FullyQualifiedName~FrameScenario
+```
+
+In PowerShell, set the variable first with `$env:ENGINE_FRAME_SCENARIO = "1"`.
 
 ## Code style
 

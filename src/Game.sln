@@ -35,6 +35,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Reviews", "Reviews", "{51AA
 		..\Reviews\CLAUDE_REVIEW_LEVELEDITOR.md = ..\Reviews\CLAUDE_REVIEW_LEVELEDITOR.md
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EngineIntegrationTests", "EngineIntegrationTests\EngineIntegrationTests.csproj", "{4D59ED36-D3B9-4ED0-BD3B-F719500A1EFC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -129,6 +131,18 @@ Global
 		{EA8D2B32-684A-49C5-911A-F3C6BA20BAC7}.Release|x64.Build.0 = Release|Any CPU
 		{EA8D2B32-684A-49C5-911A-F3C6BA20BAC7}.Release|x86.ActiveCfg = Release|Any CPU
 		{EA8D2B32-684A-49C5-911A-F3C6BA20BAC7}.Release|x86.Build.0 = Release|Any CPU
+		{4D59ED36-D3B9-4ED0-BD3B-F719500A1EFC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4D59ED36-D3B9-4ED0-BD3B-F719500A1EFC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4D59ED36-D3B9-4ED0-BD3B-F719500A1EFC}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4D59ED36-D3B9-4ED0-BD3B-F719500A1EFC}.Debug|x64.Build.0 = Debug|Any CPU
+		{4D59ED36-D3B9-4ED0-BD3B-F719500A1EFC}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4D59ED36-D3B9-4ED0-BD3B-F719500A1EFC}.Debug|x86.Build.0 = Debug|Any CPU
+		{4D59ED36-D3B9-4ED0-BD3B-F719500A1EFC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4D59ED36-D3B9-4ED0-BD3B-F719500A1EFC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4D59ED36-D3B9-4ED0-BD3B-F719500A1EFC}.Release|x64.ActiveCfg = Release|Any CPU
+		{4D59ED36-D3B9-4ED0-BD3B-F719500A1EFC}.Release|x64.Build.0 = Release|Any CPU
+		{4D59ED36-D3B9-4ED0-BD3B-F719500A1EFC}.Release|x86.ActiveCfg = Release|Any CPU
+		{4D59ED36-D3B9-4ED0-BD3B-F719500A1EFC}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
