@@ -38,5 +38,33 @@ jobs:
       - name: Check formatting
         run: dotnet format src/Game.sln --verify-no-changes --no-restore
 
-      - name: Test
-        run: dotnet test src/Game.sln --no-build
+      - name: Unit tests
+        shell: pwsh
+        run: |
+          foreach ($project in Get-ChildItem src/Tests/Mocks -Recurse -Filter *.csproj) {
+            dotnet test $project.FullName --no-build
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      # The runner has no graphics card, and its own OpenGL is too old for MonoGame, so the integration tests would skip.
+      # Mesa's llvmpipe is a desktop OpenGL driver that runs on the CPU. Its loader (opengl32.dll) and driver
+      # (libgallium_wgl.dll) are copied next to the test binaries, where the test host loads them before the system's.
+      - name: Install software OpenGL for the integration tests
+        shell: pwsh
+        env:
+          MESA_VERSION: 26.3.3
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP "mesa.7z"
+          $extracted = Join-Path $env:RUNNER_TEMP "mesa"
+          Invoke-WebRequest -Uri "https://github.com/pal1000/mesa-dist-win/releases/download/$env:MESA_VERSION/mesa3d-$env:MESA_VERSION-release-msvc.7z" -OutFile $archive
+          7z x $archive "-o$extracted" -y | Out-Null
+          $binaries = "src/Tests/Integration/EngineIntegrationTests/bin/Debug/net8.0"
+          Copy-Item (Join-Path $extracted "x64/opengl32.dll") $binaries
+          Copy-Item (Join-Path $extracted "x64/libgallium_wgl.dll") $binaries
+          Get-ChildItem $binaries -Filter *.dll | Where-Object { $_.Name -in "opengl32.dll", "libgallium_wgl.dll" } | Format-Table Name, Length
+
+      # Detailed output prints why a test skipped, such as no graphics device being available.
+      - name: Integration tests
+        env:
+          GALLIUM_DRIVER: llvmpipe
+        run: dotnet test src/Tests/Integration/EngineIntegrationTests --no-build --logger "console;verbosity=detailed"
