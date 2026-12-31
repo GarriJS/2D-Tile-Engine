@@ -7,23 +7,23 @@
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 796 passed, 0 skipped, 0 failed |
+| Tests | 801 passed, 0 skipped, 0 failed |
 | Coverage | 87.9% of lines, 87.8% of branches |
-| Size | 13,242 lines of C# in 215 files, plus 11,487 lines of tests in 117 files |
+| Size | 13,244 lines of C# in 215 files, plus 11,531 lines of tests in 118 files |
 
 ## Scorecard
 
 | Category | Score |
 |---|---|
 | Architecture and design | 9.75 / 10 |
-| Code quality and consistency | 9.5 / 10 |
-| Correctness and robustness | 9 / 10 |
+| Code quality and consistency | 10 / 10 |
+| Correctness and robustness | 9.5 / 10 |
 | Testing | 9 / 10 |
 | Documentation | 8 / 10 |
 | Performance | 6.5 / 10 |
 | Build, tooling and repository | 7.5 / 10 |
 | Features | 7.41 / 10 |
-| **Overall (average)** | **8.33 / 10** |
+| **Overall (average)** | **8.46 / 10** |
 
 ---
 
@@ -43,14 +43,14 @@
 - The debug runtimes are in the draw and update loops only while the debug flag is on, so anything added to them shows only in debug mode.
 
 **Negatives**
-- `ExitToNextControlContextComponent` has no use in the engine and no tests.
 - `Animation` holds an `IRandomService` as a required property, so building an animation by hand needs a service.
 - Some disk models hold logic that duplicates the live types: `CompositeImageModel.SetDrawDimensions` repeats `CompositeImage.SetDrawDimensions`, and `CompositeImageModel.GetDimensions` measures differently (largest row) from `CompositeImage.Dimensions` (first row and column).
 
 **Improve**
-- Remove `ExitToNextControlContextComponent`, or give it a use and a test.
+- Pass the random service to `Animation` where it is used, so an animation can be built from data alone.
+- Keep disk models to data, and measure and size composite images in one place.
 
-## 2. Code quality and consistency: 9.5 / 10
+## 2. Code quality and consistency: 10 / 10
 
 **Positives**
 - The code follows the style guide closely: injected field blocks, `this.` everywhere, constant-left comparisons, `<inheritdoc />` on implementations, and calls resolved into locals before returns.
@@ -60,12 +60,12 @@
 - Text defaults (highlight and cursor colors, cursor width, blink time) are in `TextConstants`, and models can override the colors.
 
 **Negatives**
-- `ExitToNextControlContextComponent.NextControlContext` is required but never used.
+- None found.
 
 **Improve**
-- Remove or use `NextControlContext`.
+- Nothing at this score.
 
-## 3. Correctness and robustness: 9 / 10
+## 3. Correctness and robustness: 9.5 / 10
 
 **Positives**
 - Start-up fails early and clearly for missing loading instructions, a missing or mistyped collision rule, duplicate processors, colliding disk model names and bad controls files.
@@ -77,15 +77,14 @@
 - Text editing holds up at its limits: typing into a full line that ends in spaces wraps or is refused cleanly, and over-long soft-wrapped lines from a model are rewrapped instead of throwing.
 - Area and collision services say which model was given and which type was asked for when they can't build an area.
 - A model that can't be built always throws, including a missing texture or font, and the reason is logged as an error first through `ILoggingService.LogAsError`, so it is in the log even when something catches the exception.
+- Every cut to whole pixels goes through `VectorExtensions.ToPixelPoint` and `ToPixelRectangle`, which round down, so negative coordinates land on the right pixel. `ToPixelRectangle` rounds each edge rather than the size, so areas that touch still touch once cut.
+- The engine disposes the drawing service's sprite batch and pixel texture on exit, before the graphics device goes.
 
 **Negatives**
 - `IAmAAsset.Name` has a public setter, as an interface can't limit it to the engine, so any code can rename a loaded asset. Only its documentation says not to.
-- Positions are cut to whole pixels with `(int)`, which rounds towards zero, so negative coordinates draw one pixel off.
-- `DrawingService` never disposes its `SpriteBatch` and pixel texture.
 
 **Improve**
-- Round positions down (floor) through one helper when cutting to pixels.
-- Dispose the sprite batch and pixel texture on exit.
+- Let only the engine set an asset's name, for example by having the asset service set it when the asset loads.
 
 ## 4. Testing: 9 / 10
 
@@ -150,7 +149,7 @@
 - Find the test host crash, then run the suite once.
 - Add `dotnet format --verify-no-changes` to the workflow.
 
-## 8. Features: 7.32 / 10
+## 8. Features: 7.41 / 10
 
 **Positives**
 - Broad for its size: modules, assets, saving, layered drawing, images, animations, text editing, input actions, a camera with tasks, collision detection, and debugging and logging all work together.
@@ -338,13 +337,8 @@ Sound effect and song asset types can be registered, but no content provider loa
 
 ## Work list
 
-**Needs the user**
-- Remove or use `ExitToNextControlContextComponent` and its unused `NextControlContext` (Architecture, Code quality)
-
 **Longer work**
 - Find the intermittent test host crash, then run the CI suite once (Build)
-- Round positions down (floor) when cutting to pixels, through one helper (Correctness)
-- Dispose the sprite batch and pixel texture on exit (Correctness)
 - Measure a frame, then cull with `Camera.VisibleArea` and cut per-frame allocations where it matters (Performance)
 - Check formatting in CI with `dotnet format --verify-no-changes` (Build)
 - Start-up and drawing tests against a test game (Testing)
@@ -358,10 +352,12 @@ Sound effect and song asset types can be registered, but no content provider loa
 - Animation events
 - Text line limits by width, and word wrapping
 
-The decision under Needs the user would lift Architecture and Code quality, and the longer work would lift Performance, Build and Documentation. Audio and transformed drawing would add the most to Features.
+The longer work would lift Performance, Build and Documentation. Audio and transformed drawing would add the most to Features.
 
 ## History
 
+- 2026-12-30: Pixel cuts round down through `VectorExtensions`, and the drawing service's sprite batch and pixel are disposed on exit. 8.46 / 10.
+- 2026-12-30: Removed the unused `ExitToNextControlContextComponent`; corrected the Features heading and overall average to match their parts. 8.4 / 10.
 - 2026-12-30: Partial review of typed content kinds and asset types through interfaces, single-class asset registrations, the unused interfaces removed, and areas made pure geometry with tight collection bounds and `AreaOutline`. 8.33 / 10.
 - 2026-12-30: Partial review of the removal of the unused pre-render pipeline and `ShaderAsset`, with the screen clear moved into `Engine.Draw`. 8.29 / 10.
 - 2026-12-30: Partial review of the debug runtimes following the debug flag, one throw-and-log policy for models that can't be built, and typed function groups for module registrations. 8.29 / 10.

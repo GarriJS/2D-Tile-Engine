@@ -12,6 +12,7 @@ using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels;
 using Engine.Monogame;
+using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System;
@@ -48,6 +49,11 @@ namespace Engine
 		/// The logging service, resolved once the engine services have started.
 		/// </summary>
 		private ILoggingService _loggingService = null!;
+
+		/// <summary>
+		/// The drawing service, resolved once the engine services have started.
+		/// </summary>
+		private IDrawingService _drawingService = null!;
 
 		/// <summary>
 		/// Gets the loading instructions, or null until <see cref="SetLoadingInstructions"/> is called.
@@ -125,6 +131,7 @@ namespace Engine
 			this._gameStateService = this.Services.GetRequiredService<IGameStateService>();
 			this._modelProcessingService = this.Services.GetRequiredService<IModelProcessingService>();
 			this._loggingService = this.Services.GetRequiredService<ILoggingService>();
+			this._drawingService = this.Services.GetRequiredService<IDrawingService>();
 
 			// A crash is when the log matters most, and it would otherwise lose the lines still waiting to be written.
 			AppDomain.CurrentDomain.UnhandledException += this.LogUnhandledException;
@@ -221,12 +228,18 @@ namespace Engine
 		}
 
 		/// <inheritdoc />
-		/// <remarks>Also writes out the log, as nothing can be logged once the engine is gone.</remarks>
+		/// <remarks>
+		/// Also frees the drawing service's sprite batch and pixel, before the graphics device they belong to goes, and writes out
+		/// the log, as nothing can be logged once the engine is gone.
+		/// </remarks>
 		protected override void Dispose(bool disposing)
 		{
 			if (true == disposing)
 			{
 				AppDomain.CurrentDomain.UnhandledException -= this.LogUnhandledException;
+
+				if (this._drawingService is IDisposable disposableDrawingService)
+					disposableDrawingService.Dispose();
 
 				if (this._loggingService is IDisposable disposableLoggingService)
 					disposableLoggingService.Dispose();

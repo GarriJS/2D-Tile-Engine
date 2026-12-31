@@ -1,5 +1,6 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Physics;
+using Engine.Monogame;
 using Microsoft.Xna.Framework;
 
 namespace Engine.Physics.Positions.Models
@@ -15,9 +16,9 @@ namespace Engine.Physics.Positions.Models
 		public required Vector2 Coordinates { get; set; }
 
 		/// <summary>
-		/// Gets the position as a point, cut to whole pixels.
+		/// Gets the pixel the position is in, rounding each coordinate down.
 		/// </summary>
-		public Point Point { get => this.Coordinates.ToPoint(); }
+		public Point Point { get => this.Coordinates.ToPixelPoint(); }
 
 		/// <summary>
 		/// Gets or sets the X coordinate.

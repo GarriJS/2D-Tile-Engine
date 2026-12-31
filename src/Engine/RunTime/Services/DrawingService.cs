@@ -1,6 +1,8 @@
-﻿using Engine.RunTime.Services.Contracts;
+﻿using Engine.Monogame;
+using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 
 namespace Engine.RunTime.Services
 {
@@ -8,7 +10,7 @@ namespace Engine.RunTime.Services
 	/// Represents a drawing service.
 	/// </summary>
 	/// <param name="graphicsDeviceService">The graphics device service, to create the sprite batch and the pixel.</param>
-	public sealed class DrawingService(IGraphicsDeviceService graphicsDeviceService) : IDrawingService
+	public sealed class DrawingService(IGraphicsDeviceService graphicsDeviceService) : IDrawingService, IDisposable
 	{
 		/// <inheritdoc />
 		public SpriteBatch SpriteBatch { get; } = new SpriteBatch(graphicsDeviceService.GraphicsDevice);
@@ -41,13 +43,7 @@ namespace Engine.RunTime.Services
 		/// <inheritdoc />
 		public void Draw(Texture2D texture, Vector2 drawCoordinates, Rectangle sourceRectangle, Vector2 stretchBox, Color color)
 		{
-			var destinationRectangle = new Rectangle
-			{
-				X = (int)drawCoordinates.X,
-				Y = (int)drawCoordinates.Y,
-				Width = (int)stretchBox.X,
-				Height = (int)stretchBox.Y
-			};
+			var destinationRectangle = drawCoordinates.ToPixelRectangle(stretchBox);
 			this.SpriteBatch.Draw(texture, destinationRectangle, sourceRectangle, color);
 		}
 
@@ -55,6 +51,13 @@ namespace Engine.RunTime.Services
 		public void DrawRectangle(Rectangle rectangle, Color color)
 		{
 			this.SpriteBatch.Draw(this.Pixel, rectangle, color);
+		}
+
+		/// <inheritdoc />
+		public void Dispose()
+		{
+			this.SpriteBatch.Dispose();
+			this.Pixel.Dispose();
 		}
 
 		/// <summary>

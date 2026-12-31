@@ -4,6 +4,7 @@ using Engine.Controls.Typing.Models;
 using Engine.Controls.Typing.Models.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Enums;
+using Engine.Monogame;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -162,13 +163,12 @@ namespace Engine.Graphics.Models
 					textLine.Length - startAnchor.Index;
 				var highlightedText = textLine.Substring(startAnchor.Index, textLength);
 				var textDimensions = this.GetTextDimensions(highlightedText, includeFontHeightWhenEmpty: true);
-				result = new Rectangle
+				var topLeft = new Vector2
 				{
-					X = (int)(offset.X + leftDimensions.X),
-					Y = (int)offset.Y,
-					Width = (int)textDimensions.X,
-					Height = (int)textDimensions.Y,
+					X = offset.X + leftDimensions.X,
+					Y = offset.Y,
 				};
+				result = topLeft.ToPixelRectangle(textDimensions);
 			}
 			else if (TextHighlightResultType.EndLine == highlightResult)
 			{
@@ -177,24 +177,12 @@ namespace Engine.Graphics.Models
 					endAnchor.Index;
 				var highlightedText = textLine[..textLength];
 				var textDimensions = this.GetTextDimensions(highlightedText, includeFontHeightWhenEmpty: true);
-				result = new Rectangle
-				{
-					X = (int)offset.X,
-					Y = (int)offset.Y,
-					Width = (int)textDimensions.X,
-					Height = (int)textDimensions.Y,
-				};
+				result = offset.ToPixelRectangle(textDimensions);
 			}
 			else
 			{
 				var textDimensions = this.GetTextDimensions(textLine, includeFontHeightWhenEmpty: true);
-				result = new Rectangle
-				{
-					X = (int)offset.X,
-					Y = (int)offset.Y,
-					Width = (int)textDimensions.X,
-					Height = (int)textDimensions.Y,
-				};
+				result = offset.ToPixelRectangle(textDimensions);
 			}
 
 			return result;

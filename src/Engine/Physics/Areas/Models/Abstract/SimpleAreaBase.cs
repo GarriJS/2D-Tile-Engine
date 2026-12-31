@@ -1,5 +1,6 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Physics.Abstract;
+using Engine.Monogame;
 using Engine.Physics.Areas.Models.Contracts;
 using Engine.Physics.Positions.Models;
 using Engine.RunTime.Models;
@@ -42,7 +43,7 @@ namespace Engine.Physics.Areas.Models.Abstract
 		public abstract Vector2 TopLeft { get; }
 
 		/// <inheritdoc />
-		public Rectangle Bounds { get => AreaGeometry.ToRectangle(this.TopLeft, this.Size); }
+		public Rectangle Bounds { get => this.TopLeft.ToPixelRectangle(this.Size); }
 
 		/// <inheritdoc />
 		public bool Contains(Vector2 coordinate)

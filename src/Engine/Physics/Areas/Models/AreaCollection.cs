@@ -1,5 +1,6 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.DiskModels.Physics;
+using Engine.Monogame;
 using Engine.Physics.Areas.Models.Contracts;
 using Engine.Physics.Areas.Models.SubAreas;
 using Engine.Physics.Positions.Models;
@@ -82,7 +83,7 @@ namespace Engine.Physics.Areas.Models
 					X = edges.Right - edges.Left,
 					Y = edges.Bottom - edges.Top,
 				};
-				var result = AreaGeometry.ToRectangle(topLeft, size);
+				var result = topLeft.ToPixelRectangle(size);
 
 				return result;
 			}

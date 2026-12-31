@@ -35,12 +35,6 @@ namespace Common.Controls.Contexts
 		{
 			this._initialControlContext = this._controlService.ControlContext;
 			this.TextInput.CaretIndex = this.TextInput.Text?.Length ?? 0;
-			this.ControlContextComponents.Add(new ExitToNextControlContextComponent
-			{
-				NextControlContext = this._initialControlContext,
-				ExitFunction = this.ExitFunction,
-				ExitCondition = this.ExitCondition
-			});
 			this.ControlContextComponents.Add(this._cursorService.CursorControlComponent);
 		}
 
@@ -52,6 +46,10 @@ namespace Common.Controls.Contexts
 		/// <param name="priorControlState">The prior control state.</param>
 		public override void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
 		{
+			// Exit before typing is applied, so the frame escape is pressed adds no text.
+			if (true == controlState.KeyIsActive(Keys.Escape))
+				this.ExitTyping();
+
 			foreach (var component in this.ControlContextComponents)
 				component.ConsumeControlState(gameTime, controlState, priorControlState);
 
@@ -64,29 +62,12 @@ namespace Common.Controls.Contexts
 		}
 
 		/// <summary>
-		/// Returns control to the context that was active before typing began.
+		/// Ends typing and returns control to the context that was active before typing began.
 		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="controlState">The control state.</param>
-		/// <param name="priorControlState">The prior control state.</param>
-		private void ExitFunction(GameTime gameTime, ControlState controlState, ControlState priorControlState)
+		private void ExitTyping()
 		{
 			this._controlService.SetControlContext(this._initialControlContext);
 			this.TextInput.IsActive = false;
-		}
-
-		/// <summary>
-		/// Determines if typing should stop.
-		/// </summary>
-		/// <param name="gameTime">The game time.</param>
-		/// <param name="controlState">The control state.</param>
-		/// <param name="priorControlState">The prior control state.</param>
-		/// <returns>A value indicating whether escape is pressed.</returns>
-		private bool ExitCondition(GameTime gameTime, ControlState controlState, ControlState priorControlState)
-		{
-			var result = controlState.KeyIsActive(Keys.Escape);
-
-			return result;
 		}
 	}
 }

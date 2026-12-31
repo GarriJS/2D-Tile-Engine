@@ -1,6 +1,7 @@
 ﻿using Engine.Core.Files.Models.Contract;
 using Engine.Debugging.Models.Contracts;
 using Engine.DiskModels.Physics.Abstract;
+using Engine.Monogame;
 using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Microsoft.Xna.Framework;
@@ -66,7 +67,7 @@ namespace Engine.Physics.Areas.Models.SubAreas.Abstract
 		public Rectangle ToRectangle(Vector2 location)
 		{
 			var topLeft = this.GetTopLeft(location);
-			var result = AreaGeometry.ToRectangle(topLeft, this.Size);
+			var result = topLeft.ToPixelRectangle(this.Size);
 
 			return result;
 		}

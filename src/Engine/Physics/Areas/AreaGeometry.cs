@@ -5,8 +5,7 @@ using Microsoft.Xna.Framework;
 namespace Engine.Physics.Areas
 {
 	/// <summary>
-	/// Contains the rectangle code shared by areas, sub areas and collision areas: testing, cutting to whole pixels and drawing
-	/// outlines. Every area's left and top edges are inside it and its right and bottom edges are not, like
+	/// Contains the rectangle code shared by areas, sub areas and collision areas: testing and drawing outlines. Every area's left and top edges are inside it and its right and bottom edges are not, like
 	/// <see cref="Rectangle"/>, so areas side by side never both contain a point and never overlap.
 	/// </summary>
 	internal static class AreaGeometry
@@ -48,25 +47,6 @@ namespace Engine.Physics.Areas
 		}
 
 		/// <summary>
-		/// Converts the area with the top left corner and size to a rectangle cut to whole pixels.
-		/// </summary>
-		/// <param name="topLeft">The top left corner.</param>
-		/// <param name="size">The width and height.</param>
-		/// <returns>The rectangle.</returns>
-		internal static Rectangle ToRectangle(Vector2 topLeft, Vector2 size)
-		{
-			var result = new Rectangle
-			{
-				X = (int)topLeft.X,
-				Y = (int)topLeft.Y,
-				Width = (int)size.X,
-				Height = (int)size.Y,
-			};
-
-			return result;
-		}
-
-		/// <summary>
 		/// Draws a one pixel wide outline of the area with the top left corner and size, cut to whole pixels.
 		/// </summary>
 		/// <param name="drawContext">The draw context.</param>
@@ -75,7 +55,7 @@ namespace Engine.Physics.Areas
 		/// <param name="color">The color.</param>
 		internal static void DrawOutline(DrawContext drawContext, Vector2 topLeft, Vector2 size, Color color)
 		{
-			var rectangle = ToRectangle(topLeft, size);
+			var rectangle = topLeft.ToPixelRectangle(size);
 			var edgeRectangles = rectangle.GetEdgeRectangles(1);
 
 			foreach (var edgeRectangle in edgeRectangles)

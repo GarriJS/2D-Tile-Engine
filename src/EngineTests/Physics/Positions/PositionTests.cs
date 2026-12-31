@@ -39,11 +39,11 @@ namespace EngineTests.Physics.Positions
 		}
 
 		[Fact]
-		public void Point_TruncatesTheCoordinates()
+		public void Point_RoundsTheCoordinatesDown()
 		{
-			var position = new Position { Coordinates = new Vector2(3.9f, 4.2f) };
+			var position = new Position { Coordinates = new Vector2(3.9f, -4.2f) };
 
-			Assert.Equal(new Point(3, 4), position.Point);
+			Assert.Equal(new Point(3, -5), position.Point);
 		}
 
 		[Fact]
