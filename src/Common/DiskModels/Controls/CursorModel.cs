@@ -17,7 +17,7 @@ namespace Common.DiskModels.Controls
 		public Vector2 Offset { get; set; }
 
 		[JsonPropertyName("graphic")]
-		public GraphicBaseModel Graphic {get; set; }
+		public GraphicBaseModel Graphic { get; set; }
 
 		[JsonPropertyName("cursorUpdaterName")]
 		public string CursorUpdaterName { get; set; }

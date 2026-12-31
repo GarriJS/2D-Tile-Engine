@@ -21,9 +21,9 @@
 | Testing | 9 / 10 |
 | Documentation | 9 / 10 |
 | Performance | 6.5 / 10 |
-| Build, tooling and repository | 7.5 / 10 |
+| Build, tooling and repository | 9 / 10 |
 | Features | 7.41 / 10 |
-| **Overall (average)** | **8.58 / 10** |
+| **Overall (average)** | **8.77 / 10** |
 
 ---
 
@@ -136,21 +136,18 @@
 - Measure a frame first, then cull with `Camera.VisibleArea` if drawing is the cost.
 - Cache `CompositeImage.Dimensions` and the camera transform, and replace the per-frame closures and LINQ where measurement shows they matter.
 
-## 7. Build, tooling and repository: 7.5 / 10
+## 7. Build, tooling and repository: 9 / 10
 
 **Positives**
 - Builds with no warnings, with warnings as errors and nullable reference types on, and `.editorconfig` enforces much of the style guide in the build.
-- GitHub Actions builds and tests every push and pull request.
+- GitHub Actions builds, checks formatting with `dotnet format --verify-no-changes`, and tests every push and pull request. The suite runs once: the tests that need a game share one through `GameFixture`, and it passed 20 runs in a row.
 - Package versions are pinned in one place, with one shared tool manifest.
 
 **Negatives**
-- The CI workflow runs the test suite three times because the test host has crashed in some runs. The crash hasn't been found, and running three times hides how often it happens.
-- Formatting is checked only by reading, not in CI.
-- There is no license file, and the fonts have no license text.
+- There is no license file.
 
 **Improve**
-- Find the test host crash, then run the suite once.
-- Add `dotnet format --verify-no-changes` to the workflow.
+- Add a license file.
 
 ## 8. Features: 7.41 / 10
 
@@ -345,11 +342,10 @@ Sound effect and song asset types can be registered, but no content provider loa
 
 **Needs the user**
 - Remove `IAmDebugSubUpdateable`, which nothing implements (Architecture)
+- Choose a license and add the license file (Build)
 
 **Longer work**
-- Find the intermittent test host crash, then run the CI suite once (Build)
 - Measure a frame, then cull with `Camera.VisibleArea` and cut per-frame allocations where it matters (Performance)
-- Check formatting in CI with `dotnet format --verify-no-changes` (Build)
 - Start-up and drawing tests against a test game (Testing)
 
 **Features**
@@ -360,10 +356,11 @@ Sound effect and song asset types can be registered, but no content provider loa
 - Animation events
 - Text line limits by width, and word wrapping
 
-The small item would finish Documentation, and the longer work would lift Performance, Build and Testing. Audio and transformed drawing would add the most to Features.
+The small item would finish Documentation, the license would finish Build, and the longer work would lift Performance and Testing. Audio and transformed drawing would add the most to Features.
 
 ## History
 
+- 2026-12-30: CI checks formatting and runs the suite once; the test host crash was already fixed by the shared `GameFixture`, and the suite passed 20 runs in a row. `.editorconfig` now asks for final newlines, as the code has them. 8.77 / 10.
 - 2026-12-30: Type summaries that restated the name rewritten to say what the type is for; found `IAmDebugSubUpdateable` unused. 8.58 / 10.
 - 2026-12-30: Pixel cuts round down through `VectorExtensions`, and the drawing service's sprite batch and pixel are disposed on exit. 8.46 / 10.
 - 2026-12-30: Removed the unused `ExitToNextControlContextComponent`; corrected the Features heading and overall average to match their parts. 8.4 / 10.

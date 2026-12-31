@@ -13,7 +13,7 @@ namespace Engine.DiskModels.Drawing
 		public TextureRegionType TextureRegionType { get; set; }
 
 		[JsonPropertyName("textureBox")]
-		public Rectangle TextureBox {  get; set; }
+		public Rectangle TextureBox { get; set; }
 
 		[JsonPropertyName("displayArea")]
 		public SubAreaModel? DisplayArea { get; set; }

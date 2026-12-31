@@ -76,7 +76,7 @@ namespace LevelEditor.LevelEditorContent.Images.Manifests
 				[
 					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(0, edgeLength + cornerLength, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength } } ,
 					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(cornerLength, edgeLength + cornerLength, edgeLength, cornerLength), DisplayArea = new SubAreaModel{ Width = width, Height = cornerLength } } ,
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(edgeLength + cornerLength, edgeLength + cornerLength, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength }	 }
+					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(edgeLength + cornerLength, edgeLength + cornerLength, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength }  }
 				]
 			];
 

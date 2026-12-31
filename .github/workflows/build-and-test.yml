@@ -33,12 +33,10 @@ jobs:
       - name: Build
         run: dotnet build src/Game.sln
 
-      # The suite has crashed the test host only in some runs before, so it runs more than once.
+      # Fails when any file doesn't match .editorconfig: whitespace, line endings, final newlines and using order.
+      # Run "dotnet format src/Game.sln" to fix them.
+      - name: Check formatting
+        run: dotnet format src/Game.sln --verify-no-changes --no-restore
+
       - name: Test
-        shell: pwsh
-        run: |
-          foreach ($run in 1..3) {
-            Write-Host "Test run $run of 3"
-            dotnet test src/Game.sln --no-build
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
+        run: dotnet test src/Game.sln --no-build

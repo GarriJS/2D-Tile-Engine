@@ -122,3 +122,10 @@ dotnet test src/Game.sln
 ## Code style
 
 The conventions are written down in [.claude/CLAUDE.md](.claude/CLAUDE.md), and `.editorconfig` makes the build enforce the parts it can check, such as `this.` qualification, naming, modifier order and unused usings.
+
+CI also fails when formatting doesn't match `.editorconfig` (whitespace, line endings, final newlines and using order). Check it, or fix it, before pushing:
+
+```
+dotnet format src/Game.sln --verify-no-changes
+dotnet format src/Game.sln
+```
