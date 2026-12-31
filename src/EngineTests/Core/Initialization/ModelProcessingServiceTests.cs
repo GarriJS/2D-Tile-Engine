@@ -8,10 +8,6 @@ namespace EngineTests.Core.Initialization
 {
 	public class ModelProcessingServiceTests
 	{
-		private sealed record Input(int Value);
-
-		private sealed record Unmapped;
-
 		private static ModelProcessingService CreateService()
 		{
 			var result = new ModelProcessingService(new Mock<ILoggingService>().Object);

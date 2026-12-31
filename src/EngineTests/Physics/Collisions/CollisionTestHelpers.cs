@@ -1,45 +1,18 @@
 ﻿using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services;
 using Engine.Debugging.Services.Contracts;
-using Engine.DiskModels.Physics.Abstract;
 using Engine.Physics.Collisions.Models;
 using Engine.Physics.Collisions.Models.Contracts;
 using Engine.Physics.Collisions.Services;
 using Engine.Physics.Positions.Models;
 using Microsoft.Xna.Framework;
 using Moq;
-using System.Text.Json.Serialization;
 
 namespace EngineTests.Physics.Collisions
 {
 	internal static class CollisionTestHelpers
 	{
 		internal const string TestRuleName = "TEST_COLLISION_RULE";
-
-		internal sealed class TestCollisionType : IAmACollisionType
-		{
-			public required string Name { get; set; }
-
-			public CollisionTypeBaseModel ToModel()
-			{
-				var result = new TestCollisionTypeModel { Name = this.Name };
-
-				return result;
-			}
-		}
-
-		public sealed class TestCollisionTypeModel : CollisionTypeBaseModel
-		{
-			[JsonPropertyName("name")]
-			public string Name { get; set; } = null!;
-		}
-
-		internal sealed class TestOwner : IHaveCollision
-		{
-			public required Position Position { get; init; }
-
-			public required IAmACollisionArea CollisionArea { get; init; }
-		}
 
 		internal static CollisionService CreateService(Delegate? collisionRule = null, string? collisionRuleName = null)
 		{

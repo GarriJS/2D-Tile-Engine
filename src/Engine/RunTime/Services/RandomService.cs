@@ -16,9 +16,11 @@ namespace Engine.RunTime.Services
 		/// <inheritdoc />
 		public int GetRandomInt(int lowerBound, int upperBound)
 		{
-			var result = this._random.Next(lowerBound, upperBound + 1);
+			ArgumentOutOfRangeException.ThrowIfGreaterThan(lowerBound, upperBound);
 
-			return result;
+			var randomValue = (int)this._random.NextInt64(lowerBound, (long)upperBound + 1);
+
+			return randomValue;
 		}
 	}
 }

@@ -12,7 +12,7 @@ namespace Engine.RunTime.Managers
 	/// <param name="game">The game.</param>
 	/// <param name="preRenderService">The pre-render service.</param>
 	/// <param name="drawContext">The draw context.</param>
-	public sealed class RuntimeOverlaidDrawManager(Game game, IPreRenderService preRenderService, DrawContext drawContext) : RuntimeDrawManager(game, drawContext, ManagerOrderConstants.OverlaidDrawManagerDrawOrder), IRuntimeOverlaidDrawService
+	public sealed class RuntimeOverlaidDrawManager(Game game, IPreRenderService preRenderService, DrawContext drawContext) : RuntimeDrawManager(game, drawContext, ManagerOrderConstants.OVERLAID_DRAW_MANAGER_DRAW_ORDER), IRuntimeOverlaidDrawService
 	{
 		private readonly IPreRenderService _preRenderService = preRenderService;
 

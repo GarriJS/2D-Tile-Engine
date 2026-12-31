@@ -8,31 +8,6 @@ namespace EngineTests.RunTime
 	[Collection(GameCollection.Name)]
 	public class RuntimeUpdateManagerTests(GameFixture gameFixture) : GameTestBase(gameFixture)
 	{
-		private sealed class TestUpdateable(string name, int updateOrder, List<string> updated, Action? onUpdate = null) : IAmUpdateable
-		{
-			public int UpdateOrder { get; set; } = updateOrder;
-
-			public void Update(GameTime gameTime)
-			{
-				updated.Add(name);
-				onUpdate?.Invoke();
-			}
-		}
-
-		private class SelfAddingUpdateable(RuntimeUpdateManager manager, IAmUpdateable toAdd) : IAmUpdateable
-		{
-			private RuntimeUpdateManager Manager { get; init; } = manager;
-
-			private IAmUpdateable ToAdd { get; init; } = toAdd;
-
-			public int UpdateOrder { get; set; } = 1;
-
-			public void Update(GameTime gt)
-			{
-				this.Manager.AddUpdateable(this.ToAdd);
-			}
-		}
-
 		private RuntimeUpdateManager CreateManager()
 		{
 			var manager = new RuntimeUpdateManager(this.Game);

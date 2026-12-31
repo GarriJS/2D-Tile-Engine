@@ -3,7 +3,7 @@ using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
-using Engine.Graphics.Enum;
+using Engine.Graphics.Enums;
 using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;

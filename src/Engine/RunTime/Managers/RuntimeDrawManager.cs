@@ -35,7 +35,7 @@ namespace Engine.RunTime.Managers
 		/// </summary>
 		public override void Initialize()
 		{
-			this.UpdateOrder = ManagerOrderConstants.UnusedOrder;
+			this.UpdateOrder = ManagerOrderConstants.UNUSED_ORDER;
 			this.DrawOrder = this._drawOrder;
 			base.Initialize();
 		}

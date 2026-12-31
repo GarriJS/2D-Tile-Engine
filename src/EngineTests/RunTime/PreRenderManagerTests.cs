@@ -67,5 +67,50 @@ namespace EngineTests.RunTime
 
 			Assert.Equal([prerender], manager.OverlaidPrerenders);
 		}
+
+		[Fact]
+		public void PreRenderAll_PreRendersOnlyThePrerendersThatShould()
+		{
+			var manager = this.CreateManager();
+			var ready = new Mock<IAmPreRenderable>();
+			ready.Setup(e => e.ShouldPreRender()).Returns(true);
+			var notReady = new Mock<IAmPreRenderable>();
+			notReady.Setup(e => e.ShouldPreRender()).Returns(false);
+			manager.AddPrerender(ready.Object);
+			manager.AddOverlaidPrerender(notReady.Object);
+
+			manager.PreRenderAll(new GameTime());
+
+			ready.Verify(e => e.PreRender(It.IsAny<GameTime>(), It.IsAny<DrawContext>()), Times.Once);
+			notReady.Verify(e => e.PreRender(It.IsAny<GameTime>(), It.IsAny<DrawContext>()), Times.Never);
+		}
+
+		[Fact]
+		public void PreRenderAll_LetsAPrerenderChangeTheLists_WhileDrawing()
+		{
+			var manager = this.CreateManager();
+			var added = new Mock<IAmPreRenderable>();
+			added.Setup(e => e.ShouldPreRender()).Returns(true);
+			var second = new Mock<IAmPreRenderable>();
+			second.Setup(e => e.ShouldPreRender()).Returns(true);
+			var first = new Mock<IAmPreRenderable>();
+			first.Setup(e => e.ShouldPreRender()).Returns(true);
+			first.Setup(e => e.PreRender(It.IsAny<GameTime>(), It.IsAny<DrawContext>()))
+				 .Callback(() =>
+				 {
+					 manager.RemovePrerender(first.Object);
+					 manager.AddPrerender(added.Object);
+					 manager.AddOverlaidPrerender(added.Object);
+				 });
+			manager.AddPrerender(first.Object);
+			manager.AddPrerender(second.Object);
+
+			manager.PreRenderAll(new GameTime());
+
+			// The changes made while drawing take effect for the list being visited the next frame.
+			second.Verify(e => e.PreRender(It.IsAny<GameTime>(), It.IsAny<DrawContext>()), Times.Once);
+			Assert.Equal([second.Object, added.Object], manager.PreRenders);
+			Assert.Equal([added.Object], manager.OverlaidPrerenders);
+		}
 	}
 }

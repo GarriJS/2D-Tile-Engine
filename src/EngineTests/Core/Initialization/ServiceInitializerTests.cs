@@ -1,5 +1,4 @@
-﻿using Engine.Core.Contracts;
-using Engine.Core.Initialization;
+﻿using Engine.Core.Initialization;
 using static EngineTests.Core.Settings.EngineSettingsTestHelpers;
 
 namespace EngineTests.Core.Initialization
@@ -69,30 +68,6 @@ namespace EngineTests.Core.Initialization
 			ServiceInitializer.StartServices(engine, [(typeof(DependentLifecycleService), moduleLayerService)]);
 
 			Assert.Equal([engineLayerService, moduleLayerService], engine.Loadables);
-		}
-
-		private interface IEngineLayerService;
-
-		private interface IModuleLayerService;
-
-		private sealed class LifecycleService : IEngineLayerService, IModuleLayerService, IDoConfiguration, ILoadContent, IPostLoadInitialize
-		{
-			public void ConfigureService() { }
-
-			public void LoadContent() { }
-
-			public void PostLoadInitialize() { }
-		}
-
-		private sealed class DependentLifecycleService(IEngineLayerService dependency) : IDoConfiguration, ILoadContent, IPostLoadInitialize
-		{
-			public IEngineLayerService Dependency { get; } = dependency;
-
-			public void ConfigureService() { }
-
-			public void LoadContent() { }
-
-			public void PostLoadInitialize() { }
 		}
 	}
 }

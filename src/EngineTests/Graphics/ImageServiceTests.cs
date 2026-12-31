@@ -3,9 +3,8 @@ using Engine.Core.Textures.Services.Contracts;
 using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
-using Engine.DiskModels.Drawing.Abstract;
 using Engine.DiskModels.Physics;
-using Engine.Graphics.Enum;
+using Engine.Graphics.Enums;
 using Engine.Graphics.Models;
 using Engine.Graphics.Services;
 using Engine.Physics.Areas.Models.SubAreas;
@@ -148,13 +147,6 @@ namespace EngineTests.Graphics
 
 			Assert.Contains("Composite image does not have valid texture regions", exception.Message);
 			Assert.Empty(holders);
-		}
-
-		private sealed class UnknownImageModel : ImageBaseModel
-		{
-			public override SubArea GetDimensions() => new() { Width = 0, Height = 0 };
-
-			public override void SetDrawDimensions(SubAreaModel dimensions) { }
 		}
 
 		private static TextureRegionModel CreateRegion(int width, int height)

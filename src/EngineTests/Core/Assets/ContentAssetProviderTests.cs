@@ -1,5 +1,4 @@
-﻿using Engine.Core.Assets.Models;
-using Engine.Core.Assets.Services;
+﻿using Engine.Core.Assets.Services;
 using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services;
 using Microsoft.Xna.Framework;
@@ -13,13 +12,6 @@ namespace EngineTests.Core.Assets
 		private const string ContentManagerName = "Game";
 
 		private const string ContentFolder = "Images";
-
-		private sealed class FakeAsset : AssetType;
-
-		private sealed class TextAsset : AssetType
-		{
-			public required string Text { get; set; }
-		}
 
 		private readonly string _rootDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
 

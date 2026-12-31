@@ -9,25 +9,43 @@ namespace Engine.DiskModels.Monogame.Converters
 	{
 		public override Rectangle Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 		{
-			int x = 0, y = 0, width = 0, height = 0;
+			var x = 0;
+			var y = 0;
+			var width = 0;
+			var height = 0;
 
 			while (true == reader.Read())
 			{
-				if (reader.TokenType == JsonTokenType.EndObject)
+				if (JsonTokenType.EndObject == reader.TokenType)
 					break;
 
-				if (reader.TokenType == JsonTokenType.PropertyName)
-				{
-					var propertyName = reader.GetString();
-					reader.Read();
+				if (JsonTokenType.PropertyName != reader.TokenType)
+					continue;
 
-					switch (propertyName)
-					{
-						case "x": x = reader.GetInt32(); break;
-						case "y": y = reader.GetInt32(); break;
-						case "width": width = reader.GetInt32(); break;
-						case "height": height = reader.GetInt32(); break;
-					}
+				var propertyName = reader.GetString();
+				_ = reader.Read();
+
+				switch (propertyName)
+				{
+					case "x":
+						x = reader.GetInt32();
+
+						break;
+
+					case "y":
+						y = reader.GetInt32();
+
+						break;
+
+					case "width":
+						width = reader.GetInt32();
+
+						break;
+
+					case "height":
+						height = reader.GetInt32();
+
+						break;
 				}
 			}
 

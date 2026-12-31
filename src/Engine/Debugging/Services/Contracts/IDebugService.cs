@@ -4,8 +4,13 @@ using Engine.Debugging.Models;
 namespace Engine.Debugging.Services.Contracts
 {
 	/// <summary>
-	/// Represents a debug service.
+	/// Represents a debug service, which holds the runtimes that debug drawables and updateables are added to, and the FPS
+	/// and TPS counters.
 	/// </summary>
+	/// <remarks>
+	/// The runtimes draw and update whether or not debug mode is on. The debug flag only shows and hides the counters, so
+	/// anything added to a runtime has to check the flag itself if it should only show in debug mode.
+	/// </remarks>
 	public interface IDebugService : IDoConfiguration, IPostLoadInitialize
 	{
 		/// <summary>
@@ -19,7 +24,7 @@ namespace Engine.Debugging.Services.Contracts
 		public DebugDrawRuntime DebugOverlaidDrawRuntime { get; }
 
 		/// <summary>
-		/// Gets or sets the debug update runtime.
+		/// Gets the debug update runtime.
 		/// </summary>
 		public DebugUpdateRuntime DebugUpdateRuntime { get; }
 
@@ -28,6 +33,5 @@ namespace Engine.Debugging.Services.Contracts
 		/// </summary>
 		/// <param name="enable">A value indicating whether to enable the performance counters.</param>
 		public void SetPerformanceRateCounterEnabled(bool enable);
-
 	}
 }

@@ -82,7 +82,7 @@ namespace Engine.Cameras.Managers
 		/// </summary>
 		public override void Initialize()
 		{
-			this.UpdateOrder = ManagerOrderConstants.CameraManagerUpdateOrder;
+			this.UpdateOrder = ManagerOrderConstants.CAMERA_MANAGER_UPDATE_ORDER;
 			base.Initialize();
 		}
 

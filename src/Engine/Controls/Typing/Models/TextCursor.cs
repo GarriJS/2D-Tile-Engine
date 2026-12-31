@@ -1,4 +1,5 @@
-﻿using Engine.Physics.Areas.Models.Contracts;
+﻿using Engine.Graphics.Constants;
+using Engine.Physics.Areas.Models.Contracts;
 using Engine.Physics.Areas.Models.SubAreas;
 using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
@@ -46,7 +47,7 @@ namespace Engine.Controls.Typing.Models
 			{
 				this.ElapsedFrameDuration += gameTime.ElapsedGameTime.TotalMilliseconds;
 
-				if (this.ElapsedFrameDuration >= 500) // blink time is always 1/2 a second
+				if (this.ElapsedFrameDuration >= TextConstants.TEXT_CURSOR_BLINK_MILLISECONDS)
 				{
 					this.IsVisible = false == this.IsVisible;
 					this.ElapsedFrameDuration = 0;

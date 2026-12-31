@@ -4,15 +4,6 @@ namespace EngineTests.RunTime
 {
 	public class RunTimeCollectionTests
 	{
-		private sealed class Item(string name, int key)
-		{
-			public string Name { get; } = name;
-
-			public int Key { get; set; } = key;
-
-			public override string ToString() => this.Name;
-		}
-
 		private static RunTimeCollection<Item> CreateCollection(params Item[] items)
 		{
 			var result = new RunTimeCollection<Item>

@@ -38,8 +38,8 @@ namespace Common.Controls.Contexts
 			this.ControlContextComponents.Add(new ExitToNextControlContextComponent
 			{
 				NextControlContext = this._initialControlContext,
-				ExistFunction = this.ExitFunction,
-				ExistCondition = this.ExitCondition
+				ExitFunction = this.ExitFunction,
+				ExitCondition = this.ExitCondition
 			});
 			this.ControlContextComponents.Add(this._cursorService.CursorControlComponent);
 		}

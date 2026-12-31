@@ -1,6 +1,6 @@
 ﻿using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
-using Engine.Graphics.Enum;
+using Engine.Graphics.Enums;
 using Microsoft.Xna.Framework;
 
 namespace EngineTests.DiskModels

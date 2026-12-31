@@ -98,6 +98,22 @@ namespace EngineTests.Graphics
 		}
 
 		[Fact]
+		public void Write_DrawsTheHighlight_UnderTheText()
+		{
+			var text = CreateText(At(0, 3), At(0, 1), "abcd");
+			text.UpdateText([], []);
+			var drawOrder = new List<string>();
+			this._drawingService.Setup(e => e.DrawRectangle(It.IsAny<Rectangle>(), Color.Yellow))
+								.Callback(() => drawOrder.Add("highlight"));
+			this._writingService.Setup(e => e.Draw(text.Font, "abcd", It.IsAny<Vector2>(), Color.Red))
+								.Callback(() => drawOrder.Add("text"));
+
+			this.Write(text, Vector2.Zero);
+
+			Assert.Equal(["highlight", "text"], drawOrder);
+		}
+
+		[Fact]
 		public void Write_DrawsTheCursor_AfterTheTextBeforeIt_WhenEditing()
 		{
 			var text = CreateText(At(1, 2), null, "abcd", "efg");

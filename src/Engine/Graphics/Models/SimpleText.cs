@@ -40,7 +40,7 @@ namespace Engine.Graphics.Models
 
 			foreach (var textLine in this.TextLines)
 			{
-				var lineDimensions = this.Font.MeasureString(textLine.Text);
+				var lineDimensions = this.GetTextDimensions(textLine.Text, includeFontHeightWhenEmpty: true);
 				result.Y += lineDimensions.Y;
 
 				if (result.X < lineDimensions.X)
@@ -61,7 +61,7 @@ namespace Engine.Graphics.Models
 		/// Gets the text dimensions.
 		/// </summary>
 		/// <param name="text">The text.</param>
-		/// <param name="includeFontHeightWhenEmpty">value indicating whether the font height should be returned when the text contains no lines.</param>
+		/// <param name="includeFontHeightWhenEmpty">A value indicating whether the font height should be returned when the text is empty.</param>
 		/// <returns>The text dimensions.</returns>
 		public Vector2 GetTextDimensions(string text, bool includeFontHeightWhenEmpty = false)
 		{
@@ -107,7 +107,7 @@ namespace Engine.Graphics.Models
 			foreach (var textLine in this.TextLines)
 			{
 				drawContext.WritingService.Draw(this.Font, textLine.Text, textOffset, this.TextColor);
-				var lineDimensions = this.Font.MeasureString(textLine.Text);
+				var lineDimensions = this.GetTextDimensions(textLine.Text, includeFontHeightWhenEmpty: true);
 				textOffset.Y += lineDimensions.Y;
 			}
 		}

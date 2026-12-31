@@ -189,13 +189,14 @@ namespace Engine
 			if (true == this.Settings.IsQuitRequested(keyboardState, gamePadState))
 				this.Exit();
 
+			base.Update(gameTime);
+
+			// Read after the game components update, so the control state is this frame's and the toggle shows in this frame's draw.
 			if (true == this.Settings.IsDebugToggleRequested(this._controlService.ControlState))
 			{
 				_ = this._gameStateService.CheckGameStateFlagValue(DebugConstants.DEBUG_FLAG_NAME, out var currentValue);
 				_ = this._gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, false == currentValue);
 			}
-
-			base.Update(gameTime);
 		}
 
 		/// <summary>

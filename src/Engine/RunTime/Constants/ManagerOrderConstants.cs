@@ -8,38 +8,38 @@
 		/// <summary>
 		/// Gets the unused order.
 		/// </summary>
-		public static int UnusedOrder { get; } = 9999;
+		public static int UNUSED_ORDER { get; } = 9999;
 
 		/// <summary>
 		/// Gets the control manager update order.
 		/// </summary>
-		public static int ControlManagerUpdateOrder { get; } = 1;
+		public static int CONTROL_MANAGER_UPDATE_ORDER { get; } = 1;
 
 		/// <summary>
 		/// Gets the update manager update order.
 		/// </summary>
-		public static int UpdateManagerUpdateOrder { get; } = 2;
+		public static int UPDATE_MANAGER_UPDATE_ORDER { get; } = 2;
 
 		/// <summary>
 		/// Gets the camera manager update order. It comes after the update manager, so the camera sees where things moved to
 		/// this frame.
 		/// </summary>
-		public static int CameraManagerUpdateOrder { get; } = 3;
+		public static int CAMERA_MANAGER_UPDATE_ORDER { get; } = 3;
 
 		/// <summary>
 		/// Gets the pre-render manager draw order. It comes before everything else, as it clears the screen after drawing the
 		/// pre-renders.
 		/// </summary>
-		public static int PreRenderManagerDrawOrder { get; } = int.MinValue;
+		public static int PRE_RENDER_MANAGER_DRAW_ORDER { get; } = int.MinValue;
 
 		/// <summary>
 		/// Gets the world draw manager draw order.
 		/// </summary>
-		public static int WorldDrawManagerDrawOrder { get; } = 1;
+		public static int WORLD_DRAW_MANAGER_DRAW_ORDER { get; } = 1;
 
 		/// <summary>
 		/// Gets the overlaid draw manager draw order.
 		/// </summary>
-		public static int OverlaidDrawManagerDrawOrder { get; } = 2;
+		public static int OVERLAID_DRAW_MANAGER_DRAW_ORDER { get; } = 2;
 	}
 }

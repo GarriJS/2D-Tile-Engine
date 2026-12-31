@@ -130,14 +130,13 @@ namespace Engine.Physics.Collisions.Services
 		/// <inheritdoc />
 		public T GetCollisionAreaFromModel<T>(CollisionAreaBaseModel collisionAreaModel) where T : IAmACollisionArea
 		{
+			IAmACollisionArea? collisionArea = null;
+
 			switch (collisionAreaModel)
 			{
 				case SimpleCollisionAreaBaseModel simpleCollisionAreaModel:
 
-					var simpleCollisionArea = this.GetSimpleCollisionAreaFromModel(simpleCollisionAreaModel);
-
-					if (simpleCollisionArea is T resultSimpleCollisionArea)
-						return resultSimpleCollisionArea;
+					collisionArea = this.GetSimpleCollisionAreaFromModel(simpleCollisionAreaModel);
 
 					break;
 
@@ -149,18 +148,21 @@ namespace Engine.Physics.Collisions.Services
 					for (var i = 0; i < parts.Length; i++)
 						parts[i] = this.GetSimpleCollisionAreaFromModel(partModels[i]);
 
-					var collisionAreaCollection = new CollisionAreaCollection
+					collisionArea = new CollisionAreaCollection
 					{
 						CollisionAreas = parts,
 					};
 
-					if (collisionAreaCollection is T resultCollisionAreaCollection)
-						return resultCollisionAreaCollection;
-
 					break;
 			}
 
-			throw new InvalidCastException($"Cannot cast the collision area model of type {collisionAreaModel.GetType()} to {typeof(T)}.");
+			if (collisionArea is null)
+				throw new InvalidCastException($"No collision area can be built from a {collisionAreaModel.GetType().Name}. The collision service builds collision areas from a {nameof(SimpleCollisionAreaBaseModel)} or a {nameof(CollisionAreaCollectionModel)}.");
+
+			if (collisionArea is not T result)
+				throw new InvalidCastException($"A {collisionAreaModel.GetType().Name} builds a {collisionArea.GetType().Name}, which is not the {typeof(T).Name} asked for.");
+
+			return result;
 		}
 
 		/// <summary>

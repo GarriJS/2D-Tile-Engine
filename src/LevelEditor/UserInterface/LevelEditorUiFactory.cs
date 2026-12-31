@@ -5,7 +5,7 @@ using Common.UserInterface.Layout;
 using Common.UserInterface.Models;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
-using Engine.Graphics.Enum;
+using Engine.Graphics.Enums;
 using LevelEditor.LevelEditorContent.Images.Manifests;
 using Microsoft.Xna.Framework;
 

@@ -3,7 +3,7 @@ using Engine.Core.Textures.Services.Contracts;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
-using Engine.Graphics.Enum;
+using Engine.Graphics.Enums;
 using Engine.Graphics.Models;
 using Engine.Graphics.Services;
 using Engine.Physics.Areas.Models.SubAreas;

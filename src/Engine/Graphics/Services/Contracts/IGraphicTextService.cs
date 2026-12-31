@@ -79,7 +79,8 @@ namespace Engine.Graphics.Services.Contracts
 
 		/// <summary>
 		/// Gets the writable text from the model, with the cursor at the end of its last line. A model with no lines gives
-		/// one empty line, so the cursor has a line to sit on.
+		/// one empty line, so the cursor has a line to sit on. The cursor is as high as a line of the font, and the highlight
+		/// and cursor colors fall back to the defaults in <see cref="Constants.TextConstants"/> when the model gives none.
 		/// </summary>
 		/// <param name="model">The model.</param>
 		/// <returns>The writable text, or null when the model is null.</returns>

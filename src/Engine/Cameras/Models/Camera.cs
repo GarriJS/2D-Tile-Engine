@@ -63,7 +63,7 @@ namespace Engine.Cameras.Models
 		/// </summary>
 		/// <remarks>
 		/// The limits push each other rather than refuse a value, so they can be set in either order and the minimum is never
-		/// above the maximum.
+		/// above the maximum. Setting a limit moves the current zoom inside the new limits.
 		/// </remarks>
 		public float MinimumZoom
 		{
@@ -72,6 +72,7 @@ namespace Engine.Cameras.Models
 			{
 				this._minimumZoom = value;
 				this._maximumZoom = Math.Max(this._maximumZoom, value);
+				this._zoom = Math.Clamp(this._zoom, this._minimumZoom, this._maximumZoom);
 			}
 		}
 
@@ -85,16 +86,14 @@ namespace Engine.Cameras.Models
 			{
 				this._maximumZoom = value;
 				this._minimumZoom = Math.Min(this._minimumZoom, value);
+				this._zoom = Math.Clamp(this._zoom, this._minimumZoom, this._maximumZoom);
 			}
 		}
 
 		/// <summary>
 		/// Gets or sets the zoom, where 1 draws one world unit as one pixel and 2 draws it as two. It is kept between
-		/// <see cref="MinimumZoom"/> and <see cref="MaximumZoom"/>.
+		/// <see cref="MinimumZoom"/> and <see cref="MaximumZoom"/>, including when a limit changes.
 		/// </summary>
-		/// <remarks>
-		/// The limits are applied when the zoom is set, so changing a limit does not change the current zoom.
-		/// </remarks>
 		public float Zoom
 		{
 			get => this._zoom;

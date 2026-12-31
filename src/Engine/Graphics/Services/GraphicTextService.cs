@@ -3,6 +3,7 @@ using Engine.Core.Fonts.Services.Contracts;
 using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
+using Engine.Graphics.Constants;
 using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
@@ -149,6 +150,30 @@ namespace Engine.Graphics.Services
 			}
 
 			var lastLine = textLines[^1];
+			var textHighlightingState = new TextHighlightingState
+			{
+				TextAnchor = null,
+				TextHighlightColor = model.TextHighlightColor ?? TextConstants.DEFAULT_TEXT_HIGHLIGHT_COLOR,
+			};
+			var cursorPosition = new TextPosition
+			{
+				Index = lastLine.Text.Length,
+				Line = textLines.Count - 1
+			};
+			var cursorSubArea = new SubArea
+			{
+				Width = TextConstants.TEXT_CURSOR_WIDTH,
+				Height = font.LineSpacing,
+			};
+			var textCursor = new TextCursor
+			{
+				Blink = true,
+				IsVisible = true,
+				ElapsedFrameDuration = 0,
+				Color = model.TextCursorColor ?? TextConstants.DEFAULT_TEXT_CURSOR_COLOR,
+				Position = cursorPosition,
+				SubArea = cursorSubArea,
+			};
 			var result = new WritableText
 			{
 				TextIsBeingEdited = false,
@@ -158,34 +183,10 @@ namespace Engine.Graphics.Services
 				TextLines = textLines,
 				TextColor = model.TextColor,
 				Font = font,
-				TextHighlightingState = new TextHighlightingState
-				{
-					TextAnchor = null,
-					TextHighlightColor = new Color(
-						Color.DarkSlateBlue.R,
-						Color.DarkSlateBlue.G,
-						Color.DarkSlateBlue.B,
-						(byte)51)
-				},
+				TextHighlightingState = textHighlightingState,
 				StartAnchor = default,
 				EndAnchor = default,
-				TextCursor = new TextCursor
-				{
-					Blink = true,
-					IsVisible = true,
-					ElapsedFrameDuration = 0,
-					Color = Color.DarkSlateGray,
-					Position = new TextPosition
-					{
-						Index = lastLine.Text.Length,
-						Line = textLines.Count - 1
-					},
-					SubArea = new SubArea
-					{
-						Width = 2,
-						Height = 15
-					}
-				}
+				TextCursor = textCursor,
 			};
 
 			return result;

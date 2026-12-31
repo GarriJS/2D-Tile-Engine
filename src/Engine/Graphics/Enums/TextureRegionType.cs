@@ -1,4 +1,4 @@
-﻿namespace Engine.Graphics.Enum
+﻿namespace Engine.Graphics.Enums
 {
 	/// <summary>
 	/// Represents a texture region type.

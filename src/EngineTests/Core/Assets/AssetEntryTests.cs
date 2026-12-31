@@ -5,8 +5,6 @@ namespace EngineTests.Core.Assets
 {
 	public class AssetEntryTests
 	{
-		private sealed class FakeAsset : AssetType;
-
 		private static AssetEntry CreateEntry()
 		{
 			var entry = new AssetEntry

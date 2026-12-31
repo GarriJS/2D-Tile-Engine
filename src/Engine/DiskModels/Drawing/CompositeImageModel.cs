@@ -30,40 +30,30 @@ namespace Engine.DiskModels.Drawing
 
 			foreach (var row in this.TextureRegions)
 			{
-				if ((row == null) ||
-					(row.Length == 0))
-				{
+				if ((row is null) ||
+					(0 == row.Length))
 					continue;
-				}
 
 				float rowWidth = 0;
 				float rowHeight = 0;
 
-				foreach (var col in row)
+				foreach (var textureRegion in row)
 				{
-					if (col == null)
-					{
+					if (textureRegion is null)
 						continue;
-					}
 
-					var colDim = col.GetDimensions();
-					rowWidth += colDim.Width;
+					var regionDimensions = textureRegion.GetDimensions();
+					rowWidth += regionDimensions.Width;
 
-					if (rowHeight < colDim.Height)
-					{
-						rowHeight = colDim.Height;
-					}
+					if (rowHeight < regionDimensions.Height)
+						rowHeight = regionDimensions.Height;
 				}
 
 				if (largestWidth < rowWidth)
-				{
 					largestWidth = rowWidth;
-				}
 
 				if (largestHeight < rowHeight)
-				{
 					largestHeight = rowHeight;
-				}
 			}
 
 			var result = new SubArea
@@ -81,24 +71,21 @@ namespace Engine.DiskModels.Drawing
 				(0 == this.TextureRegions.Length) ||
 				(this.TextureRegions[0] is null) ||
 				(0 == this.TextureRegions[0].Length))
-			{
 				return;
-			}
 
-			var topCornersWidth = this.TextureRegions[0][0].GetDimensions().Width + this.TextureRegions[0][^1].GetDimensions().Width;
-			var leftCornersHeight = this.TextureRegions[0][0].GetDimensions().Height + this.TextureRegions[^1][0].GetDimensions().Height;
+			var topLeftDimensions = this.TextureRegions[0][0].GetDimensions();
+			var topRightDimensions = this.TextureRegions[0][^1].GetDimensions();
+			var bottomLeftDimensions = this.TextureRegions[^1][0].GetDimensions();
+			var topCornersWidth = topLeftDimensions.Width + topRightDimensions.Width;
+			var leftCornersHeight = topLeftDimensions.Height + bottomLeftDimensions.Height;
 			var middleSetWidth = dimensions.Width - topCornersWidth;
 			var middleSetHeight = dimensions.Height - leftCornersHeight;
 
 			if (0 >= middleSetWidth)
-			{
 				middleSetWidth = 0;
-			}
 
 			if (0 >= middleSetHeight)
-			{
 				middleSetHeight = 0;
-			}
 
 			var middleWidth = middleSetWidth / Math.Max(1, this.TextureRegions[0].Length - 2);
 			var middleHeight = middleSetHeight / Math.Max(1, this.TextureRegions.Length - 2);
@@ -107,58 +94,46 @@ namespace Engine.DiskModels.Drawing
 			{
 				if ((this.TextureRegions[i] is null) ||
 					(3 > this.TextureRegions[i].Length))
-				{
 					continue;
-				}
 
 				for (var j = 1; j < this.TextureRegions[i].Length - 1; j++)
 				{
-					if (this.TextureRegions[i][j] is null)
-					{
+					var textureRegion = this.TextureRegions[i][j];
+
+					if (textureRegion is null)
 						continue;
-					}
-					else if (this.TextureRegions[i][j].DisplayArea is null)
-					{
-						this.TextureRegions[i][j].DisplayArea = new SubAreaModel
+
+					if (textureRegion.DisplayArea is null)
+						textureRegion.DisplayArea = new SubAreaModel
 						{
 							Width = middleWidth,
-							Height = this.TextureRegions[i][j].TextureBox.Height
+							Height = textureRegion.TextureBox.Height
 						};
-					}
 					else
-					{
-						var displayArea = this.TextureRegions[i][j].DisplayArea!;
-						displayArea.Width = middleWidth;
-					}
+						textureRegion.DisplayArea.Width = middleWidth;
 				}
 			}
 
 			for (var i = 1; i < this.TextureRegions.Length - 1; i++)
 			{
 				if (this.TextureRegions[i] is null)
-				{
 					continue;
-				}
 
 				for (var j = 0; j < this.TextureRegions[i].Length; j++)
 				{
-					if (this.TextureRegions[i][j] is null)
-					{
+					var textureRegion = this.TextureRegions[i][j];
+
+					if (textureRegion is null)
 						continue;
-					}
-					else if (this.TextureRegions[i][j].DisplayArea is null)
-					{
-						this.TextureRegions[i][j].DisplayArea = new SubAreaModel
+
+					if (textureRegion.DisplayArea is null)
+						textureRegion.DisplayArea = new SubAreaModel
 						{
-							Width = this.TextureRegions[i][j].TextureBox.Width,
+							Width = textureRegion.TextureBox.Width,
 							Height = middleHeight
 						};
-					}
 					else
-					{
-						var displayArea = this.TextureRegions[i][j].DisplayArea!;
-						displayArea.Height = middleHeight;
-					}
+						textureRegion.DisplayArea.Height = middleHeight;
 				}
 			}
 		}

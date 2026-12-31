@@ -25,7 +25,7 @@ namespace Engine.RunTime.Managers
 		/// </summary>
 		public override void Initialize()
 		{
-			this.UpdateOrder = ManagerOrderConstants.UpdateManagerUpdateOrder;
+			this.UpdateOrder = ManagerOrderConstants.UPDATE_MANAGER_UPDATE_ORDER;
 			base.Initialize();
 		}
 

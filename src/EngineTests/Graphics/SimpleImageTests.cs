@@ -1,4 +1,4 @@
-﻿using Engine.Graphics.Enum;
+﻿using Engine.Graphics.Enums;
 using Engine.Graphics.Models;
 using Engine.Physics.Areas.Models.SubAreas;
 using Engine.RunTime.Services.Contracts;

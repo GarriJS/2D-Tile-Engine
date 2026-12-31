@@ -5,8 +5,8 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 
 namespace Engine.RunTime.Services
-
-{   /// <summary>
+{
+	/// <summary>
 	/// Represents a writing service.
 	/// </summary>
 	/// <param name="drawingService">The drawing service.</param>

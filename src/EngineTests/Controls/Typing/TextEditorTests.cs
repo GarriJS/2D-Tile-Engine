@@ -505,6 +505,86 @@ namespace EngineTests.Controls.Typing
 		}
 
 		[Fact]
+		public void ModifyTextLines_TypesOverOnlyTheTrailingWhitespaceAfterTheCursor_WhenTheLineIsFull()
+		{
+			var editor = CreateEditor("ab  ");
+
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 4), At(0, 3), [], [], "c");
+
+			Assert.Equal(["ab c"], GetTexts(editor));
+			Assert.Equal((0, 4), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		[Fact]
+		public void ModifyTextLines_WrapsOntoANewLine_WhenTypingAtTheEndOfAFullLineEndingInSpaces()
+		{
+			var editor = CreateEditor("ab  ");
+
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 4), At(0, 4), [], [], "c");
+
+			Assert.Equal(["ab  ", "c"], GetTexts(editor));
+			Assert.Equal((1, 1), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		[Fact]
+		public void ModifyTextLines_KeepsTyping_AfterTypingAtTheEndOfAFullLineEndingInSpaces()
+		{
+			var editor = CreateEditor("ab  ");
+			var constraints = CreateConstraints(maxLineCharacterCount: 4);
+			var firstResult = editor.ModifyTextLines(constraints, At(0, 4), [], [], "c");
+
+			var result = editor.ModifyTextLines(constraints, firstResult.TextCursorPosition, [], [], "d");
+
+			Assert.Equal(["ab  ", "cd"], GetTexts(editor));
+			Assert.Equal((1, 2), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		[Fact]
+		public void ModifyTextLines_RejectsTypedText_AtTheEndOfAFullLineEndingInSpaces_WhenNoMoreLinesAreAllowed()
+		{
+			var editor = CreateEditor("ab  ");
+
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 4, maxLinesCount: 1), At(0, 4), [], [], "c");
+
+			Assert.Equal(["ab  "], GetTexts(editor));
+			Assert.Equal((0, 4), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		[Fact]
+		public void ModifyTextLines_WrapsAnOverLongSoftBrokenLine_InsteadOfThrowing()
+		{
+			var editor = new TextEditor
+			{
+				TextLines =
+				[
+					new TextLine { IsManualBreak = false, Text = "abcdefg" },
+					new TextLine { IsManualBreak = true, Text = "h" },
+				],
+			};
+
+			_ = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(0, 0), [], []);
+
+			Assert.Equal(["abc", "def", "gh"], GetTexts(editor));
+			Assert.Equal([false, false, true], editor.TextLines.Select(e => e.IsManualBreak));
+		}
+
+		[Fact]
+		public void ModifyTextLines_WrapsAnOverLongSoftBrokenLastLine()
+		{
+			var editor = new TextEditor
+			{
+				TextLines =
+				[
+					new TextLine { IsManualBreak = false, Text = "abcd" },
+				],
+			};
+
+			_ = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 3), At(0, 0), [], []);
+
+			Assert.Equal(["abc", "d"], GetTexts(editor));
+		}
+
+		[Fact]
 		public void ModifyTextLines_MergesASoftBrokenLineWithTheNextOne_WhenTheyFit()
 		{
 			var editor = new TextEditor

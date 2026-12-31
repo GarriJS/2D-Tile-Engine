@@ -1,6 +1,4 @@
-﻿using Engine.Cameras.Enums;
-using Engine.Cameras.Models;
-using Engine.Cameras.Models.Contracts;
+﻿using Engine.Cameras.Models;
 using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
 using Microsoft.Xna.Framework;
@@ -69,74 +67,6 @@ namespace EngineTests.Cameras
 			};
 
 			return result;
-		}
-
-		/// <summary>
-		/// A control context that cannot control the camera.
-		/// </summary>
-		internal sealed class PlainControlContext : ControlContext
-		{
-			protected override void Initialize()
-			{
-			}
-
-			public override void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
-			{
-			}
-		}
-
-		/// <summary>
-		/// A control context that moves, zooms and rotates the camera by fixed amounts each frame.
-		/// </summary>
-		internal sealed class CameraControlContext : ControlContext, ICanMoveTheCamera, ICanZoomTheCamera, ICanRotateTheCamera
-		{
-			public Vector2 Movement { get; set; }
-
-			public float ZoomFactor { get; set; } = 1;
-
-			public float RotationChange { get; set; }
-
-			protected override void Initialize()
-			{
-			}
-
-			public override void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
-			{
-			}
-
-			public Vector2 GetCameraMovement(GameTime gameTime, ControlState controlState, ControlState priorControlState, Camera camera) => this.Movement;
-
-			public float GetCameraZoomFactor(GameTime gameTime, ControlState controlState, ControlState priorControlState, Camera camera) => this.ZoomFactor;
-
-			public float GetCameraRotationChange(GameTime gameTime, ControlState controlState, ControlState priorControlState, Camera camera) => this.RotationChange;
-		}
-
-		/// <summary>
-		/// A camera task that records what is called on it and finishes after a number of updates.
-		/// </summary>
-		internal sealed class RecordingTask(string name, List<string> calls, int updatesToFinish = int.MaxValue, IReadOnlyList<CameraControl>? allowedControls = null) : IAmACameraTask
-		{
-			private int _updates;
-
-			public IReadOnlyList<CameraControl> AllowedControls { get; } = allowedControls ?? [];
-
-			public void Start(Camera camera)
-			{
-				calls.Add($"{name} start");
-			}
-
-			public bool Update(GameTime gameTime, Camera camera)
-			{
-				calls.Add($"{name} update");
-				this._updates++;
-
-				return this._updates >= updatesToFinish;
-			}
-
-			public void Stop(Camera camera)
-			{
-				calls.Add($"{name} stop");
-			}
 		}
 	}
 }

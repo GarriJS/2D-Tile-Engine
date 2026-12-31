@@ -1,5 +1,5 @@
 ﻿using Engine.DiskModels.Physics;
-using Engine.Graphics.Enum;
+using Engine.Graphics.Enums;
 using Engine.Physics.Areas.Models.SubAreas;
 using Microsoft.Xna.Framework;
 using System;

@@ -1,11 +1,14 @@
 ﻿using Engine.DiskModels.Physics;
+using Engine.DiskModels.Physics.Contracts;
 using Engine.Physics.Areas.Models;
+using Engine.Physics.Areas.Models.Contracts;
 using Engine.Physics.Areas.Models.SubAreas;
 using Engine.Physics.Areas.Models.SubAreas.Abstract;
 using Engine.Physics.Areas.Services;
 using Engine.Physics.Positions.Models;
 using Engine.Physics.Positions.Services;
 using Microsoft.Xna.Framework;
+using Moq;
 
 namespace EngineTests.Physics.Areas
 {
@@ -114,7 +117,22 @@ namespace EngineTests.Physics.Areas
 		{
 			var model = new SimpleAreaModel { Width = 1, Height = 1, Position = CreatePositionModel() };
 
-			Assert.Throws<InvalidCastException>(() => CreateService().GetAreaFromModel<OffsetArea>(model));
+			var exception = Assert.Throws<InvalidCastException>(() => CreateService().GetAreaFromModel<OffsetArea>(model));
+
+			Assert.Contains(nameof(SimpleAreaModel), exception.Message);
+			Assert.Contains(nameof(OffsetArea), exception.Message);
+		}
+
+		[Fact]
+		public void GetAreaFromModelOfT_Throws_NamingTheModel_WhenTheModelIsNotAKindTheServiceBuilds()
+		{
+			var model = new Mock<IAmAAreaModel>().Object;
+			var position = new Position { Coordinates = Vector2.Zero };
+
+			var exception = Assert.Throws<InvalidCastException>(() => CreateService().GetAreaFromModel<IAmAArea>(model, position));
+
+			Assert.Contains(model.GetType().Name, exception.Message);
+			Assert.Contains("No area can be built", exception.Message);
 		}
 
 		[Fact]
@@ -169,7 +187,10 @@ namespace EngineTests.Physics.Areas
 		[Fact]
 		public void GetSubAreaFromModelOfT_Throws_WhenTheModelMakesAnotherType()
 		{
-			Assert.Throws<InvalidCastException>(() => CreateService().GetSubAreaFromModel<OffsetSubArea>(new SubAreaModel { Width = 3, Height = 4 }));
+			var exception = Assert.Throws<InvalidCastException>(() => CreateService().GetSubAreaFromModel<OffsetSubArea>(new SubAreaModel { Width = 3, Height = 4 }));
+
+			Assert.Contains(nameof(SubAreaModel), exception.Message);
+			Assert.Contains(nameof(OffsetSubArea), exception.Message);
 		}
 	}
 }

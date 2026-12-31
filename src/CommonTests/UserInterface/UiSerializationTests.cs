@@ -5,7 +5,7 @@ using Common.UserInterface.Models;
 using Common.UserInterface.Nodes;
 using Engine.DiskModels;
 using Engine.DiskModels.Drawing;
-using Engine.Graphics.Enum;
+using Engine.Graphics.Enums;
 using Microsoft.Xna.Framework;
 using System.Text.Json;
 

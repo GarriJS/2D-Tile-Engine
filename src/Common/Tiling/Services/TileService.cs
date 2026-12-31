@@ -8,7 +8,7 @@ using Common.Tiling.Models;
 using Common.Tiling.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
-using Engine.Graphics.Enum;
+using Engine.Graphics.Enums;
 using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Areas.Services.Contracts;
 using Microsoft.Xna.Framework;

@@ -1,7 +1,5 @@
 ﻿using Engine.Cameras.Enums;
 using Engine.Cameras.Models.Tasks;
-using Engine.Physics.Positions.Models;
-using Engine.Physics.Positions.Models.Contracts;
 using Microsoft.Xna.Framework;
 using static EngineTests.Cameras.CameraTestHelpers;
 
@@ -9,11 +7,6 @@ namespace EngineTests.Cameras.Models.Tasks
 {
 	public class CameraTaskTests
 	{
-		private sealed class TestTarget(float x, float y) : IHavePosition
-		{
-			public Position Position { get; } = new() { Coordinates = new Vector2(x, y) };
-		}
-
 		[Fact]
 		public void PanCameraTask_BlendsFromWhereTheCameraWasWhenItStarted()
 		{

@@ -3,6 +3,7 @@ using Engine.Controls.Typing;
 using Engine.Controls.Typing.Models;
 using Engine.Controls.Typing.Models.Contracts;
 using Engine.DiskModels.Drawing;
+using Engine.Graphics.Enums;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -76,9 +77,8 @@ namespace Engine.Graphics.Models
 			for (var i = 0; i < this.TextLines.Count; i++)
 			{
 				var textLine = this.TextLines[i];
-				drawContext.WritingService.Draw(this.Font, textLine.Text, textOffset, this.TextColor);
-				var lineDimensions = this.GetTextDimensions(textLine.Text, includeFontHeightWhenEmpty: true);
 
+				// The highlight is drawn first so it sits under the text instead of covering it.
 				if (true == this.TextHighlightingState.IsHighlighting)
 				{
 					var highlightResult = TextLineHasHighlighting(this.StartAnchor, this.EndAnchor, i);
@@ -90,6 +90,8 @@ namespace Engine.Graphics.Models
 					}
 				}
 
+				drawContext.WritingService.Draw(this.Font, textLine.Text, textOffset, this.TextColor);
+				var lineDimensions = this.GetTextDimensions(textLine.Text, includeFontHeightWhenEmpty: true);
 				textOffset.Y += lineDimensions.Y;
 			}
 
@@ -98,7 +100,10 @@ namespace Engine.Graphics.Models
 		}
 
 		/// <inheritdoc />
-		/// <remarks>The cursor and highlighting are editing state, so they are not saved.</remarks>
+		/// <remarks>
+		/// The highlight and cursor colors are saved, but the cursor position and highlighting are editing state, so they
+		/// are not.
+		/// </remarks>
 		public override GraphicalTextModel ToModel()
 		{
 			var textLineModels = this.GetTextLineModels();
@@ -108,7 +113,9 @@ namespace Engine.Graphics.Models
 				FontName = this.FontName,
 				MaxLineCharacterCount = this.MaxLineCharacterCount,
 				MaxLinesCount = this.MaxLinesCount,
-				TextLines = textLineModels
+				TextLines = textLineModels,
+				TextHighlightColor = this.TextHighlightingState.TextHighlightColor,
+				TextCursorColor = this.TextCursor.Color,
 			};
 
 			return result;
@@ -214,32 +221,6 @@ namespace Engine.Graphics.Models
 			}
 
 			return TextHighlightResultType.None;
-		}
-
-		/// <summary>
-		/// Represents a text highlight result type.
-		/// </summary>
-		private enum TextHighlightResultType
-		{
-			/// <summary>
-			/// The none result.
-			/// </summary>
-			None = 0,
-
-			/// <summary>
-			/// The start line result.
-			/// </summary>
-			StartLine = 1,
-
-			/// <summary>
-			/// The end line result.
-			/// </summary>
-			EndLine = 2,
-
-			/// <summary>
-			/// The whole line result.
-			/// </summary>
-			WholeLine = 3
 		}
 	}
 }

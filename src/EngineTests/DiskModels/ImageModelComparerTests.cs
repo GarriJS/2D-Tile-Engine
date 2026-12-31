@@ -1,7 +1,7 @@
 ﻿using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
 using Engine.DiskModels.Drawing.Comparers;
-using Engine.Graphics.Enum;
+using Engine.Graphics.Enums;
 using Microsoft.Xna.Framework;
 
 namespace EngineTests.DiskModels

@@ -1,7 +1,7 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
-using Engine.Graphics.Enum;
+using Engine.Graphics.Enums;
 using Engine.Graphics.Services;
 using Engine.Physics.Areas.Services.Contracts;
 using Microsoft.Xna.Framework;

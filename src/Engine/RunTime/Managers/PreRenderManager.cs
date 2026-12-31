@@ -33,6 +33,11 @@ namespace Engine.RunTime.Managers
 		private readonly List<IAmPreRenderable> _overlaidPrerenders = [];
 
 		/// <summary>
+		/// The reused copy of a prerender list that is visited while drawing, so the lists can change during the visit.
+		/// </summary>
+		private readonly List<IAmPreRenderable> _visitBuffer = [];
+
+		/// <summary>
 		/// Gets the prerenders.
 		/// </summary>
 		public IReadOnlyList<IAmPreRenderable> PreRenders { get => this._preRenders; }
@@ -47,7 +52,7 @@ namespace Engine.RunTime.Managers
 		/// </summary>
 		public override void Initialize()
 		{
-			this.DrawOrder = ManagerOrderConstants.PreRenderManagerDrawOrder;
+			this.DrawOrder = ManagerOrderConstants.PRE_RENDER_MANAGER_DRAW_ORDER;
 			base.Initialize();
 		}
 
@@ -89,16 +94,45 @@ namespace Engine.RunTime.Managers
 		/// <param name="gameTime">The game time.</param>
 		public override void Draw(GameTime gameTime)
 		{
-			foreach (var subRender in this._preRenders)
-				if (true == subRender.ShouldPreRender())
-					subRender.PreRender(gameTime, this._drawContext);
-
-			foreach (var subRender in this._overlaidPrerenders)
-				if (true == subRender.ShouldPreRender())
-					subRender.PreRender(gameTime, this._drawContext);
-
+			this.PreRenderAll(gameTime);
 			this.GraphicsDevice.Clear(this._backgroundColor);
 			base.Draw(gameTime);
+		}
+
+		/// <summary>
+		/// Pre-renders every prerender, then every overlaid prerender, that should pre-render.
+		/// </summary>
+		/// <remarks>
+		/// Each list is copied before it is visited, so a pre-render can add or remove pre-renders while drawing. A change to
+		/// the list being visited takes effect the next frame.
+		/// </remarks>
+		/// <param name="gameTime">The game time.</param>
+		internal void PreRenderAll(GameTime gameTime)
+		{
+			this.PreRenderEach(this._preRenders, gameTime);
+			this.PreRenderEach(this._overlaidPrerenders, gameTime);
+		}
+
+		/// <summary>
+		/// Pre-renders each prerender in a copy of the list that should pre-render.
+		/// </summary>
+		/// <param name="preRenders">The prerenders.</param>
+		/// <param name="gameTime">The game time.</param>
+		private void PreRenderEach(List<IAmPreRenderable> preRenders, GameTime gameTime)
+		{
+			this._visitBuffer.Clear();
+			this._visitBuffer.AddRange(preRenders);
+
+			// Indexed so the visit doesn't allocate an enumerator each frame.
+			for (var i = 0; i < this._visitBuffer.Count; i++)
+			{
+				var preRender = this._visitBuffer[i];
+
+				if (true == preRender.ShouldPreRender())
+					preRender.PreRender(gameTime, this._drawContext);
+			}
+
+			this._visitBuffer.Clear();
 		}
 	}
 }

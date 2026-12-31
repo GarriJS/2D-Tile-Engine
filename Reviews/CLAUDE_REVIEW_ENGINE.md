@@ -2,28 +2,28 @@
 
 `Engine` is the core of the game: start-up and modules, assets, disk models, the update and draw loop, graphics and text, input and text editing, the camera, areas and collisions, and debugging and logging. This review covers `src/Engine` and its tests in `src/EngineTests`.
 
-**Basis:** a full read of every source folder (code read in full, XML docs checked by search and sampling), a full solution build, the full test run with coverage, and one throwaway test that confirmed the text insertion bug below and was then deleted. The tests were read only for structure and duplication. Nothing was run in a window.
+**Basis:** a full read of every source folder (code read in full, XML docs checked by search and sampling), a full solution build, and the full test run with coverage. The tests were read only for structure and duplication. Nothing was run in a window.
 
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 778 passed, 0 skipped, 0 failed |
-| Coverage | 86.8% of lines, 85.9% of branches |
-| Size | 13,382 lines of C# in 219 files, plus 11,051 lines of tests in 74 files |
+| Tests | 793 passed, 0 skipped, 0 failed |
+| Coverage | 87.2% of lines, 86.9% of branches |
+| Size | 13,491 lines of C# in 221 files, plus 11,401 lines of tests in 113 files |
 
 ## Scorecard
 
 | Category | Score |
 |---|---|
 | Architecture and design | 9 / 10 |
-| Code quality and consistency | 8.5 / 10 |
-| Correctness and robustness | 8.5 / 10 |
-| Testing | 8.5 / 10 |
-| Documentation | 7.5 / 10 |
+| Code quality and consistency | 9.5 / 10 |
+| Correctness and robustness | 9 / 10 |
+| Testing | 9 / 10 |
+| Documentation | 8 / 10 |
 | Performance | 6.5 / 10 |
 | Build, tooling and repository | 7.5 / 10 |
-| Features | 7.14 / 10 |
-| **Overall (average)** | **7.89 / 10** |
+| Features | 7.27 / 10 |
+| **Overall (average)** | **8.22 / 10** |
 
 ---
 
@@ -52,30 +52,23 @@
 - Remove the unused interfaces and `ExitToNextControlContextComponent`, or give each a use and a test. Decide the same for the pre-render pipeline and `ShaderAsset`.
 - Gate the debug runtimes on the debug flag, so debug drawing is off when debug mode is off.
 
-## 2. Code quality and consistency: 8.5 / 10
+## 2. Code quality and consistency: 9.5 / 10
 
 **Positives**
-- Most of the code follows the style guide closely: injected field blocks, `this.` everywhere, constant-left comparisons, `<inheritdoc />` on implementations, and calls resolved into locals before returns.
+- The code follows the style guide closely: injected field blocks, `this.` everywhere, constant-left comparisons, `<inheritdoc />` on implementations, and calls resolved into locals before returns.
+- Files are named after their types, folders follow the `Feature/Kind` rule, and public constants use `UPPER_SNAKE_CASE`.
 - Shared geometry lives in `AreaGeometry`, and areas, sub areas and collision areas all use it.
 - Classes are small and single-purpose. The text editor is split into movement, deletion, insertion and wrapping steps.
+- Text defaults (highlight and cursor colors, cursor width, blink time) are in `TextConstants`, and models can override the colors.
 
 **Negatives**
-- Four files are not named after their type: `TextLines.cs` holds `TextLine`, `FPSCounter.cs` holds `FpsCounter`, `TPSCounter.cs` holds `TpsCounter`, and `RectangleConverter.cs` holds `RectangleJsonConverter`.
-- `Graphics/Enum` breaks the `Feature/Enums` folder rule, so its namespace is `Engine.Graphics.Enum`.
-- `ManagerOrderConstants` exposes public static properties in PascalCase (`ControlManagerUpdateOrder`), while the guide and `DebugConstants` use `UPPER_SNAKE_CASE`.
-- `WritableText` nests a private enum, `TextHighlightResultType`.
-- `ExitToNextControlContextComponent` has `ExistFunction` and `ExistCondition` (for "exit"), and its `NextControlContext` is never used.
-- `GraphicTextService.GetWritableTextFromModel` hard-codes the highlight color, the cursor color and a 2 by 15 pixel cursor, and `TextCursor` hard-codes a 500 millisecond blink.
+- `ExitToNextControlContextComponent.NextControlContext` is required but never used.
 - Models that can't be built are handled three ways: `GraphicService` logs and returns null, `ImageService` warns and draws the debug texture, and a missing font throws.
-- `AreaService` and `CollisionService` throw `InvalidCastException` "Cannot cast..." both for a wrong `T` and for a model type they don't know.
-- `RectangleJsonConverter` and `CompositeImageModel` don't follow the style guide (several statements per line, braced single-statement `if`s, `== null`). `WritingService` has its doc comment on the namespace brace line.
 
 **Improve**
-- Rename the four files and the `Enum` folder, and use `UPPER_SNAKE_CASE` in `ManagerOrderConstants`.
-- Move `TextHighlightResultType` to its own file, and fix the "Exist" names.
-- Pick one policy for models that can't be built, with a message that names the model and the expected type.
+- Pick one policy for models that can't be built, and remove or use `NextControlContext`.
 
-## 3. Correctness and robustness: 8.5 / 10
+## 3. Correctness and robustness: 9 / 10
 
 **Positives**
 - Start-up fails early and clearly for missing loading instructions, a missing or mistyped collision rule, duplicate processors, colliding disk model names and bad controls files.
@@ -84,57 +77,46 @@
 - The camera's zoom limits can't cross, and its task queue caps how many tasks finish in one frame.
 - Logging never blocks the game: lines go through a bounded queue to a background writer, dropped lines are counted, and the log is flushed on crash and on exit.
 - `ModelSerializer.Serialize` writes to a temporary file and moves it over the old one, so a failed save doesn't corrupt the old file.
+- Text editing holds up at its limits: typing into a full line that ends in spaces wraps or is refused cleanly, and over-long soft-wrapped lines from a model are rewrapped instead of throwing.
+- Area and collision services say which model was given and which type was asked for when they can't build an area.
 
 **Negatives**
-- `TextInsertion.AddTextToLine` loses typed text and breaks the cursor when a line with a character limit is full and ends in spaces. Typing "c" at the end of `"ab  "` with a limit of 4 leaves the text unchanged and puts the cursor at index 5. The next typed character then throws `ArgumentOutOfRangeException`. This was confirmed with a test.
-- `SimpleText.Write` and `SimpleText.GetTextDimensions()` measure each line with `SpriteFont.MeasureString`, which gives zero height for an empty line. A blank line between two lines of simple text is drawn with no height, so the lines after it move up. `WritableText` handles this with `includeFontHeightWhenEmpty`.
-- `TextWrapping.RewrapSoftBreaks` throws if a soft-wrapped line is longer than the limit, which happens if text loaded from a model breaks the limit.
 - `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` always include the collection's own position, so sub areas offset away from it give bounds larger than the sub areas.
-- `PreRenderManager.Draw` loops over its lists with `foreach`, so a pre-render that adds or removes a pre-render while drawing throws.
-- `Engine.Update` reads the debug key before the control manager updates, so the toggle reacts one frame late.
 - Positions are cut to whole pixels with `(int)`, which rounds towards zero, so negative coordinates draw one pixel off.
 - `DrawingService` never disposes its `SpriteBatch` and pixel texture, and `TextureService` never disposes its debug texture.
-- Changing `Camera.MinimumZoom` or `MaximumZoom` doesn't re-clamp the current zoom.
-- `RandomService.GetRandomInt` overflows when `upperBound` is `int.MaxValue`.
 
 **Improve**
-- Fix the full-line insertion and the empty-line height, each with a test.
-- Loop over copies in `PreRenderManager.Draw`, and read the debug key after the control manager updates.
 - Round positions down (floor) through one helper when cutting to pixels.
+- Dispose the sprite batch and engine-made textures on exit.
 
-## 4. Testing: 8.5 / 10
+## 4. Testing: 9 / 10
 
 **Positives**
-- 778 tests, all passing, covering 86.8% of lines and 85.9% of branches.
-- `RunTimeCollection`, collisions, the camera and its tasks, input state, text editing, assets, functions, start-up order and logging have focused tests, including changes during a visit and failure paths.
+- 793 tests, all passing, covering 87.2% of lines and 86.9% of branches.
+- `RunTimeCollection`, collisions, the camera and its tasks, input state, text editing (including full lines, trailing spaces and over-long loaded lines), assets, functions, start-up order and logging have focused tests, including changes during a visit and failure paths.
+- The shared draw manager code is tested once through a small test subclass, and each draw manager's tests cover only its transform and pre-render list.
 - Tests that need a `Game` share one through a fixture, so they stay fast.
+- Test helper types each have their own file, and shared ones (`FakeAsset`, `FakeProvider`, `TestTarget`) are written once.
 
 **Negatives**
 - `DrawingService`, `WritingService` and `DrawableRectangle` have no coverage. `ServiceInitializer` is at 19%, `Engine` at 28%, the debug runtimes at 21% and `DebugService` at 48%.
-- `FreeMovementCameraTask` is at 56%, `PreRenderManager` at 62%, and `CompositeImage` and `SimpleImage` at about 63%.
-- The text editing tests miss a full line that ends in spaces, which is where the insertion bug is.
-- `RuntimeWorldDrawManagerTests` and `RuntimeOverlaidDrawManagerTests` (624 lines together) mostly test the same shared base code twice.
-- Many test files nest their helper types (for example `AssetServiceTests` with 7 types, `CollisionTestHelpers` and both draw manager test files).
+- `FreeMovementCameraTask` is at 56%, and `CompositeImage` and `SimpleImage` at about 63%.
 
 **Improve**
-- Add tests for text editing at the limits: full lines, trailing spaces and over-long loaded lines.
-- Test `RuntimeDrawManager` once and keep only the transform and pre-render tests per manager.
-- Add start-up and drawing tests through a mocked drawing service.
+- Add start-up and drawing tests through a mocked drawing service, and cover the free movement camera task and the images.
 
-## 5. Documentation: 7.5 / 10
+## 5. Documentation: 8 / 10
 
 **Positives**
-- Every member has XML docs, checked by the compiler (861 summaries).
-- The important types explain why: `RunTimeCollection`, `ServiceLifecycleOrder`, `ICollisionService`, `IHaveDrawables`, `CameraManager`, `LoggingService` and `PreRenderManager`.
+- Every member has XML docs, checked by the compiler.
+- The important types explain why: `RunTimeCollection`, `ServiceLifecycleOrder`, `ICollisionService`, `IHaveDrawables`, `IDebugService`, `CameraManager`, `LoggingService` and `PreRenderManager`.
 - Inline comments explain non-obvious choices, such as the forward-slash content paths, the whole-pixel camera offset and indexed loops that avoid allocations.
 
 **Negatives**
 - About 30 type summaries only restate the name ("Represents a texture service.", "Represents a control state.", "Represents a debug draw runtime."). Several are services whose purpose isn't obvious (`GraphicService`, `TextureService`, `DebugService`).
-- Some docs are wrong: `IDebugService.DebugUpdateRuntime` says "Gets or sets" but has no setter, and `ExitToNextControlContextComponent` says "existing to the next control context".
-- `IDebugService` doesn't say that its runtimes draw whether or not debug mode is on.
 
 **Improve**
-- Replace restating summaries with what the type is for, starting with the services, and fix the wrong ones.
+- Replace restating summaries with what the type is for, starting with the services.
 
 ## 6. Performance: 6.5 / 10
 
@@ -170,7 +152,7 @@
 - Find the test host crash, then run the suite once.
 - Add `dotnet format --verify-no-changes` to the workflow.
 
-## 8. Features: 7.14 / 10
+## 8. Features: 7.27 / 10
 
 **Positives**
 - Broad for its size: modules, assets, saving, layered drawing, images, animations, text editing, input actions, a camera with tasks, collision detection, and debugging and logging all work together.
@@ -181,10 +163,9 @@
 - Audio can't play at all, though its assets load.
 - Drawing can't rotate, scale or flip, which a top-down game needs for characters that face different ways.
 - Input is keyboard and mouse only, and collisions are found but nothing helps resolve them.
-- Text editing has a crash at line limits, and simple text loses blank lines.
 
 **Improve**
-- Fix the text bugs, then add audio playback and transformed drawing, as those are the gaps a game would hit soonest. Gamepad actions and collision overlap depth come next.
+- Add audio playback and transformed drawing, as those are the gaps a game would hit soonest. Gamepad actions and collision overlap depth come next.
 
 ### Start-up and modules: 9 / 10
 
@@ -243,7 +224,7 @@ Updateables run by update order and drawables by draw layer, in a world pass thr
 
 **Negatives**
 - No culling, so everything added is drawn every frame.
-- The pre-render pipeline has no use, and it throws if a pre-render changes the list while drawing.
+- The pre-render pipeline has no use.
 
 **Improve**
 - Cull world drawables against `Camera.VisibleArea`.
@@ -264,22 +245,21 @@ Images draw a texture region simply, tiled, stretched, or as a 9-slice composite
 **Improve**
 - Add rotation, scale, origin and flip to drawing, then to images.
 
-### Text: 6.5 / 10
+### Text: 7.5 / 10
 
 Simple text and writable text draw with a named font. Writable text supports typing, a blinking cursor, selection, line limits and wrapping.
 
 **Positives**
 - Typing follows the operating system's text input, so keyboard layouts and key repeat work, and characters the font lacks are dropped.
-- The editor is split into small steps that are tested one by one.
+- The editor is split into small steps that are tested one by one, including at the line limits.
+- Blank lines keep their height, the cursor is as tall as a line of the font, the highlight sits under the text, and the highlight and cursor colors come from the model.
 
 **Negatives**
-- Typing into a full line that ends in spaces breaks the cursor and then crashes (see Correctness).
-- Simple text draws blank lines with no height.
-- The cursor size, its colors and the highlight color are fixed in code, and the highlight is drawn over the text instead of under it.
 - Line limits count characters, not width, so wide characters in a proportional font can overflow their space.
+- There is no word wrapping; a line breaks at the character limit, even mid-word.
 
 **Improve**
-- Fix the insertion and blank-line bugs. Take the cursor height from the font and the colors from the model.
+- Measure line limits by width, and wrap at word boundaries.
 
 ### Input: 6.5 / 10
 
@@ -296,20 +276,20 @@ Keyboard and mouse state is read once per frame into a `ControlState`, with how 
 **Improve**
 - Add gamepad buttons and sticks to actions.
 
-### Camera: 8.5 / 10
+### Camera: 9 / 10
 
 The camera moves, zooms and rotates, stays inside optional world limits, and runs tasks: follow, pan, hold, return and free movement. Control contexts can move, zoom or turn it when the running task allows.
 
 **Positives**
 - Screen and world coordinates convert both ways, and `VisibleArea` gives what is on screen, even when rotated.
 - Tasks queue, interrupt and hand over in the same frame, and pans and returns take an easing function.
+- The zoom always stays within its limits, including when a limit changes.
 
 **Negatives**
 - No camera shake, and no smoothing beyond what the tasks do.
-- Changing a zoom limit doesn't re-clamp the zoom.
 
 **Improve**
-- Add a shake task, and re-clamp the zoom when a limit changes.
+- Add a shake task.
 
 ### Areas and collisions: 7 / 10
 
@@ -337,7 +317,6 @@ A debug key toggles a debug flag, which shows FPS and TPS counters. Debug runtim
 
 **Negatives**
 - The debug flag doesn't switch the debug runtimes off, so debug drawing shows outside debug mode unless each caller checks the flag.
-- The debug toggle is a frame late.
 - There is no on-screen log or console.
 
 **Improve**
@@ -359,21 +338,6 @@ Sound effect and song asset types can be registered, but no content provider loa
 ---
 
 ## Work list
-
-**Small**
-- Fix `TextInsertion.AddTextToLine` for a full line that ends in spaces, with a test (Correctness)
-- Give empty lines the font's height in `SimpleText`, with a test (Correctness)
-- Clamp or rewrap over-long lines in `TextWrapping.RewrapSoftBreaks` instead of throwing (Correctness)
-- Loop over copies in `PreRenderManager.Draw`, with a test (Correctness)
-- Read the debug key after the control manager updates (Correctness)
-- Re-clamp the zoom when a zoom limit changes (Correctness)
-- Rename `TextLines.cs`, `FPSCounter.cs`, `TPSCounter.cs`, `RectangleConverter.cs` and the `Graphics/Enum` folder to match their types and the folder rule (Code quality)
-- Use `UPPER_SNAKE_CASE` in `ManagerOrderConstants` (Code quality)
-- Move `TextHighlightResultType` out of `WritableText` into its own file (Code quality)
-- Fix the "Exist" names in `ExitToNextControlContextComponent` and the wrong docs in `IDebugService` (Code quality, Documentation)
-- Size the text cursor from the font, draw the highlight under the text, and take the colors from the model or constants (Correctness, Code quality)
-- Replace the "Cannot cast" messages in `AreaService` and `CollisionService` with ones that name the model and the expected type (Code quality)
-- Test `RuntimeDrawManager` once and keep only the per-manager tests (Testing)
 
 **Needs the user**
 - Remove tile set linkages from the engine's loading instructions (Architecture)
@@ -399,11 +363,14 @@ Sound effect and song asset types can be registered, but no content provider loa
 - Gamepad buttons and sticks for actions
 - Overlap depth for collisions
 - Animation events
+- Text line limits by width, and word wrapping
 
-The small items would take Correctness and Code quality to about 9.5 and Text to about 7.5, for about 8.2. Audio and transformed drawing would add the most to Features.
+The decisions under Needs the user would lift Architecture and Code quality, and the longer work would lift Performance, Build and Documentation. Audio and transformed drawing would add the most to Features.
 
 ## History
 
+- 2026-12-30: Small fixes: `GetRandomInt` overflow, style fixes in `RectangleJsonConverter`, `CompositeImageModel` and `WritingService`, and nested test helper types moved to their own files. 8.22 / 10.
+- 2026-12-30: Small fixes: text insertion at full lines, blank-line height, over-long soft lines, pre-render list changes while drawing, debug toggle timing, zoom re-clamping, file and constant naming, text cursor and highlight, area build errors, and shared draw manager tests. 8.1 / 10.
 - 2026-12-30: Fresh review. 7.89 / 10.
 - 2026-12-30: Fresh review under the new review rules. 8.28 / 10.
 - 2026-12-30: Collision areas expose their simple parts and the service loops over them; area geometry shared through `AreaGeometry`. 8.3 / 10.

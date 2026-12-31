@@ -34,6 +34,16 @@ namespace EngineTests.Graphics
 			Assert.Equal(new Vector2(4 * GlyphWidth, 3 * LineHeight), result);
 		}
 
+		[Fact]
+		public void GetTextDimensions_CountsAnEmptyLine_AsOneLineHigh()
+		{
+			var text = CreateText("a", string.Empty, "b");
+
+			var result = text.GetTextDimensions();
+
+			Assert.Equal(new Vector2(GlyphWidth, 3 * LineHeight), result);
+		}
+
 		[Theory]
 		[InlineData(false, 0)]
 		[InlineData(true, 10)]
@@ -89,6 +99,17 @@ namespace EngineTests.Graphics
 			writingService.Verify(e => e.Draw(text.Font, "ab", new Vector2(6, 8), Color.Red), Times.Once);
 			writingService.Verify(e => e.Draw(text.Font, "cd", new Vector2(6, 8 + LineHeight), Color.Red), Times.Once);
 			writingService.VerifyNoOtherCalls();
+		}
+
+		[Fact]
+		public void Write_KeepsTheSpaceOfAnEmptyLine()
+		{
+			var writingService = new Mock<IWritingService>();
+			var text = CreateText("ab", string.Empty, "cd");
+
+			text.Write(CreateGameTime(16), CreateDrawContext(new Mock<IDrawingService>(), writingService), Vector2.Zero);
+
+			writingService.Verify(e => e.Draw(text.Font, "cd", new Vector2(0, 2 * LineHeight), Color.Red), Times.Once);
 		}
 
 		[Fact]

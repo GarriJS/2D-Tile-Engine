@@ -334,7 +334,10 @@ namespace EngineTests.Physics.Collisions
 		{
 			var model = new SimpleCollisionAreaModel { Width = 1, Height = 1, CollisionType = new TestCollisionTypeModel { Name = "a" } };
 
-			Assert.Throws<InvalidCastException>(() => CreateService().GetCollisionAreaFromModel<CollisionAreaCollection>(model));
+			var exception = Assert.Throws<InvalidCastException>(() => CreateService().GetCollisionAreaFromModel<CollisionAreaCollection>(model));
+
+			Assert.Contains(nameof(SimpleCollisionAreaModel), exception.Message);
+			Assert.Contains(nameof(CollisionAreaCollection), exception.Message);
 		}
 
 		[Fact]

@@ -13,7 +13,8 @@ namespace Engine.Controls.Typing
 		/// </summary>
 		/// <remarks>
 		/// A soft-broken line that fits with the line after it is merged with it, and takes over that line's break. Otherwise
-		/// it pulls up just enough text to be full. Lines ended by a new line are never merged.
+		/// it pulls up just enough text to be full. Lines ended by a new line are never merged. A soft-broken line that is
+		/// over the limit, such as one loaded from a model, has its extra text moved onto a new soft-broken line after it.
 		/// </remarks>
 		/// <param name="textLines">The text lines.</param>
 		/// <param name="maxLineCharacterCount">The most characters a line can hold, or null for no limit.</param>
@@ -28,11 +29,21 @@ namespace Engine.Controls.Typing
 			{
 				var currentLineIndex = FindFirstSoftLineNotFull(textLines, maxCount);
 
-				if ((0 > currentLineIndex) ||
-					(currentLineIndex >= textLines.Count - 1))
+				if (0 > currentLineIndex)
 					return;
 
 				var currentLine = textLines[currentLineIndex];
+
+				if (currentLine.Text.Length > maxCount)
+				{
+					SplitOverLongLine(textLines, currentLineIndex, maxCount);
+
+					continue;
+				}
+
+				if (currentLineIndex >= textLines.Count - 1)
+					return;
+
 				var nextLine = textLines[currentLineIndex + 1];
 
 				if (currentLine.Text.Length + nextLine.Text.Length <= maxCount)
@@ -49,6 +60,26 @@ namespace Engine.Controls.Typing
 					currentLine.IsManualBreak = false;
 				}
 			}
+		}
+
+		/// <summary>
+		/// Moves the text past the limit on a soft-broken line onto a new soft-broken line after it, which the next pass
+		/// merges with or fills from the line after it.
+		/// </summary>
+		/// <param name="textLines">The text lines.</param>
+		/// <param name="lineIndex">The index of the over-long line.</param>
+		/// <param name="maxLineCharacterCount">The most characters a line can hold.</param>
+		private static void SplitOverLongLine(List<TextLine> textLines, int lineIndex, int maxLineCharacterCount)
+		{
+			var line = textLines[lineIndex];
+			var extraText = line.Text[maxLineCharacterCount..];
+			var newTextLine = new TextLine
+			{
+				IsManualBreak = false,
+				Text = extraText,
+			};
+			textLines.Insert(lineIndex + 1, newTextLine);
+			line.Text = line.Text[..maxLineCharacterCount];
 		}
 
 		/// <summary>

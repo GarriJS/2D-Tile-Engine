@@ -15,8 +15,6 @@ namespace EngineTests.Core.Assets
 {
 	public class AssetRegistrationMapperTests
 	{
-		private sealed class CustomAsset : AssetType;
-
 		private static ContentManagerLinkage Link(string contentManagerName, string contentName)
 		{
 			var result = new ContentManagerLinkage

@@ -72,25 +72,5 @@ namespace EngineTests.Core.Initialization
 
 			Assert.Empty(result);
 		}
-
-		private interface IBaseService;
-
-		private interface IMiddleService;
-
-		private sealed class BaseService : IBaseService;
-
-		private sealed class OtherService;
-
-		private sealed class MiddleService(IBaseService baseService) : IMiddleService
-		{
-			public IBaseService BaseService { get; } = baseService;
-		}
-
-		private sealed class TopService(IMiddleService middleService, IBaseService baseService)
-		{
-			public IMiddleService MiddleService { get; } = middleService;
-
-			public IBaseService BaseService { get; } = baseService;
-		}
 	}
 }

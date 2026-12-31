@@ -1,7 +1,6 @@
 ﻿using Engine.DiskModels;
 using Engine.DiskModels.Physics;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace EngineTests.DiskModels
 {
@@ -80,21 +79,6 @@ namespace EngineTests.DiskModels
 			Assert.Throws<InvalidOperationException>(() => serializer.Serialize(path, new PositionModel { X = 2, Y = 2 }, options));
 
 			Assert.Empty(Directory.GetFiles(this._directory));
-		}
-
-		private sealed class ThrowingConverter : JsonConverter<PositionModel>
-		{
-			public override PositionModel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-			{
-				throw new NotSupportedException();
-			}
-
-			public override void Write(Utf8JsonWriter writer, PositionModel value, JsonSerializerOptions options)
-			{
-				writer.WriteStartObject();
-
-				throw new InvalidOperationException("serialization failed");
-			}
 		}
 
 		[Fact]

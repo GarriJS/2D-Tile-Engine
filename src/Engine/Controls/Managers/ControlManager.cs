@@ -46,7 +46,7 @@ namespace Engine.Controls.Managers
 		/// </summary>
 		public override void Initialize()
 		{
-			this.UpdateOrder = ManagerOrderConstants.ControlManagerUpdateOrder;
+			this.UpdateOrder = ManagerOrderConstants.CONTROL_MANAGER_UPDATE_ORDER;
 			this.ActionControlConfigurations = this._actionControlService.GetActionControls();
 			this.ControlState = CreateEmptyControlState();
 			this.Game.Window.TextInput += this.OnTextInput;

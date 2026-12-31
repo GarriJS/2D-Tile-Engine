@@ -6,7 +6,7 @@ using Common.DiskModels.Controls;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
-using Engine.Graphics.Enum;
+using Engine.Graphics.Enums;
 using Engine.Graphics.Services.Contracts;
 using Microsoft.Xna.Framework;
 using System;

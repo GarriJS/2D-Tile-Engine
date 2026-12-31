@@ -1,7 +1,6 @@
 ﻿using Engine.Core.Assets.Models;
 using Engine.Core.Assets.Models.BuiltIn;
 using Engine.Core.Assets.Services;
-using Engine.Core.Assets.Services.Contracts;
 using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Moq;
@@ -11,52 +10,6 @@ namespace EngineTests.Core.Assets
 {
 	public class AssetServiceTests
 	{
-		private class FakeAsset : AssetType;
-
-		private sealed class DerivedFakeAsset : FakeAsset;
-
-		private sealed class SheetAsset : AssetType;
-
-		private sealed class OtherAsset : AssetType;
-
-		private sealed class Counter
-		{
-			public int Loads { get; set; }
-
-			public int Unloads { get; set; }
-		}
-
-		private sealed class FakeProvider(params string[] assetNames) : IAssetProvider<FakeAsset>
-		{
-			public List<string> Loaded { get; } = [];
-
-			public List<string> Unloaded { get; } = [];
-
-			public IList<string> Conflicts { get; set; } = [];
-
-			public IList<string> GetAssetNames()
-			{
-				return assetNames;
-			}
-
-			public IList<string> GetConflictingAssetNames()
-			{
-				return this.Conflicts;
-			}
-
-			public FakeAsset Load(string assetName)
-			{
-				this.Loaded.Add(assetName);
-
-				return new FakeAsset();
-			}
-
-			public void Unload(string assetName, FakeAsset asset)
-			{
-				this.Unloaded.Add(assetName);
-			}
-		}
-
 		private static (AssetService service, Counter counter) CreateService(string assetName = "grass")
 		{
 			var service = new AssetService(new Mock<ILoggingService>().Object);

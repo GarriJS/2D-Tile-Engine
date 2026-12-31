@@ -42,10 +42,10 @@ namespace Engine.Graphics.Models.Contracts
 		public SpriteFont Font { get; }
 
 		/// <summary>
-		/// Gets the text dimensions.
+		/// Gets the text dimensions. Every line is at least one font height high, so empty lines keep their space.
 		/// </summary>
-		/// <param name="alwaysGetFontHeight">A value indicating whether to always get the font height.</param>
+		/// <param name="includeFontHeightWhenEmpty">A value indicating whether the font height should be returned when the text contains no lines.</param>
 		/// <returns>The text dimensions.</returns>
-		public Vector2 GetTextDimensions(bool alwaysGetFontHeight = false);
+		public Vector2 GetTextDimensions(bool includeFontHeightWhenEmpty = false);
 	}
 }

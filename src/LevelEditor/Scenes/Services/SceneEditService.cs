@@ -8,7 +8,7 @@ using Engine.Controls.Services.Contracts;
 using Engine.Core.Assets.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
-using Engine.Graphics.Enum;
+using Engine.Graphics.Enums;
 using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Areas.Services.Contracts;
 using Engine.RunTime.Services.Contracts;

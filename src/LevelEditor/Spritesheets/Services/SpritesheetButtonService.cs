@@ -12,7 +12,7 @@ using Engine.Core.Textures.Services.Contracts;
 using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
-using Engine.Graphics.Enum;
+using Engine.Graphics.Enums;
 using LevelEditor.Controls.Constants;
 using LevelEditor.Core.Constants;
 using LevelEditor.Scenes.Models;

@@ -121,7 +121,7 @@ namespace Engine.Controls.Typing
 		/// <param name="textEditState">The text edit state.</param>
 		/// <param name="textCursorPosition">The position to insert at.</param>
 		/// <param name="newText">The text to insert.</param>
-		/// <param name="replaceEndingWhitespace">A value indicating whether the text may type over whitespace at the end of a full line instead of pushing text on.</param>
+		/// <param name="replaceEndingWhitespace">A value indicating whether the text may type over whitespace after the cursor at the end of a full line instead of pushing text on.</param>
 		/// <returns>The cursor position after the inserted text.</returns>
 		internal static TextPosition AddTextToLine(List<TextLine> textLines, TextEditState textEditState, TextPosition textCursorPosition, string newText, bool replaceEndingWhitespace)
 		{
@@ -167,7 +167,8 @@ namespace Engine.Controls.Typing
 			if ((true == replaceEndingWhitespace) &&
 				(false == string.IsNullOrWhiteSpace(newText)))
 			{
-				var lineEndWhiteSpaceCount = line.Text.Length - line.Text.TrimEnd().Length;
+				// Only the whitespace after the cursor can be typed over; text typed after the whitespace would be cut off.
+				var lineEndWhiteSpaceCount = existingRight.Length - existingRight.TrimEnd().Length;
 
 				if (newText.Length <= lineEndWhiteSpaceCount)
 				{

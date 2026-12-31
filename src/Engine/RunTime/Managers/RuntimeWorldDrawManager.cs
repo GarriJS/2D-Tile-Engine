@@ -14,7 +14,7 @@ namespace Engine.RunTime.Managers
 	/// <param name="preRenderService">The pre-render service.</param>
 	/// <param name="drawContext">The draw context.</param>
 	/// <param name="cameraService">The camera service, whose camera the world is drawn through.</param>
-	public sealed class RuntimeWorldDrawManager(Game game, IPreRenderService preRenderService, DrawContext drawContext, ICameraService cameraService) : RuntimeDrawManager(game, drawContext, ManagerOrderConstants.WorldDrawManagerDrawOrder), IRuntimeWorldDrawService
+	public sealed class RuntimeWorldDrawManager(Game game, IPreRenderService preRenderService, DrawContext drawContext, ICameraService cameraService) : RuntimeDrawManager(game, drawContext, ManagerOrderConstants.WORLD_DRAW_MANAGER_DRAW_ORDER), IRuntimeWorldDrawService
 	{
 		private readonly IPreRenderService _preRenderService = preRenderService;
 		private readonly ICameraService _cameraService = cameraService;
