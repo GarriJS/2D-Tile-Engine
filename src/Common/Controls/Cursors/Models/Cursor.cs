@@ -10,7 +10,7 @@ namespace Common.Controls.Cursors.Models
 	/// <summary>
 	/// Represents a cursor.
 	/// </summary>
-	public sealed class Cursor : IHaveAGraphic, IAmDrawable, IAmSubUpdateable
+	public sealed class Cursor : IHaveAGraphic, IAmDrawable
 	{
 		/// <inheritdoc />
 		public required int DrawLayer { get; set; }
@@ -49,7 +49,10 @@ namespace Common.Controls.Cursors.Models
 			this.Graphic.Draw(gameTime, drawContext, this.Position.Coordinates, Color.White, this.Offset);
 		}
 
-		/// <inheritdoc />
+		/// <summary>
+		/// Updates the cursor by running its <see cref="CursorUpdater"/>.
+		/// </summary>
+		/// <param name="gameTime">The game time.</param>
 		public void Update(GameTime gameTime)
 		{
 			this.CursorUpdater?.Invoke(this, gameTime);

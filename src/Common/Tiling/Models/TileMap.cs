@@ -4,6 +4,7 @@ using Engine.DiskModels.Drawing.Abstract;
 using Engine.DiskModels.Drawing.Comparers;
 using Engine.Physics.Areas.Models.Contracts;
 using Engine.Physics.Positions.Models;
+using Engine.Physics.Positions.Models.Contracts;
 using Engine.RunTime.Models.Contracts;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,7 +18,7 @@ namespace Common.Tiling.Models
 	/// It is drawn as a group: each layer is its own drawable, so add the map to a draw service with
 	/// <c>AddDrawableGroup</c>. Add the map again after a tile creates a new layer.
 	/// </remarks>
-	public sealed class TileMap : IHaveDrawables, IHaveArea, ICanBeSerialized<TileMapModel>
+	public sealed class TileMap : IHaveDrawables, IHavePosition, ICanBeSerialized<TileMapModel>
 	{
 		/// <summary>
 		/// Gets or sets the draw layer of the map's layer 0. Each layer draws on this plus its <see cref="TileMapLayer.Layer"/>.
@@ -35,7 +36,9 @@ namespace Common.Tiling.Models
 		/// <inheritdoc />
 		public Position Position { get => this.Area.Position; }
 
-		/// <inheritdoc />
+		/// <summary>
+		/// Gets the area.
+		/// </summary>
 		/// <remarks>It can only be given when the map is built, as its layers share its position.</remarks>
 		public required IAmAArea Area { get; init; }
 
