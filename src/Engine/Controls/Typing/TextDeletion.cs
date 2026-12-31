@@ -57,6 +57,10 @@ namespace Engine.Controls.Typing
 		/// <summary>
 		/// Removes the text between the anchors, joining the lines they are on.
 		/// </summary>
+		/// <remarks>
+		/// The joined line ends the way the line of the end anchor ended, as that is where its text now ends. It can be over the
+		/// character limit, which the rewrap after the edit fixes.
+		/// </remarks>
 		/// <param name="textLines">The text lines.</param>
 		/// <param name="startAnchor">The start anchor.</param>
 		/// <param name="endAnchor">The end anchor.</param>
@@ -73,6 +77,7 @@ namespace Engine.Controls.Typing
 			var prefix = textLines[startAnchor.Line].Text[..startAnchor.Index];
 			var suffix = textLines[endAnchor.Line].Text[endAnchor.Index..];
 			textLines[startAnchor.Line].Text = prefix + suffix;
+			textLines[startAnchor.Line].IsManualBreak = textLines[endAnchor.Line].IsManualBreak;
 			textLines.RemoveRange(startAnchor.Line + 1, endAnchor.Line - startAnchor.Line);
 		}
 
@@ -123,6 +128,11 @@ namespace Engine.Controls.Typing
 		/// <summary>
 		/// Deletes the character at the position, or joins the next line onto this one when it is at the end of a line.
 		/// </summary>
+		/// <remarks>
+		/// At the end of a line, what is deleted depends on how the line ends. A manual break is removed, so the lines join. A
+		/// soft break is not a character, so the first character of the next line is deleted instead. Either way the joined line
+		/// takes the break of the line joined onto it, and the rewrap after the edit moves what no longer fits onto the next line.
+		/// </remarks>
 		/// <param name="textLines">The text lines.</param>
 		/// <param name="position">The cursor position.</param>
 		private static void DeleteForward(List<TextLine> textLines, TextPosition position)
@@ -130,12 +140,25 @@ namespace Engine.Controls.Typing
 			var line = textLines[position.Line];
 
 			if (position.Index != line.Text.Length)
-				line.Text = line.Text.Remove(position.Index, 1);
-			else if (position.Line != textLines.Count - 1)
 			{
-				line.Text += textLines[position.Line + 1].Text;
-				textLines.RemoveAt(position.Line + 1);
+				line.Text = line.Text.Remove(position.Index, 1);
+
+				return;
 			}
+
+			if (position.Line == textLines.Count - 1)
+				return;
+
+			var lineBelow = textLines[position.Line + 1];
+			var lineBelowText = lineBelow.Text;
+
+			if ((false == line.IsManualBreak) &&
+				(0 < lineBelowText.Length))
+				lineBelowText = lineBelowText[1..];
+
+			line.Text += lineBelowText;
+			line.IsManualBreak = lineBelow.IsManualBreak;
+			textLines.RemoveAt(position.Line + 1);
 		}
 	}
 }

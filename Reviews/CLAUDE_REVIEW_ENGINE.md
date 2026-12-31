@@ -2,103 +2,100 @@
 
 `Engine` is the core of the game: start-up and modules, assets, disk models, the update and draw loop, graphics and text, input and text editing, the camera, areas and collisions, and debugging and logging. This review covers `src/Engine` and its tests in `src/Tests/Mocks/EngineTests` and `src/Tests/Integration/EngineIntegrationTests`.
 
-**Basis:** a full read of every source folder (code read in full; type summaries and every contract member's docs checked one by one, other XML docs by search and sampling), with the debugging, function registration, model-building, draw manager, asset, loading instruction and area code read again in its current form, a full solution build, and the full test run with coverage. The tests were read only for structure and duplication. The engine was run in a window by the integration tests and the frame scenario, on the development machine only; the game itself was not played.
+**Basis:** a full read of every source folder, with XML docs checked by sampling rather than one by one; a full solution build; and the full test run with coverage. The unit tests were read only for structure and to check whether a finding is covered. The engine ran in a window only through the integration tests on the development machine. The game itself was not played, and the opt-in frame scenario was not re-run, so the frame times below were not re-measured.
 
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 824 unit tests passed; 20 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
-| Coverage | 87.9% of lines and 87.8% of branches from the unit tests; the integration tests are measured on their own (see Testing) |
-| Size | 13,435 lines of C# in 214 files, plus 11,784 lines of unit tests in 120 files and 1,677 lines of integration tests in 20 files |
+| Tests | 839 unit tests passed; 20 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
+| Coverage | 89% of lines and 88.9% of branches from the unit tests; the integration tests alone cover 40.7% of lines and 26.3% of branches |
+| Size | 13,479 lines of C# in 214 files, plus 11,968 lines of unit tests in 120 files and 2,042 lines of integration tests in 24 files |
 
 ## Scorecard
 
 | Category | Score |
 |---|---|
-| Architecture and design | 9.75 / 10 |
-| Code quality and consistency | 10 / 10 |
+| Architecture and design | 9.5 / 10 |
+| Code quality and consistency | 9.75 / 10 |
 | Correctness and robustness | 9.5 / 10 |
 | Testing | 10 / 10 |
 | Documentation | 10 / 10 |
 | Performance | 8.75 / 10 |
 | Build, tooling and repository | 10 / 10 |
 | Features | 7.5 / 10 |
-| **Overall (average)** | **9.44 / 10** |
+| **Overall (average)** | **9.38 / 10** |
 
 ---
 
-## 1. Architecture and design: 9.75 / 10
+## 1. Architecture and design: 9.5 / 10
 
 **Positives**
 - The engine depends on nothing else in the solution. A game plugs in one `IEngineModule` per layer, and container lookups happen only in composition roots (`ServiceInitializer`, `ModelMapper`, `AssetRegistrationMapper`).
-- Start-up runs in clear phases (configure, register, load content, post-load, start modules). `ServiceLifecycleOrder` reads each service's constructor and runs a service before the services it depends on, so the order in the registration list can't cause a phase bug.
-- `RunTimeCollection` is the one place that keeps things by layer or order. It handles adds, removes and layer changes during a visit, and the update manager, both draw managers and the debug runtimes all use it.
-- `RuntimeDrawManager` holds the shared drawing code. `RuntimeWorldDrawManager` and `RuntimeOverlaidDrawManager` only supply their transform.
+- Start-up runs in clear phases: configure, register, load content, post-load, start modules. `ServiceLifecycleOrder` reads each service's constructor and runs a service before the services it depends on, so the order of the registration list can't cause a phase bug.
+- `RunTimeCollection` is the one place that keeps things by layer or order. It handles adds, removes and layer changes during a visit. The update manager, both draw managers and the debug runtimes all use it.
+- `RuntimeDrawManager` holds the shared drawing code, and `RuntimeWorldDrawManager` and `RuntimeOverlaidDrawManager` only supply their transform and visible area.
 - Collision detection loops over `IAmACollisionArea.SimpleCollisionAreas`, so any collision area made of rectangles works. One project rule (a named `Func<CollisionContext, bool>`) decides which overlaps count, and collision types are opaque to the engine.
-- Assets load on first use, holders are tracked weakly, scopes keep assets alive across a level, and a game can add asset types through providers.
-- Model processors are typed (`ModelProcessor.For<TModel, TResult>`) and duplicates fail at start-up. Module functions are registered in typed `FunctionGroup<T>` blocks, so the compiler checks each function against its group's delegate type.
-- Asset types (`IAmAAsset`) and content kinds (`IAmAContentKind`) are interfaces, and each type or kind is its own class. `AssetRegistration`, like `ModelProcessor`, is one sealed class built only through a typed `For<TAsset>`, so a provider can only be registered with its own asset type. Loading instructions hold plain linkages and are read through a typed `GetContentNamesForContentManager<TContentKind>`, so the engine's start-up contract names only the content it loads.
-- Each content kind names its folder once (`IAmAContentKind.ContentFolder`), and content providers and the controls reader take the folder from the kind.
-- Areas are only geometry. Drawing one goes through an `AreaOutline` that holds the draw layer and color, the way collision areas leave drawing to their owner.
-- The debug runtimes are in the draw and update loops only while the debug flag is on, so anything added to them shows only in debug mode.
+- Model processors (`ModelProcessor.For<TModel, TResult>`), asset registrations (`AssetRegistration.For<TAsset>`) and module functions (`FunctionGroup<T>`) are typed. The compiler checks each one, and duplicates fail at start-up.
+- Asset types (`IAmAAsset`) and content kinds (`IAmAContentKind`) are interfaces with one class per type or kind. Each content kind names its folder once.
+- Areas are only geometry. Drawing one goes through an `AreaOutline` that holds the layer and color.
+- The debug runtimes are in the loops only while the debug flag is on, so anything added to them shows only in debug mode.
 
 **Negatives**
 - `Animation` holds an `IRandomService` as a required property, so building an animation by hand needs a service.
-- Some disk models hold logic that duplicates the live types: `CompositeImageModel.SetDrawDimensions` repeats `CompositeImage.SetDrawDimensions`, and `CompositeImageModel.GetDimensions` measures differently (largest row) from `CompositeImage.Dimensions` (first row and column).
+- Disk models hold logic and depend on live types. `GraphicBaseModel.GetDimensions` returns a live `SubArea`. `CompositeImageModel.SetDrawDimensions` and `GetDimensions` repeat what `CompositeImage` already does.
+- `KeyboardHelper` exposes its typing settings as public mutable fields (`ShiftKeys`, `NewLineKeys` are arrays any code can change), so the editor's behaviour can be changed globally from outside.
 
 **Improve**
 - Pass the random service to `Animation` where it is used, so an animation can be built from data alone.
 - Keep disk models to data, and measure and size composite images in one place.
+- Make the `KeyboardHelper` settings read-only.
 
-## 2. Code quality and consistency: 10 / 10
+## 2. Code quality and consistency: 9.75 / 10
 
 **Positives**
-- The code follows the style guide closely: injected field blocks, `this.` everywhere, constant-left comparisons, `<inheritdoc />` on implementations, and calls resolved into locals before returns.
-- Files are named after their types, folders follow the `Feature/Kind` rule, and public constants use `UPPER_SNAKE_CASE`.
+- Most code follows the style guide closely: injected field blocks, `this.` everywhere, constant-left comparisons, `<inheritdoc />` on implementations, and calls resolved into locals before returns.
+- Files are named after their types, folders follow the `Feature/Kind` rule, and public constants use `UPPER_SNAKE_CASE` properties.
 - Shared geometry lives in `AreaGeometry`, and areas, sub areas and collision areas all use it.
 - Classes are small and single-purpose. The text editor is split into movement, deletion, insertion and wrapping steps.
-- Text defaults (highlight and cursor colors, cursor width, blink time) are in `TextConstants`, and models can override the colors.
+- Model-building services fail the same way: they check the built type and throw a logged exception that names the model and the type asked for (`AreaService`, `CollisionService`, `GraphicTextService`, `ImageService`).
 
 **Negatives**
-- None found.
+- `KeyboardHelper.LongPressTime`, `RepeatInterval`, `ShiftKeys` and `NewLineKeys` are public static fields in PascalCase. The guide asks for `UPPER_SNAKE_CASE` get-only properties.
 
 **Improve**
-- Nothing at this score.
+- Turn the `KeyboardHelper` fields into `UPPER_SNAKE_CASE` get-only properties.
 
 ## 3. Correctness and robustness: 9.5 / 10
 
 **Positives**
 - Start-up fails early and clearly for missing loading instructions, a missing or mistyped collision rule, duplicate processors, colliding disk model names and bad controls files.
-- Animations, composite images and tiled texture regions are checked when built from their models, so bad data fails at load, not during play.
+- Animations, composite images and tiled texture regions are checked when built from their models, so bad data fails at load, not during play. A model that can't be built throws, and the reason is logged first through `ILoggingService.LogAsError`.
 - `RunTimeCollection` stays consistent when the visited action throws, and records each model's key so it can always be removed.
-- The camera's zoom limits can't cross, and its task queue caps how many tasks finish in one frame.
-- Logging never blocks the game: lines go through a bounded queue to a background writer, dropped lines are counted, and the log is flushed on crash and on exit.
+- The camera's zoom limits can't cross or drop to zero, and its task queue caps how many tasks finish in one frame.
+- Logging never blocks the game. Lines go through a bounded queue to a background writer, dropped lines are counted, and the log is flushed on crash and on exit.
 - `ModelSerializer.Serialize` writes to a temporary file and moves it over the old one, so a failed save doesn't corrupt the old file.
-- Text editing holds up at its limits: typing into a full line that ends in spaces wraps or is refused cleanly, and over-long soft-wrapped lines from a model are rewrapped instead of throwing.
-- Area and collision services say which model was given and which type was asked for when they can't build an area.
-- A model that can't be built always throws, including a missing texture or font, and the reason is logged as an error first through `ILoggingService.LogAsError`, so it is in the log even when something catches the exception.
-- Every cut to whole pixels goes through `VectorExtensions.ToPixelPoint` and `ToPixelRectangle`, which round down, so negative coordinates land on the right pixel. `ToPixelRectangle` rounds each edge rather than the size, so areas that touch still touch once cut.
+- Text editing keeps line breaks where they belong when lines join: Delete, backspace and deleting a selection take the break of the last joined line, and a joined line over the character limit wraps onto the next line.
+- Every cut to whole pixels goes through `VectorExtensions.ToPixelPoint` and `ToPixelRectangle`, which round down and round each edge, so negative coordinates land on the right pixel and touching areas still touch.
 - The engine disposes the drawing service's sprite batch and pixel texture on exit, before the graphics device goes.
 
 **Negatives**
 - `IAmAAsset.Name` has a public setter, as an interface can't limit it to the engine, so any code can rename a loaded asset. Only its documentation says not to.
 
 **Improve**
-- Let only the engine set an asset's name, for example by having the asset service set it when the asset loads.
+- Let only the engine set an asset's name.
 
 ## 4. Testing: 10 / 10
 
 **Positives**
-- 824 unit tests, all passing, covering 87.9% of lines and 87.8% of branches.
-- `EngineIntegrationTests` runs the real engine once, with a real window and graphics device, on a thread of its own. Its tests check the whole start-up sequence against a recording module, and check real drawing by rendering offscreen and reading the pixels back: filled rectangles, a stretched image staying sharp, the world draw going through the camera, composite images keeping their corners at several sizes, debug mode drawing and updating only while its flag is on, the FPS and TPS counters, and text: glyphs placed one after another, lines placed one under another, and the cursor of text being edited. A font built in code, with every glyph a solid block, makes text checkable pixel by pixel. Other tests steer the camera through the free movement task with a test control context. Each drawing test saves a screenshot. On their own they cover `ServiceInitializer` at 97%, `DebugService` at 97%, `WritingService` and the counters at 100%, `Engine` at 87%, `DrawingService` at 90%, `CompositeImage` at 85%, `FreeMovementCameraTask` at 75% and the debug runtimes at 74%.
-- They run in CI on Mesa's llvmpipe, a software OpenGL driver the workflow installs, as the runner has no graphics card. CI sets `ENGINE_REQUIRE_GRAPHICS_DEVICE`, so if that ever breaks they fail there rather than quietly skipping; on other machines with no graphics device they skip.
-- `RunTimeCollection`, collisions, the camera and its tasks, input state, text editing (including full lines, trailing spaces and over-long loaded lines), assets, functions, start-up order and logging have focused tests, including changes during a visit and failure paths.
-- The shared draw manager code is tested once through a small test subclass, and each draw manager's tests cover only its transform.
-- Tests that need a `Game` share one through a fixture, so they stay fast.
-- Test helper types each have their own file, and shared ones (`FakeAsset`, `FakeProvider`, `TestTarget`) are written once.
+- 839 unit tests, all passing, covering 89% of lines and 88.9% of branches.
+- `EngineIntegrationTests` runs the real engine once, with a real window and graphics device. It checks the whole start-up sequence against a recording module. It checks drawing by rendering offscreen and reading the pixels back: rectangles, stretched images, the camera transform, composite images at several sizes, debug mode, the FPS and TPS counters, and text with its editing cursor. A font built in code, with every glyph a solid block, makes text checkable pixel by pixel. Each drawing test saves a screenshot.
+- Together the two suites close the unit tests' gaps. `DrawingService` (0% from unit tests) is 90% covered, `WritingService` 100%, `ServiceInitializer` 100%, `Engine` 90% and `DebugService` 98%.
+- They run in CI on Mesa's llvmpipe software OpenGL, and CI sets `ENGINE_REQUIRE_GRAPHICS_DEVICE`, so a broken graphics device fails the run instead of skipping it.
+- `RunTimeCollection`, collisions, the camera and its tasks, input state, text editing (including joins of soft-wrapped lines), disk model sizing, assets, functions, start-up order and logging have focused tests, including changes during a visit and failure paths.
+- Tests that need a `Game` share one through a fixture, and shared test helpers are written once.
 
 **Negatives**
-- None found.
+- None found. The least-covered classes are `SimpleImage` (64%), and `FreeMovementCameraTask` and the debug runtimes (74–75% with both suites).
 
 **Improve**
 - Nothing at this score.
@@ -107,10 +104,10 @@
 
 **Positives**
 - Every member has XML docs, checked by the compiler.
-- Every type summary says what the type is for, not just its name. Services that overlap say how they differ (`IGraphicService` builds any graphic through its processor, `IImageService` only images, each holding its own texture), and models say what they stand for and how they're used (`Position` is an object so owners and areas can share it, `TextLine` records whether it ended at enter or a wrap).
+- Type summaries say what the type is for. Overlapping services say how they differ, and models say what they stand for (`Position` is an object so owners and areas can share it).
 - The important types explain why: `RunTimeCollection`, `ServiceLifecycleOrder`, `ICollisionService`, `IHaveDrawables`, `IDebugService`, `CameraManager` and `LoggingService`.
-- Every contract member says what its result means and when it fails, where the name doesn't already say it. For example, `IGameStateService` says when a flag change returns false and calls no subscriber; `IRuntimeDrawService` says adding twice does nothing and changes during a draw are safe; `IAmDrawable.DrawLayer` warns that setting it doesn't move an added drawable; and `IModelProcessingService.TryInvokeModel<TResult>` says a processor that builds the wrong type still ran.
-- Inline comments explain non-obvious choices, such as the forward-slash content paths, the whole-pixel camera offset and indexed loops that avoid allocations.
+- Contract members say what their results mean and when they fail. `IRuntimeDrawService` says adding twice does nothing and changes during a draw are safe. `Camera.MinimumZoom` explains how the limits push each other. `TextureRegionType.Simple` says it ignores the display area.
+- Inline comments explain non-obvious choices, such as the forward-slash content paths, the whole-pixel camera offset and the indexed loops that avoid allocations.
 
 **Negatives**
 - None found.
@@ -121,29 +118,29 @@
 ## 6. Performance: 8.75 / 10
 
 **Positives**
-- Frames are measured. The frame scenario in `EngineIntegrationTests` runs real frames in a Release build and writes a report. On the development machine, with a 320×180 window and vsync off, an empty scene takes about 0.23 ms a frame and allocates about 820 bytes, and neither it nor a 10,000 tile scene ran the garbage collector once in 600 frames.
-- World drawing is culled. The world draw manager puts the camera's visible area on `DrawContext` once per draw, and independent graphics, area outlines and drawable rectangles skip themselves when off screen. With 10,000 tiles and 60 on screen, the world draw fell from about 0.37 ms to about 0.12–0.24 ms; what is left is visiting the drawables.
-- Collision checks, key reads and control state queries allocate nothing per frame (indexed loops, a reused key buffer).
-- `CompositeImage.Dimensions` is worked out when the image's regions are set or resized, so culling reads it for free.
+- Frames are measured. The frame scenario in `EngineIntegrationTests` runs real frames in a Release build and writes a report. Its last report, from the development machine, put an empty 320×180 scene at about 0.23 ms a frame and about 820 bytes allocated, and neither that scene nor a 10,000 tile scene ran the garbage collector in 600 frames.
+- World drawing is culled. The world draw manager puts the camera's visible area on `DrawContext` once per draw, and independent graphics, area outlines and drawable rectangles skip themselves when off screen.
+- Collision checks, key reads and control state queries allocate nothing per frame, using indexed loops and a reused key buffer.
+- `CompositeImage.Dimensions` is worked out when the regions are set or resized, so culling reads it for free.
 - Assets unload once nothing uses them, and holder lists prune themselves.
 
 **Negatives**
-- Culling still visits every drawable to check it, so a level with far more drawables than 10,000 would pay for that. A spatial index would fix it, but isn't worth it at the sizes measured.
-- Each frame builds a new `ControlState` and four lists, and every `ForEachActive` call in the runtime managers and debug runtimes allocates a closure. Measured, this is under 1 KB a frame, too little to trigger garbage collection in 600 frames.
-- `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` each loop over the sub areas on every read.
-- `Camera.Transform` and `Camera.VisibleArea` recompute the matrix on every read; the draw manager reads each once per draw.
+- Culling visits every drawable to check it, and works per drawable only. A large tiled texture region draws every repeat even when most of it is off screen.
+- Each frame builds a new `ControlState` and four lists, and every `ForEachActive` call in the runtime managers and debug runtimes allocates a closure. The last measurement put this under 1 KB a frame.
+- `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` each loop over the sub areas on every read. `Camera.Transform` and `Camera.VisibleArea` rebuild the matrix on every read, and `VisibleArea` also inverts it.
 - `CameraManager.ApplyControls` calls LINQ `Contains` on an `IReadOnlyList` every frame, and `RectangleExtensions.GetEdgeRectangles` is an iterator that allocates for every outline drawn.
-- Collisions have no broad phase (by design, as callers pass only nearby owners).
+- Collisions have no broad phase. This is by design: callers pass only nearby owners.
 
 **Improve**
-- The per-frame allocations and the uncached reads are small by measurement, so they can wait until a scenario shows them.
+- Skip the off-screen repeats of tiled regions using `DrawContext.VisibleArea`.
+- Leave the small per-frame allocations and uncached reads until a scenario shows them.
 
 ## 7. Build, tooling and repository: 10 / 10
 
 **Positives**
 - Builds with no warnings, with warnings as errors and nullable reference types on, and `.editorconfig` enforces much of the style guide in the build.
-- GitHub Actions builds, checks formatting with `dotnet format --verify-no-changes`, and tests every push and pull request. The suite runs once: the tests that need a game share one through `GameFixture`, and it passed 20 runs in a row.
-- Package versions are pinned in one place, with one shared tool manifest.
+- GitHub Actions builds, checks formatting with `dotnet format --verify-no-changes`, and runs both test suites on every push and pull request.
+- Package versions are pinned in one place, with one shared tool manifest. Test output folders are ignored.
 - The code is under the MIT License, in `LICENSE` at the repository root.
 
 **Negatives**
@@ -156,16 +153,16 @@
 
 **Positives**
 - Broad for its size: modules, assets, saving, layered drawing, images, animations, text editing, input actions, a camera with tasks, collision detection, and debugging and logging all work together.
-- The features share one design: everything saveable has a disk model, everything drawn goes through the draw services by layer, and everything updated goes through the update service.
+- The features share one design. Everything saveable has a disk model, everything drawn goes through the draw services by layer, and everything updated goes through the update service.
 - What a game needs first (start-up, assets, the loop, the camera) is the strongest part.
 
 **Negatives**
-- Audio can't play at all, though its assets load.
+- Audio can't play at all, though its assets can be registered.
 - Drawing can't rotate, scale or flip, which a top-down game needs for characters that face different ways.
 - Input is keyboard and mouse only, and collisions are found but nothing helps resolve them.
 
 **Improve**
-- Add audio playback and transformed drawing, as those are the gaps a game would hit soonest. Gamepad actions and collision overlap depth come next.
+- Add audio playback and transformed drawing first, as those are the gaps a game would hit soonest. Gamepad actions and collision overlap depth come next.
 
 ### Start-up and modules: 9.5 / 10
 
@@ -174,7 +171,7 @@ A game adds one module per layer. Each supplies its services, its registrations 
 **Positives**
 - Program set-up is a short list of modules, and the order rules are enforced, not just documented.
 - Settings (window, quit and debug keys, background color, log folder and level, collision rule) are in one `EngineSettings`.
-- Loading instructions are a set of content managers and plain linkages (content manager, folder, name). A game adds a kind of content by adding a class that implements `IAmAContentKind`.
+- Loading instructions are a set of content managers and plain linkages, and a game adds a kind of content with one class that implements `IAmAContentKind`.
 
 **Negatives**
 - When more than one module supplies a start-up control context, the last one silently wins.
@@ -190,12 +187,11 @@ Textures, fonts, sounds and songs are registered by name and loaded on first use
 **Positives**
 - Weak holders mean nothing has to remember to release an asset, and scopes keep assets alive across a level.
 - A game can add its own asset types and providers, and conflicting names are reported.
-- Asset types implement `IAmAAsset`, and a registration keeps its asset type, so a provider can't be registered under the wrong type.
 
 **Negatives**
 - Sound and song assets have no content provider and nothing that uses them.
 - Loading is synchronous, so a large first use stalls the frame. Sweeping is manual (`Sweep`, `CollectAndSweep`), so nothing unloads unless the game asks.
-- `FontService` checks out every font at load and never lets go, so fonts never unload.
+- A holder can't release an asset early. It is held until the holder is collected, and `FontService` holds every font for the whole run.
 
 **Improve**
 - Add providers for sounds and songs alongside audio playback.
@@ -211,6 +207,7 @@ Everything saveable has a disk model, and typed processors turn models into live
 **Negatives**
 - Processors match the exact model type only, so a subclass of a model needs its own processor.
 - Controls files store keys and mouse buttons as numbers, so they are hard to read and edit by hand.
+- `AreaCollectionModel` saves a width and height that loading ignores.
 
 **Improve**
 - Fall back to the nearest base type's processor when there is no exact match.
@@ -222,8 +219,7 @@ Updateables run by update order and drawables by draw layer, in a world pass thr
 
 **Positives**
 - Adds, removes and layer changes are safe at any time, including during an update or draw.
-- Drawable groups let multi-layer things interleave with other drawables.
-- The world draw gives drawables the camera's visible area through `DrawContext`, and the engine's drawables skip themselves when off screen. A drawable made of many parts, such as a tile map layer, can skip just the parts that are off screen.
+- The world draw gives drawables the camera's visible area through `DrawContext`, and the engine's drawables skip themselves when off screen.
 
 **Negatives**
 - Culling is opt-in: a drawable that doesn't check `DrawContext.IsVisible` is still drawn every frame.
@@ -253,7 +249,6 @@ Simple text and writable text draw with a named font. Writable text supports typ
 
 **Positives**
 - Typing follows the operating system's text input, so keyboard layouts and key repeat work, and characters the font lacks are dropped.
-- The editor is split into small steps that are tested one by one, including at the line limits.
 - Blank lines keep their height, the cursor is as tall as a line of the font, the highlight sits under the text, and the highlight and cursor colors come from the model.
 
 **Negatives**
@@ -285,7 +280,7 @@ The camera moves, zooms and rotates, stays inside optional world limits, and run
 **Positives**
 - Screen and world coordinates convert both ways, and `VisibleArea` gives what is on screen, even when rotated.
 - Tasks queue, interrupt and hand over in the same frame, and pans and returns take an easing function.
-- The zoom always stays within its limits, including when a limit changes.
+- The viewport follows the window each frame, so a resized window keeps the camera centred.
 
 **Negatives**
 - No camera shake, and no smoothing beyond what the tasks do.
@@ -301,7 +296,6 @@ Areas, sub areas and collision areas are rectangles, alone or in collections, wi
 - Collision areas have no position of their own, so they move with their owner and can be shared.
 - Collision checks allocate nothing, and results go into a list the caller reuses.
 - Area collection bounds are exactly the box around their sub areas, so they agree with `Contains`.
-- Areas are drawn through an `AreaOutline`, so areas that are never drawn carry no draw state.
 
 **Negatives**
 - Only axis-aligned rectangles; no circles or other shapes.
@@ -341,6 +335,15 @@ Sound effect and song asset types can be registered, but no content provider loa
 
 ## Work list
 
+**Needs the user**
+- Turn the `KeyboardHelper` fields into `UPPER_SNAKE_CASE` get-only properties with read-only lists, which changes a public interface. (Code quality, Architecture)
+- Pass the random service to `Animation` where it is used instead of holding it. (Architecture)
+- Move composite and animation sizing out of the disk models. (Architecture)
+- Let only the engine set `IAmAAsset.Name`. (Correctness)
+
+**Longer work**
+- Skip off-screen repeats of tiled texture regions using `DrawContext.VisibleArea`. (Performance)
+
 **Features**
 - Audio playback for sound effects and songs
 - Rotation, scale, origin and flip when drawing
@@ -348,11 +351,14 @@ Sound effect and song asset types can be registered, but no content provider loa
 - Overlap depth for collisions
 - Animation events
 - Text line limits by width, and word wrapping
+- Camera shake
 
-Only features are left. Audio and transformed drawing would add the most to Features.
+The items that need the user would bring Architecture, Code quality and Correctness to 10. Audio and transformed drawing would add the most to Features.
 
 ## History
 
+- 2026-12-30: Small fixes: line joins in text deletion keep the right break and wrap over-long lines, composite model height, zoom limits kept above zero, the image type checked and logged in `ImageService`, `IImageService` failures documented, and style fixes; 15 tests added. 9.38 / 10.
+- 2026-12-30: Fresh review. 9.05 / 10.
 - 2026-12-30: The integration tests got a font built in code, which is also the debug font, and now cover the FPS and TPS counters, writing text, text measuring, multi-line text and the editing cursor. 9.44 / 10.
 - 2026-12-30: `CompositeImage.Dimensions` cached; integration tests added for debug mode, composite images at several sizes and the free movement camera task; CI now fails, rather than skips, the integration tests when no graphics device can be created. 9.41 / 10.
 - 2026-12-30: The integration tests run in CI on Mesa's llvmpipe software OpenGL (5 passed, the opt-in frame scenario skipped). 9.34 / 10.

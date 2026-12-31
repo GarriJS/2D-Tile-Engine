@@ -49,7 +49,8 @@ namespace Engine.Graphics.Services
 				throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException($"No image can be built from a {modelTypeName}.", nameof(model)));
 			}
 
-			var result = (T)image;
+			if (image is not T result)
+				throw this._loggingService.LogAsError(nameof(ImageService), new InvalidCastException($"A {model.GetType().Name} builds a {image.GetType().Name}, which is not the {typeof(T).Name} asked for."));
 
 			return result;
 		}

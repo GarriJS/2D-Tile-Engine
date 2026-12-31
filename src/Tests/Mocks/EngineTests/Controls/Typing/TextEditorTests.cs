@@ -177,6 +177,59 @@ namespace EngineTests.Controls.Typing
 		}
 
 		[Fact]
+		public void ModifyTextLines_KeepsTheSoftWrapOfTheNextLine_OnDeleteAtTheEndOfALine()
+		{
+			var editor = CreateEditor("ab", "cdef", "gh");
+			editor.TextLines[1].IsManualBreak = false;
+			var (fresh, pressed) = Tap(Keys.Delete);
+
+			_ = editor.ModifyTextLines(CreateConstraints(), At(0, 2), fresh, pressed);
+
+			Assert.Equal(["abcdef", "gh"], GetTexts(editor));
+			Assert.Equal([false, true], GetBreaks(editor));
+		}
+
+		[Fact]
+		public void ModifyTextLines_DeletesTheFirstCharacterOfTheNextLine_OnDeleteAtTheEndOfASoftWrappedLine()
+		{
+			var editor = CreateEditor("abcd", "ef", "gh");
+			editor.TextLines[0].IsManualBreak = false;
+			var (fresh, pressed) = Tap(Keys.Delete);
+
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 4), At(0, 4), fresh, pressed);
+
+			Assert.Equal(["abcd", "f", "gh"], GetTexts(editor));
+			Assert.Equal([false, true, true], GetBreaks(editor));
+			Assert.Equal((0, 4), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		[Fact]
+		public void ModifyTextLines_WrapsTheJoinedLine_OnDeleteThatJoinsLinesPastTheLineLimit()
+		{
+			var editor = CreateEditor("ab", "cdef");
+			var (fresh, pressed) = Tap(Keys.Delete);
+
+			_ = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 4), At(0, 2), fresh, pressed);
+
+			Assert.Equal(["abcd", "ef"], GetTexts(editor));
+			Assert.Equal([false, true], GetBreaks(editor));
+		}
+
+		[Fact]
+		public void ModifyTextLines_KeepsTheBreakOfTheLastLine_OnDeletingASelectionAcrossLines()
+		{
+			var editor = CreateEditor("abcd", "ef", "gh");
+			editor.TextLines[0].IsManualBreak = false;
+			var (fresh, pressed) = Tap(Keys.Delete);
+
+			var result = editor.ModifyTextLines(CreateConstraints(maxLineCharacterCount: 4, anchor: At(0, 2)), At(1, 1), fresh, pressed);
+
+			Assert.Equal(["abf", "gh"], GetTexts(editor));
+			Assert.Equal([true, true], GetBreaks(editor));
+			Assert.Equal((0, 2), (result.TextCursorPosition.Line, result.TextCursorPosition.Index));
+		}
+
+		[Fact]
 		public void ModifyTextLines_RepeatsBackspace_WhenHeldPastTheLongPressTime()
 		{
 			var editor = CreateEditor("abc");

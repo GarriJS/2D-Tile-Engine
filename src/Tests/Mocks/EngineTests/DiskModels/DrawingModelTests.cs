@@ -19,6 +19,18 @@ namespace EngineTests.DiskModels
 			return result;
 		}
 
+		private static SimpleImageModel CreateImage(int width = 16)
+		{
+			var region = CreateRegion(width);
+			var result = new SimpleImageModel
+			{
+				TextureName = "hero",
+				TextureRegion = region,
+			};
+
+			return result;
+		}
+
 		[Fact]
 		public void TextureRegionGetDimensions_UsesTheDisplayArea_WhenThereIsOne()
 		{
@@ -126,6 +138,70 @@ namespace EngineTests.DiskModels
 			var result = image.GetDimensions();
 
 			Assert.Equal(60f, result.Width);
+		}
+
+		[Fact]
+		public void CompositeImageGetDimensions_AddsUpTheHeightOfTheRows()
+		{
+			var image = new CompositeImageModel
+			{
+				TextureName = "panel",
+				TextureRegions =
+				[
+					[CreateRegion(), CreateRegion(), CreateRegion()],
+					[CreateRegion(), CreateRegion(), CreateRegion()],
+					[CreateRegion(), CreateRegion(), CreateRegion()],
+				],
+			};
+
+			var result = image.GetDimensions();
+
+			Assert.Equal((48f, 48f), (result.Width, result.Height));
+		}
+
+		[Fact]
+		public void AnimationGetDimensions_UsesTheFirstFrame()
+		{
+			var animation = new AnimationModel
+			{
+				Frames = [CreateImage(width: 16), CreateImage(width: 32)],
+			};
+
+			var result = animation.GetDimensions();
+
+			Assert.Equal((16f, 16f), (result.Width, result.Height));
+		}
+
+		[Fact]
+		public void AnimationGetDimensions_IsEmpty_WhenThereAreNoFrames()
+		{
+			var nothing = new AnimationModel { Frames = null };
+			var noFrames = new AnimationModel { Frames = [] };
+
+			var nothingResult = nothing.GetDimensions();
+			var noFramesResult = noFrames.GetDimensions();
+
+			Assert.Equal((0f, 0f), (nothingResult.Width, nothingResult.Height));
+			Assert.Equal((0f, 0f), (noFramesResult.Width, noFramesResult.Height));
+		}
+
+		[Fact]
+		public void AnimationSetDrawDimensions_SizesEveryFrame_WithAnAreaOfItsOwn()
+		{
+			var first = CreateImage();
+			var second = CreateImage();
+			var animation = new AnimationModel
+			{
+				Frames = [first, second],
+			};
+
+			animation.SetDrawDimensions(new SubAreaModel { Width = 40, Height = 20 });
+
+			var firstArea = first.TextureRegion!.DisplayArea!;
+			var secondArea = second.TextureRegion!.DisplayArea!;
+			Assert.Equal((40f, 20f), (firstArea.Width, firstArea.Height));
+			Assert.Equal((40f, 20f), (secondArea.Width, secondArea.Height));
+			Assert.NotSame(firstArea, secondArea);
 		}
 
 		[Fact]

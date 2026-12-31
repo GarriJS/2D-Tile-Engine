@@ -164,6 +164,36 @@ namespace EngineTests.Cameras.Models
 			Assert.Equal(30, camera.MaximumZoom);
 		}
 
+		[Theory]
+		[InlineData(0f)]
+		[InlineData(-2f)]
+		[InlineData(float.NaN)]
+		public void MinimumZoom_StaysAboveZero_WhenSetToZeroBelowOrNotANumber(float limit)
+		{
+			var camera = CreateCamera();
+
+			camera.MinimumZoom = limit;
+			camera.Zoom = 0;
+
+			Assert.True(0 < camera.MinimumZoom);
+			Assert.True(0 < camera.Zoom);
+		}
+
+		[Theory]
+		[InlineData(0f)]
+		[InlineData(-2f)]
+		[InlineData(float.NaN)]
+		public void MaximumZoom_StaysAboveZero_WhenSetToZeroBelowOrNotANumber(float limit)
+		{
+			var camera = CreateCamera();
+
+			camera.MaximumZoom = limit;
+
+			Assert.True(0 < camera.MaximumZoom);
+			Assert.True(0 < camera.MinimumZoom);
+			Assert.True(0 < camera.Zoom);
+		}
+
 		[Fact]
 		public void ZoomBy_ChangesNothing_ForAFactorOfZero()
 		{

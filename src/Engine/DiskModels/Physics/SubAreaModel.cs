@@ -8,15 +8,11 @@ namespace Engine.DiskModels.Physics
 		public override bool Equals(object? obj)
 		{
 			if (obj is not SubAreaModel subAreaModel)
-			{
 				return false;
-			}
 
 			if ((this.Width != subAreaModel.Width) ||
 				(this.Height != subAreaModel.Height))
-			{
 				return false;
-			}
 
 			return true;
 		}

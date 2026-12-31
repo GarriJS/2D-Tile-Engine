@@ -80,7 +80,8 @@ namespace Engine.DiskModels
 		{
 			var info = base.GetTypeInfo(type, options);
 
-			if (typeof(BaseDiskModel).IsAssignableFrom(type) && type.IsAbstract)
+			if ((true == typeof(BaseDiskModel).IsAssignableFrom(type)) &&
+				(true == type.IsAbstract))
 			{
 				info.PolymorphismOptions = new JsonPolymorphismOptions
 				{

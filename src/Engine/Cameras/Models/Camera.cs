@@ -49,6 +49,11 @@ namespace Engine.Cameras.Models
 		};
 
 		/// <summary>
+		/// The lowest value either zoom limit can take. A zoom of zero or below would divide by zero or flip the view.
+		/// </summary>
+		private const float SmallestZoomLimit = 0.001f;
+
+		/// <summary>
 		/// The smallest zoom allowed.
 		/// </summary>
 		private float _minimumZoom = 0.1f;
@@ -63,15 +68,17 @@ namespace Engine.Cameras.Models
 		/// </summary>
 		/// <remarks>
 		/// The limits push each other rather than refuse a value, so they can be set in either order and the minimum is never
-		/// above the maximum. Setting a limit moves the current zoom inside the new limits.
+		/// above the maximum. Setting a limit moves the current zoom inside the new limits. A limit is never below 0.001, so a
+		/// value of zero, below zero or not a number sets it to 0.001.
 		/// </remarks>
 		public float MinimumZoom
 		{
 			get => this._minimumZoom;
 			set
 			{
-				this._minimumZoom = value;
-				this._maximumZoom = Math.Max(this._maximumZoom, value);
+				var limit = GetZoomLimit(value);
+				this._minimumZoom = limit;
+				this._maximumZoom = Math.Max(this._maximumZoom, limit);
 				this._zoom = Math.Clamp(this._zoom, this._minimumZoom, this._maximumZoom);
 			}
 		}
@@ -79,13 +86,15 @@ namespace Engine.Cameras.Models
 		/// <summary>
 		/// Gets or sets the largest zoom allowed. Setting it below <see cref="MinimumZoom"/> lowers the minimum to match.
 		/// </summary>
+		/// <remarks>Like <see cref="MinimumZoom"/>, it is never below 0.001.</remarks>
 		public float MaximumZoom
 		{
 			get => this._maximumZoom;
 			set
 			{
-				this._maximumZoom = value;
-				this._minimumZoom = Math.Min(this._minimumZoom, value);
+				var limit = GetZoomLimit(value);
+				this._maximumZoom = limit;
+				this._minimumZoom = Math.Min(this._minimumZoom, limit);
 				this._zoom = Math.Clamp(this._zoom, this._minimumZoom, this._maximumZoom);
 			}
 		}
@@ -307,6 +316,19 @@ namespace Engine.Cameras.Models
 				X = halfWidth,
 				Y = halfHeight,
 			};
+
+			return result;
+		}
+
+		/// <summary>
+		/// Gets a zoom limit that is at least <see cref="SmallestZoomLimit"/>.
+		/// </summary>
+		/// <param name="value">The limit asked for.</param>
+		/// <returns>The limit asked for, or <see cref="SmallestZoomLimit"/> when it is lower or not a number.</returns>
+		private static float GetZoomLimit(float value)
+		{
+			// Written as a comparison rather than Math.Max, which would keep a value that is not a number.
+			var result = (SmallestZoomLimit < value) ? value : SmallestZoomLimit;
 
 			return result;
 		}

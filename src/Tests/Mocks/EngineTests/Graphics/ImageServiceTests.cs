@@ -280,5 +280,17 @@ namespace EngineTests.Graphics
 
 			loggingService.VerifyNoOtherCalls();
 		}
+
+		[Fact]
+		public void GetImageFromModel_ThrowsAndLogs_WhenTheImageIsNotOfTheTypeAskedFor()
+		{
+			var loggingService = CreateLoggingService();
+			var imageService = CreateImageService(CreateTextureService(CreateTexture(), []), loggingService);
+
+			var exception = Assert.Throws<InvalidCastException>(() => imageService.GetImageFromModel<CompositeImage>(CreateSimpleImageModel("hero")));
+
+			Assert.Contains(nameof(CompositeImage), exception.Message);
+			loggingService.Verify(e => e.LogAsError(nameof(ImageService), It.IsAny<InvalidCastException>()), Times.Once);
+		}
 	}
 }

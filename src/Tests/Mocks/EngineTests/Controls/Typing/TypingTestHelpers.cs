@@ -126,5 +126,18 @@ namespace EngineTests.Controls.Typing
 
 			return result;
 		}
+
+		/// <summary>
+		/// Gets whether each line in the editor ends in a manual break.
+		/// </summary>
+		/// <param name="editor">The text editor.</param>
+		/// <returns>A value for each line indicating whether it ends in a manual break.</returns>
+		public static bool[] GetBreaks(TextEditor editor)
+		{
+			var result = editor.TextLines.Select(e => e.IsManualBreak)
+										 .ToArray();
+
+			return result;
+		}
 	}
 }

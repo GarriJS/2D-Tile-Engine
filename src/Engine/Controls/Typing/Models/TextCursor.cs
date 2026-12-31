@@ -43,7 +43,7 @@ namespace Engine.Controls.Typing.Models
 		/// <inheritdoc />
 		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
-			if (this.Blink)
+			if (true == this.Blink)
 			{
 				this.ElapsedFrameDuration += gameTime.ElapsedGameTime.TotalMilliseconds;
 

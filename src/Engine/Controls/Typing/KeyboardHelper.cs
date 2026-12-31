@@ -35,7 +35,7 @@ namespace Engine.Controls.Typing
 		public static readonly Keys[] NewLineKeys = [Keys.Enter];
 
 		/// <summary>
-		/// Formats the string for drawing.
+		/// Formats the text for drawing by replacing each tab with four spaces, so a tab takes up space when drawn.
 		/// </summary>
 		/// <param name="text">The text.</param>
 		/// <returns>The formatted text.</returns>
@@ -55,14 +55,19 @@ namespace Engine.Controls.Typing
 		public static (TextPosition start, TextPosition end) GetAnchors(TextPosition a, TextPosition? b)
 		{
 			if (b is null)
-				return (a, a);
+			{
+				var unanchoredResult = (a, a);
+
+				return unanchoredResult;
+			}
 
 			var anchor = b.Value;
+			var anchorIsFirst = (anchor.Line < a.Line) ||
+								((anchor.Line == a.Line) &&
+								 (anchor.Index <= a.Index));
+			var result = (true == anchorIsFirst) ? (anchor, a) : (a, anchor);
 
-			return (anchor.Line < a.Line ||
-				   (anchor.Line == a.Line && anchor.Index <= a.Index))
-				? (anchor, a)
-				: (a, anchor);
+			return result;
 		}
 
 		/// <summary>

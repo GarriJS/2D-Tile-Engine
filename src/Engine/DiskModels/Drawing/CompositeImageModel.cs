@@ -26,7 +26,7 @@ namespace Engine.DiskModels.Drawing
 			}
 
 			float largestWidth = 0;
-			float largestHeight = 0;
+			float totalHeight = 0;
 
 			foreach (var row in this.TextureRegions)
 			{
@@ -52,14 +52,13 @@ namespace Engine.DiskModels.Drawing
 				if (largestWidth < rowWidth)
 					largestWidth = rowWidth;
 
-				if (largestHeight < rowHeight)
-					largestHeight = rowHeight;
+				totalHeight += rowHeight;
 			}
 
 			var result = new SubArea
 			{
 				Width = largestWidth,
-				Height = largestHeight
+				Height = totalHeight
 			};
 
 			return result;

@@ -28,29 +28,21 @@ namespace Engine.DiskModels.Drawing
 		public override bool Equals(object? obj)
 		{
 			if (obj is not SimpleImageModel simpleImageModel)
-			{
 				return false;
-			}
 
 			if (false == string.Equals(this.TextureName, simpleImageModel.TextureName, StringComparison.OrdinalIgnoreCase))
-			{
 				return false;
-			}
 
 			if (((this.TextureRegion is not null) &&
 				 (simpleImageModel.TextureRegion is null)) ||
 				((this.TextureRegion is null) &&
 				 (simpleImageModel.TextureRegion is not null)))
-			{
 				return false;
-			}
 
 			if ((this.TextureRegion is not null) &&
 				(simpleImageModel.TextureRegion is not null) &&
 				(false == this.TextureRegion.Equals(simpleImageModel.TextureRegion)))
-			{
 				return false;
-			}
 
 			return true;
 		}
