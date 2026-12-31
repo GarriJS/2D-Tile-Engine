@@ -7,8 +7,8 @@ Conventions observed in this codebase (C#, .NET 8, MonoGame). Match them when ad
 - `Common` – shared game-level features built on Engine (cursors, tiling, user interface).
 - `BaseContent` – content/assets and content exporters.
 - `LevelEditor` – the level editor application.
-- `EngineTests`, `CommonTests` – xUnit tests.
-- `EngineIntegrationTests` – xUnit tests against the real engine, with a real window and graphics device (see the README).
+- `Tests/Mocks/EngineTests`, `Tests/Mocks/CommonTests`, `Tests/Mocks/LevelEditorTests` – xUnit tests that use mocks in place of the graphics device.
+- `Tests/Integration/EngineIntegrationTests` – xUnit tests against the real engine, with a real window and graphics device (see the README).
 
 Folders are organized by feature, then by kind: `Feature/Models`, `Feature/Services`, `Feature/Services/Contracts`, `Feature/Enums`, `Feature/Constants`. Namespaces match the folder path exactly (`Common.Tiling.Services.Contracts`).
 
@@ -183,7 +183,7 @@ Compute into a local (named `result` when it is the method's value), then `retur
 
 ## Tests
 
-xUnit in `EngineTests` / `CommonTests`, mirroring the source folder structure. Shared helpers live in a `...TestHelpers` static class imported with `using static`. Use arrange / act / assert separated by blank lines.
+xUnit in `Tests/Mocks/EngineTests` / `Tests/Mocks/CommonTests` / `Tests/Mocks/LevelEditorTests`, mirroring the source folder structure; tests against the real engine go in `Tests/Integration/EngineIntegrationTests`. Shared helpers live in a `...TestHelpers` static class imported with `using static`. Use arrange / act / assert separated by blank lines.
 
 # Project reviews
 
