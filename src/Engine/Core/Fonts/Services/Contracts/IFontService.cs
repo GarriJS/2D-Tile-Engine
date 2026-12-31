@@ -22,9 +22,9 @@ namespace Engine.Core.Fonts.Services.Contracts
 		public SpriteFont? GetSpriteFont(string? spriteFontName);
 
 		/// <summary>
-		/// Sets the debug sprite font.
+		/// Sets the debug sprite font to the font with the name. A name with no font, or no name, leaves no debug font.
 		/// </summary>
-		/// <param name="spriteFontName">The sprite font name.</param>
+		/// <param name="spriteFontName">The sprite font name, or null for none.</param>
 		public void SetDebugSpriteFont(string? spriteFontName);
 	}
 }

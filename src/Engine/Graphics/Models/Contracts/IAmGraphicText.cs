@@ -13,27 +13,27 @@ namespace Engine.Graphics.Models.Contracts
 	public interface IAmGraphicText : IAmSubWritable
 	{
 		/// <summary>
-		/// Gets or sets the max line character count.
+		/// Gets or sets the most characters a line may hold before the text wraps, or null for no limit.
 		/// </summary>
 		public int? MaxLineCharacterCount { get; set; }
 
 		/// <summary>
-		/// Gets or sets the max line count.
+		/// Gets or sets the most lines the text may have, or null for no limit.
 		/// </summary>
 		public int? MaxLinesCount { get; set; }
 
 		/// <summary>
-		/// Gets the font name.
+		/// Gets the name of the font, which is what the text saves.
 		/// </summary>
 		public string FontName { get; }
 
 		/// <summary>
-		/// Gets the text lines.
+		/// Gets the lines of text, in order from the top.
 		/// </summary>
 		public List<TextLine> TextLines { get; }
 
 		/// <summary>
-		/// Gets the text color
+		/// Gets the text color.
 		/// </summary>
 		public Color TextColor { get; }
 

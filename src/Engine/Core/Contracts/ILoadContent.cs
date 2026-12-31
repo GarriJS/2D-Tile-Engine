@@ -11,7 +11,8 @@
 	public interface ILoadContent
 	{
 		/// <summary>
-		/// Loads the content.
+		/// Loads the service's content. Called once, after every service is configured and every module's registrations have
+		/// loaded.
 		/// </summary>
 		public void LoadContent();
 	}

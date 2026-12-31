@@ -9,7 +9,7 @@ namespace Engine.Graphics.Services.Contracts
 	public interface IIndependentGraphicService
 	{
 		/// <summary>
-		/// Gets the independent graphic from the image.
+		/// Gets the independent graphic from the model, with a new position built from the model's.
 		/// </summary>
 		/// <param name="independentGraphicModel">The independent graphic model.</param>
 		/// <param name="drawLayer">The draw layer, which replaces the one in the model when given.</param>

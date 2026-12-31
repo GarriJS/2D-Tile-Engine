@@ -2,7 +2,7 @@
 
 `Engine` is the core of the game: start-up and modules, assets, disk models, the update and draw loop, graphics and text, input and text editing, the camera, areas and collisions, and debugging and logging. This review covers `src/Engine` and its tests in `src/EngineTests`.
 
-**Basis:** a full read of every source folder (code read in full, XML docs checked by search and sampling), with the debugging, function registration, model-building, draw manager, asset, loading instruction and area code read again in its current form, a full solution build, and the full test run with coverage. The tests were read only for structure and duplication. Nothing was run in a window.
+**Basis:** a full read of every source folder (code read in full; type summaries and every contract member's docs checked one by one, other XML docs by search and sampling), with the debugging, function registration, model-building, draw manager, asset, loading instruction and area code read again in its current form, a full solution build, and the full test run with coverage. The tests were read only for structure and duplication. Nothing was run in a window.
 
 | Measure | Result |
 |---|---|
@@ -19,11 +19,11 @@
 | Code quality and consistency | 10 / 10 |
 | Correctness and robustness | 9.5 / 10 |
 | Testing | 9 / 10 |
-| Documentation | 9.5 / 10 |
+| Documentation | 10 / 10 |
 | Performance | 6.5 / 10 |
 | Build, tooling and repository | 10 / 10 |
 | Features | 7.41 / 10 |
-| **Overall (average)** | **8.96 / 10** |
+| **Overall (average)** | **9.02 / 10** |
 
 ---
 
@@ -102,20 +102,20 @@
 **Improve**
 - Add start-up and drawing tests through a mocked drawing service, and cover the free movement camera task and the images.
 
-## 5. Documentation: 9.5 / 10
+## 5. Documentation: 10 / 10
 
 **Positives**
 - Every member has XML docs, checked by the compiler.
 - Every type summary says what the type is for, not just its name. Services that overlap say how they differ (`IGraphicService` builds any graphic through its processor, `IImageService` only images, each holding its own texture), and models say what they stand for and how they're used (`Position` is an object so owners and areas can share it, `TextLine` records whether it ended at enter or a wrap).
 - The important types explain why: `RunTimeCollection`, `ServiceLifecycleOrder`, `ICollisionService`, `IHaveDrawables`, `IDebugService`, `CameraManager` and `LoggingService`.
-- Contracts say what their results mean: `IGameStateService` says when a flag change returns false and calls no subscriber, and `IJsonService` says which calls return null or no names for missing files and folders.
+- Every contract member says what its result means and when it fails, where the name doesn't already say it. For example, `IGameStateService` says when a flag change returns false and calls no subscriber; `IRuntimeDrawService` says adding twice does nothing and changes during a draw are safe; `IAmDrawable.DrawLayer` warns that setting it doesn't move an added drawable; and `IModelProcessingService.TryInvokeModel<TResult>` says a processor that builds the wrong type still ran.
 - Inline comments explain non-obvious choices, such as the forward-slash content paths, the whole-pixel camera offset and indexed loops that avoid allocations.
 
 **Negatives**
-- Contract members were checked by sampling, not one by one. The sampled ones say what they return and when they fail, but other members may still only restate their names.
+- None found.
 
 **Improve**
-- Read the remaining contracts member by member, and say what each result means where the name doesn't.
+- Nothing at this score.
 
 ## 6. Performance: 6.5 / 10
 
@@ -340,7 +340,6 @@ Sound effect and song asset types can be registered, but no content provider loa
 **Longer work**
 - Measure a frame, then cull with `Camera.VisibleArea` and cut per-frame allocations where it matters (Performance)
 - Start-up and drawing tests against a test game (Testing)
-- Check the remaining contracts member by member for docs that only restate the name (Documentation)
 
 **Features**
 - Audio playback for sound effects and songs
@@ -350,10 +349,11 @@ Sound effect and song asset types can be registered, but no content provider loa
 - Animation events
 - Text line limits by width, and word wrapping
 
-The longer work would lift Performance, Testing and Documentation. Audio and transformed drawing would add the most to Features.
+The longer work would lift Performance and Testing. Audio and transformed drawing would add the most to Features.
 
 ## History
 
+- 2026-12-30: Every contract member checked one by one; the ones that only restated their names now say what they return, when they fail and what they change, and wrong docs on `IAmAImage`, `IIndependentGraphicService` and `IHaveATextHighlightingState` were fixed. 9.02 / 10.
 - 2026-12-30: Added the MIT License. 8.96 / 10.
 - 2026-12-30: `IGameStateService` and `IJsonService` members say what they return and when they fail, which corrected a wrong return doc on `CreateGameStateFlag`; removed the unused `IAmDebugSubUpdateable`. 8.83 / 10.
 - 2026-12-30: CI checks formatting and runs the suite once; the test host crash was already fixed by the shared `GameFixture`, and the suite passed 20 runs in a row. `.editorconfig` now asks for final newlines, as the code has them. 8.77 / 10.

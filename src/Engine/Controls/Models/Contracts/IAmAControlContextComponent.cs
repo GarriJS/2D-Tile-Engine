@@ -9,7 +9,8 @@ namespace Engine.Controls.Models.Contracts
 	public interface IAmAControlContextComponent
 	{
 		/// <summary>
-		/// Consumes the control state.
+		/// Reacts to this frame's input. The control context that holds the component calls it each frame while that context
+		/// is active; when it is called relative to the context's own handling is up to the context.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
 		/// <param name="controlState">The control state.</param>

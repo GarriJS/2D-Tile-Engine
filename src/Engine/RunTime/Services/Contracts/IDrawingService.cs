@@ -10,12 +10,13 @@ namespace Engine.RunTime.Services.Contracts
 	public interface IDrawingService
 	{
 		/// <summary>
-		/// Gets the sprite batch.
+		/// Gets the sprite batch everything is drawn with. Use the methods here where they fit, so the draw settings stay the
+		/// same.
 		/// </summary>
 		public SpriteBatch SpriteBatch { get; }
 
 		/// <summary>
-		/// Gets the pixel.
+		/// Gets a one pixel white texture, which draws a filled rectangle of any color when stretched and tinted.
 		/// </summary>
 		public Texture2D Pixel { get; }
 
@@ -36,34 +37,34 @@ namespace Engine.RunTime.Services.Contracts
 		public void BeginDraw(Matrix? transform = null, RasterizerState? rasterizerState = null);
 
 		/// <summary>
-		/// Ends the draw.
+		/// Ends the draw, sending everything drawn since it began to the screen.
 		/// </summary>
 		public void EndDraw();
 
 		/// <summary>
-		/// Draws the texture.
+		/// Draws part of the texture at its own size.
 		/// </summary>
 		/// <param name="texture">The texture.</param>
-		/// <param name="drawCoordinates">The draw coordinates.</param>
-		/// <param name="sourceRectangle">The source rectangle.</param>
-		/// <param name="color">The color.</param>
+		/// <param name="drawCoordinates">The top left corner to draw at.</param>
+		/// <param name="sourceRectangle">The part of the texture to draw, in pixels.</param>
+		/// <param name="color">The color to tint with. White draws the texture unchanged.</param>
 		public void Draw(Texture2D texture, Vector2 drawCoordinates, Rectangle sourceRectangle, Color color);
 
 		/// <summary>
-		/// Draws the texture.
+		/// Draws part of the texture stretched to a size. The position and size are cut to whole pixels.
 		/// </summary>
 		/// <param name="texture">The texture.</param>
-		/// <param name="drawCoordinates">The draw coordinates.</param>
-		/// <param name="sourceRectangle">The source rectangle.</param>
-		/// <param name="stretchBox">The stretch box.</param>
-		/// <param name="color">The color.</param>
+		/// <param name="drawCoordinates">The top left corner to draw at.</param>
+		/// <param name="sourceRectangle">The part of the texture to draw, in pixels.</param>
+		/// <param name="stretchBox">The width and height to stretch it to.</param>
+		/// <param name="color">The color to tint with. White draws the texture unchanged.</param>
 		public void Draw(Texture2D texture, Vector2 drawCoordinates, Rectangle sourceRectangle, Vector2 stretchBox, Color color);
 
 		/// <summary>
-		/// Draws the rectangle.
+		/// Draws a filled rectangle.
 		/// </summary>
 		/// <param name="rectangle">The rectangle.</param>
-		/// <param name="color">The color.</param>
+		/// <param name="color">The fill color.</param>
 		public void DrawRectangle(Rectangle rectangle, Color color);
 	}
 }

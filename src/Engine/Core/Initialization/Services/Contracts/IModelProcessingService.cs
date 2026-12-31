@@ -25,20 +25,24 @@ namespace Engine.Core.Initialization.Services.Contracts
 		public void ProcessInitialModels(IList<object>? initialModels);
 
 		/// <summary>
-		/// Tries to invoke the model. An exception the processor throws is not caught.
+		/// Tries to build the live object from the model with the processor added for the model's exact type. An exception the
+		/// processor throws is not caught.
 		/// </summary>
-		/// <param name="model">The initial model.</param>
-		/// <param name="result">The result of invoking the model.</param>
-		/// <returns>A value indicating whether the model processor was found for the provided model.</returns>
+		/// <param name="model">The model.</param>
+		/// <param name="result">The object the processor built, or null when it was not run.</param>
+		/// <returns>A value indicating whether a processor was run, which it is not when the model is null or no processor is added for its type.</returns>
 		public bool TryInvokeModel(object model, out object? result);
 
 		/// <summary>
-		/// Tries to invoke the model to the explicit type.
+		/// Tries to build a live object of the type from the model. An exception the processor throws is not caught.
 		/// </summary>
 		/// <typeparam name="TResult">The desired result type.</typeparam>
-		/// <param name="model">The initial model.</param>
-		/// <param name="result">The result of invoking the model..</param>
-		/// <returns>A value indicating whether the model processor was found for the provided model to the desired type.</returns>
+		/// <param name="model">The model.</param>
+		/// <param name="result">The object the processor built, or the default when the call returns false.</param>
+		/// <returns>
+		/// A value indicating whether a processor built a <typeparamref name="TResult"/>. It is false when the model is null,
+		/// no processor is added for its type, or the processor built something else; in the last case the processor still ran.
+		/// </returns>
 		public bool TryInvokeModel<TResult>(object model, [MaybeNullWhen(false)] out TResult result);
 
 		/// <summary>

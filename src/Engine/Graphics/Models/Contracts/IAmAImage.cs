@@ -8,12 +8,12 @@ namespace Engine.Graphics.Models.Contracts
 	public interface IAmAImage : IAmAGraphic
 	{
 		/// <summary>
-		/// Gets or sets the texture name.
+		/// Gets the name the texture is registered under, which is what the image saves.
 		/// </summary>
 		public string TextureName { get; }
 
 		/// <summary>
-		/// Gets or sets the texture.
+		/// Gets the texture, checked out with the image as its holder, so it stays loaded while the image is alive.
 		/// </summary>
 		public Texture2D Texture { get; }
 

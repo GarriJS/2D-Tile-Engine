@@ -25,7 +25,7 @@ namespace Engine.Debugging.Services.Contracts
 		public DebugDrawRuntime DebugOverlaidDrawRuntime { get; }
 
 		/// <summary>
-		/// Gets the debug update runtime.
+		/// Gets the debug update runtime, which updates its updateables each frame while debug mode is on.
 		/// </summary>
 		public DebugUpdateRuntime DebugUpdateRuntime { get; }
 

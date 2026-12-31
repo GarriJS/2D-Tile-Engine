@@ -10,7 +10,8 @@
 	public interface IPostLoadInitialize
 	{
 		/// <summary>
-		/// Does the post load initialization.
+		/// Finishes setting up the service. Called once, after every service has loaded its content and every module has
+		/// started.
 		/// </summary>
 		public void PostLoadInitialize();
 	}

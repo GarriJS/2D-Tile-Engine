@@ -6,7 +6,7 @@
 	public interface IHaveAGraphic
 	{
 		/// <summary>
-		/// Get the graphic.
+		/// Gets the graphic.
 		/// </summary>
 		public IAmAGraphic Graphic { get; }
 	}

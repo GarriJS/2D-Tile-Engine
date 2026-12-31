@@ -12,11 +12,11 @@ namespace Engine.Core.Initialization.Services.Contracts
 	public interface ILoadingInstructionsService
 	{
 		/// <summary>
-		/// Tries to get the content manager.
+		/// Tries to get the content manager with the name.
 		/// </summary>
 		/// <param name="contentManagerName">The content manager name.</param>
-		/// <param name="contentManager">The content manager.</param>
-		/// <returns>A value indicating whether the content manager was returned.</returns>
+		/// <param name="contentManager">The content manager, or null when none has the name.</param>
+		/// <returns>A value indicating whether a content manager has the name.</returns>
 		public bool TryGetContentManager(string contentManagerName, [NotNullWhen(true)] out ContentManager? contentManager);
 
 		/// <summary>

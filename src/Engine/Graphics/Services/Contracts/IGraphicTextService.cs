@@ -15,42 +15,44 @@ namespace Engine.Graphics.Services.Contracts
 	public interface IGraphicTextService
 	{
 		/// <summary>
-		/// Measures the string.
+		/// Measures how much room the string takes when drawn in the named font.
 		/// </summary>
 		/// <param name="fontName">The font name.</param>
 		/// <param name="text">The text.</param>
-		/// <returns>The string measurements.</returns>
+		/// <returns>The width and height, in pixels.</returns>
+		/// <exception cref="InvalidOperationException">Thrown when no font with the name is loaded.</exception>
 		public Vector2 MeasureString(string fontName, string text);
 
 		/// <summary>
-		/// Measures the string.
+		/// Measures how much room the string takes when drawn in the font.
 		/// </summary>
 		/// <param name="font">The font.</param>
 		/// <param name="text">The text.</param>
-		/// <returns>The string measurements.</returns>
+		/// <returns>The width and height, in pixels.</returns>
 		public Vector2 MeasureString(SpriteFont font, string text);
 
 		/// <summary>
-		/// Measures the text lines.
+		/// Measures how much room the lines take when drawn one under another in the named font.
 		/// </summary>
 		/// <param name="fontName">The font name.</param>
 		/// <param name="textLines">The text lines.</param>
-		/// <returns>The text line measurements.</returns>
+		/// <returns>The width of the widest line and the heights of all the lines added up, in pixels.</returns>
+		/// <exception cref="InvalidOperationException">Thrown when no font with the name is loaded.</exception>
 		public Vector2 MeasureTextLines(string fontName, IList<string> textLines);
 
 		/// <summary>
-		/// Measures the text lines.
+		/// Measures how much room the lines take when drawn one under another in the font.
 		/// </summary>
 		/// <param name="font">The font.</param>
 		/// <param name="textLines">The text lines.</param>
-		/// <returns>The text line measurements.</returns>
+		/// <returns>The width of the widest line and the heights of all the lines added up, in pixels.</returns>
 		public Vector2 MeasureTextLines(SpriteFont font, IList<string> textLines);
 
 		/// <summary>
 		/// Gets the text line from the model.
 		/// </summary>
 		/// <param name="model">The model.</param>
-		/// <returns>The text line.</returns>
+		/// <returns>The text line, or null when the model is null.</returns>
 		public TextLine? GetTextLineFromModel(TextLineModel? model);
 
 		/// <summary>

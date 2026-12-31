@@ -25,14 +25,15 @@ namespace Engine.Core.Assets.Services.Contracts
 		}
 
 		/// <summary>
-		/// Loads the asset.
+		/// Loads the asset. The asset service calls it when the asset is first checked out or persisted, and again after it has
+		/// been unloaded.
 		/// </summary>
 		/// <param name="assetName">The asset name.</param>
 		/// <returns>The asset. Its name is set by the asset service.</returns>
 		public TAsset Load(string assetName);
 
 		/// <summary>
-		/// Unloads the asset.
+		/// Frees the asset. The asset service calls it during a sweep, once nothing holds the asset.
 		/// </summary>
 		/// <param name="assetName">The asset name.</param>
 		/// <param name="asset">The asset.</param>

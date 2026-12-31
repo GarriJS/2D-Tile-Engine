@@ -9,19 +9,22 @@ namespace Engine.RunTime.Services.Contracts
 	public interface IRuntimeUpdateService
 	{
 		/// <summary>
-		/// Adds the updateable.
+		/// Adds the updateable at its update order, so it is updated every frame until removed. Adding it again does nothing,
+		/// unless its update order changed, in which case it moves. Adding or removing during an update is safe; the change
+		/// takes effect from the next frame at the latest.
 		/// </summary>
 		/// <param name="updateable">The updateable.</param>
 		public void AddUpdateable(IAmUpdateable updateable);
 
 		/// <summary>
-		/// Removes the updateable.
+		/// Removes the updateable. An updateable that is not added is ignored.
 		/// </summary>
 		/// <param name="updateable">The updateable.</param>
 		public void RemoveUpdateable(IAmUpdateable updateable);
 
 		/// <summary>
-		/// Changes the updateable update order.
+		/// Moves the updateable to another update order and sets its <see cref="IAmUpdateable.UpdateOrder"/>. It is added if it
+		/// was not already.
 		/// </summary>
 		/// <param name="newUpdateOrder">The new update order.</param>
 		/// <param name="updateable">The updateable.</param>

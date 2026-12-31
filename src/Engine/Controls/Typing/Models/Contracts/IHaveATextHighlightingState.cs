@@ -6,7 +6,7 @@
 	public interface IHaveATextHighlightingState
 	{
 		/// <summary>
-		/// Gets or sets the text editing state.
+		/// Gets or sets the text highlighting state: whether text is highlighted, from where, and in what color.
 		/// </summary>
 		public TextHighlightingState TextHighlightingState { get; set; }
 	}

@@ -7,9 +7,9 @@
 	public interface ICanBeSerialized<T>
 	{
 		/// <summary>
-		/// Converts the object to a serialization model.
+		/// Builds a disk model from the object's current state, ready to save.
 		/// </summary>
-		/// <returns>The serialization model.</returns>
+		/// <returns>A new disk model. Changing it does not change the object.</returns>
 		public T ToModel();
 	}
 }

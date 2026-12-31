@@ -9,12 +9,12 @@ namespace Engine.Debugging.Models.Contracts
 	public interface IAmDebugUpdateable
 	{
 		/// <summary>
-		/// Gets or sets the update order.
+		/// Gets or sets the update order within the debug update runtime it is added to.
 		/// </summary>
 		public int UpdateOrder { get; set; }
 
 		/// <summary>
-		/// Updates the updateable.
+		/// Does the debug work for one frame. Called only while debug mode is on.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
 		public void UpdateDebug(GameTime gameTime);

@@ -12,14 +12,15 @@ namespace Engine.Graphics.Models.Contracts
 	public interface IAmAGraphic : IAmSubDrawable, ICanBeSerialized<GraphicBaseModel>
 	{
 		/// <summary>
-		/// Gets the dimensions.
+		/// Gets the size the graphic is drawn at now. For an animation, that is the size of its current frame.
 		/// </summary>
 		public SubArea Dimensions { get; }
 
 		/// <summary>
-		/// Sets the draw dimensions.
+		/// Sets the size the graphic is drawn at. How it fills the size depends on the graphic: an image follows its texture
+		/// regions, and an animation resizes every frame. The size is copied, so changing the object afterwards does nothing.
 		/// </summary>
-		/// <param name="dimensions">The dimensions.</param>
+		/// <param name="dimensions">The size to draw at.</param>
 		public void SetDrawDimensions(SubArea dimensions);
 	}
 }

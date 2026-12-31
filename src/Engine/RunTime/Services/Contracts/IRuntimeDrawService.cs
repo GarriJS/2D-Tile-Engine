@@ -12,13 +12,15 @@ namespace Engine.RunTime.Services.Contracts
 	public interface IRuntimeDrawService
 	{
 		/// <summary>
-		/// Adds the drawable.
+		/// Adds the drawable on its draw layer, so it is drawn every frame until removed. Adding it again does nothing, unless
+		/// its draw layer changed, in which case it moves. Adding or removing during a draw is safe; the change shows from the next
+		/// frame at the latest.
 		/// </summary>
 		/// <param name="drawable">The drawable.</param>
 		public void AddDrawable(IAmDrawable drawable);
 
 		/// <summary>
-		/// Removes the drawable.
+		/// Removes the drawable. A drawable that is not added is ignored.
 		/// </summary>
 		/// <param name="drawable">The drawable.</param>
 		public void RemoveDrawable(IAmDrawable drawable);
@@ -37,7 +39,8 @@ namespace Engine.RunTime.Services.Contracts
 		public void RemoveDrawableGroup(IHaveDrawables drawableGroup);
 
 		/// <summary>
-		/// Moves the drawable to another draw layer.
+		/// Moves the drawable to another draw layer and sets its <see cref="IAmDrawable.DrawLayer"/>. It is added if it was not
+		/// already.
 		/// </summary>
 		/// <param name="newDrawLayer">The draw layer to move it to.</param>
 		/// <param name="drawable">The drawable.</param>

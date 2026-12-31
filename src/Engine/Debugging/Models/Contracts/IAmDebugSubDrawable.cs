@@ -10,13 +10,13 @@ namespace Engine.Debugging.Models.Contracts
 	public interface IAmDebugSubDrawable
 	{
 		/// <summary>
-		/// Draws the debug drawable.
+		/// Draws the debug picture at the coordinates its owner gives, moved by the offset.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
 		/// <param name="drawContext">The draw context.</param>
-		/// <param name="coordinates">The coordinates.</param>
-		/// <param name="color">The color.</param>
-		/// <param name="offset">The offset.</param>
+		/// <param name="coordinates">The coordinates, usually the owner's position.</param>
+		/// <param name="color">The color to draw in.</param>
+		/// <param name="offset">The offset from the coordinates.</param>
 		public void DrawDebug(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default);
 	}
 }
