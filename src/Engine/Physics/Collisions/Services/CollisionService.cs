@@ -1,4 +1,5 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
+using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Physics;
 using Engine.DiskModels.Physics.Abstract;
 using Engine.Physics.Areas;
@@ -16,11 +17,13 @@ namespace Engine.Physics.Collisions.Services
 	/// </summary>
 	/// <param name="functionService">The function service.</param>
 	/// <param name="modelProcessingService">The model processing service.</param>
+	/// <param name="loggingService">The logging service, which explains why a model could not be built.</param>
 	/// <param name="collisionRuleName">The name the project registered its collision rule under, or null for no rule.</param>
-	public sealed class CollisionService(IFunctionService functionService, IModelProcessingService modelProcessingService, string? collisionRuleName) : ICollisionService
+	public sealed class CollisionService(IFunctionService functionService, IModelProcessingService modelProcessingService, ILoggingService loggingService, string? collisionRuleName) : ICollisionService
 	{
 		private readonly IFunctionService _functionService = functionService;
 		private readonly IModelProcessingService _modelProcessingService = modelProcessingService;
+		private readonly ILoggingService _loggingService = loggingService;
 
 		/// <summary>
 		/// The name the project registered its collision rule under, or null for no rule.
@@ -157,10 +160,10 @@ namespace Engine.Physics.Collisions.Services
 			}
 
 			if (collisionArea is null)
-				throw new InvalidCastException($"No collision area can be built from a {collisionAreaModel.GetType().Name}. The collision service builds collision areas from a {nameof(SimpleCollisionAreaBaseModel)} or a {nameof(CollisionAreaCollectionModel)}.");
+				throw this._loggingService.LogAsError(nameof(CollisionService), new InvalidCastException($"No collision area can be built from a {collisionAreaModel.GetType().Name}. The collision service builds collision areas from a {nameof(SimpleCollisionAreaBaseModel)} or a {nameof(CollisionAreaCollectionModel)}."));
 
 			if (collisionArea is not T result)
-				throw new InvalidCastException($"A {collisionAreaModel.GetType().Name} builds a {collisionArea.GetType().Name}, which is not the {typeof(T).Name} asked for.");
+				throw this._loggingService.LogAsError(nameof(CollisionService), new InvalidCastException($"A {collisionAreaModel.GetType().Name} builds a {collisionArea.GetType().Name}, which is not the {typeof(T).Name} asked for."));
 
 			return result;
 		}
@@ -203,7 +206,7 @@ namespace Engine.Physics.Collisions.Services
 
 				default:
 
-					throw new NotSupportedException($"The simple collision area model type {simpleCollisionAreaModel.GetType()} is not supported.");
+					throw this._loggingService.LogAsError(nameof(CollisionService), new NotSupportedException($"The simple collision area model type {simpleCollisionAreaModel.GetType()} is not supported."));
 			}
 		}
 	}

@@ -1,6 +1,5 @@
 ﻿using Engine.Controls.Typing.Models;
 using Engine.Core.Fonts.Services.Contracts;
-using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Constants;
@@ -92,6 +91,9 @@ namespace Engine.Graphics.Services
 		/// <inheritdoc />
 		public T? GetGraphicTextFromModel<T>(GraphicalTextModel? model) where T : IAmGraphicText
 		{
+			if (model is null)
+				return default;
+
 			IAmGraphicText? text = model switch
 			{
 				WritableTextModel writableTextModel => this.GetWritableTextFromModel(writableTextModel),
@@ -100,13 +102,12 @@ namespace Engine.Graphics.Services
 			};
 
 			if (text is null)
-			{
-				this._loggingService.Log(LogLevel.Error, nameof(GraphicTextService), $"No text could be made from a {model?.GetType().Name ?? "null model"}.");
+				throw this._loggingService.LogAsError(nameof(GraphicTextService), new ArgumentException($"No text can be made from a {model.GetType().Name}. The graphic text service makes text from a {nameof(SimpleTextModel)} or a {nameof(WritableTextModel)}.", nameof(model)));
 
-				return default;
-			}
+			if (text is not T result)
+				throw this._loggingService.LogAsError(nameof(GraphicTextService), new ArgumentException($"A {model.GetType().Name} makes a {text.GetType().Name}, which is not the {typeof(T).Name} asked for.", nameof(model)));
 
-			return (T)text;
+			return result;
 		}
 
 		/// <inheritdoc />
@@ -115,7 +116,7 @@ namespace Engine.Graphics.Services
 			if (model is null)
 				return null;
 
-			var font = this.GetFontOrDebugFont(model.FontName);
+			var font = this.GetFont(model.FontName);
 			var textLines = this.GetTextLinesFromModels(model.TextLines);
 			var result = new SimpleText
 			{
@@ -136,7 +137,7 @@ namespace Engine.Graphics.Services
 			if (model is null)
 				return null;
 
-			var font = this.GetFontOrDebugFont(model.FontName);
+			var font = this.GetFont(model.FontName);
 			var textLines = this.GetTextLinesFromModels(model.TextLines);
 
 			if (0 == textLines.Count)
@@ -213,17 +214,16 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <summary>
-		/// Gets the font with the name, or the debug font when there is none by that name.
+		/// Gets the font with the name.
 		/// </summary>
 		/// <param name="fontName">The font name.</param>
 		/// <returns>The font.</returns>
-		/// <exception cref="InvalidOperationException">Thrown when neither the font nor a debug font is loaded.</exception>
-		private SpriteFont GetFontOrDebugFont(string fontName)
+		/// <exception cref="InvalidOperationException">Thrown, and logged, when the font is not loaded.</exception>
+		private SpriteFont GetFont(string fontName)
 		{
 			// Without this, the text would be built with no font and fail far from here, the first time it is measured or drawn.
 			var result = this._fontService.GetSpriteFont(fontName) ??
-						 this._fontService.DebugSpriteFont ??
-						 throw new InvalidOperationException($"No font named '{fontName}' is loaded, and there is no debug font to use instead.");
+						 throw this._loggingService.LogAsError(nameof(GraphicTextService), new InvalidOperationException($"No font named '{fontName}' is loaded."));
 
 			return result;
 		}

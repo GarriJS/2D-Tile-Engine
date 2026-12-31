@@ -2,32 +2,32 @@
 
 `Engine` is the core of the game: start-up and modules, assets, disk models, the update and draw loop, graphics and text, input and text editing, the camera, areas and collisions, and debugging and logging. This review covers `src/Engine` and its tests in `src/EngineTests`.
 
-**Basis:** a full read of every source folder (code read in full, XML docs checked by search and sampling), a full solution build, and the full test run with coverage. The tests were read only for structure and duplication. Nothing was run in a window.
+**Basis:** a full read of every source folder (code read in full, XML docs checked by search and sampling), with the debugging, function registration and model-building code read again in its current form, a full solution build, and the full test run with coverage. The tests were read only for structure and duplication. Nothing was run in a window.
 
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 793 passed, 0 skipped, 0 failed |
-| Coverage | 87.2% of lines, 86.9% of branches |
-| Size | 13,491 lines of C# in 221 files, plus 11,401 lines of tests in 113 files |
+| Tests | 804 passed, 0 skipped, 0 failed |
+| Coverage | 87.9% of lines, 87.4% of branches |
+| Size | 13,559 lines of C# in 221 files, plus 11,615 lines of tests in 115 files |
 
 ## Scorecard
 
 | Category | Score |
 |---|---|
-| Architecture and design | 9 / 10 |
+| Architecture and design | 9.5 / 10 |
 | Code quality and consistency | 9.5 / 10 |
 | Correctness and robustness | 9 / 10 |
 | Testing | 9 / 10 |
 | Documentation | 8 / 10 |
 | Performance | 6.5 / 10 |
 | Build, tooling and repository | 7.5 / 10 |
-| Features | 7.27 / 10 |
-| **Overall (average)** | **8.22 / 10** |
+| Features | 7.32 / 10 |
+| **Overall (average)** | **8.29 / 10** |
 
 ---
 
-## 1. Architecture and design: 9 / 10
+## 1. Architecture and design: 9.5 / 10
 
 **Positives**
 - The engine depends on nothing else in the solution. A game plugs in one `IEngineModule` per layer, and container lookups happen only in composition roots (`ServiceInitializer`, `ModelMapper`, `AssetRegistrationMapper`).
@@ -36,21 +36,19 @@
 - `RuntimeDrawManager` holds the shared drawing code. `RuntimeWorldDrawManager` and `RuntimeOverlaidDrawManager` only supply their transform and pre-render list.
 - Collision detection loops over `IAmACollisionArea.SimpleCollisionAreas`, so any collision area made of rectangles works. One project rule (a named `Func<CollisionContext, bool>`) decides which overlaps count, and collision types are opaque to the engine.
 - Assets load on first use, holders are tracked weakly, scopes keep assets alive across a level, and a game can add asset types through providers.
-- Model processors are typed (`ModelProcessor.For<TModel, TResult>`) and duplicates fail at start-up.
+- Model processors are typed (`ModelProcessor.For<TModel, TResult>`) and duplicates fail at start-up. Module functions are registered in typed `FunctionGroup<T>` blocks, so the compiler checks each function against its group's delegate type.
+- The debug runtimes are in the draw and update loops only while the debug flag is on, so anything added to them shows only in debug mode.
 
 **Negatives**
 - `LoadingInstructions.TilesetLinkages` and `ILoadingInstructionsService.GetTileSetNamesForContentManager` are part of the engine's start-up contract, but nothing in the engine reads them. Tile sets are a game concept, and every game must fill in a tile set list to start the engine.
 - Several public types have no use in the engine and no tests: `IAmSubPreRenderable`, `IAmSubUpdateable`, `IHaveAnImage`, `IHaveAnAnimation`, `IHaveGraphicText`, `IHaveArea` and `ExitToNextControlContextComponent`. Nothing implements `IAmPreRenderable` or uses `ShaderAsset` either, so the pre-render pipeline has nothing to show it works.
-- The debug runtimes in `DebugService` are always registered and always draw and update, whatever the debug flag says. The flag only shows and hides the FPS and TPS counters, so every caller that adds debug drawables has to check the flag itself.
 - Areas carry draw state (`DrawLayer`, `OutlineColor`) on the same objects used for hit testing.
 - `Animation` holds an `IRandomService` as a required property, so building an animation by hand needs a service.
 - Some disk models hold logic that duplicates the live types: `CompositeImageModel.SetDrawDimensions` repeats `CompositeImage.SetDrawDimensions`, and `CompositeImageModel.GetDimensions` measures differently (largest row) from `CompositeImage.Dimensions` (first row and column).
-- Module functions are registered as plain `Delegate`s and only checked when looked up.
 
 **Improve**
 - Take tile set linkages out of the engine's loading instructions.
 - Remove the unused interfaces and `ExitToNextControlContextComponent`, or give each a use and a test. Decide the same for the pre-render pipeline and `ShaderAsset`.
-- Gate the debug runtimes on the debug flag, so debug drawing is off when debug mode is off.
 
 ## 2. Code quality and consistency: 9.5 / 10
 
@@ -63,10 +61,9 @@
 
 **Negatives**
 - `ExitToNextControlContextComponent.NextControlContext` is required but never used.
-- Models that can't be built are handled three ways: `GraphicService` logs and returns null, `ImageService` warns and draws the debug texture, and a missing font throws.
 
 **Improve**
-- Pick one policy for models that can't be built, and remove or use `NextControlContext`.
+- Remove or use `NextControlContext`.
 
 ## 3. Correctness and robustness: 9 / 10
 
@@ -79,20 +76,21 @@
 - `ModelSerializer.Serialize` writes to a temporary file and moves it over the old one, so a failed save doesn't corrupt the old file.
 - Text editing holds up at its limits: typing into a full line that ends in spaces wraps or is refused cleanly, and over-long soft-wrapped lines from a model are rewrapped instead of throwing.
 - Area and collision services say which model was given and which type was asked for when they can't build an area.
+- A model that can't be built always throws, including a missing texture or font, and the reason is logged as an error first through `ILoggingService.LogAsError`, so it is in the log even when something catches the exception.
 
 **Negatives**
 - `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` always include the collection's own position, so sub areas offset away from it give bounds larger than the sub areas.
 - Positions are cut to whole pixels with `(int)`, which rounds towards zero, so negative coordinates draw one pixel off.
-- `DrawingService` never disposes its `SpriteBatch` and pixel texture, and `TextureService` never disposes its debug texture.
+- `DrawingService` never disposes its `SpriteBatch` and pixel texture.
 
 **Improve**
 - Round positions down (floor) through one helper when cutting to pixels.
-- Dispose the sprite batch and engine-made textures on exit.
+- Dispose the sprite batch and pixel texture on exit.
 
 ## 4. Testing: 9 / 10
 
 **Positives**
-- 793 tests, all passing, covering 87.2% of lines and 86.9% of branches.
+- 804 tests, all passing, covering 87.9% of lines and 87.4% of branches.
 - `RunTimeCollection`, collisions, the camera and its tasks, input state, text editing (including full lines, trailing spaces and over-long loaded lines), assets, functions, start-up order and logging have focused tests, including changes during a visit and failure paths.
 - The shared draw manager code is tested once through a small test subclass, and each draw manager's tests cover only its transform and pre-render list.
 - Tests that need a `Game` share one through a fixture, so they stay fast.
@@ -152,7 +150,7 @@
 - Find the test host crash, then run the suite once.
 - Add `dotnet format --verify-no-changes` to the workflow.
 
-## 8. Features: 7.27 / 10
+## 8. Features: 7.32 / 10
 
 **Positives**
 - Broad for its size: modules, assets, saving, layered drawing, images, animations, text editing, input actions, a camera with tasks, collision detection, and debugging and logging all work together.
@@ -307,20 +305,19 @@ Areas, sub areas and collision areas are rectangles, alone or in collections, wi
 **Improve**
 - Add a helper that gives the overlap depth of a collision, which resolution needs.
 
-### Debugging and logging: 7.5 / 10
+### Debugging and logging: 8 / 10
 
-A debug key toggles a debug flag, which shows FPS and TPS counters. Debug runtimes in the world and the overlay draw and update anything that opts in. Logging writes to the debugger and to a file per run, keeping the last five.
+A debug key toggles a debug flag, which shows FPS and TPS counters. While the flag is on, debug runtimes in the world and the overlay draw and update anything that opts in. Logging writes to the debugger and to a file per run, keeping the last five.
 
 **Positives**
 - Logging never stalls the game and survives a crash.
-- Anything can opt into debug drawing or updating through small interfaces.
+- Anything can opt into debug drawing or updating through small interfaces, and it shows only in debug mode without checking the flag itself.
 
 **Negatives**
-- The debug flag doesn't switch the debug runtimes off, so debug drawing shows outside debug mode unless each caller checks the flag.
 - There is no on-screen log or console.
 
 **Improve**
-- Gate the debug runtimes on the flag, and show recent warnings and errors on screen in debug mode.
+- Show recent warnings and errors on screen in debug mode.
 
 ### Audio: 2 / 10
 
@@ -342,16 +339,13 @@ Sound effect and song asset types can be registered, but no content provider loa
 **Needs the user**
 - Remove tile set linkages from the engine's loading instructions (Architecture)
 - Remove or use the unused interfaces, `ExitToNextControlContextComponent`, the pre-render pipeline and `ShaderAsset` (Architecture)
-- Gate the debug runtimes on the debug flag (Architecture, Correctness)
 - Decide whether `AreaCollection` bounds should include its position (Correctness)
-- Pick one policy for unbuildable models: log and return null, or throw (Code quality)
-- Register module functions with their types (Architecture; must stay lean)
 - Decide whether draw state stays on areas (Architecture)
 
 **Longer work**
 - Find the intermittent test host crash, then run the CI suite once (Build)
 - Round positions down (floor) when cutting to pixels, through one helper (Correctness)
-- Dispose the sprite batch and engine-made textures on exit (Correctness)
+- Dispose the sprite batch and pixel texture on exit (Correctness)
 - Measure a frame, then cull with `Camera.VisibleArea` and cut per-frame allocations where it matters (Performance)
 - Check formatting in CI with `dotnet format --verify-no-changes` (Build)
 - Start-up and drawing tests against a test game (Testing)
@@ -369,6 +363,7 @@ The decisions under Needs the user would lift Architecture and Code quality, and
 
 ## History
 
+- 2026-12-30: Partial review of the debug runtimes following the debug flag, one throw-and-log policy for models that can't be built, and typed function groups for module registrations. 8.29 / 10.
 - 2026-12-30: Small fixes: `GetRandomInt` overflow, style fixes in `RectangleJsonConverter`, `CompositeImageModel` and `WritingService`, and nested test helper types moved to their own files. 8.22 / 10.
 - 2026-12-30: Small fixes: text insertion at full lines, blank-line height, over-long soft lines, pre-render list changes while drawing, debug toggle timing, zoom re-clamping, file and constant naming, text cursor and highlight, area build errors, and shared draw manager tests. 8.1 / 10.
 - 2026-12-30: Fresh review. 7.89 / 10.

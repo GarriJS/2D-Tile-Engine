@@ -11,10 +11,11 @@ namespace Engine.Graphics.Services.Contracts
 	public interface IGraphicService
 	{
 		/// <summary>
-		/// Gets the graphic from the model.
+		/// Gets the graphic from the model, through the model processor added for the model's type.
 		/// </summary>
 		/// <param name="model">The model.</param>
-		/// <returns>The graphic.</returns>
+		/// <returns>The graphic, or null when the model is null.</returns>
+		/// <exception cref="System.ArgumentException">Thrown, and logged, when no processor that makes a graphic is added for the model's type.</exception>
 		public IAmAGraphic? GetGraphicFromModel(GraphicBaseModel? model);
 
 		/// <summary>
@@ -22,7 +23,7 @@ namespace Engine.Graphics.Services.Contracts
 		/// </summary>
 		/// <param name="textureRegionModel">The texture region model.</param>
 		/// <returns>The texture region.</returns>
-		/// <exception cref="System.ArgumentException">Thrown when the region is tiled and its texture box has no width or height.</exception>
+		/// <exception cref="System.ArgumentException">Thrown, and logged, when the region is tiled and its texture box has no width or height.</exception>
 		public TextureRegion GetTextureRegionFromModel(TextureRegionModel textureRegionModel);
 	}
 }

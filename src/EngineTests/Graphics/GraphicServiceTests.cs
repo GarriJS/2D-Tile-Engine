@@ -1,11 +1,11 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
-using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Enums;
 using Engine.Graphics.Services;
 using Engine.Physics.Areas.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Moq;
+using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Graphics
 {
@@ -13,7 +13,7 @@ namespace EngineTests.Graphics
 	{
 		private static GraphicService CreateGraphicService()
 		{
-			var result = new GraphicService(new Mock<IAreaService>().Object, new Mock<IModelProcessingService>().Object, new Mock<ILoggingService>().Object);
+			var result = new GraphicService(new Mock<IAreaService>().Object, new Mock<IModelProcessingService>().Object, CreateLoggingService().Object);
 
 			return result;
 		}
@@ -27,6 +27,32 @@ namespace EngineTests.Graphics
 			};
 
 			return result;
+		}
+
+		[Fact]
+		public void GetGraphicFromModel_ReturnsNull_WhenTheModelIsNull()
+		{
+			var graphicService = CreateGraphicService();
+
+			var result = graphicService.GetGraphicFromModel(null);
+
+			Assert.Null(result);
+		}
+
+		[Fact]
+		public void GetGraphicFromModel_ThrowsAndLogs_WhenNoProcessorMakesAGraphicFromTheModel()
+		{
+			var loggingService = CreateLoggingService();
+			var graphicService = new GraphicService(new Mock<IAreaService>().Object, new Mock<IModelProcessingService>().Object, loggingService.Object);
+			var model = new SimpleImageModel
+			{
+				TextureName = "hero",
+			};
+
+			var exception = Assert.Throws<ArgumentException>(() => graphicService.GetGraphicFromModel(model));
+
+			Assert.Contains(nameof(SimpleImageModel), exception.Message);
+			loggingService.Verify(e => e.LogAsError(nameof(GraphicService), exception), Times.Once);
 		}
 
 		[Theory]

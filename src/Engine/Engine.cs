@@ -155,8 +155,8 @@ namespace Engine
 				ModelMapper.LoadModelProcessingMappings(this.Services, registrations.ModelProcessors);
 				AssetRegistrationMapper.LoadAssetRegistrations(this.Services, registrations.AssetRegistrations);
 
-				foreach (var function in registrations.Functions)
-					this._functionService.AddFunction(function.Key, function.Value);
+				foreach (var functions in registrations.Functions)
+					this._functionService.AddFunctions(functions);
 			}
 		}
 

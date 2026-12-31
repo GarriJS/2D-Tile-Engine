@@ -8,8 +8,9 @@ namespace Engine.Debugging.Services.Contracts
 	/// and TPS counters.
 	/// </summary>
 	/// <remarks>
-	/// The runtimes draw and update whether or not debug mode is on. The debug flag only shows and hides the counters, so
-	/// anything added to a runtime has to check the flag itself if it should only show in debug mode.
+	/// The runtimes draw and update only while the debug flag is on, so anything added to them shows only in debug mode
+	/// without checking the flag itself. Things can be added or removed at any time; they stay in the runtimes while debug
+	/// mode is off.
 	/// </remarks>
 	public interface IDebugService : IDoConfiguration, IPostLoadInitialize
 	{
@@ -29,7 +30,8 @@ namespace Engine.Debugging.Services.Contracts
 		public DebugUpdateRuntime DebugUpdateRuntime { get; }
 
 		/// <summary>
-		/// Shows or hides the FPS and TPS counters. Does nothing when there is no debug font, as there are no counters to show.
+		/// Shows or hides the FPS and TPS counters in debug mode. They are shown by default. Does nothing when there is no debug
+		/// font, as there are no counters to show.
 		/// </summary>
 		/// <param name="enable">A value indicating whether to enable the performance counters.</param>
 		public void SetPerformanceRateCounterEnabled(bool enable);

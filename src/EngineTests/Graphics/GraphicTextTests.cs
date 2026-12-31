@@ -2,10 +2,12 @@
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Constants;
+using Engine.Graphics.Models;
 using Engine.Graphics.Services;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Moq;
+using static EngineTests.Debugging.LoggingTestHelpers;
 using static EngineTests.Graphics.TextTestHelpers;
 
 namespace EngineTests.Graphics
@@ -13,13 +15,14 @@ namespace EngineTests.Graphics
 	public class GraphicTextTests
 	{
 		private readonly Mock<IFontService> _fontService = new();
+		private readonly Mock<ILoggingService> _loggingService = CreateLoggingService();
 		private readonly SpriteFont _font = CreateFont();
 		private readonly GraphicTextService _graphicTextService;
 
 		public GraphicTextTests()
 		{
 			this._fontService.Setup(e => e.GetSpriteFont("mono")).Returns(this._font);
-			this._graphicTextService = new GraphicTextService(this._fontService.Object, new Mock<ILoggingService>().Object);
+			this._graphicTextService = new GraphicTextService(this._fontService.Object, this._loggingService.Object);
 		}
 
 		private static T CreateModel<T>(string fontName = "mono") where T : GraphicalTextModel, new()
@@ -135,24 +138,42 @@ namespace EngineTests.Graphics
 		}
 
 		[Fact]
-		public void GetSimpleTextFromModel_UsesTheDebugFont_WhenTheFontIsNotLoaded()
+		public void GetSimpleTextFromModel_Throws_WhenTheFontIsNotLoaded()
 		{
 			this._fontService.Setup(e => e.DebugSpriteFont).Returns(this._font);
-			var model = CreateModel<SimpleTextModel>("missing");
-
-			var result = this._graphicTextService.GetSimpleTextFromModel(model);
-
-			Assert.Same(this._font, result!.Font);
-		}
-
-		[Fact]
-		public void GetSimpleTextFromModel_Throws_WhenNeitherTheFontNorADebugFontIsLoaded()
-		{
 			var model = CreateModel<SimpleTextModel>("missing");
 
 			var exception = Assert.Throws<InvalidOperationException>(() => this._graphicTextService.GetSimpleTextFromModel(model));
 
 			Assert.Contains("'missing'", exception.Message);
+		}
+
+		[Fact]
+		public void GetSimpleTextFromModel_LogsTheFontName_WhenTheFontIsNotLoaded()
+		{
+			var model = CreateModel<SimpleTextModel>("missing");
+
+			_ = Record.Exception(() => this._graphicTextService.GetSimpleTextFromModel(model));
+
+			this._loggingService.Verify(e => e.LogAsError(nameof(GraphicTextService), It.Is<InvalidOperationException>(exception => exception.Message.Contains("'missing'"))), Times.Once);
+		}
+
+		[Fact]
+		public void GetGraphicTextFromModel_ReturnsNull_WhenTheModelIsNull()
+		{
+			var result = this._graphicTextService.GetGraphicTextFromModel(null);
+
+			Assert.Null(result);
+		}
+
+		[Fact]
+		public void GetGraphicTextFromModel_ThrowsAndLogs_WhenTheTextIsNotTheTypeAskedFor()
+		{
+			var model = CreateModel<SimpleTextModel>();
+
+			var exception = Assert.Throws<ArgumentException>(() => this._graphicTextService.GetGraphicTextFromModel<WritableText>(model));
+
+			this._loggingService.Verify(e => e.LogAsError(nameof(GraphicTextService), exception), Times.Once);
 		}
 	}
 }

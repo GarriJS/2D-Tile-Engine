@@ -1,6 +1,5 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.Textures.Services.Contracts;
-using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
@@ -13,6 +12,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Moq;
 using System.Runtime.CompilerServices;
+using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Graphics
 {
@@ -33,8 +33,8 @@ namespace EngineTests.Graphics
 			var areaService = new Mock<IAreaService>();
 			areaService.Setup(e => e.GetSubAreaFromModel(It.IsAny<SubAreaModel>()))
 					   .Returns((SubAreaModel e) => new SubArea { Width = e.Width, Height = e.Height });
-			var graphicService = new GraphicService(areaService.Object, new Mock<IModelProcessingService>().Object, new Mock<ILoggingService>().Object);
-			loggingService ??= new Mock<ILoggingService>();
+			var graphicService = new GraphicService(areaService.Object, new Mock<IModelProcessingService>().Object, CreateLoggingService().Object);
+			loggingService ??= CreateLoggingService();
 			var result = new ImageService(textureService.Object, graphicService, loggingService.Object);
 
 			return result;
@@ -250,35 +250,30 @@ namespace EngineTests.Graphics
 		}
 
 		[Fact]
-		public void GetImageFromModel_UsesTheDebugTexture_WhenTheTextureIsNotFound()
+		public void GetImageFromModel_Throws_WhenTheTextureIsNotFound()
 		{
-			var debugTexture = CreateTexture();
-			var textureService = new Mock<ITextureService>();
-			textureService.SetupGet(e => e.DebugTexture).Returns(debugTexture);
-			var imageService = CreateImageService(textureService);
+			var imageService = CreateImageService(new Mock<ITextureService>());
 
-			var result = imageService.GetImageFromModel<SimpleImage>(CreateSimpleImageModel("missing"));
+			var exception = Assert.Throws<ArgumentException>(() => imageService.GetImageFromModel<SimpleImage>(CreateSimpleImageModel("missing")));
 
-			Assert.Same(debugTexture, result.Texture);
+			Assert.Contains("'missing'", exception.Message);
 		}
 
 		[Fact]
 		public void GetImageFromModel_LogsTheTextureName_WhenTheTextureIsNotFound()
 		{
-			var textureService = new Mock<ITextureService>();
-			textureService.SetupGet(e => e.DebugTexture).Returns(CreateTexture());
-			var loggingService = new Mock<ILoggingService>();
-			var imageService = CreateImageService(textureService, loggingService);
+			var loggingService = CreateLoggingService();
+			var imageService = CreateImageService(new Mock<ITextureService>(), loggingService);
 
-			_ = imageService.GetImageFromModel<SimpleImage>(CreateSimpleImageModel("missing"));
+			_ = Record.Exception(() => imageService.GetImageFromModel<SimpleImage>(CreateSimpleImageModel("missing")));
 
-			loggingService.Verify(e => e.Log(LogLevel.Warn, nameof(ImageService), It.Is<string>(message => message.Contains("'missing'"))), Times.Once);
+			loggingService.Verify(e => e.LogAsError(nameof(ImageService), It.Is<ArgumentException>(exception => exception.Message.Contains("'missing'"))), Times.Once);
 		}
 
 		[Fact]
 		public void GetImageFromModel_LogsNothing_WhenTheTextureIsFound()
 		{
-			var loggingService = new Mock<ILoggingService>();
+			var loggingService = CreateLoggingService();
 			var imageService = CreateImageService(CreateTextureService(CreateTexture(), []), loggingService);
 
 			_ = imageService.GetImageFromModel<SimpleImage>(CreateSimpleImageModel("hero"));

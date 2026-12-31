@@ -1,7 +1,6 @@
 ﻿using Engine.Core.Assets.Models;
 using Engine.Core.Initialization.Models;
-using System;
-using System.Collections.Generic;
+using Engine.Core.Initialization.Models.Contracts;
 using System.Reflection;
 
 namespace Engine.Core.Modules.Models
@@ -27,8 +26,9 @@ namespace Engine.Core.Modules.Models
 		public required AssetRegistration[] AssetRegistrations { get; set; }
 
 		/// <summary>
-		/// Gets or sets the functions, keyed by the name content refers to them by.
+		/// Gets or sets the functions, in one <see cref="FunctionGroup{T}"/> for each delegate type, keyed by the name content
+		/// refers to them by.
 		/// </summary>
-		public required Dictionary<string, Delegate> Functions { get; set; }
+		public required IFunctionGroup[] Functions { get; set; }
 	}
 }

@@ -1,4 +1,5 @@
-﻿using Engine.Core.Initialization.Services;
+﻿using Engine.Core.Initialization.Models;
+using Engine.Core.Initialization.Services;
 
 namespace EngineTests.Core.Initialization
 {
@@ -50,6 +51,39 @@ namespace EngineTests.Core.Initialization
 			service.AddFunction("Triple", untyped);
 
 			Assert.Same(triple, service.GetFunction<Func<int, int>>("Triple"));
+		}
+
+		[Fact]
+		public void AddFunctions_AddsEveryFunctionInTheGroup_UnderTheGroupType()
+		{
+			var service = new FunctionService();
+			Func<int, int> triple = e => e * 3;
+			Func<int, int> halve = e => e / 2;
+			var functions = new FunctionGroup<Func<int, int>>
+			{
+				["Triple"] = triple,
+				["Halve"] = halve,
+			};
+
+			service.AddFunctions(functions);
+
+			Assert.Same(triple, service.GetFunction<Func<int, int>>("Triple"));
+			Assert.Same(halve, service.GetFunction<Func<int, int>>("Halve"));
+		}
+
+		[Fact]
+		public void AddFunctions_Throws_WhenAFunctionOfTheSameTypeHasTheName()
+		{
+			var service = new FunctionService();
+			service.AddFunction<Func<string>>("Greet", () => "first");
+			var functions = new FunctionGroup<Func<string>>
+			{
+				["Greet"] = () => "second",
+			};
+
+			var exception = Assert.Throws<InvalidOperationException>(() => service.AddFunctions(functions));
+
+			Assert.Contains("'Greet'", exception.Message);
 		}
 
 		[Fact]

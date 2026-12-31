@@ -33,7 +33,6 @@ using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
-using System.Collections.Generic;
 
 namespace Common.Core.Initialization
 {
@@ -103,7 +102,6 @@ namespace Common.Core.Initialization
 
 			// Tile sets are textures too, so a texture name can refer to either.
 			var tilesetProvider = new ContentAssetProvider<TextureAsset, Texture2D>(loadingInstructionsService, loadingInstructionsService.GetTileSetNamesForContentManager, "TileSets", texture => new TextureAsset { Texture = texture });
-			var tileGridCursorUpdater = (Action<Cursor, GameTime>)tileService.TileGridCursorUpdater;
 
 			var tileMapProcessor = ModelProcessor.For<TileMapModel, TileMap>(model => tileService.GetTileMapFromModel(model));
 			var tileProcessor = ModelProcessor.For<TileModel, Tile>(model => tileService.GetTileFromModel(model));
@@ -124,10 +122,13 @@ namespace Common.Core.Initialization
 				[
 					AssetRegistration.For(tilesetProvider),
 				],
-				Functions = new Dictionary<string, Delegate>
-				{
-					[CommonCursorUpdatersNames.TileGridCursorUpdater] = tileGridCursorUpdater,
-				},
+				Functions =
+				[
+					new FunctionGroup<Action<Cursor, GameTime>>
+					{
+						[CommonCursorUpdatersNames.TileGridCursorUpdater] = tileService.TileGridCursorUpdater,
+					},
+				],
 			};
 
 			return result;

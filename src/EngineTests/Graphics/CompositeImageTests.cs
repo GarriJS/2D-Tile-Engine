@@ -1,6 +1,5 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.Textures.Services.Contracts;
-using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
 using Engine.Graphics.Enums;
@@ -9,7 +8,10 @@ using Engine.Graphics.Services;
 using Engine.Physics.Areas.Models.SubAreas;
 using Engine.Physics.Areas.Services.Contracts;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Moq;
+using System.Runtime.CompilerServices;
+using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Graphics
 {
@@ -40,8 +42,13 @@ namespace EngineTests.Graphics
 			var areaService = new Mock<IAreaService>();
 			areaService.Setup(e => e.GetSubAreaFromModel(It.IsAny<SubAreaModel>()))
 					   .Returns((SubAreaModel e) => new SubArea { Width = e.Width, Height = e.Height });
-			var graphicService = new GraphicService(areaService.Object, new Mock<IModelProcessingService>().Object, new Mock<ILoggingService>().Object);
-			var imageService = new ImageService(new Mock<ITextureService>().Object, graphicService, new Mock<ILoggingService>().Object);
+			var graphicService = new GraphicService(areaService.Object, new Mock<IModelProcessingService>().Object, CreateLoggingService().Object);
+			// A texture needs a graphics device to be created, which these tests do not have, and they never draw it.
+			var texture = (Texture2D?)RuntimeHelpers.GetUninitializedObject(typeof(Texture2D));
+			var textureService = new Mock<ITextureService>();
+			textureService.Setup(e => e.TryCheckoutTexture(It.IsAny<string>(), It.IsAny<object>(), out texture))
+						  .Returns(true);
+			var imageService = new ImageService(textureService.Object, graphicService, CreateLoggingService().Object);
 			var result = imageService.GetImageFromModel<CompositeImage>(model);
 
 			return result;

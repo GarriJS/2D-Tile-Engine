@@ -1,4 +1,5 @@
-﻿using Engine.DiskModels.Physics;
+﻿using Engine.Debugging.Services.Contracts;
+using Engine.DiskModels.Physics;
 using Engine.DiskModels.Physics.Abstract;
 using Engine.DiskModels.Physics.Contracts;
 using Engine.Physics.Areas.Models;
@@ -16,9 +17,11 @@ namespace Engine.Physics.Areas.Services
 	/// Represents an area service.
 	/// </summary>
 	/// <param name="positionService">The position service.</param>
-	public sealed class AreaService(IPositionService positionService) : IAreaService
+	/// <param name="loggingService">The logging service, which explains why a model could not be built.</param>
+	public sealed class AreaService(IPositionService positionService, ILoggingService loggingService) : IAreaService
 	{
 		private readonly IPositionService _positionService = positionService;
+		private readonly ILoggingService _loggingService = loggingService;
 
 		/// <inheritdoc />
 		public IAmAArea GetAreaFromModel(IAmAAreaModel areaModel)
@@ -78,10 +81,10 @@ namespace Engine.Physics.Areas.Services
 			}
 
 			if (area is null)
-				throw new InvalidCastException($"No area can be built from a {areaModel.GetType().Name}. The area service builds areas from a {nameof(AreaCollectionModel)}, an {nameof(OffsetAreaModel)} or a {nameof(SimpleAreaModel)}.");
+				throw this._loggingService.LogAsError(nameof(AreaService), new InvalidCastException($"No area can be built from a {areaModel.GetType().Name}. The area service builds areas from a {nameof(AreaCollectionModel)}, an {nameof(OffsetAreaModel)} or a {nameof(SimpleAreaModel)}."));
 
 			if (area is not T result)
-				throw new InvalidCastException($"A {areaModel.GetType().Name} builds a {area.GetType().Name}, which is not the {typeof(T).Name} asked for.");
+				throw this._loggingService.LogAsError(nameof(AreaService), new InvalidCastException($"A {areaModel.GetType().Name} builds a {area.GetType().Name}, which is not the {typeof(T).Name} asked for."));
 
 			return result;
 		}
@@ -123,10 +126,10 @@ namespace Engine.Physics.Areas.Services
 			};
 
 			if (subArea is null)
-				throw new InvalidCastException($"No sub area can be built from a {subAreaModel.GetType().Name}. The area service builds sub areas from an {nameof(OffsetSubAreaModel)} or a {nameof(SubAreaModel)}.");
+				throw this._loggingService.LogAsError(nameof(AreaService), new InvalidCastException($"No sub area can be built from a {subAreaModel.GetType().Name}. The area service builds sub areas from an {nameof(OffsetSubAreaModel)} or a {nameof(SubAreaModel)}."));
 
 			if (subArea is not T result)
-				throw new InvalidCastException($"A {subAreaModel.GetType().Name} builds a {subArea.GetType().Name}, which is not the {typeof(T).Name} asked for.");
+				throw this._loggingService.LogAsError(nameof(AreaService), new InvalidCastException($"A {subAreaModel.GetType().Name} builds a {subArea.GetType().Name}, which is not the {typeof(T).Name} asked for."));
 
 			return result;
 		}

@@ -1,5 +1,4 @@
-﻿using Engine.Core.Contracts;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.Diagnostics.CodeAnalysis;
 
@@ -8,10 +7,8 @@ namespace Engine.Core.Textures.Services.Contracts
 	/// <summary>
 	/// Represents a texture service.
 	/// </summary>
-	public interface ITextureService : ILoadContent
+	public interface ITextureService
 	{
-		public Texture2D DebugTexture { get; }
-
 		/// <summary>
 		/// Checks the texture out for the holder.
 		/// </summary>

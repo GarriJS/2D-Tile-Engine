@@ -1,4 +1,5 @@
 ﻿using Engine.Debugging.Enums;
+using System;
 
 namespace Engine.Debugging.Services.Contracts
 {
@@ -15,5 +16,16 @@ namespace Engine.Debugging.Services.Contracts
 		/// <param name="source">The source of the log message, usually the name of the class logging it.</param>
 		/// <param name="message">The log message.</param>
 		public void Log(LogLevel level, string source, string message);
+
+		/// <summary>
+		/// Logs the exception's message as an error, then gives the exception back to be thrown. Used where a model cannot be
+		/// built, so the reason is in the log even when something catches the exception:
+		/// <c>throw this._loggingService.LogAsError(nameof(Source), new ArgumentException(...));</c>
+		/// </summary>
+		/// <typeparam name="TException">The exception type.</typeparam>
+		/// <param name="source">The source of the error, usually the name of the class that throws.</param>
+		/// <param name="exception">The exception.</param>
+		/// <returns>The exception, unchanged.</returns>
+		public TException LogAsError<TException>(string source, TException exception) where TException : Exception;
 	}
 }

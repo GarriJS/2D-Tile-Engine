@@ -30,6 +30,11 @@ namespace Engine.Debugging.Services
 		private readonly bool _startInDebugMode = startInDebugMode;
 
 		/// <summary>
+		/// Gets or sets a value indicating whether the debug runtimes are added to the draw and update services.
+		/// </summary>
+		private bool RuntimesActive { get; set; } = false;
+
+		/// <summary>
 		/// Gets or sets a value indicating whether the performance counters are active.
 		/// </summary>
 		private bool PerformanceCountersActive { get; set; } = false;
@@ -55,8 +60,9 @@ namespace Engine.Debugging.Services
 
 		/// <inheritdoc />
 		/// <remarks>
-		/// Creates the debug flag with its starting value and adds the debug runtimes. The flag is created while configuring, so
-		/// it exists before any content loads or module starts and anything that reads it sees the starting value.
+		/// Creates the debug flag with its starting value and creates the debug runtimes, adding them only if debug mode starts
+		/// on. The flag is created while configuring, so it exists before any content loads or module starts and anything that
+		/// reads it sees the starting value.
 		/// </remarks>
 		public void ConfigureService()
 		{
@@ -74,10 +80,8 @@ namespace Engine.Debugging.Services
 			{
 				UpdateOrder = DebugConstants.DEBUG_UPDATE_ORDER
 			};
-			this._runtimeWorldDrawService.AddDrawable(this.DebugDrawRuntime);
-			this._runtimeOverlaidDrawService.AddDrawable(this.DebugOverlaidDrawRuntime);
-			this._runtimeUpdateService.AddUpdateable(this.DebugUpdateRuntime);
-			this._gameStateService.SubscribeToFlag(DebugConstants.DEBUG_FLAG_NAME, this.DebugFlagSubscription);
+			this.SetRuntimesActive(this._startInDebugMode);
+			this._gameStateService.SubscribeToFlag(DebugConstants.DEBUG_FLAG_NAME, this.SetRuntimesActive);
 		}
 
 		/// <inheritdoc />
@@ -122,17 +126,33 @@ namespace Engine.Debugging.Services
 				Position = tpsPosition
 			};
 
-			if (true == this._gameStateService.CheckGameStateFlagValue(DebugConstants.DEBUG_FLAG_NAME, out var debugModeActive))
-				this.SetPerformanceRateCounterEnabled(debugModeActive);
+			this.SetPerformanceRateCounterEnabled(true);
 		}
 
 		/// <summary>
-		/// The debug flag subscription.
+		/// Adds the debug runtimes to the draw and update services, or removes them, so nothing in them draws or updates outside
+		/// debug mode. Subscribed to the debug flag.
 		/// </summary>
-		/// <param name="flagValue">The flag value.</param>
-		private void DebugFlagSubscription(bool flagValue)
+		/// <param name="active">A value indicating whether debug mode is on.</param>
+		private void SetRuntimesActive(bool active)
 		{
-			this.SetPerformanceRateCounterEnabled(flagValue);
+			if (active == this.RuntimesActive)
+				return;
+
+			if (true == active)
+			{
+				this._runtimeWorldDrawService.AddDrawable(this.DebugDrawRuntime);
+				this._runtimeOverlaidDrawService.AddDrawable(this.DebugOverlaidDrawRuntime);
+				this._runtimeUpdateService.AddUpdateable(this.DebugUpdateRuntime);
+			}
+			else
+			{
+				this._runtimeWorldDrawService.RemoveDrawable(this.DebugDrawRuntime);
+				this._runtimeOverlaidDrawService.RemoveDrawable(this.DebugOverlaidDrawRuntime);
+				this._runtimeUpdateService.RemoveUpdateable(this.DebugUpdateRuntime);
+			}
+
+			this.RuntimesActive = active;
 		}
 
 		/// <inheritdoc />

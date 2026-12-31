@@ -108,6 +108,14 @@ namespace Engine.Debugging.Services
 		}
 
 		/// <inheritdoc />
+		public TException LogAsError<TException>(string source, TException exception) where TException : Exception
+		{
+			this.Log(LogLevel.Error, source, exception.Message);
+
+			return exception;
+		}
+
+		/// <inheritdoc />
 		/// <remarks>
 		/// Writes what is still queued and closes the file, waiting a short time at most. Logging after this only reaches the
 		/// debugger. Calling it again does nothing.

@@ -9,6 +9,7 @@ using Engine.Physics.Positions.Models;
 using Engine.Physics.Positions.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Moq;
+using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Graphics
 {
@@ -20,7 +21,7 @@ namespace EngineTests.Graphics
 			positionService.Setup(e => e.GetPositionFromModel(It.IsAny<PositionModel>())).Returns(new Position { Coordinates = Vector2.Zero });
 			var graphicService = new Mock<IGraphicService>();
 			graphicService.Setup(e => e.GetGraphicFromModel(It.IsAny<GraphicBaseModel>())).Returns(new Mock<IAmAImage>().Object);
-			var result = new IndependentGraphicService(positionService.Object, graphicService.Object);
+			var result = new IndependentGraphicService(positionService.Object, graphicService.Object, CreateLoggingService().Object);
 
 			return result;
 		}
@@ -38,10 +39,10 @@ namespace EngineTests.Graphics
 		}
 
 		[Fact]
-		public void GetIndependentGraphicFromModel_Throws_WhenNoGraphicCanBeBuiltFromTheModel()
+		public void GetIndependentGraphicFromModel_Throws_WhenTheGraphicServiceGivesNoGraphic()
 		{
 			var graphicService = new Mock<IGraphicService>();
-			var service = new IndependentGraphicService(new Mock<IPositionService>().Object, graphicService.Object);
+			var service = new IndependentGraphicService(new Mock<IPositionService>().Object, graphicService.Object, CreateLoggingService().Object);
 
 			Assert.Throws<ArgumentException>(() => service.GetIndependentGraphicFromModel(CreateModel(1)));
 		}

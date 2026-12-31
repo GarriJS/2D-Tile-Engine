@@ -40,6 +40,28 @@ namespace EngineTests.Debugging
 		}
 
 		[Fact]
+		public void LogAsError_ReturnsTheSameException()
+		{
+			using var service = new LoggingService(this._directory, LogLevel.Trace);
+			var exception = new ArgumentException("The model is bad.");
+
+			var result = service.LogAsError("ImageService", exception);
+
+			Assert.Same(exception, result);
+		}
+
+		[Fact]
+		public void LogAsError_WritesTheMessageAsAnError()
+		{
+			var service = new LoggingService(this._directory, LogLevel.Trace);
+
+			_ = service.LogAsError("ImageService", new ArgumentException("No texture named 'hero' is registered."));
+			service.Dispose();
+
+			Assert.Contains("[Error] ImageService: No texture named 'hero' is registered.", this.ReadOnlyLogFile());
+		}
+
+		[Fact]
 		public void Log_CreatesTheDirectory()
 		{
 			var directory = Path.Combine(this._directory, "nested");

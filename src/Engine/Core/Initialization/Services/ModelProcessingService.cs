@@ -97,13 +97,13 @@ namespace Engine.Core.Initialization.Services
 			var modelTypeName = model.GetType().Name;
 
 			if (false == this.TryInvokeModel(model, out var typelessResult))
-				throw new InvalidOperationException($"No processor is added for the model {modelTypeName}.");
+				throw this._loggingService.LogAsError(nameof(ModelProcessingService), new InvalidOperationException($"No processor is added for the model {modelTypeName}."));
 
 			if (typelessResult is not TResult result)
 			{
 				var resultTypeName = typelessResult?.GetType().Name ?? "null";
 
-				throw new InvalidOperationException($"The model {modelTypeName} produced {resultTypeName}, but a {typeof(TResult).Name} was expected.");
+				throw this._loggingService.LogAsError(nameof(ModelProcessingService), new InvalidOperationException($"The model {modelTypeName} produced {resultTypeName}, but a {typeof(TResult).Name} was expected."));
 			}
 
 			return result;

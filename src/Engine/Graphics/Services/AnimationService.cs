@@ -1,4 +1,5 @@
-﻿using Engine.DiskModels.Drawing;
+﻿using Engine.Debugging.Services.Contracts;
+using Engine.DiskModels.Drawing;
 using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
@@ -13,17 +14,19 @@ namespace Engine.Graphics.Services
 	/// </summary>
 	/// <param name="imageService">The image service.</param>
 	/// <param name="randomService">The random service.</param>
-	public sealed class AnimationService(IImageService imageService, IRandomService randomService) : IAnimationService
+	/// <param name="loggingService">The logging service, which explains why a model could not be built.</param>
+	public sealed class AnimationService(IImageService imageService, IRandomService randomService, ILoggingService loggingService) : IAnimationService
 	{
 		private readonly IImageService _imageService = imageService;
 		private readonly IRandomService _randomService = randomService;
+		private readonly ILoggingService _loggingService = loggingService;
 
 		/// <inheritdoc />
 		/// <remarks>The model is checked before any frame is built, so a bad model checks no texture out.</remarks>
 		public Animation GetAnimationFromModel(AnimationModel animationModel)
 		{
 			ArgumentNullException.ThrowIfNull(animationModel);
-			ValidateAnimationModel(animationModel);
+			this.ValidateAnimationModel(animationModel);
 
 			// The validation above guarantees the model has frames.
 			var frameModels = animationModel.Frames!;
@@ -82,41 +85,41 @@ namespace Engine.Graphics.Services
 		/// </summary>
 		/// <param name="animationModel">The animation model.</param>
 		/// <exception cref="ArgumentException">Thrown when the model cannot be played.</exception>
-		private static void ValidateAnimationModel(AnimationModel animationModel)
+		private void ValidateAnimationModel(AnimationModel animationModel)
 		{
 			if ((animationModel.Frames is null) ||
 				(0 == animationModel.Frames.Length))
-				throw new ArgumentException("Animation does not have valid frames. It needs at least one frame.", nameof(animationModel));
+				throw this._loggingService.LogAsError(nameof(AnimationService), new ArgumentException("Animation does not have valid frames. It needs at least one frame.", nameof(animationModel)));
 
 			if (true == animationModel.Frames.Any(e => e is null))
-				throw new ArgumentException("Animation does not have valid frames. A frame is missing.", nameof(animationModel));
+				throw this._loggingService.LogAsError(nameof(AnimationService), new ArgumentException("Animation does not have valid frames. A frame is missing.", nameof(animationModel)));
 
 			var frameCount = animationModel.Frames.Length;
 
 			if ((0 > animationModel.CurrentFrameIndex) ||
 				(frameCount <= animationModel.CurrentFrameIndex))
-				throw new ArgumentException($"Animation current frame index {animationModel.CurrentFrameIndex} is not one of its {frameCount} frames.", nameof(animationModel));
+				throw this._loggingService.LogAsError(nameof(AnimationService), new ArgumentException($"Animation current frame index {animationModel.CurrentFrameIndex} is not one of its {frameCount} frames.", nameof(animationModel)));
 
 			if ((animationModel is TriggeredAnimationModel triggeredAnimationModel) &&
 				((0 > triggeredAnimationModel.RestingFrameIndex) ||
 				 (frameCount <= triggeredAnimationModel.RestingFrameIndex)))
-				throw new ArgumentException($"Animation resting frame index {triggeredAnimationModel.RestingFrameIndex} is not one of its {frameCount} frames.", nameof(animationModel));
+				throw this._loggingService.LogAsError(nameof(AnimationService), new ArgumentException($"Animation resting frame index {triggeredAnimationModel.RestingFrameIndex} is not one of its {frameCount} frames.", nameof(animationModel)));
 
 			if (animationModel.FrameMinDuration.HasValue != animationModel.FrameMaxDuration.HasValue)
-				throw new ArgumentException("Animation has only one of a minimum and a maximum frame duration. It needs both or neither.", nameof(animationModel));
+				throw this._loggingService.LogAsError(nameof(AnimationService), new ArgumentException("Animation has only one of a minimum and a maximum frame duration. It needs both or neither.", nameof(animationModel)));
 
 			if ((true == animationModel.FrameMinDuration.HasValue) &&
 				((0 >= animationModel.FrameMinDuration.Value) ||
 				 (animationModel.FrameMaxDuration!.Value < animationModel.FrameMinDuration.Value)))
-				throw new ArgumentException($"Animation frame duration range {animationModel.FrameMinDuration}-{animationModel.FrameMaxDuration} is not valid. The minimum must be above 0 and no more than the maximum.", nameof(animationModel));
+				throw this._loggingService.LogAsError(nameof(AnimationService), new ArgumentException($"Animation frame duration range {animationModel.FrameMinDuration}-{animationModel.FrameMaxDuration} is not valid. The minimum must be above 0 and no more than the maximum.", nameof(animationModel)));
 
 			if ((true == animationModel.FrameDuration.HasValue) &&
 				(0 >= animationModel.FrameDuration.Value))
-				throw new ArgumentException($"Animation frame duration {animationModel.FrameDuration} is not valid. It must be above 0.", nameof(animationModel));
+				throw this._loggingService.LogAsError(nameof(AnimationService), new ArgumentException($"Animation frame duration {animationModel.FrameDuration} is not valid. It must be above 0.", nameof(animationModel)));
 
 			if ((false == animationModel.FrameDuration.HasValue) &&
 				(false == animationModel.FrameMinDuration.HasValue))
-				throw new ArgumentException("Animation has no frame duration. It needs a frame duration or a minimum and maximum frame duration.", nameof(animationModel));
+				throw this._loggingService.LogAsError(nameof(AnimationService), new ArgumentException("Animation has no frame duration. It needs a frame duration or a minimum and maximum frame duration.", nameof(animationModel)));
 		}
 	}
 }

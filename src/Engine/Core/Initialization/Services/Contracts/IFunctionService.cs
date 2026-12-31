@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Engine.Core.Initialization.Models.Contracts;
+using System;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Engine.Core.Initialization.Services.Contracts
@@ -35,6 +36,14 @@ namespace Engine.Core.Initialization.Services.Contracts
 		/// <exception cref="ArgumentException">Thrown when the name is null or empty.</exception>
 		/// <exception cref="ArgumentNullException">Thrown when the function is null.</exception>
 		internal void AddFunction<T>(string functionName, T function) where T : Delegate;
+
+		/// <summary>
+		/// Adds every function in the group, under the group's delegate type.
+		/// </summary>
+		/// <param name="functions">The functions.</param>
+		/// <exception cref="InvalidOperationException">Thrown when a function of the same type has one of the names.</exception>
+		/// <exception cref="ArgumentNullException">Thrown when the group is null.</exception>
+		internal void AddFunctions(IFunctionGroup functions);
 
 		/// <summary>
 		/// Tries to get the function.

@@ -1,5 +1,4 @@
 ﻿using Engine.Core.Textures.Services.Contracts;
-using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
@@ -17,7 +16,7 @@ namespace Engine.Graphics.Services
 	/// </summary>
 	/// <param name="textureService">The texture service.</param>
 	/// <param name="graphicService">The graphic service.</param>
-	/// <param name="loggingService">The logging service, to name textures that are not found.</param>
+	/// <param name="loggingService">The logging service, which explains why a model could not be built.</param>
 	public sealed class ImageService(ITextureService textureService, IGraphicService graphicService, ILoggingService loggingService) : IImageService
 	{
 		private readonly ITextureService _textureService = textureService;
@@ -47,7 +46,7 @@ namespace Engine.Graphics.Services
 			{
 				var modelTypeName = model.GetType().Name;
 
-				throw new ArgumentException($"No image can be built from a {modelTypeName}.", nameof(model));
+				throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException($"No image can be built from a {modelTypeName}.", nameof(model)));
 			}
 
 			var result = (T)image;
@@ -64,7 +63,7 @@ namespace Engine.Graphics.Services
 		private SimpleImage CreateSimpleImage(SimpleImageModel model)
 		{
 			if (model.TextureRegion is null)
-				throw new ArgumentException("Simple image does not have a texture region.", nameof(model));
+				throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException("Simple image does not have a texture region.", nameof(model)));
 
 			var textureRegion = this._graphicService.GetTextureRegionFromModel(model.TextureRegion);
 			var image = new SimpleImage
@@ -88,7 +87,7 @@ namespace Engine.Graphics.Services
 		/// <exception cref="ArgumentException">Thrown when the texture regions are missing or do not line up.</exception>
 		private CompositeImage CreateCompositeImage(CompositeImageModel model)
 		{
-			ValidateCompositeImageModel(model);
+			this.ValidateCompositeImageModel(model);
 
 			// The validation above guarantees the model has texture regions.
 			var modelRegions = model.TextureRegions!;
@@ -102,7 +101,7 @@ namespace Engine.Graphics.Services
 					textureRegions[row][column] = this._graphicService.GetTextureRegionFromModel(modelRegions[row][column]);
 			}
 
-			ValidateCompositeImageLayout(textureRegions);
+			this.ValidateCompositeImageLayout(textureRegions);
 
 			var image = new CompositeImage
 			{
@@ -123,17 +122,17 @@ namespace Engine.Graphics.Services
 		/// </summary>
 		/// <param name="textureRegions">The texture regions, by row and then column.</param>
 		/// <exception cref="ArgumentException">Thrown when the texture regions do not form a grid.</exception>
-		private static void ValidateCompositeImageLayout(TextureRegion[][] textureRegions)
+		private void ValidateCompositeImageLayout(TextureRegion[][] textureRegions)
 		{
 			var columnCount = textureRegions[0].Length;
 
 			if (true == textureRegions.Any(e => e.Length != columnCount))
-				throw new ArgumentException("Composite image does not have valid texture regions. Every row must have the same number of columns.", nameof(textureRegions));
+				throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException("Composite image does not have valid texture regions. Every row must have the same number of columns.", nameof(textureRegions)));
 
 			var firstRowWidth = textureRegions[0].Sum(e => e.DisplayArea.Width);
 
 			if (true == textureRegions.Any(e => firstRowWidth != e.Sum(r => r.DisplayArea.Width)))
-				throw new ArgumentException("Composite image does not have valid texture regions. Row widths are not equal.", nameof(textureRegions));
+				throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException("Composite image does not have valid texture regions. Row widths are not equal.", nameof(textureRegions)));
 
 			var firstColumnHeight = textureRegions.Sum(e => e[0].DisplayArea.Height);
 
@@ -142,7 +141,7 @@ namespace Engine.Graphics.Services
 				var columnHeight = textureRegions.Sum(e => e[column].DisplayArea.Height);
 
 				if (firstColumnHeight != columnHeight)
-					throw new ArgumentException("Composite image does not have valid texture regions. Column heights are not equal.", nameof(textureRegions));
+					throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException("Composite image does not have valid texture regions. Column heights are not equal.", nameof(textureRegions)));
 			}
 		}
 
@@ -152,35 +151,32 @@ namespace Engine.Graphics.Services
 		/// </summary>
 		/// <param name="model">The composite image model.</param>
 		/// <exception cref="ArgumentException">Thrown when the texture regions are missing or a row is empty.</exception>
-		private static void ValidateCompositeImageModel(CompositeImageModel model)
+		private void ValidateCompositeImageModel(CompositeImageModel model)
 		{
 			if ((model.TextureRegions is null) ||
 				(0 == model.TextureRegions.Length))
-				throw new ArgumentException("Composite image does not have valid texture regions. It needs at least one row.", nameof(model));
+				throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException("Composite image does not have valid texture regions. It needs at least one row.", nameof(model)));
 
 			if (true == model.TextureRegions.Any(e => (e is null) || (0 == e.Length)))
-				throw new ArgumentException("Composite image does not have valid texture regions. Every row needs at least one texture region.", nameof(model));
+				throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException("Composite image does not have valid texture regions. Every row needs at least one texture region.", nameof(model)));
 
 			if (true == model.TextureRegions.Any(e => e.Any(r => r is null)))
-				throw new ArgumentException("Composite image does not have valid texture regions. A texture region is missing.", nameof(model));
+				throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException("Composite image does not have valid texture regions. A texture region is missing.", nameof(model)));
 		}
 
 		/// <summary>
-		/// Gets the texture for the holder, which is the debug texture when the texture does not exist.
+		/// Checks the texture out for the holder.
 		/// </summary>
-		/// <remarks>A missing texture is logged by name, as the debug texture alone does not say which name was wrong.</remarks>
 		/// <param name="textureName">The texture name.</param>
 		/// <param name="holder">The image using the texture.</param>
 		/// <returns>The texture.</returns>
+		/// <exception cref="ArgumentException">Thrown when no texture by the name is registered.</exception>
 		private Texture2D GetTexture(string textureName, object holder)
 		{
-			if (true == this._textureService.TryCheckoutTexture(textureName, holder, out var texture))
-				return texture;
+			if (false == this._textureService.TryCheckoutTexture(textureName, holder, out var texture))
+				throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException($"No texture named '{textureName}' is registered.", nameof(textureName)));
 
-			this._loggingService.Log(LogLevel.Warn, nameof(ImageService), $"No texture named '{textureName}' is registered, so the debug texture is drawn instead.");
-			var result = this._textureService.DebugTexture;
-
-			return result;
+			return texture;
 		}
 	}
 }

@@ -1,5 +1,4 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
-using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
@@ -32,11 +31,7 @@ namespace Engine.Graphics.Services
 				return null;
 
 			if (false == this._modelProcessingService.TryInvokeModel<IAmAGraphic>(model, out var result))
-			{
-				this._loggingService.Log(LogLevel.Error, nameof(GraphicService), $"No graphic could be made from a {model.GetType().Name}.");
-
-				return null;
-			}
+				throw this._loggingService.LogAsError(nameof(GraphicService), new ArgumentException($"No graphic can be made from a {model.GetType().Name}. No processor that makes a graphic is added for it.", nameof(model)));
 
 			return result;
 		}
@@ -48,7 +43,7 @@ namespace Engine.Graphics.Services
 			if ((TextureRegionType.Tile == textureRegionModel.TextureRegionType) &&
 				((0 >= textureRegionModel.TextureBox.Width) ||
 				 (0 >= textureRegionModel.TextureBox.Height)))
-				throw new ArgumentException($"Tiled texture region has a texture box of {textureRegionModel.TextureBox.Width} by {textureRegionModel.TextureBox.Height}. Its width and height must be above 0.", nameof(textureRegionModel));
+				throw this._loggingService.LogAsError(nameof(GraphicService), new ArgumentException($"Tiled texture region has a texture box of {textureRegionModel.TextureBox.Width} by {textureRegionModel.TextureBox.Height}. Its width and height must be above 0.", nameof(textureRegionModel)));
 
 			SubArea displayArea;
 

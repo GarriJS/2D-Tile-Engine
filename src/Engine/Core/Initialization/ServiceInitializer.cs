@@ -134,13 +134,13 @@ namespace Engine.Core.Initialization
 			var positionService = new PositionService();
 			var randomService = new RandomService();
 			var debugService = new DebugService(runtimeWorldDrawService, runtimeOverlaidDrawService, runtimeUpdateService, gameStateService, fontService, positionService, engine.Settings.StartInDebugMode);
-			var textureService = new TextureService(graphicsDeviceService, assetService);
-			var areaService = new AreaService(positionService);
-			var collisionService = new CollisionService(functionService, modelProcessingService, engine.Settings.CollisionRuleName);
+			var textureService = new TextureService(assetService);
+			var areaService = new AreaService(positionService, loggingService);
+			var collisionService = new CollisionService(functionService, modelProcessingService, loggingService, engine.Settings.CollisionRuleName);
 			var graphicService = new GraphicService(areaService, modelProcessingService, loggingService);
 			var imageService = new ImageService(textureService, graphicService, loggingService);
-			var animationService = new AnimationService(imageService, randomService);
-			var independentGraphicService = new IndependentGraphicService(positionService, graphicService);
+			var animationService = new AnimationService(imageService, randomService, loggingService);
+			var independentGraphicService = new IndependentGraphicService(positionService, graphicService, loggingService);
 			var graphicTextService = new GraphicTextService(fontService, loggingService);
 
 			// The lifecycle phases run each service before the ones it depends on, whatever the order here (see IDoConfiguration)

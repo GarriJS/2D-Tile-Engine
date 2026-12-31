@@ -11,6 +11,7 @@ using Engine.Controls.Services.Contracts;
 using Engine.Core.Assets.Services.Contracts;
 using Engine.Core.Files.Services;
 using Engine.Core.Files.Services.Contracts;
+using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.Modules.Contracts;
 using Engine.Core.Modules.Models;
@@ -33,7 +34,6 @@ using LevelEditor.Spritesheets.Services.Contracts;
 using LevelEditor.UserInterface;
 using Microsoft.Xna.Framework;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -96,25 +96,30 @@ namespace LevelEditor.Core.Initialization
 		{
 			var spritesheetButtonService = gameServices.GetRequiredService<ISpritesheetButtonService>();
 			var sceneCursorInteractionService = gameServices.GetRequiredService<ISceneCursorInteractionService>();
-			var spritesheetButtonCursorUpdater = (Action<Cursor, GameTime>)spritesheetButtonService.SpritesheetButtonCursorUpdater;
 
 			var result = new ModuleRegistrations
 			{
 				DiskModelAssemblies = [],
 				ModelProcessors = [],
 				AssetRegistrations = [],
-				Functions = new Dictionary<string, Delegate>
-				{
-					[LevelEditorCursorUpdatersNames.SpritesheetButtonCursorUpdater] = spritesheetButtonCursorUpdater,
-					[UiEventName.UnloadSceneClick] = sceneCursorInteractionService.ProcessUnloadSceneButtonClickEvent,
-					[UiEventName.CloseSaveSceneModalClick] = sceneCursorInteractionService.ProcessCloseSaveSceneModalClickEvent,
-					[UiEventName.SpritesheetButtonClick] = spritesheetButtonService.SpritesheetButtonClickEventProcessor,
-					[UiEventName.CreateSceneClick] = sceneCursorInteractionService.ProcessCreateSceneButtonClickEvent,
-					[UiEventName.OpenSaveSceneModalClick] = sceneCursorInteractionService.ProcessOpenSaveSceneModalClickEvent,
-					[UiEventName.ToggleTileGridClick] = sceneCursorInteractionService.ProcessToggleTileGridClickEvent,
-					[UiEventName.LoadSceneClick] = sceneCursorInteractionService.ProcessLoadSceneButtonClickEvent,
-					[UiEventName.SaveSceneClick] = sceneCursorInteractionService.ProcessSaveSceneButtonClickEvent,
-				},
+				Functions =
+				[
+					new FunctionGroup<Action<Cursor, GameTime>>
+					{
+						[LevelEditorCursorUpdatersNames.SpritesheetButtonCursorUpdater] = spritesheetButtonService.SpritesheetButtonCursorUpdater,
+					},
+					new FunctionGroup<Action<UiNode>>
+					{
+						[UiEventName.UnloadSceneClick] = sceneCursorInteractionService.ProcessUnloadSceneButtonClickEvent,
+						[UiEventName.CloseSaveSceneModalClick] = sceneCursorInteractionService.ProcessCloseSaveSceneModalClickEvent,
+						[UiEventName.SpritesheetButtonClick] = spritesheetButtonService.SpritesheetButtonClickEventProcessor,
+						[UiEventName.CreateSceneClick] = sceneCursorInteractionService.ProcessCreateSceneButtonClickEvent,
+						[UiEventName.OpenSaveSceneModalClick] = sceneCursorInteractionService.ProcessOpenSaveSceneModalClickEvent,
+						[UiEventName.ToggleTileGridClick] = sceneCursorInteractionService.ProcessToggleTileGridClickEvent,
+						[UiEventName.LoadSceneClick] = sceneCursorInteractionService.ProcessLoadSceneButtonClickEvent,
+						[UiEventName.SaveSceneClick] = sceneCursorInteractionService.ProcessSaveSceneButtonClickEvent,
+					},
+				],
 			};
 
 			return result;

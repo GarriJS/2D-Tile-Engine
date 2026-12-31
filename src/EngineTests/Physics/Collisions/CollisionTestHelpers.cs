@@ -1,12 +1,11 @@
 ﻿using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services;
-using Engine.Debugging.Services.Contracts;
 using Engine.Physics.Collisions.Models;
 using Engine.Physics.Collisions.Models.Contracts;
 using Engine.Physics.Collisions.Services;
 using Engine.Physics.Positions.Models;
 using Microsoft.Xna.Framework;
-using Moq;
+using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Physics.Collisions
 {
@@ -17,7 +16,7 @@ namespace EngineTests.Physics.Collisions
 		internal static CollisionService CreateService(Delegate? collisionRule = null, string? collisionRuleName = null)
 		{
 			var functionService = new FunctionService();
-			var modelProcessingService = new ModelProcessingService(new Mock<ILoggingService>().Object);
+			var modelProcessingService = new ModelProcessingService(CreateLoggingService().Object);
 			modelProcessingService.AddModelProcessor(ModelProcessor.For<TestCollisionTypeModel, TestCollisionType>(e => new TestCollisionType { Name = e.Name }));
 
 			// Naming a rule without passing a name tests the usual case, where the project registers the rule it names.
@@ -27,7 +26,7 @@ namespace EngineTests.Physics.Collisions
 				functionService.AddFunction(TestRuleName, collisionRule);
 			}
 
-			var result = new CollisionService(functionService, modelProcessingService, collisionRuleName);
+			var result = new CollisionService(functionService, modelProcessingService, CreateLoggingService().Object, collisionRuleName);
 			result.PostLoadInitialize();
 
 			return result;

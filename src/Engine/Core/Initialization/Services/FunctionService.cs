@@ -25,7 +25,7 @@ namespace Engine.Core.Initialization.Services
 		/// <inheritdoc />
 		/// <remarks>
 		/// The function is grouped by its own delegate type rather than <typeparamref name="T"/>, so a function passed as a
-		/// plain <see cref="Delegate"/>, as module registrations are, is still found by its signature.
+		/// plain <see cref="Delegate"/> is still found by its signature.
 		/// </remarks>
 		public bool TryAddFunction<T>(string functionName, T function)
 			where T : Delegate
@@ -56,6 +56,16 @@ namespace Engine.Core.Initialization.Services
 
 				throw new InvalidOperationException($"A {typeName} named '{functionName}' is already registered. Names must be unique among functions of the same type, across modules.");
 			}
+		}
+
+		/// <inheritdoc />
+		public void AddFunctions(IFunctionGroup functions)
+		{
+			ArgumentNullException.ThrowIfNull(functions);
+
+			// Each function is grouped by its own delegate type, which is the type of the group it came from.
+			foreach (var function in functions.Functions)
+				this.AddFunction(function.Key, function.Value);
 		}
 
 		/// <inheritdoc />

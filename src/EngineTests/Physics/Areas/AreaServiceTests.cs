@@ -9,6 +9,7 @@ using Engine.Physics.Positions.Models;
 using Engine.Physics.Positions.Services;
 using Microsoft.Xna.Framework;
 using Moq;
+using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Physics.Areas
 {
@@ -16,7 +17,7 @@ namespace EngineTests.Physics.Areas
 	{
 		private static AreaService CreateService()
 		{
-			var result = new AreaService(new PositionService());
+			var result = new AreaService(new PositionService(), CreateLoggingService().Object);
 
 			return result;
 		}

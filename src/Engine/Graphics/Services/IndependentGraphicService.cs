@@ -1,4 +1,5 @@
-﻿using Engine.DiskModels.Drawing;
+﻿using Engine.Debugging.Services.Contracts;
+using Engine.DiskModels.Drawing;
 using Engine.Graphics.Models;
 using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Positions.Services.Contracts;
@@ -11,10 +12,12 @@ namespace Engine.Graphics.Services
 	/// </summary>
 	/// <param name="positionService">The position service.</param>
 	/// <param name="graphicService">The graphic service, which builds the graphic of any graphic model.</param>
-	public sealed class IndependentGraphicService(IPositionService positionService, IGraphicService graphicService) : IIndependentGraphicService
+	/// <param name="loggingService">The logging service, which explains why a model could not be built.</param>
+	public sealed class IndependentGraphicService(IPositionService positionService, IGraphicService graphicService, ILoggingService loggingService) : IIndependentGraphicService
 	{
 		private readonly IPositionService _positionService = positionService;
 		private readonly IGraphicService _graphicService = graphicService;
+		private readonly ILoggingService _loggingService = loggingService;
 
 		/// <inheritdoc />
 		public IndependentGraphic GetIndependentGraphicFromModel(IndependentGraphicModel independentGraphicModel, int? drawLayer = null)
@@ -22,7 +25,7 @@ namespace Engine.Graphics.Services
 			var graphic = this._graphicService.GetGraphicFromModel(independentGraphicModel.Graphic);
 
 			if (graphic is null)
-				throw new ArgumentException($"No graphic can be made from a {independentGraphicModel.Graphic.GetType().Name}.", nameof(independentGraphicModel));
+				throw this._loggingService.LogAsError(nameof(IndependentGraphicService), new ArgumentException("Independent graphic does not have a graphic.", nameof(independentGraphicModel)));
 
 			var position = this._positionService.GetPositionFromModel(independentGraphicModel.Position);
 			var result = new IndependentGraphic

@@ -23,7 +23,7 @@ namespace EngineTests.Core.Textures
 		{
 			var assetService = new AssetService(new Mock<ILoggingService>().Object);
 			_ = assetService.AddAssetType<TextureAsset>();
-			var service = new TextureService(new Mock<IGraphicsDeviceService>().Object, assetService);
+			var service = new TextureService(assetService);
 
 			return (service, assetService);
 		}

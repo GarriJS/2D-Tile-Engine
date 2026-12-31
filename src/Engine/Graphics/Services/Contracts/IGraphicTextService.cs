@@ -57,8 +57,9 @@ namespace Engine.Graphics.Services.Contracts
 		/// Gets the graphic text from the model.
 		/// </summary>
 		/// <param name="model">The model.</param>
-		/// <returns>The graphic text, or null when no text can be made from the model.</returns>
-		/// <exception cref="InvalidOperationException">Thrown when neither the model's font nor a debug font is loaded.</exception>
+		/// <returns>The graphic text, or null when the model is null.</returns>
+		/// <exception cref="ArgumentException">Thrown, and logged, when no text can be made from the model's type.</exception>
+		/// <exception cref="InvalidOperationException">Thrown, and logged, when the model's font is not loaded.</exception>
 		public IAmGraphicText? GetGraphicTextFromModel(GraphicalTextModel? model);
 
 		/// <summary>
@@ -66,7 +67,9 @@ namespace Engine.Graphics.Services.Contracts
 		/// </summary>
 		/// <typeparam name="T">The type of graphic text.</typeparam>
 		/// <param name="model">The model.</param>
-		/// <returns>The graphic text.</returns>
+		/// <returns>The graphic text, or null when the model is null.</returns>
+		/// <exception cref="ArgumentException">Thrown, and logged, when no text can be made from the model's type, or the text it makes is not a <typeparamref name="T"/>.</exception>
+		/// <exception cref="InvalidOperationException">Thrown, and logged, when the model's font is not loaded.</exception>
 		public T? GetGraphicTextFromModel<T>(GraphicalTextModel? model) where T : IAmGraphicText;
 
 		/// <summary>
@@ -74,7 +77,7 @@ namespace Engine.Graphics.Services.Contracts
 		/// </summary>
 		/// <param name="model">The graphic text model.</param>
 		/// <returns>The simple text, or null when the model is null.</returns>
-		/// <exception cref="InvalidOperationException">Thrown when neither the model's font nor a debug font is loaded.</exception>
+		/// <exception cref="InvalidOperationException">Thrown, and logged, when the model's font is not loaded.</exception>
 		public SimpleText? GetSimpleTextFromModel(SimpleTextModel? model);
 
 		/// <summary>
@@ -84,7 +87,7 @@ namespace Engine.Graphics.Services.Contracts
 		/// </summary>
 		/// <param name="model">The model.</param>
 		/// <returns>The writable text, or null when the model is null.</returns>
-		/// <exception cref="InvalidOperationException">Thrown when neither the model's font nor a debug font is loaded.</exception>
+		/// <exception cref="InvalidOperationException">Thrown, and logged, when the model's font is not loaded.</exception>
 		public WritableText? GetWritableTextFromModel(WritableTextModel? model);
 	}
 }

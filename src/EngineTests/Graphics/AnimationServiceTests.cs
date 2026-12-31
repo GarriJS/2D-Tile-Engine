@@ -6,6 +6,7 @@ using Engine.Graphics.Services;
 using Engine.Graphics.Services.Contracts;
 using Engine.RunTime.Services.Contracts;
 using Moq;
+using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Graphics
 {
@@ -18,7 +19,7 @@ namespace EngineTests.Graphics
 		{
 			_ = this._imageService.Setup(e => e.GetImageFromModel(It.IsAny<ImageBaseModel>()))
 								  .Returns(() => new Mock<IAmAImage>().Object);
-			var result = new AnimationService(this._imageService.Object, this._randomService.Object);
+			var result = new AnimationService(this._imageService.Object, this._randomService.Object, CreateLoggingService().Object);
 
 			return result;
 		}

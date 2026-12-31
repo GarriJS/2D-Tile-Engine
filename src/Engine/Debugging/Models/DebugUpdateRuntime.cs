@@ -6,7 +6,7 @@ using Microsoft.Xna.Framework;
 namespace Engine.Debugging.Models
 {
 	/// <summary>
-	/// Represents a debug draw runtime.
+	/// Represents a debug update runtime: an updateable that updates its debug updateables by update order, lowest first.
 	/// </summary>
 	public sealed class DebugUpdateRuntime : IAmUpdateable
 	{
