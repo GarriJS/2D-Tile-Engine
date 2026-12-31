@@ -18,7 +18,7 @@ namespace EngineIntegrationTests.Drawing
 		[SkippableFact]
 		public void DrawingService_DrawRectangle_FillsOnlyTheRectangle()
 		{
-			Skip.IfNot(engineHost.IsAvailable, engineHost.UnavailableReason);
+			engineHost.SkipIfUnavailable();
 			var rectangle = new Rectangle(10, 20, 30, 40);
 
 			var image = engineHost.Invoke(e => Render(e, nameof(DrawingService_DrawRectangle_FillsOnlyTheRectangle), () =>
@@ -38,7 +38,7 @@ namespace EngineIntegrationTests.Drawing
 		[SkippableFact]
 		public void ImageService_FilledSimpleImage_StretchesItsTextureWithoutBlurring()
 		{
-			Skip.IfNot(engineHost.IsAvailable, engineHost.UnavailableReason);
+			engineHost.SkipIfUnavailable();
 			Color[] quadrants = [Color.Red, Color.Lime, Color.Blue, Color.White];
 			var imageModel = new SimpleImageModel
 			{
@@ -81,7 +81,7 @@ namespace EngineIntegrationTests.Drawing
 		[SkippableFact]
 		public void WorldDrawService_DrawsThroughTheCamera_WithTheCameraPositionAtTheScreenCenter()
 		{
-			Skip.IfNot(engineHost.IsAvailable, engineHost.UnavailableReason);
+			engineHost.SkipIfUnavailable();
 			var drawable = new DrawableRectangle
 			{
 				DrawLayer = 0,

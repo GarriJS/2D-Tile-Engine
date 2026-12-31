@@ -124,9 +124,10 @@ dotnet test src/Game.sln
 
 ### Integration tests
 
-`EngineIntegrationTests` starts the real engine once, with a small window and a real graphics device, and runs it frame by frame. A test module records each step of start-up, and textures are built in code, so the project needs no content.
+`EngineIntegrationTests` starts the real engine once, with a small window and a real graphics device, and runs it frame by frame. A test module records each step of start-up, and textures are built in code, so the project needs no content. So is the font: `IntegrationFont` draws every glyph as a solid block of the same size, so where text lands can be checked pixel by pixel. The module registers it before content loads, and it is the engine's debug font, so the FPS and TPS counters exist.
 
-- Put each test class in `[Collection(EngineCollection.Name)]` and take the `EngineHost` in its constructor. Use `[SkippableFact]` and start with `Skip.IfNot(engineHost.IsAvailable, engineHost.UnavailableReason)`, so the tests skip on a machine with no graphics device instead of failing.
+- Put each test class in `[Collection(EngineCollection.Name)]` and take the `EngineHost` in its constructor. Use `[SkippableFact]` (or `[SkippableTheory]`) and start with `engineHost.SkipIfUnavailable()`, so the tests skip on a machine with no graphics device instead of failing. Where a device is expected, set `ENGINE_REQUIRE_GRAPHICS_DEVICE=1` and they fail instead; CI does this.
+- CI has no graphics card, so the workflow installs Mesa's llvmpipe, a software OpenGL driver, next to the integration test binaries.
 - The window and its graphics context belong to the engine's own thread, so do all engine work inside `engineHost.Invoke(...)`. `engineHost.RunFrames(n)` runs whole frames: one update and one draw each.
 - Leave the engine as you found it: remove anything you add to it and put the camera back, as every test shares it.
 - `Render(...)` in `IntegrationTestHelpers` draws offscreen and returns the pixels to assert on. It also saves a screenshot to `TestResults/EngineIntegrationTests/Screenshots/`, so you can see what was drawn.

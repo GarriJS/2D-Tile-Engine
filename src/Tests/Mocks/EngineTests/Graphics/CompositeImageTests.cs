@@ -104,6 +104,39 @@ namespace EngineTests.Graphics
 		}
 
 		[Fact]
+		public void Dimensions_FollowsSetDrawDimensions_WithoutBuildingANewObjectEachRead()
+		{
+			var image = LoadImage(CreateModel(3, 3));
+			var dimensionsBefore = image.Dimensions;
+
+			image.SetDrawDimensions(new SubArea { Width = 100, Height = 80 });
+
+			Assert.Same(dimensionsBefore, image.Dimensions);
+			Assert.Equal((100f, 80f), (image.Dimensions.Width, image.Dimensions.Height));
+		}
+
+		[Fact]
+		public void Dimensions_IsTheSizeOfTheCorners_WhenAskedForLess()
+		{
+			var image = LoadImage(CreateModel(3, 3));
+
+			image.SetDrawDimensions(new SubArea { Width = 5, Height = 5 });
+
+			Assert.Equal((20f, 20f), (image.Dimensions.Width, image.Dimensions.Height));
+		}
+
+		[Fact]
+		public void Dimensions_FollowsTheTextureRegions_WhenTheyAreReplaced()
+		{
+			var image = LoadImage(CreateModel(3, 3));
+			var smallerImage = LoadImage(CreateModel(1, 2));
+
+			image.TextureRegions = smallerImage.TextureRegions;
+
+			Assert.Equal((20f, 10f), (image.Dimensions.Width, image.Dimensions.Height));
+		}
+
+		[Fact]
 		public void ToModel_KeepsEveryTextureRegion()
 		{
 			var model = CreateModel(2, 3);

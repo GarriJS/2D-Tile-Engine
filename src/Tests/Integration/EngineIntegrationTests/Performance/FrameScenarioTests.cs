@@ -54,7 +54,7 @@ namespace EngineIntegrationTests.Performance
 		[SkippableFact]
 		public void FrameScenario_WritesAReport_ForAnEmptySceneAndATileGrid()
 		{
-			Skip.IfNot(engineHost.IsAvailable, engineHost.UnavailableReason);
+			engineHost.SkipIfUnavailable();
 			Skip.IfNot("1" == Environment.GetEnvironmentVariable(EnableVariable), $"Set {EnableVariable}=1 to run the frame scenario.");
 
 			var report = engineHost.Invoke(this.RunScenario);

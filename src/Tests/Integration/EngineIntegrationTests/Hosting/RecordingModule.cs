@@ -1,13 +1,16 @@
-﻿using Engine.Core.Initialization.Models;
+﻿using Engine.Core.Assets.Models;
+using Engine.Core.Initialization.Models;
 using Engine.Core.Modules.Contracts;
 using Engine.Core.Modules.Models;
+using Engine.Monogame;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace EngineIntegrationTests.Hosting
 {
 	/// <summary>
-	/// Represents the one module the test engine runs. It gives the engine a service, a model processor, an initial model and
-	/// a control context, and writes each step of start-up to <see cref="Events"/>.
+	/// Represents the one module the test engine runs. It gives the engine a service, a model processor, the test font, an
+	/// initial model and a control context, and writes each step of start-up to <see cref="Events"/>.
 	/// </summary>
 	public sealed class RecordingModule : IEngineModule
 	{
@@ -54,11 +57,16 @@ namespace EngineIntegrationTests.Hosting
 		{
 			this._events.Add(RecordedEvents.GetRegistrations);
 			var startupModelProcessor = ModelProcessor.For<StartupModel, StartupObject>(this.ProcessStartupModel);
+
+			// Registered here, before content loads, so the font service loads it and the debug counters can write with it.
+			var graphicsDeviceService = gameServices.GetRequiredService<IGraphicsDeviceService>();
+			var fontProvider = new IntegrationFontProvider(graphicsDeviceService);
+			var fontRegistration = AssetRegistration.For(fontProvider);
 			var result = new ModuleRegistrations
 			{
 				DiskModelAssemblies = [],
 				ModelProcessors = [startupModelProcessor],
-				AssetRegistrations = [],
+				AssetRegistrations = [fontRegistration],
 				Functions = [],
 			};
 

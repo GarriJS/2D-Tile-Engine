@@ -63,8 +63,10 @@ jobs:
           Copy-Item (Join-Path $extracted "x64/libgallium_wgl.dll") $binaries
           Get-ChildItem $binaries -Filter *.dll | Where-Object { $_.Name -in "opengl32.dll", "libgallium_wgl.dll" } | Format-Table Name, Length
 
-      # Detailed output prints why a test skipped, such as no graphics device being available.
+      # Detailed output prints why a test skipped or failed. A graphics device is required here, so if the software OpenGL
+      # set-up ever breaks, the tests fail rather than quietly skipping.
       - name: Integration tests
         env:
           GALLIUM_DRIVER: llvmpipe
+          ENGINE_REQUIRE_GRAPHICS_DEVICE: 1
         run: dotnet test src/Tests/Integration/EngineIntegrationTests --no-build --logger "console;verbosity=detailed"

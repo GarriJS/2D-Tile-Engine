@@ -7,9 +7,9 @@
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 801 unit tests passed; 5 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
+| Tests | 824 unit tests passed; 20 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
 | Coverage | 87.9% of lines and 87.8% of branches from the unit tests; the integration tests are measured on their own (see Testing) |
-| Size | 13,284 lines of C# in 214 files, plus 11,531 lines of unit tests in 118 files and 1,104 lines of integration tests in 14 files |
+| Size | 13,435 lines of C# in 214 files, plus 11,784 lines of unit tests in 120 files and 1,677 lines of integration tests in 20 files |
 
 ## Scorecard
 
@@ -18,12 +18,12 @@
 | Architecture and design | 9.75 / 10 |
 | Code quality and consistency | 10 / 10 |
 | Correctness and robustness | 9.5 / 10 |
-| Testing | 9.5 / 10 |
+| Testing | 10 / 10 |
 | Documentation | 10 / 10 |
-| Performance | 8.5 / 10 |
+| Performance | 8.75 / 10 |
 | Build, tooling and repository | 10 / 10 |
 | Features | 7.5 / 10 |
-| **Overall (average)** | **9.34 / 10** |
+| **Overall (average)** | **9.44 / 10** |
 
 ---
 
@@ -86,23 +86,22 @@
 **Improve**
 - Let only the engine set an asset's name, for example by having the asset service set it when the asset loads.
 
-## 4. Testing: 9.5 / 10
+## 4. Testing: 10 / 10
 
 **Positives**
-- 801 unit tests, all passing, covering 87.9% of lines and 87.8% of branches.
-- `EngineIntegrationTests` runs the real engine once, with a real window and graphics device, on a thread of its own. Its tests check the whole start-up sequence against a recording module, and check real drawing by rendering offscreen and reading the pixels back: filled rectangles, a stretched image staying sharp, and the world draw going through the camera. Each drawing test saves a screenshot. On their own they cover `ServiceInitializer` at 97%, `Engine` at 87% and `DrawingService` at 90%, and they skip instead of failing where no graphics device can be created. They passed 10 runs in a row.
+- 824 unit tests, all passing, covering 87.9% of lines and 87.8% of branches.
+- `EngineIntegrationTests` runs the real engine once, with a real window and graphics device, on a thread of its own. Its tests check the whole start-up sequence against a recording module, and check real drawing by rendering offscreen and reading the pixels back: filled rectangles, a stretched image staying sharp, the world draw going through the camera, composite images keeping their corners at several sizes, debug mode drawing and updating only while its flag is on, the FPS and TPS counters, and text: glyphs placed one after another, lines placed one under another, and the cursor of text being edited. A font built in code, with every glyph a solid block, makes text checkable pixel by pixel. Other tests steer the camera through the free movement task with a test control context. Each drawing test saves a screenshot. On their own they cover `ServiceInitializer` at 97%, `DebugService` at 97%, `WritingService` and the counters at 100%, `Engine` at 87%, `DrawingService` at 90%, `CompositeImage` at 85%, `FreeMovementCameraTask` at 75% and the debug runtimes at 74%.
+- They run in CI on Mesa's llvmpipe, a software OpenGL driver the workflow installs, as the runner has no graphics card. CI sets `ENGINE_REQUIRE_GRAPHICS_DEVICE`, so if that ever breaks they fail there rather than quietly skipping; on other machines with no graphics device they skip.
 - `RunTimeCollection`, collisions, the camera and its tasks, input state, text editing (including full lines, trailing spaces and over-long loaded lines), assets, functions, start-up order and logging have focused tests, including changes during a visit and failure paths.
 - The shared draw manager code is tested once through a small test subclass, and each draw manager's tests cover only its transform.
 - Tests that need a `Game` share one through a fixture, so they stay fast.
 - Test helper types each have their own file, and shared ones (`FakeAsset`, `FakeProvider`, `TestTarget`) are written once.
 
 **Negatives**
-- The debug runtimes are at 21% and `DebugService` at 48%: nothing turns debug mode on and checks what it draws.
-- `FreeMovementCameraTask` is at 56%, and `CompositeImage` and `SimpleImage` at about 63%. `WritingService` is only half covered, as the integration tests have no font to write with.
-- It is not yet known whether CI can create a graphics device; if it can't, the integration tests skip there and only run locally.
+- None found.
 
 **Improve**
-- Add integration tests that turn debug mode on, draw a composite image at several sizes, and cover the free movement camera task.
+- Nothing at this score.
 
 ## 5. Documentation: 10 / 10
 
@@ -119,25 +118,25 @@
 **Improve**
 - Nothing at this score.
 
-## 6. Performance: 8.5 / 10
+## 6. Performance: 8.75 / 10
 
 **Positives**
 - Frames are measured. The frame scenario in `EngineIntegrationTests` runs real frames in a Release build and writes a report. On the development machine, with a 320×180 window and vsync off, an empty scene takes about 0.23 ms a frame and allocates about 820 bytes, and neither it nor a 10,000 tile scene ran the garbage collector once in 600 frames.
 - World drawing is culled. The world draw manager puts the camera's visible area on `DrawContext` once per draw, and independent graphics, area outlines and drawable rectangles skip themselves when off screen. With 10,000 tiles and 60 on screen, the world draw fell from about 0.37 ms to about 0.12–0.24 ms; what is left is visiting the drawables.
 - Collision checks, key reads and control state queries allocate nothing per frame (indexed loops, a reused key buffer).
+- `CompositeImage.Dimensions` is worked out when the image's regions are set or resized, so culling reads it for free.
 - Assets unload once nothing uses them, and holder lists prune themselves.
 
 **Negatives**
 - Culling still visits every drawable to check it, so a level with far more drawables than 10,000 would pay for that. A spatial index would fix it, but isn't worth it at the sizes measured.
 - Each frame builds a new `ControlState` and four lists, and every `ForEachActive` call in the runtime managers and debug runtimes allocates a closure. Measured, this is under 1 KB a frame, too little to trigger garbage collection in 600 frames.
-- `CompositeImage.Dimensions` builds a new `SubArea` and runs two LINQ sums on every read, and `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` each loop over the sub areas on every read. Culling reads a graphic's dimensions every frame, so a composite image pays for this each draw.
+- `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` each loop over the sub areas on every read.
 - `Camera.Transform` and `Camera.VisibleArea` recompute the matrix on every read; the draw manager reads each once per draw.
 - `CameraManager.ApplyControls` calls LINQ `Contains` on an `IReadOnlyList` every frame, and `RectangleExtensions.GetEdgeRectangles` is an iterator that allocates for every outline drawn.
 - Collisions have no broad phase (by design, as callers pass only nearby owners).
 
 **Improve**
-- Cache `CompositeImage.Dimensions`, as culling reads it every frame.
-- The per-frame allocations and the other uncached reads are small by measurement, so they can wait until a scenario shows them.
+- The per-frame allocations and the uncached reads are small by measurement, so they can wait until a scenario shows them.
 
 ## 7. Build, tooling and repository: 10 / 10
 
@@ -342,13 +341,6 @@ Sound effect and song asset types can be registered, but no content provider loa
 
 ## Work list
 
-**Small**
-- Cache `CompositeImage.Dimensions`, which culling reads every frame (Performance)
-
-**Longer work**
-- Integration tests for debug mode, composite images at several sizes and the free movement camera task (Testing)
-- See whether CI can create a graphics device, so the integration tests run there too (Testing)
-
 **Features**
 - Audio playback for sound effects and songs
 - Rotation, scale, origin and flip when drawing
@@ -357,10 +349,13 @@ Sound effect and song asset types can be registered, but no content provider loa
 - Animation events
 - Text line limits by width, and word wrapping
 
-The small item would lift Performance, and the longer work Testing. Audio and transformed drawing would add the most to Features.
+Only features are left. Audio and transformed drawing would add the most to Features.
 
 ## History
 
+- 2026-12-30: The integration tests got a font built in code, which is also the debug font, and now cover the FPS and TPS counters, writing text, text measuring, multi-line text and the editing cursor. 9.44 / 10.
+- 2026-12-30: `CompositeImage.Dimensions` cached; integration tests added for debug mode, composite images at several sizes and the free movement camera task; CI now fails, rather than skips, the integration tests when no graphics device can be created. 9.41 / 10.
+- 2026-12-30: The integration tests run in CI on Mesa's llvmpipe software OpenGL (5 passed, the opt-in frame scenario skipped). 9.34 / 10.
 - 2026-12-30: World drawing culled against the camera's visible area through `DrawContext`, which halved the world draw for 10,000 tiles in a Release build. The frame scenario is now run in Release, as Debug times pointed the wrong way, and the earlier Debug numbers were replaced. Test projects moved to `src/Tests/Mocks` and `src/Tests/Integration`. 9.34 / 10.
 - 2026-12-30: Added `EngineIntegrationTests`, which runs the real engine with a graphics device: start-up and drawing tests with screenshots, and an opt-in frame scenario whose first report measured frame times and allocations. 9.21 / 10.
 - 2026-12-30: Every contract member checked one by one; the ones that only restated their names now say what they return, when they fail and what they change, and wrong docs on `IAmAImage`, `IIndependentGraphicService` and `IHaveATextHighlightingState` were fixed. 9.02 / 10.

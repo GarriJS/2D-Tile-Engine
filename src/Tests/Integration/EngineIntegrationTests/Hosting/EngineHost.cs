@@ -30,6 +30,11 @@ namespace EngineIntegrationTests.Hosting
 		public const int WindowHeight = 180;
 
 		/// <summary>
+		/// The environment variable that, when <c>1</c>, makes a test fail rather than skip when the engine did not start.
+		/// </summary>
+		public const string RequireGraphicsDeviceVariable = "ENGINE_REQUIRE_GRAPHICS_DEVICE";
+
+		/// <summary>
 		/// How long to wait for the engine thread to finish when the host is disposed.
 		/// </summary>
 		private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(10);
@@ -82,6 +87,26 @@ namespace EngineIntegrationTests.Hosting
 			};
 			this._thread.Start(startedSignal);
 			startedSignal.Wait();
+		}
+
+		/// <summary>
+		/// Skips the calling test when the engine did not start, such as on a machine with no graphics device. Call it first in
+		/// every test.
+		/// </summary>
+		/// <remarks>
+		/// Where a graphics device is expected, such as in CI, set <see cref="RequireGraphicsDeviceVariable"/> to <c>1</c> and
+		/// the test fails instead, so a broken graphics set-up can't pass quietly as skipped tests.
+		/// </remarks>
+		/// <exception cref="InvalidOperationException">Thrown when the engine did not start and a graphics device is required.</exception>
+		public void SkipIfUnavailable()
+		{
+			if (true == this.IsAvailable)
+				return;
+
+			if ("1" == Environment.GetEnvironmentVariable(RequireGraphicsDeviceVariable))
+				throw new InvalidOperationException($"{RequireGraphicsDeviceVariable} is 1, but the engine did not start: {this.UnavailableReason}");
+
+			Skip.If(true, this.UnavailableReason);
 		}
 
 		/// <summary>
@@ -224,7 +249,8 @@ namespace EngineIntegrationTests.Hosting
 		}
 
 		/// <summary>
-		/// Creates the settings of the test engine: a small window, no quit or debug keys and no log file.
+		/// Creates the settings of the test engine: a small window, no quit or debug keys, no log file, and the test font as the
+		/// debug font so the debug counters exist.
 		/// </summary>
 		/// <returns>The settings.</returns>
 		private static EngineSettings CreateSettings()
@@ -240,7 +266,7 @@ namespace EngineIntegrationTests.Hosting
 				QuitButton = null,
 				DebugToggleKey = null,
 				StartInDebugMode = false,
-				DebugSpriteFontName = null,
+				DebugSpriteFontName = IntegrationFont.Name,
 				LogDirectory = null,
 				MinimumLogLevel = LogLevel.Warn,
 				CollisionRuleName = null,

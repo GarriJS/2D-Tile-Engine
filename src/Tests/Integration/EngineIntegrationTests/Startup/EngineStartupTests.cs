@@ -10,7 +10,7 @@ namespace EngineIntegrationTests.Startup
 		[SkippableFact]
 		public void Engine_RunsStartupStepsOnceEach_InPhaseOrder()
 		{
-			Skip.IfNot(engineHost.IsAvailable, engineHost.UnavailableReason);
+			engineHost.SkipIfUnavailable();
 
 			var events = engineHost.Module.Events;
 
@@ -30,7 +30,7 @@ namespace EngineIntegrationTests.Startup
 		[SkippableFact]
 		public void Engine_HandsEachFrameOfInput_ToTheInitialControlContext()
 		{
-			Skip.IfNot(engineHost.IsAvailable, engineHost.UnavailableReason);
+			engineHost.SkipIfUnavailable();
 			var activeContext = engineHost.Invoke(e => e.Services.GetRequiredService<IControlService>().ControlContext);
 			var framesBefore = engineHost.Module.ControlContext.ProcessedFrames;
 

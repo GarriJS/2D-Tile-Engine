@@ -16,18 +16,30 @@ namespace Engine.Graphics.Models
 	/// </summary>
 	public sealed class CompositeImage : IAmAImage
 	{
+		/// <summary>
+		/// The size the image is drawn at, worked out whenever the texture regions are set or resized.
+		/// </summary>
+		private readonly SubArea _dimensions = new()
+		{
+			Width = 0,
+			Height = 0,
+		};
+
+		/// <summary>
+		/// The texture regions.
+		/// </summary>
+		private TextureRegion[][] _textureRegions = [];
+
 		/// <inheritdoc />
 		public required string TextureName { get; set; }
 
 		/// <inheritdoc />
-		public SubArea Dimensions
-		{
-			get => new()
-			{
-				Width = this.TextureRegions[0].Sum(e => e.DisplayArea.Width),
-				Height = this.TextureRegions.Sum(e => e[0].DisplayArea.Height)
-			};
-		}
+		/// <remarks>
+		/// It is worked out when the texture regions are set or resized, not on each read, as culling reads it every frame. It is
+		/// the image's own object and follows the image's size, so read it rather than change it, and resize the image only
+		/// through <see cref="SetDrawDimensions"/>.
+		/// </remarks>
+		public SubArea Dimensions { get => this._dimensions; }
 
 		/// <inheritdoc />
 		public required Texture2D Texture { get; set; }
@@ -35,8 +47,19 @@ namespace Engine.Graphics.Models
 		/// <summary>
 		/// Gets or sets the texture regions.
 		/// </summary>
-		/// <remarks>Each row must be the same width, and each column must be the same height.</remarks>
-		public required TextureRegion[][] TextureRegions { get; set; }
+		/// <remarks>
+		/// Each row must be the same width, and each column must be the same height. Resize them only through
+		/// <see cref="SetDrawDimensions"/>, so <see cref="Dimensions"/> stays right.
+		/// </remarks>
+		public required TextureRegion[][] TextureRegions
+		{
+			get => this._textureRegions;
+			set
+			{
+				this._textureRegions = value;
+				this.UpdateDimensions();
+			}
+		}
 
 		/// <inheritdoc />
 		/// <remarks>
@@ -62,6 +85,31 @@ namespace Engine.Graphics.Models
 			for (var row = 1; row < this.TextureRegions.Length - 1; row++)
 				for (var column = 0; column < this.TextureRegions[row].Length; column++)
 					this.TextureRegions[row][column].DisplayArea.Height = middleHeight;
+
+			this.UpdateDimensions();
+		}
+
+		/// <summary>
+		/// Works out the size the image is drawn at from its texture regions: the widths of the first row and the heights of the
+		/// first column, added up. An image with no regions has no size.
+		/// </summary>
+		private void UpdateDimensions()
+		{
+			var width = 0f;
+			var height = 0f;
+
+			if ((0 < this._textureRegions.Length) &&
+				(0 < this._textureRegions[0].Length))
+			{
+				foreach (var textureRegion in this._textureRegions[0])
+					width += textureRegion.DisplayArea.Width;
+
+				foreach (var textureRegionRow in this._textureRegions)
+					height += textureRegionRow[0].DisplayArea.Height;
+			}
+
+			this._dimensions.Width = width;
+			this._dimensions.Height = height;
 		}
 
 		/// <inheritdoc />
