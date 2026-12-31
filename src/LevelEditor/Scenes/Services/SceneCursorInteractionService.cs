@@ -15,7 +15,7 @@ using System;
 namespace LevelEditor.Scenes.Services
 {
 	/// <summary>
-	/// Represents cursor interaction scene service.
+	/// Handles the level editor's button clicks by calling the scene, storage and panel services.
 	/// </summary>
 	/// <param name="sceneEditService">The scene edit service.</param>
 	/// <param name="tileMapStorageService">The tile map storage service.</param>

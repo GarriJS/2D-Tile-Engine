@@ -3,7 +3,8 @@
 namespace Engine.RunTime.Services.Contracts
 {
 	/// <summary>
-	/// Represents a runtime update manager.
+	/// Updates everything added to it once a frame, lowest update order first. Adding something here is how it joins the
+	/// game loop.
 	/// </summary>
 	public interface IRuntimeUpdateService
 	{

@@ -1,7 +1,7 @@
 ﻿namespace BaseContent.BaseContentConstants.Fonts
 {
 	/// <summary>
-	/// Represents font names.
+	/// Contains the names of the fonts in the base content, as passed to the font service.
 	/// </summary>
 	public static class FontNames
 	{

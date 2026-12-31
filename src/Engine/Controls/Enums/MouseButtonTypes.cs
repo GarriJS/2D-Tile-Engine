@@ -1,7 +1,8 @@
 ﻿namespace Engine.Controls.Enums
 {
 	/// <summary>
-	/// Represent a mouse button types.
+	/// Represents a mouse button an action control can be bound to. MonoGame has no mouse button enum, so controls files name
+	/// buttons by these values.
 	/// </summary>
 	public enum MouseButtonTypes
 	{

@@ -4,7 +4,8 @@ using Microsoft.Xna.Framework;
 namespace Engine.Debugging.Models.Contracts
 {
 	/// <summary>
-	/// Represents something debug drawable.
+	/// Represents something with a debug picture, such as bounds or counters, that can be added to a debug draw runtime and so
+	/// is drawn only in debug mode.
 	/// </summary>
 	public interface IAmDebugDrawable
 	{

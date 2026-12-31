@@ -7,7 +7,8 @@ using System.Collections.Generic;
 namespace Engine.Graphics.Models.Contracts
 {
 	/// <summary>
-	/// Represents graphic text.
+	/// Represents text that can be drawn, with its font, color, lines and limits. Like a graphic, it has no position of its
+	/// own.
 	/// </summary>
 	public interface IAmGraphicText : IAmSubWritable
 	{

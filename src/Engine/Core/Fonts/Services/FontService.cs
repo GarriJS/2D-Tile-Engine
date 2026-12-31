@@ -9,7 +9,7 @@ using System.Collections.Generic;
 namespace Engine.Core.Fonts.Services
 {
 	/// <summary>
-	/// Represents a font service.
+	/// Holds every registered sprite font, checked out of the asset service once when content loads.
 	/// </summary>
 	/// <param name="assetService">The asset service.</param>
 	/// <param name="loggingService">The logging service.</param>

@@ -19,11 +19,11 @@
 | Code quality and consistency | 6.5 / 10 |
 | Correctness and robustness | 5.5 / 10 |
 | Testing | 5.5 / 10 |
-| Documentation | 5.5 / 10 |
+| Documentation | 6 / 10 |
 | Performance | 6 / 10 |
 | Build, tooling and repository | 7.5 / 10 |
 | Features | 5.9 / 10 |
-| **Overall (average)** | **6.24 / 10** |
+| **Overall (average)** | **6.3 / 10** |
 
 ---
 
@@ -93,17 +93,17 @@
 - Add a `TileMap` round trip test with more than one layer and a non-image graphic.
 - Test `GetLocalTileCoordinates` with negative coordinates, and `CursorControlComponent`'s cursor switching.
 
-## 5. Documentation: 5.5 / 10
+## 5. Documentation: 6 / 10
 
 **Positives**
 - The better comments explain why: why a click handler runs last in `UiPointer`, why composite images are only resized when their size changes, how a tile map is drawn as a group.
+- Type summaries say what each type is for. For example, `CursorControlComponent` moves the cursors, swaps to the hover cursors over the user interface and then hands input to it, and `HoverState` lets world input ignore clicks meant for the interface.
 
 **Negatives**
 - Many user interface members lack the `<param>` and `<returns>` tags the style guide asks for (`UiScreen.Add`, `UiScreen.Find`), and several summaries don't follow the phrasing rules ("The panels, in drawing order.", "Whether a modal is open.").
-- Some summaries are garbled: `TileMap.TileMapName` "Gets or sets the tileModel map name", `CursorControlComponent` "Represents a cursor control Block", `CursorService` "Represents a cursors service".
 
 **Improve**
-- Fill in the missing tags and fix the garbled summaries while restyling the user interface files.
+- Fill in the missing tags while restyling the user interface files.
 
 ## 6. Performance: 6 / 10
 
@@ -231,7 +231,6 @@ A scene is a name, a tile map and the name it was last saved as, with a disk mod
 - Snap the tile grid cursor in world coordinates through the camera (Correctness)
 - Floor tile coordinates in `GetLocalTileCoordinates`, with a test for negative coordinates (Correctness)
 - Stop `GetTileMapFromModel` changing its input (Correctness)
-- Fix the garbled summaries in `TileMap`, `CursorControlComponent` and `CursorService` (Documentation)
 - Only swap cursors when the hover state changes (Performance)
 - Add a `TileMap` save and load round trip test (Testing)
 
@@ -255,5 +254,6 @@ The small items and the tiling decisions would take Correctness to about 7.5 and
 
 ## History
 
+- 2026-12-30: Type summaries that restated the name, and the garbled ones in `TileMap`, `Tile`, `CursorControlComponent` and `CursorService`, rewritten to say what each type is for. 6.3 / 10.
 - 2026-12-30: Rewritten under the new review rules, with every finding checked against the current code. The tile layer order bug was already fixed by drawable groups. Found that the tile grid cursor snaps in screen coordinates. 6.24 / 10.
 - 2026-12-14: First review of `Common` on its own. 6.5 / 10.

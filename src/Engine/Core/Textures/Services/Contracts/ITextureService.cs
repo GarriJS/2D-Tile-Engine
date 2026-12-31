@@ -5,7 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace Engine.Core.Textures.Services.Contracts
 {
 	/// <summary>
-	/// Represents a texture service.
+	/// Checks textures out of the asset service by name, and names the textures cut from a box of a spritesheet.
 	/// </summary>
 	public interface ITextureService
 	{

@@ -5,7 +5,7 @@ using System;
 namespace BaseContent
 {
 	/// <summary>
-	/// Represents a base service provider.
+	/// Gives a content manager the graphics device it needs to load textures and fonts, and nothing else.
 	/// </summary>
 	/// <param name="graphicsDeviceManager">The graphics device manager.</param>
 	public sealed class BaseServiceProvider(GraphicsDeviceManager graphicsDeviceManager) : IServiceProvider

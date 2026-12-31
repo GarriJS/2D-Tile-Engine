@@ -3,7 +3,8 @@
 namespace LevelEditor.Scenes.Services.Contracts
 {
 	/// <summary>
-	/// Represents a scene cursor interaction service.
+	/// Handles the clicks on the level editor's buttons: creating, loading, saving and unloading levels, and toggling the tile
+	/// grid. Each method is registered as a user interface event handler.
 	/// </summary>
 	public interface ISceneCursorInteractionService
 	{

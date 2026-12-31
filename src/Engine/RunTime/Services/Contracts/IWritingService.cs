@@ -5,7 +5,8 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Engine.RunTime.Services.Contracts
 {
 	/// <summary>
-	/// Represents a writing service.
+	/// Draws a string at a screen or world position, in the sprite batch of the draw that is running. Use it for plain strings;
+	/// text that wraps, is edited or is saved is a <see cref="Graphics.Models.SimpleText"/>.
 	/// </summary>
 	public interface IWritingService : IDoConfiguration
 	{

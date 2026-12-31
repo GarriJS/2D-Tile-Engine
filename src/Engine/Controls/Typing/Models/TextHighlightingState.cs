@@ -3,7 +3,8 @@
 namespace Engine.Controls.Typing.Models
 {
 	/// <summary>
-	/// Represents a text highlighting state.
+	/// Represents whether text is highlighted and how. The anchor is where the highlight started; it runs from there to the
+	/// cursor, so no anchor means nothing is highlighted.
 	/// </summary>
 	public readonly struct TextHighlightingState
 	{

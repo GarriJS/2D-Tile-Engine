@@ -9,7 +9,7 @@ using System.Linq;
 namespace Engine.Core.Initialization.Services
 {
 	/// <summary>
-	/// Represents a function service.
+	/// Keeps the named functions content refers to, grouped by delegate type.
 	/// </summary>
 	public sealed class FunctionService : IFunctionService
 	{

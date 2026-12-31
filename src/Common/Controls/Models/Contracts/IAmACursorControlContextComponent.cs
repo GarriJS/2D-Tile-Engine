@@ -6,7 +6,8 @@ using Microsoft.Xna.Framework;
 namespace Common.Controls.Models.Contracts
 {
 	/// <summary>
-	/// Represents a cursor control context Block.
+	/// Represents a control context component that also needs to know what the cursor is hovering over, such as whether it is
+	/// over the user interface.
 	/// </summary>
 	public interface IAmACursorControlContextComponent : IAmAControlContextComponent
 	{

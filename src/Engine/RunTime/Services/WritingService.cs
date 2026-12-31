@@ -7,7 +7,7 @@ using System;
 namespace Engine.RunTime.Services
 {
 	/// <summary>
-	/// Represents a writing service.
+	/// Draws strings with the drawing service's sprite batch, looking fonts up by name in the font service.
 	/// </summary>
 	/// <param name="drawingService">The drawing service.</param>
 	/// <param name="fontService">The font service.</param>

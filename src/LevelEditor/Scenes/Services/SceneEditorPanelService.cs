@@ -12,7 +12,7 @@ using LevelEditor.UserInterface;
 namespace LevelEditor.Scenes.Services
 {
 	/// <summary>
-	/// Represents a scene editor panel service.
+	/// Builds the level editor's panels as user interface models and adds them to or removes them from the screen.
 	/// </summary>
 	/// <param name="uiService">The ui service.</param>
 	/// <param name="tileMapStorageService">The tile map storage service.</param>

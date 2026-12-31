@@ -6,7 +6,7 @@ using Microsoft.Xna.Framework;
 namespace Engine.Physics.Positions.Services
 {
 	/// <summary>
-	/// Represents a position service.
+	/// Builds positions from their models.
 	/// </summary>
 	public sealed class PositionService : IPositionService
 	{

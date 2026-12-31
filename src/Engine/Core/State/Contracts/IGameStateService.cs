@@ -3,7 +3,8 @@
 namespace Engine.Core.State.Contracts
 {
 	/// <summary>
-	/// Represents a game state service.
+	/// Holds the game's named on/off flags, such as the debug flag, and tells subscribers when one changes. Flag names ignore
+	/// case.
 	/// </summary>
 	public interface IGameStateService
 	{

@@ -4,7 +4,7 @@ using System;
 namespace Engine.Monogame
 {
 	/// <summary>
-	/// Contains extensions for the game service container.
+	/// Provides extensions to MonoGame's service container, for composition roots that need a service to exist.
 	/// </summary>
 	public static class GameServiceContainerExtensions
 	{

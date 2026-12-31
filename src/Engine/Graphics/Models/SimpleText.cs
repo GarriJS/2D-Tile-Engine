@@ -11,7 +11,7 @@ using System.Linq;
 namespace Engine.Graphics.Models
 {
 	/// <summary>
-	/// Represents simple text.
+	/// Represents text drawn in one font and color, line by line. It can't be edited; <see cref="WritableText"/> adds that.
 	/// </summary>
 	public class SimpleText : IAmGraphicText, ICanBeSerialized<GraphicalTextModel>
 	{

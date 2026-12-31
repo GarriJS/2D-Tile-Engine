@@ -5,12 +5,13 @@ using System.Collections.Generic;
 namespace BaseContent
 {
 	/// <summary>
-	/// Represents a content exporter
+	/// Represents one content project as the game sees it: its content manager and the names of its content in each folder.
+	/// Loading instructions are built from these.
 	/// </summary>
 	public interface IAmAContentExporter
 	{
 		/// <summary>
-		/// Gets or sets the content manager name.
+		/// Gets the content manager name.
 		/// </summary>
 		public string ContentManagerName { get; }
 

@@ -3,7 +3,8 @@
 namespace Engine.Controls.Services.Contracts
 {
 	/// <summary>
-	/// Represents a control service.
+	/// Reads the keyboard and mouse once a frame into a <see cref="Models.ControlState"/>, and hands it to the active control
+	/// context. Changing the control context is how the game changes what input does, such as when a text box takes focus.
 	/// </summary>
 	public interface IControlService
 	{

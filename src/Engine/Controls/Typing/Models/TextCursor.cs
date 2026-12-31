@@ -8,7 +8,7 @@ using Microsoft.Xna.Framework;
 namespace Engine.Controls.Typing.Models
 {
 	/// <summary>
-	/// Represents a text cursor.
+	/// Represents the blinking bar that shows where typing goes in text being edited. Its owner places and draws it.
 	/// </summary>
 	public sealed class TextCursor : IAmSubDrawable, IHaveASubArea
 	{

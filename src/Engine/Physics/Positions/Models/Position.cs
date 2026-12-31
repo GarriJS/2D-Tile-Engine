@@ -6,7 +6,8 @@ using Microsoft.Xna.Framework;
 namespace Engine.Physics.Positions.Models
 {
 	/// <summary>
-	/// Represents a position.
+	/// Represents where something is in the world. It is an object rather than a vector so that several things, such as an
+	/// owner and its areas, can share one and move together.
 	/// </summary>
 	public sealed class Position : ICanBeSerialized<PositionModel>
 	{

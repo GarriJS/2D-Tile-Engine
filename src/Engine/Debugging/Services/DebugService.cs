@@ -10,7 +10,7 @@ using Engine.RunTime.Services.Contracts;
 namespace Engine.Debugging.Services
 {
 	/// <summary>
-	/// Represents a debug service.
+	/// Adds the debug runtimes to the draw and update loops while the debug flag is on, and removes them when it goes off.
 	/// </summary>
 	/// <param name="runtimeWorldDrawService">The runtime world draw service.</param>
 	/// <param name="runtimeOverlaidDrawService">The runtime overlaid draw service.</param>

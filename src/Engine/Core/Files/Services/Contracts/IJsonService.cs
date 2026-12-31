@@ -3,7 +3,8 @@
 namespace Engine.Core.Files.Services.Contracts
 {
 	/// <summary>
-	/// Represents a JSON service.
+	/// Finds, lists and names the JSON files kept next to the game, each at <c>content manager / folder / name.json</c>. It only
+	/// deals with paths and streams; reading and writing the JSON is left to the caller.
 	/// </summary>
 	public interface IJsonService
 	{

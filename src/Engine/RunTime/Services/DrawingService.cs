@@ -7,7 +7,7 @@ using System;
 namespace Engine.RunTime.Services
 {
 	/// <summary>
-	/// Represents a drawing service.
+	/// Owns the sprite batch everything is drawn with and a one pixel white texture for filled rectangles.
 	/// </summary>
 	/// <param name="graphicsDeviceService">The graphics device service, to create the sprite batch and the pixel.</param>
 	public sealed class DrawingService(IGraphicsDeviceService graphicsDeviceService) : IDrawingService, IDisposable

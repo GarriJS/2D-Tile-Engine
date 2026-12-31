@@ -15,7 +15,8 @@ using System.Linq;
 namespace Common.Controls.Cursors.Models
 {
 	/// <summary>
-	/// Represents a cursor control Block.
+	/// Moves the cursors with the mouse each frame, switches to the hover cursors while the pointer is over the user
+	/// interface, and then lets the user interface handle the input. Control contexts that show a cursor include it.
 	/// </summary>
 	/// <param name="cursorService">The cursor service.</param>
 	/// <param name="uiService">The user interface service.</param>

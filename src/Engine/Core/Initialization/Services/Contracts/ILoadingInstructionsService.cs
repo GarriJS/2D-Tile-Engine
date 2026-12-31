@@ -6,7 +6,8 @@ using System.Diagnostics.CodeAnalysis;
 namespace Engine.Core.Initialization.Services.Contracts
 {
 	/// <summary>
-	/// Represents a loading instructions service.
+	/// Answers questions about the game's loading instructions: which content managers there are, and which content of each
+	/// kind each one loads. Services read the instructions through it rather than holding them.
 	/// </summary>
 	public interface ILoadingInstructionsService
 	{

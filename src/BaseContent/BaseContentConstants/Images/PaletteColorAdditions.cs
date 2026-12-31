@@ -3,7 +3,8 @@
 namespace BaseContent.BaseContentConstants.Images
 {
 	/// <summary>
-	/// Represents palette colors additions.
+	/// Contains the extra colors kept beside the main palette, such as pure black, white and a see-through grey. Each also has
+	/// a pixel in the palette texture.
 	/// </summary>
 	public static class PaletteColorAdditions
 	{

@@ -11,7 +11,8 @@ using System.Linq;
 namespace Engine.Graphics.Models
 {
 	/// <summary>
-	/// Represents a composite image.
+	/// Represents an image built from a grid of texture regions, such as a nine-slice panel, that can be drawn at any size
+	/// without stretching its corners.
 	/// </summary>
 	public sealed class CompositeImage : IAmAImage
 	{

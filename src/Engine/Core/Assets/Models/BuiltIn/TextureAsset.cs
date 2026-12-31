@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Engine.Core.Assets.Models.BuiltIn
 {
 	/// <summary>
-	/// Represents a texture asset.
+	/// Represents a loaded texture, as kept by the asset service. Images load these from the images content folder.
 	/// </summary>
 	public sealed class TextureAsset : IAmAAsset
 	{

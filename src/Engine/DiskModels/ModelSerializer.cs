@@ -4,7 +4,8 @@ using System.Text.Json;
 namespace Engine.DiskModels
 {
 	/// <summary>
-	/// Represents a model serializer.
+	/// Reads and writes one type of disk model as JSON, from a stream or a file path. Writes are safe: a failed save leaves the
+	/// old file as it was.
 	/// </summary>
 	/// <typeparam name="T">The type being serialized to.</typeparam>
 	public sealed class ModelSerializer<T>

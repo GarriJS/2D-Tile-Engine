@@ -1,7 +1,8 @@
 ﻿namespace Engine.Controls.Typing.Models
 {
 	/// <summary>
-	/// Represents text constraints.
+	/// Represents what a <see cref="TextEditor"/> is given about the text before a frame of typing: how long lines and the
+	/// text may grow, and what is highlighted. A null limit means no limit.
 	/// </summary>
 	public readonly struct TextConstraints
 	{

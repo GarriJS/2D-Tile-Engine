@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace Engine.Controls.Typing.Models
 {
 	/// <summary>
-	/// Represents a text editor, which applies one frame of typing to lines of text.
+	/// Applies one frame of typing to lines of text.
 	/// </summary>
 	/// <remarks>
 	/// Each frame runs the same steps in order: move the cursor (<see cref="TextCursorMovement"/>), delete

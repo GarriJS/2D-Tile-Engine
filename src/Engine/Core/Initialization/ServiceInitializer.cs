@@ -42,7 +42,8 @@ using System;
 namespace Engine.Core.Initialization
 {
 	/// <summary>
-	/// Represents a service initializer.
+	/// Builds the engine's services and registers each layer's services with the engine, its game components and the
+	/// lifecycle phases. It is the engine's composition root.
 	/// </summary>
 	internal static class ServiceInitializer
 	{

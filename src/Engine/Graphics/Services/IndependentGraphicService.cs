@@ -8,7 +8,7 @@ using System;
 namespace Engine.Graphics.Services
 {
 	/// <summary>
-	/// Represents an independent graphic service.
+	/// Builds independent graphics, with the position from the position service and the graphic from the graphic service.
 	/// </summary>
 	/// <param name="positionService">The position service.</param>
 	/// <param name="graphicService">The graphic service, which builds the graphic of any graphic model.</param>

@@ -4,7 +4,7 @@ using System;
 namespace Engine.RunTime.Services
 {
 	/// <summary>
-	/// Represents a random service.
+	/// Gives random numbers from one unseeded <see cref="Random"/>, so they differ between runs.
 	/// </summary>
 	public sealed class RandomService : IRandomService
 	{

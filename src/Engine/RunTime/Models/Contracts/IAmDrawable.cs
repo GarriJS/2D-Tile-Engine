@@ -3,7 +3,8 @@
 namespace Engine.RunTime.Models.Contracts
 {
 	/// <summary>
-	/// Represents something drawable.
+	/// Represents something that draws itself where it is, and can be added to a draw runtime. Lower draw layers are drawn
+	/// first, so higher layers appear on top.
 	/// </summary>
 	public interface IAmDrawable
 	{

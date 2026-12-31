@@ -3,7 +3,7 @@
 namespace LevelEditor.Scenes.Models
 {
 	/// <summary>
-	/// Represents a add tile parameters.
+	/// Represents what the next placed tile will look like, chosen by clicking a spritesheet button.
 	/// </summary>
 	public sealed class AddTileParams
 	{

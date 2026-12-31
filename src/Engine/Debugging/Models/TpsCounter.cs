@@ -8,7 +8,7 @@ using System;
 namespace Engine.Debugging.Models
 {
 	/// <summary>
-	/// Represents a TPS counter.
+	/// Shows how many updates (ticks) run each second, measured in real time, under the FPS counter in debug mode.
 	/// </summary>
 	internal sealed class TpsCounter : IAmDebugDrawable, IAmDebugUpdateable
 	{

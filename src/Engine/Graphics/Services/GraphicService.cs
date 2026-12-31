@@ -13,7 +13,7 @@ using System;
 namespace Engine.Graphics.Services
 {
 	/// <summary>
-	/// Represents a graphic service.
+	/// Builds graphics through the model processing service, and texture regions directly from their models.
 	/// </summary>
 	/// <param name="areaService">The area service.</param>
 	/// <param name="modelProcessingService">The model processing service.</param>

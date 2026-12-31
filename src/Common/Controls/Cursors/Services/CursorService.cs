@@ -15,7 +15,7 @@ using System.Collections.Generic;
 namespace Common.Controls.Cursors.Services
 {
 	/// <summary>
-	/// Represents a cursors service.
+	/// Builds cursors, looking up each cursor's updater by name, and makes the basic cursor the primary one when content loads.
 	/// </summary>
 	/// <param name="graphicService">The graphic service.</param>
 	/// <param name="functionService">The function service.</param>

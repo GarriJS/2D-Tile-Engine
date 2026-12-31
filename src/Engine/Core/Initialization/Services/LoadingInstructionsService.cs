@@ -9,7 +9,7 @@ using System.Linq;
 namespace Engine.Core.Initialization.Services
 {
 	/// <summary>
-	/// Represents a loading instructions service.
+	/// Reads the loading instructions the game gave the engine before it started.
 	/// </summary>
 	/// <param name="loadingInstructions">The loading instructions.</param>
 	public sealed class LoadingInstructionsService(LoadingInstructions loadingInstructions) : ILoadingInstructionsService

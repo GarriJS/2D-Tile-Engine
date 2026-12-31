@@ -3,7 +3,8 @@
 namespace Engine.RunTime.Models.Contracts
 {
 	/// <summary>
-	/// Represents something updateable.
+	/// Represents something that changes over time and can be added to the runtime update service. Lower update orders run
+	/// first.
 	/// </summary>
 	public interface IAmUpdateable
 	{

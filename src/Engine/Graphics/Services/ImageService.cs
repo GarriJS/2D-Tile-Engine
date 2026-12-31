@@ -12,7 +12,7 @@ using System.Linq;
 namespace Engine.Graphics.Services
 {
 	/// <summary>
-	/// Represents an image service.
+	/// Builds images, checking out each one's texture with the image as the holder.
 	/// </summary>
 	/// <param name="textureService">The texture service.</param>
 	/// <param name="graphicService">The graphic service.</param>

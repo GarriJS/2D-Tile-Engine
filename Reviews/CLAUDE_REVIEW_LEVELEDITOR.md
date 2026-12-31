@@ -19,11 +19,11 @@
 | Code quality and consistency | 7 / 10 |
 | Correctness and robustness | 5.5 / 10 |
 | Testing | 5 / 10 |
-| Documentation | 6.5 / 10 |
+| Documentation | 7 / 10 |
 | Performance | 6 / 10 |
 | Build, tooling and repository | 7.5 / 10 |
 | Features | 4.75 / 10 |
-| **Overall (average)** | **6.16 / 10** |
+| **Overall (average)** | **6.22 / 10** |
 
 ---
 
@@ -88,15 +88,15 @@
 **Improve**
 - Test the save dialog flow, and tile placement with the camera moved.
 
-## 5. Documentation: 6.5 / 10
+## 5. Documentation: 7 / 10
 
 **Positives**
 - XML comments on nearly every member, checked by the compiler, and the newer ones explain why (`AddTileComponent`'s draw layer, `LevelDirectoryService`).
+- Type summaries say what each service is for and how the services split the work: `ISceneEditService` owns the level being edited, `ISceneCursorInteractionService` handles the button clicks, `ISceneEditorPanelService` builds the panels and `TileMapStorageService` keeps levels in the `TileMaps` folder.
 - The README explains how to run the editor, its keys and buttons, and where levels are saved.
 
 **Negatives**
 - The README doesn't say the arrow keys move the camera.
-- Many comments only restate the name ("Represents a scene edit service.").
 
 **Improve**
 - Add the camera keys to the README.
@@ -252,5 +252,6 @@ The small items would take Correctness to about 7.5, for about 6.5. Erase, undo 
 
 ## History
 
+- 2026-12-30: Type summaries that restated the name rewritten to say what each type is for. 6.22 / 10.
 - 2026-12-30: Rewritten under the new review rules, with every finding checked against the current code. The camera, the grid following it, the README, crash logging and matching draw layers had already come in; found that tiles are placed in screen coordinates. 6.16 / 10.
 - 2026-12-14: First review of `LevelEditor` on its own. 5.9 / 10.

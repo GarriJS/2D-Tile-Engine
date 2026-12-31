@@ -11,7 +11,8 @@ using System.Linq;
 namespace Engine.Graphics.Models
 {
 	/// <summary>
-	/// Represents an animation.
+	/// Represents a graphic that loops through image frames. Each frame shows for a set time, or for a new random time between
+	/// a minimum and maximum each time a frame starts.
 	/// </summary>
 	/// <remarks>
 	/// The animation follows the game clock rather than counting its draws. Drawing it more than once in a frame does not

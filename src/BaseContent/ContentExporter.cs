@@ -8,7 +8,7 @@ using System.Linq;
 namespace BaseContent
 {
 	/// <summary>
-	/// Represents a content exporter
+	/// Represents a content project whose compiled content sits in a folder named after its content manager.
 	/// </summary>
 	/// <param name="contentManagerName">The content manager name.</param>
 	public sealed class ContentExporter(string contentManagerName) : IAmAContentExporter

@@ -3,7 +3,7 @@
 namespace Engine.Debugging.Models.Contracts
 {
 	/// <summary>
-	/// Represents something that is updated by another updateable.
+	/// Represents something with debug-only work each frame, that its owner updates rather than a debug update runtime.
 	/// </summary>
 	public interface IAmDebugSubUpdateable
 	{

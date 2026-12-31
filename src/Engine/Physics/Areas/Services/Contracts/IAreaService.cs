@@ -10,7 +10,8 @@ using System;
 namespace Engine.Physics.Areas.Services.Contracts
 {
 	/// <summary>
-	/// Represents an area service.
+	/// Builds areas and sub areas from their models. An area can be given its owner's position instead of its own, so the
+	/// area moves when the owner does.
 	/// </summary>
 	public interface IAreaService
 	{

@@ -4,7 +4,8 @@ using Microsoft.Xna.Framework.Audio;
 namespace Engine.Core.Assets.Models.BuiltIn
 {
 	/// <summary>
-	/// Represents a sound effect asset.
+	/// Represents a loaded sound effect, as kept by the asset service. The type is registered, but no content provides sound
+	/// effects yet, so assets of it can only be registered by hand.
 	/// </summary>
 	public sealed class SoundEffectAsset : IAmAAsset
 	{

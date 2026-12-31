@@ -1,7 +1,8 @@
 ﻿namespace Engine.RunTime.Constants
 {
 	/// <summary>
-	/// Contains constants for the manager order.
+	/// Contains the order MonoGame updates and draws the engine's managers in, which decides, for example, that input is read
+	/// before anything moves.
 	/// </summary>
 	public static class ManagerOrderConstants
 	{

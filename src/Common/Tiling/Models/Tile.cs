@@ -9,7 +9,7 @@ using Microsoft.Xna.Framework;
 namespace Common.Tiling.Models
 {
 	/// <summary>
-	/// Represents a tile.
+	/// Represents one cell of a tile map layer: its row and column and the graphic drawn there. Its layer places and draws it.
 	/// </summary>
 	public sealed class Tile : IAmSubDrawable
 	{
@@ -19,7 +19,7 @@ namespace Common.Tiling.Models
 		public required int Row { get; set; }
 
 		/// <summary>
-		/// Gets or sets the columns.
+		/// Gets or sets the column.
 		/// </summary>
 		public required int Column { get; set; }
 
@@ -29,7 +29,7 @@ namespace Common.Tiling.Models
 		public required SubArea Area { get; set; }
 
 		/// <summary>
-		/// Gets the SimpleText.
+		/// Gets or sets the graphic.
 		/// </summary>
 		public required IAmAGraphic Graphic { get; set; }
 

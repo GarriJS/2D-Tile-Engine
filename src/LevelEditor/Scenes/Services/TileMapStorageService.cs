@@ -12,7 +12,7 @@ using System.Text.Json;
 namespace LevelEditor.Scenes.Services
 {
 	/// <summary>
-	/// Represents a tile map storage service.
+	/// Keeps tile maps as JSON files in the level editor content's <c>TileMaps</c> folder.
 	/// </summary>
 	/// <param name="jsonService">The json service.</param>
 	/// <param name="diskModelTypeResolver">The disk model type resolver.</param>

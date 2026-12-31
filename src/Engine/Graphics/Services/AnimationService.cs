@@ -10,7 +10,7 @@ using System.Linq;
 namespace Engine.Graphics.Services
 {
 	/// <summary>
-	/// Represents an animation service.
+	/// Builds animations and triggered animations, with their frames built by the image service.
 	/// </summary>
 	/// <param name="imageService">The image service.</param>
 	/// <param name="randomService">The random service.</param>

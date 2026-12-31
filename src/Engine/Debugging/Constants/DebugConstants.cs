@@ -1,7 +1,8 @@
 ﻿namespace Engine.Debugging.Constants
 {
 	/// <summary>
-	/// Constants for debugging.
+	/// Contains the debug flag's name and the layer and order debug drawing and updating use, set high so debug output goes on
+	/// top and runs last.
 	/// </summary>
 	public static class DebugConstants
 	{

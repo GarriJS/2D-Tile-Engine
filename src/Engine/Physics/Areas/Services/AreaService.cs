@@ -14,7 +14,7 @@ using System;
 namespace Engine.Physics.Areas.Services
 {
 	/// <summary>
-	/// Represents an area service.
+	/// Builds areas and sub areas, logging which model it was given when it can't build the area asked for.
 	/// </summary>
 	/// <param name="positionService">The position service.</param>
 	/// <param name="loggingService">The logging service, which explains why a model could not be built.</param>

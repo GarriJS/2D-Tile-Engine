@@ -3,7 +3,8 @@
 namespace Common.Controls.Cursors.Models
 {
 	/// <summary>
-	/// Represents a hover state.
+	/// Represents where the cursor is this frame and whether the user interface is under it, so world input can ignore clicks
+	/// meant for the interface.
 	/// </summary>
 	public sealed class HoverState
 	{

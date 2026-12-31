@@ -20,7 +20,7 @@ using Microsoft.Xna.Framework;
 namespace LevelEditor.Scenes.Services
 {
 	/// <summary>
-	/// Represents a scene edit service.
+	/// Keeps the current scene, draws its tile map in the world and switches to the scene edit control context while editing.
 	/// </summary>
 	/// <param name="areaService">The area service.</param>
 	/// <param name="runtimeWorldDrawService">The runtime world draw service.</param>

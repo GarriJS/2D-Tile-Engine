@@ -9,7 +9,7 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Engine.Graphics.Models
 {
 	/// <summary>
-	/// Represents a simple image.
+	/// Represents an image drawn from one texture region.
 	/// </summary>
 	public sealed class SimpleImage : IAmAImage
 	{

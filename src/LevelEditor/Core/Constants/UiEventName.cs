@@ -1,7 +1,7 @@
 ﻿namespace LevelEditor.Core.Constants
 {
 	/// <summary>
-	/// Constants for user interface event names.
+	/// Contains the names user interface nodes give for their click events, which the level editor registers handlers under.
 	/// </summary>
 	public static class UiEventName
 	{

@@ -5,7 +5,7 @@ using Common.UserInterface.Services.Contracts;
 namespace Common.Controls.Cursors.Services
 {
 	/// <summary>
-	/// Represents a hover state service.
+	/// Works out the hover state from the cursor position and whether the user interface claims that point.
 	/// </summary>
 	/// <param name="cursorService">The cursor service.</param>
 	/// <param name="uiService">The ui service.</param>

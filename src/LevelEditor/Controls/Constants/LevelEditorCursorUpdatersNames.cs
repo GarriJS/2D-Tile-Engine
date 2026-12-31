@@ -1,7 +1,8 @@
 ﻿namespace LevelEditor.Controls.Constants
 {
 	/// <summary>
-	/// Constants for level editor cursor updater names.
+	/// Contains the names the level editor's cursor updaters are registered under in the function service, for cursor models
+	/// to refer to.
 	/// </summary>
 	public static class LevelEditorCursorUpdatersNames
 	{

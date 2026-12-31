@@ -11,7 +11,8 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Engine.Core.Assets
 {
 	/// <summary>
-	/// Represents the asset registration mappings.
+	/// Applies asset registrations to the asset service at start-up: the engine's own (images, fonts, sound effects and songs)
+	/// first, then each module's.
 	/// </summary>
 	internal static class AssetRegistrationMapper
 	{

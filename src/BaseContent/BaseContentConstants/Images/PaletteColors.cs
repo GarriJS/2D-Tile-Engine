@@ -3,7 +3,8 @@
 namespace BaseContent.BaseContentConstants.Images
 {
 	/// <summary>
-	/// Represents palette colors.
+	/// Contains the colors of the game's palette, each of which has a pixel in the palette texture. Keep artwork to these
+	/// colors so it matches.
 	/// </summary>
 	public static class PaletteColors
 	{

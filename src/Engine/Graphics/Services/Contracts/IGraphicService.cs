@@ -6,7 +6,8 @@ using Engine.Graphics.Models.Contracts;
 namespace Engine.Graphics.Services.Contracts
 {
 	/// <summary>
-	/// Represents a graphic service.
+	/// Builds a graphic from any graphic model when the caller doesn't know which kind it is (image, animation, or a kind a
+	/// module adds), by handing it to the processor registered for the model's type. Also builds texture regions.
 	/// </summary>
 	public interface IGraphicService
 	{

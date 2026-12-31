@@ -15,7 +15,7 @@ using System.Collections.Generic;
 namespace Engine.Graphics.Services
 {
 	/// <summary>
-	/// Represents a graphic text service.
+	/// Builds and measures text with the fonts the font service holds.
 	/// </summary>
 	/// <param name="fontService">The font service.</param>
 	/// <param name="loggingService">The logging service.</param>

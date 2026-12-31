@@ -3,7 +3,7 @@
 namespace Common.Debugging.Services.Contracts
 {
 	/// <summary>
-	/// Represents a common debug service.
+	/// Adds debug pictures for Common's features, such as outlining the user interface node under the cursor in debug mode.
 	/// </summary>
 	public interface ICommonDebugService
 	{

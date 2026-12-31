@@ -3,7 +3,7 @@
 namespace Engine.RunTime.Models.Contracts
 {
 	/// <summary>
-	/// Represents something that is written by another writable.
+	/// Represents text with no position of its own, that its owner writes at the coordinates it gives.
 	/// </summary>
 	public interface IAmSubWritable
 	{

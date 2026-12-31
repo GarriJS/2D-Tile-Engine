@@ -1,7 +1,7 @@
 ﻿namespace Engine.Physics.Positions.Models.Contracts
 {
 	/// <summary>
-	/// Represents something that has a position.
+	/// Represents something placed in the world, such as something the camera can follow.
 	/// </summary>
 	public interface IHavePosition
 	{

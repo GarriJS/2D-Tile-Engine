@@ -19,11 +19,11 @@
 | Code quality and consistency | 6 / 10 |
 | Correctness and robustness | 6 / 10 |
 | Testing | 3 / 10 |
-| Documentation | 5 / 10 |
+| Documentation | 6 / 10 |
 | Performance | — (not scored) |
 | Build, tooling and repository | 6.5 / 10 |
 | Features | 6.25 / 10 |
-| **Overall (average)** | **5.46 / 10** |
+| **Overall (average)** | **5.61 / 10** |
 
 ---
 
@@ -77,18 +77,16 @@
 **Improve**
 - Add a test project: test the exporter against a temporary folder, and check each action in `base_controls.json` against the expected key or button.
 
-## 5. Documentation: 5 / 10
+## 5. Documentation: 6 / 10
 
 **Positives**
 - XML comments on every code file, and `GetFileNames` explains why content is found from the program's folder.
+- Type summaries say what each type is for: `PaletteColorToTextureBoxHelper` finds a color's one pixel box so a solid color can be drawn by stretching it, `BaseServiceProvider` only hands a content manager its graphics device, and `BaseControlNames` names the actions in `base_controls.json`.
 
 **Negatives**
-- Several comments are copied from other members and are wrong: `IAmAContentExporter.GetImageNames` says "Gets the tile set names", and the get-only `ContentManagerName` says "Gets or sets".
-- Small slips: "Represents a content exporter" has no full stop, and `TryGetPaletteColorTextureBox` says "Tries to gets".
 - The font files are committed without license text.
 
 **Improve**
-- Fix the copied comments and slips.
 - Add the fonts' license text next to them, once their terms are checked.
 
 ## 6. Performance: — (not scored)
@@ -179,7 +177,7 @@ Eleven named actions in `base_controls.json`: three mouse clicks, WASD movement 
 
 **Small**
 - Map `middleClick` to the middle mouse button (Correctness)
-- Remove `InitialDiscModels`, and fix the copied comments and style slips (Code quality, Documentation)
+- Remove `InitialDiscModels`, and fix the style slips (Code quality)
 
 **Needs the user**
 - Rename `pallet` to `palette`, which changes an asset name other code refers to (Code quality)
@@ -194,5 +192,6 @@ The small items and a test project would take it to about 6.5.
 
 ## History
 
+- 2026-12-30: Type summaries rewritten to say what each type is for, and the copied comment and slips fixed. 5.61 / 10.
 - 2026-12-30: Rewritten under the new review rules, with every finding checked against the current code. Content paths and the duplicated name methods had already been fixed. 5.46 / 10.
 - 2026-12-14: First review of `BaseContent` on its own. 5.0 / 10.

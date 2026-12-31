@@ -6,7 +6,8 @@ using Microsoft.Xna.Framework;
 namespace LevelEditor.LevelEditorContent.Images.Manifests
 {
 	/// <summary>
-	/// Represents a manifest for the dark blue buttons spritesheet.
+	/// Contains where each button sits in the dark blue buttons spritesheet, as ready-made image models for the user
+	/// interface.
 	/// </summary>
 	public static class DarkBlueButtonsManifest
 	{

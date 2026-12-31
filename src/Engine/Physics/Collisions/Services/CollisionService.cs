@@ -13,7 +13,8 @@ using System.Collections.Generic;
 namespace Engine.Physics.Collisions.Services
 {
 	/// <summary>
-	/// Represents a collision service.
+	/// Finds overlapping collision areas and passes each overlap through the project's collision rule, looked up by name at
+	/// start-up.
 	/// </summary>
 	/// <param name="functionService">The function service.</param>
 	/// <param name="modelProcessingService">The model processing service.</param>

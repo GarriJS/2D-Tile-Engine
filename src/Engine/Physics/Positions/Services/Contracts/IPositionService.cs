@@ -4,7 +4,8 @@ using Engine.Physics.Positions.Models;
 namespace Engine.Physics.Positions.Services.Contracts
 {
 	/// <summary>
-	/// Represents a position service.
+	/// Builds positions from their models. Each call gives a new position, so two things only share a position when one is
+	/// handed the other's.
 	/// </summary>
 	public interface IPositionService
 	{

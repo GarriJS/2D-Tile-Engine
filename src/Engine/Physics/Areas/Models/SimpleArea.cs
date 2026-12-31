@@ -6,7 +6,8 @@ using Microsoft.Xna.Framework;
 namespace Engine.Physics.Areas.Models
 {
 	/// <summary>
-	/// Represents a simple area, placed at its position.
+	/// Represents a rectangle whose top left corner is its position. Use <see cref="OffsetArea"/> when the rectangle should sit
+	/// away from the position it shares with its owner.
 	/// </summary>
 	public sealed class SimpleArea : SimpleAreaBase, ICanBeSerialized<SimpleAreaModel>
 	{

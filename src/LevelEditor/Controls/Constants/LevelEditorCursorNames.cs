@@ -1,7 +1,7 @@
 ﻿namespace LevelEditor.Controls.Constants
 {
 	/// <summary>
-	/// Constants for level editor cursor names.
+	/// Contains the names the level editor's cursors are kept under in the cursor service.
 	/// </summary>
 	public static class LevelEditorCursorNames
 	{

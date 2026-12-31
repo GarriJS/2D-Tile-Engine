@@ -1,7 +1,7 @@
 ﻿namespace BaseContent.BaseContent
 {
 	/// <summary>
-	/// Represents content manager parameters.
+	/// Contains the name of the base content's content manager, which is also the folder its content is built into.
 	/// </summary>
 	public static class ContentManagerParams
 	{

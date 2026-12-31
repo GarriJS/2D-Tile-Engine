@@ -1,7 +1,8 @@
 ﻿namespace Common.Controls.Cursors.Constants
 {
 	/// <summary>
-	/// Constants for common cursor updater names.
+	/// Contains the names Common's cursor updaters are registered under in the function service, for cursor models to refer
+	/// to.
 	/// </summary>
 	public static class CommonCursorUpdatersNames
 	{

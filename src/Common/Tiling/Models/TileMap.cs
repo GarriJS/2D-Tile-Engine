@@ -12,7 +12,7 @@ using System.Linq;
 namespace Common.Tiling.Models
 {
 	/// <summary>
-	/// Represents a tile map.
+	/// Represents a grid of tiles in stacked layers, all sharing the map's position.
 	/// </summary>
 	/// <remarks>
 	/// It is drawn as a group: each layer is its own drawable, so add the map to a draw service with
@@ -29,7 +29,7 @@ namespace Common.Tiling.Models
 		public required int DrawLayer { get; set; }
 
 		/// <summary>
-		/// Gets or sets the tileModel map name.
+		/// Gets or sets the tile map name.
 		/// </summary>
 		public required string TileMapName { get; set; }
 

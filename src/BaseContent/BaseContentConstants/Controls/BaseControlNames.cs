@@ -1,7 +1,7 @@
 ﻿namespace BaseContent.BaseContentConstants.Controls
 {
 	/// <summary>
-	/// Represents base control names.
+	/// Contains the names of the actions in <c>base_controls.json</c>, for checking them in a control state.
 	/// </summary>
 	public static class BaseControlNames
 	{

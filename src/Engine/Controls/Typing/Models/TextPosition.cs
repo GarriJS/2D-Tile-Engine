@@ -1,7 +1,7 @@
 ﻿namespace Engine.Controls.Typing.Models
 {
 	/// <summary>
-	/// Represents a text position.
+	/// Represents a place in lines of text: the line, and the index of the character it sits before.
 	/// </summary>
 	public struct TextPosition
 	{

@@ -1,7 +1,7 @@
 ﻿namespace Engine.Controls.Typing.Models.Contracts
 {
 	/// <summary>
-	/// Represents something with a text highlighting state.
+	/// Represents text whose highlighting can be read and changed from outside, such as by the code that draws or edits it.
 	/// </summary>
 	public interface IHaveATextHighlightingState
 	{

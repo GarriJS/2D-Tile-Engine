@@ -9,7 +9,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace Engine.Core.Initialization.Services
 {
 	/// <summary>
-	/// Represents a model processing service.
+	/// Keeps the model processors by the exact type of model each takes, and refuses a second processor for the same type.
 	/// </summary>
 	/// <param name="loggingService">The logging service.</param>
 	public sealed class ModelProcessingService(ILoggingService loggingService) : IModelProcessingService

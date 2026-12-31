@@ -6,7 +6,8 @@ using Microsoft.Xna.Framework;
 namespace LevelEditor.Spritesheets.Services.Contracts
 {
 	/// <summary>
-	/// Represents a spritesheet button service.
+	/// Builds a panel with a button for each sprite of a spritesheet, and turns a click on one into a cursor that places that
+	/// sprite as a tile.
 	/// </summary>
 	public interface ISpritesheetButtonService
 	{

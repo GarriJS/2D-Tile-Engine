@@ -12,7 +12,8 @@ using System.Text;
 namespace Engine.Controls.Managers
 {
 	/// <summary>
-	/// Represents a control manager.
+	/// Builds each frame's control state in its update, from the keyboard, mouse, typed text and action controls, then hands
+	/// it to the active control context.
 	/// </summary>
 	/// <param name="game">The game.</param>
 	/// <param name="actionControlService">The action control service.</param>

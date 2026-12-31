@@ -3,7 +3,7 @@
 namespace Common.Scenes.Models
 {
 	/// <summary>
-	/// Represents a scene.
+	/// Represents a level being played or edited: its tile map, and the name the map was saved under.
 	/// </summary>
 	public sealed class Scene
 	{

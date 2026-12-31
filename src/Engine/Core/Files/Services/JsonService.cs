@@ -5,7 +5,7 @@ using System.IO;
 namespace Engine.Core.Files.Services
 {
 	/// <summary>
-	/// Represents a JSON service.
+	/// Finds the game's JSON files under a root directory, the application directory unless one is given.
 	/// </summary>
 	public sealed class JsonService : IJsonService
 	{

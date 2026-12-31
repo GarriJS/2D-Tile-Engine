@@ -11,7 +11,7 @@ using System.Linq;
 namespace Common.Debugging.Services
 {
 	/// <summary>
-	/// Represents a common debug service.
+	/// Draws Common's debug pictures through the engine's debug draw runtimes, so they show only in debug mode.
 	/// </summary>
 	/// <param name="debugService">The debug service.</param>
 	public sealed class CommonDebugService(IDebugService debugService) : ICommonDebugService

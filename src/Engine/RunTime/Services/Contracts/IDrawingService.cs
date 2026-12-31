@@ -4,7 +4,8 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Engine.RunTime.Services.Contracts
 {
 	/// <summary>
-	/// Represents a drawing service.
+	/// Starts and ends draws, and draws textures and filled rectangles into the running draw. Draws use point sampling, which
+	/// keeps pixel art sharp.
 	/// </summary>
 	public interface IDrawingService
 	{

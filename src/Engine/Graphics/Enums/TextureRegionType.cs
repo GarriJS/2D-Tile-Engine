@@ -1,22 +1,22 @@
 ﻿namespace Engine.Graphics.Enums
 {
 	/// <summary>
-	/// Represents a texture region type.
+	/// Represents how a texture region covers its display area when that differs from the size of its texture box.
 	/// </summary>
 	public enum TextureRegionType
 	{
 		/// <summary>
-		/// The simple type.
+		/// The texture box is drawn once at its own size, ignoring the display area.
 		/// </summary>
 		Simple = 0,
 
 		/// <summary>
-		/// The fill type.
+		/// The texture box is stretched to fill the display area.
 		/// </summary>
 		Fill = 1,
 
 		/// <summary>
-		/// The tile type.
+		/// The texture box is repeated to cover the display area, with the last row and column cut to fit.
 		/// </summary>
 		Tile = 2,
 	}

@@ -4,7 +4,7 @@ using Engine.DiskModels.Drawing.Abstract;
 namespace Engine.Graphics.Models
 {
 	/// <summary>
-	/// Represents a triggered animation.
+	/// Represents an animation that plays once when the game triggers it, such as a button being pressed.
 	/// </summary>
 	/// <remarks>
 	/// Rests on its resting frame until triggered, then plays through its frames once and stops on the resting frame again.

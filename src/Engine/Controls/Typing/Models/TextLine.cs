@@ -4,7 +4,8 @@ using Engine.DiskModels.Drawing;
 namespace Engine.Controls.Typing.Models
 {
 	/// <summary>
-	/// Represents a text line.
+	/// Represents one line of editable text, and whether it ends where the user pressed enter or where the text was wrapped.
+	/// Only wrapped lines are re-flowed when the text changes.
 	/// </summary>
 	public sealed class TextLine : ICanBeSerialized<TextLineModel>
 	{

@@ -3,7 +3,8 @@
 namespace Engine.Controls.Models.Contracts
 {
 	/// <summary>
-	/// Represents a control context component.
+	/// Represents one reusable piece of input handling, such as moving the cursor, that a control context hands each frame's
+	/// control state to.
 	/// </summary>
 	public interface IAmAControlContextComponent
 	{

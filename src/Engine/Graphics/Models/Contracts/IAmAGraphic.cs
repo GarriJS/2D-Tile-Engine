@@ -6,7 +6,8 @@ using Engine.RunTime.Models.Contracts;
 namespace Engine.Graphics.Models.Contracts
 {
 	/// <summary>
-	/// Represent something that is a graphic.
+	/// Represents anything that can be drawn as a picture, such as an image or animation. A graphic has a size but no
+	/// position; its owner says where it goes.
 	/// </summary>
 	public interface IAmAGraphic : IAmSubDrawable, ICanBeSerialized<GraphicBaseModel>
 	{

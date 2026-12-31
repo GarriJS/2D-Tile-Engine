@@ -8,7 +8,8 @@ using System;
 namespace Common.Controls.Cursors.Models
 {
 	/// <summary>
-	/// Represents a cursor.
+	/// Represents a picture that follows the mouse, drawn at the shared cursor position plus its offset. Its updater can move
+	/// that offset each frame, such as to snap the cursor to the tile grid.
 	/// </summary>
 	public sealed class Cursor : IHaveAGraphic, IAmDrawable
 	{

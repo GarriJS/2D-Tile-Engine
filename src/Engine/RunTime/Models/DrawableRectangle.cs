@@ -5,7 +5,8 @@ using Microsoft.Xna.Framework;
 namespace Engine.RunTime.Models
 {
 	/// <summary>
-	/// Represents a drawable rectangle.
+	/// Represents a filled, single-color rectangle that can be added to a draw runtime, such as to mark bounds while
+	/// debugging.
 	/// </summary>
 	public sealed class DrawableRectangle : IAmDrawable, IAmDebugDrawable
 	{

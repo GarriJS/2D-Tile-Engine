@@ -6,7 +6,7 @@ using System.Collections.Generic;
 namespace Engine.Controls.Services.Contracts
 {
 	/// <summary>
-	/// Represents an action control service.
+	/// Reads the action controls, the named actions and the keys and mouse buttons bound to them, from the controls files.
 	/// </summary>
 	public interface IActionControlService
 	{

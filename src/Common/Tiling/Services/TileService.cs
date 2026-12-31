@@ -17,7 +17,7 @@ using System.Linq;
 namespace Common.Tiling.Services
 {
 	/// <summary>
-	/// Represents a tile service.
+	/// Builds tile maps and works out tile grid positions, using the fixed tile size in <see cref="TileConstants"/>.
 	/// </summary>
 	/// <param name="cursorService">The cursor service.</param>
 	/// <param name="areaService">The area service.</param>

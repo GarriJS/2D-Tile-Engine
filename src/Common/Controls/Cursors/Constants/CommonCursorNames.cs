@@ -1,7 +1,7 @@
 ﻿namespace Common.Controls.Cursors.Constants
 {
 	/// <summary>
-	/// Constants for common cursor names.
+	/// Contains the names Common's cursors are kept under in the cursor service.
 	/// </summary>
 	public static class CommonCursorNames
 	{

@@ -6,7 +6,8 @@ using System.Diagnostics.CodeAnalysis;
 namespace Engine.Core.Initialization.Services.Contracts
 {
 	/// <summary>
-	/// Represents a model processing service.
+	/// Turns disk models into live objects, through one registered processor per model type. It is how loaded data becomes
+	/// part of the game, and how one model builds the models nested inside it without knowing their exact types.
 	/// </summary>
 	public interface IModelProcessingService
 	{

@@ -3,7 +3,7 @@
 namespace Common.Controls.Cursors.Services.Contracts
 {
 	/// <summary>
-	/// Represents a hover state service.
+	/// Works out what the cursor is hovering over this frame.
 	/// </summary>
 	public interface IHoverStateService
 	{

@@ -7,7 +7,7 @@ using Microsoft.Xna.Framework;
 namespace Engine.RunTime.Managers
 {
 	/// <summary>
-	/// Represents a run time update manager.
+	/// Runs the game's updateables in MonoGame's update, keeping them in a run time collection by update order.
 	/// </summary>
 	/// <param name="game">The game.</param>
 	public sealed class RuntimeUpdateManager(Game game) : GameComponent(game), IRuntimeUpdateService

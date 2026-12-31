@@ -4,7 +4,8 @@ using Microsoft.Xna.Framework;
 namespace Engine.Debugging.Models.Contracts
 {
 	/// <summary>
-	/// Represents something that is drawn by another debug drawable.
+	/// Represents something with a debug picture but no position of its own, such as a sub area, that its owner draws at the
+	/// coordinates it gives.
 	/// </summary>
 	public interface IAmDebugSubDrawable
 	{

@@ -1,7 +1,7 @@
 ﻿namespace Engine.Core.Files.Models.Contract
 {
 	/// <summary>
-	/// Represents something that can be serialized.
+	/// Represents a live object that can be saved, by turning it back into the disk model it is built from.
 	/// </summary>
 	/// <typeparam name="T">The serialization type.</typeparam>
 	public interface ICanBeSerialized<T>

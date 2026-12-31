@@ -7,7 +7,7 @@ using System.Collections.Generic;
 namespace Engine.Core.State
 {
 	/// <summary>
-	/// Represents a game state service.
+	/// Keeps the game state flags and their subscribers in memory, logging misuse such as creating a flag twice.
 	/// </summary>
 	/// <param name="loggingService">The logging service.</param>
 	public sealed class GameStateService(ILoggingService loggingService) : IGameStateService

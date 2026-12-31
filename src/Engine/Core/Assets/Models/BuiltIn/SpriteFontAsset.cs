@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Engine.Core.Assets.Models.BuiltIn
 {
 	/// <summary>
-	/// Represents a sprite font asset.
+	/// Represents a loaded sprite font, as kept by the asset service. Fonts load these from the fonts content folder.
 	/// </summary>
 	public sealed class SpriteFontAsset : IAmAAsset
 	{

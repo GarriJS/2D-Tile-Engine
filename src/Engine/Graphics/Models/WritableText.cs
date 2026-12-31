@@ -13,7 +13,8 @@ using System.Collections.Generic;
 namespace Engine.Graphics.Models
 {
 	/// <summary>
-	/// Represents writable text.
+	/// Represents text the player can edit: typing, deleting, moving a cursor and highlighting, within the line and length
+	/// limits it is given.
 	/// </summary>
 	public sealed class WritableText : SimpleText, IHaveATextHighlightingState
 	{

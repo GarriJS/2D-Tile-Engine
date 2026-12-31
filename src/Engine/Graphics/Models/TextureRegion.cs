@@ -9,7 +9,8 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Engine.Graphics.Models
 {
 	/// <summary>
-	/// Represents a texture region.
+	/// Represents a box cut from a texture, and the area it is drawn into. Its <see cref="TextureRegionType"/> decides whether
+	/// it is drawn as is, stretched or repeated to fill that area.
 	/// </summary>
 	public sealed class TextureRegion : ICanBeSerialized<TextureRegionModel>
 	{

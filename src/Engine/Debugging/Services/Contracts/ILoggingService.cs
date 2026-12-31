@@ -4,7 +4,8 @@ using System;
 namespace Engine.Debugging.Services.Contracts
 {
 	/// <summary>
-	/// Represents a logging service.
+	/// Writes messages to the game's log, tagged with a level and the source that wrote them. Logging never throws or waits,
+	/// so game code can log freely.
 	/// </summary>
 	public interface ILoggingService
 	{

@@ -6,7 +6,7 @@ using LevelEditor.Scenes.Models;
 namespace LevelEditor.Scenes.Services.Contracts
 {
 	/// <summary>
-	/// Represents a scene edit service.
+	/// Owns the level being edited: creates, sets and unloads it, and puts back the editing controls and panels around it.
 	/// </summary>
 	public interface ISceneEditService : ILoadContent
 	{

@@ -5,7 +5,8 @@ using System.Collections.Generic;
 namespace Engine.Controls.Models
 {
 	/// <summary>
-	/// Represents a control state.
+	/// Represents the input of one frame: the keys, mouse, typed text and action controls, and which of them were first
+	/// pressed this frame. Compare it with the prior frame's state to tell presses from releases.
 	/// </summary>
 	public sealed class ControlState
 	{

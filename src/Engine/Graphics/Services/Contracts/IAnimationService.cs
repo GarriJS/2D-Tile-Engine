@@ -4,7 +4,7 @@ using Engine.Graphics.Models;
 namespace Engine.Graphics.Services.Contracts
 {
 	/// <summary>
-	/// Represents an animation service.
+	/// Builds animations from their models, checking the frames and durations so bad data fails at load rather than in play.
 	/// </summary>
 	public interface IAnimationService
 	{

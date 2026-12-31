@@ -10,7 +10,7 @@ using System.Collections.Generic;
 namespace Engine.Graphics.Services.Contracts
 {
 	/// <summary>
-	/// Represents a graphic text service.
+	/// Builds drawable text from its models and measures text in a font, by font or by font name.
 	/// </summary>
 	public interface IGraphicTextService
 	{

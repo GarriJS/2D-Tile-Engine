@@ -1,7 +1,8 @@
 ﻿namespace Engine.Controls.Typing.Models
 {
 	/// <summary>
-	/// Represents a text edit state.
+	/// Represents the state passed from one step of a frame of typing to the next, and returned at the end: the limits, the
+	/// cursor and the start and end of the highlighted text.
 	/// </summary>
 	public readonly struct TextEditState
 	{

@@ -7,7 +7,7 @@ using Microsoft.Xna.Framework;
 namespace Common.Tiling.Services.Contracts
 {
 	/// <summary>
-	/// Represents a tile service.
+	/// Builds tile maps, their layers and tiles from their models, and snaps coordinates and the tile cursor to the tile grid.
 	/// </summary>
 	public interface ITileService : ILoadContent
 	{

@@ -3,7 +3,7 @@
 namespace Engine.RunTime.Models.Contracts
 {
 	/// <summary>
-	/// Represents something that is drawn by another drawable.
+	/// Represents something with no position of its own, such as a graphic, that its owner draws at the coordinates it gives.
 	/// </summary>
 	public interface IAmSubDrawable
 	{

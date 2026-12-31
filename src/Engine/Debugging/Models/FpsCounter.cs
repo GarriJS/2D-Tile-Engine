@@ -8,7 +8,7 @@ using System;
 namespace Engine.Debugging.Models
 {
 	/// <summary>
-	/// Represents a FPS counter.
+	/// Shows how many frames are drawn each second, measured in real time, in the top left corner of the screen in debug mode.
 	/// </summary>
 	internal sealed class FpsCounter : IAmDebugDrawable
 	{

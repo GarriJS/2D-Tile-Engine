@@ -3,7 +3,7 @@
 namespace LevelEditor.Scenes.Services.Contracts
 {
 	/// <summary>
-	/// Represents a tile map storage service.
+	/// Saves, loads and lists the tile maps the level editor works on, by name.
 	/// </summary>
 	public interface ITileMapStorageService
 	{

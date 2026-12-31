@@ -3,7 +3,7 @@
 namespace Engine.Physics.Areas.Models.Contracts
 {
 	/// <summary>
-	/// Represents something that has a sub area.
+	/// Represents something whose size is a sub area, placed by whatever owns it, such as the text cursor inside its text.
 	/// </summary>
 	public interface IHaveASubArea
 	{

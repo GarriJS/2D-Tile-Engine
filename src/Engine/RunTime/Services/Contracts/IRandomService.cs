@@ -1,7 +1,8 @@
 ﻿namespace Engine.RunTime.Services.Contracts
 {
 	/// <summary>
-	/// Represents a random service.
+	/// Gives random numbers. Game code takes them from here rather than its own <see cref="System.Random"/>, so tests can
+	/// replace it with fixed numbers.
 	/// </summary>
 	public interface IRandomService
 	{

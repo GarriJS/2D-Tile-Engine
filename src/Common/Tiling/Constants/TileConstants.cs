@@ -3,7 +3,7 @@
 namespace Common.Tiling.Constants
 {
 	/// <summary>
-	/// Constants for tiles.
+	/// Contains the size every tile is, in pixels. Tile maps, the tile grid and tile placement all assume it.
 	/// </summary>
 	public static class TileConstants
 	{

@@ -8,7 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace Engine.Core.Textures.Services
 {
 	/// <summary>
-	/// Represents a texture service.
+	/// Checks textures out through the asset service, so a texture stays loaded while its holder is alive.
 	/// </summary>
 	/// <param name="assetService">The asset service.</param>
 	public sealed class TextureService(IAssetService assetService) : ITextureService

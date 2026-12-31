@@ -10,7 +10,8 @@ using Microsoft.Xna.Framework;
 namespace LevelEditor.Controls.Contexts
 {
 	/// <summary>
-	/// Represents a scene edit control context. The arrow keys move the camera.
+	/// Represents the input while a level is being edited: the cursor moves and clicks place tiles, and the arrow keys move
+	/// the camera.
 	/// </summary>
 	/// <param name="cursorService">The cursor service.</param>
 	/// <param name="hoverStateService">The hover state service.</param>

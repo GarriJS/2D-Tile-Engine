@@ -1,7 +1,8 @@
 ﻿namespace Common.Core.Constants
 {
 	/// <summary>
-	/// Constants for run time.
+	/// Contains the draw layers and update orders of Common's features, which decide what is drawn on top: cursors can sit
+	/// below or above the user interface.
 	/// </summary>
 	public static class RunTimeConstants
 	{

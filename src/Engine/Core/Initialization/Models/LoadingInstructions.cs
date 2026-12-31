@@ -4,7 +4,8 @@ using System.Collections.Generic;
 namespace Engine.Core.Initialization.Models
 {
 	/// <summary>
-	/// Represents loading instructions.
+	/// Represents what the game tells the engine about its content before it starts: the content managers to load with, and
+	/// which content each one loads from which folder.
 	/// </summary>
 	public sealed class LoadingInstructions
 	{

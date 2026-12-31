@@ -10,7 +10,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace Engine.Core.Assets.Services
 {
 	/// <summary>
-	/// Represents an asset service.
+	/// Keeps one collection of assets per asset type, and loads and unloads them as their holders come and go.
 	/// </summary>
 	/// <param name="loggingService">The logging service.</param>
 	public sealed class AssetService(ILoggingService loggingService) : IAssetService

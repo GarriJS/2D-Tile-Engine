@@ -4,7 +4,8 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Engine.Core.Fonts.Services.Contracts
 {
 	/// <summary>
-	/// Represents a font service.
+	/// Gives sprite fonts by name. Every registered font is loaded with the content and kept for the whole game, so looking one
+	/// up never loads anything.
 	/// </summary>
 	public interface IFontService : ILoadContent
 	{

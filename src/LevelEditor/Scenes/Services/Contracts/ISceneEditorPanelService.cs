@@ -3,7 +3,8 @@
 namespace LevelEditor.Scenes.Services.Contracts
 {
 	/// <summary>
-	/// Represents a scene editor panel service.
+	/// Builds, shows and hides the level editor's side panels: the tile grid controls, the saved levels list and the
+	/// spritesheet buttons.
 	/// </summary>
 	public interface ISceneEditorPanelService
 	{

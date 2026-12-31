@@ -9,7 +9,8 @@ using System.Text;
 namespace Engine.Controls.Typing
 {
 	/// <summary>
-	/// Provides methods for typing with the keyboard.
+	/// Provides the shared rules for typing with the keyboard: when a held key repeats, which characters count as text, and
+	/// which typed characters a font can draw.
 	/// </summary>
 	public static class KeyboardHelper
 	{

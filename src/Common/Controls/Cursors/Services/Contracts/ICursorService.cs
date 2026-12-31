@@ -6,12 +6,13 @@ using System.Collections.Generic;
 namespace Common.Controls.Cursors.Services.Contracts
 {
 	/// <summary>
-	/// Represents a cursors service.
+	/// Builds cursors from their models and keeps the named ones. Every cursor shares the mouse position held by the cursor
+	/// control component, so all cursors move together.
 	/// </summary>
 	public interface ICursorService : ILoadContent
 	{
 		/// <summary>
-		/// Gets or sets the cursor state monitor.
+		/// Gets or sets the cursor control component, which moves the cursors and decides which ones show.
 		/// </summary>
 		public CursorControlComponent CursorControlComponent { get; set; }
 

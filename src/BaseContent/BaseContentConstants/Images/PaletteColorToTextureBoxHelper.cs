@@ -4,12 +4,13 @@ using System.Collections.Generic;
 namespace BaseContent.BaseContentConstants.Images
 {
 	/// <summary>
-	/// Represents a palette color to texture box helper.
+	/// Finds the one pixel box of each palette color in the palette texture, so a solid color can be drawn as an image by
+	/// stretching that pixel.
 	/// </summary>
 	public static class PaletteColorToTextureBoxHelper
 	{
 		/// <summary>
-		/// Tries to gets the palette color texture.
+		/// Tries to get the palette color's texture box.
 		/// </summary>
 		/// <param name="color">The color.</param>
 		/// <param name="textureBox">The texture box.</param>

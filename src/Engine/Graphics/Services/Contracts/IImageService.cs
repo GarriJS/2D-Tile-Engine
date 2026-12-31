@@ -5,7 +5,8 @@ using System;
 namespace Engine.Graphics.Services.Contracts
 {
 	/// <summary>
-	/// Represents an image service, which builds images from their models.
+	/// Builds simple and composite images from their models. Each image checks out its own texture, so the texture stays
+	/// loaded for as long as the image is alive.
 	/// </summary>
 	public interface IImageService
 	{
