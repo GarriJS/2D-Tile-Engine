@@ -39,9 +39,9 @@ namespace Engine.Graphics.Services
 			IAmAImage image;
 
 			if (model is SimpleImageModel simpleImageModel)
-				image = this.CreateSimpleImage(simpleImageModel);
+				image = this.GetSimpleImageFromModel(simpleImageModel);
 			else if (model is CompositeImageModel compositeImageModel)
-				image = this.CreateCompositeImage(compositeImageModel);
+				image = this.GetCompositeImageFromModel(compositeImageModel);
 			else
 			{
 				var modelTypeName = model.GetType().Name;
@@ -56,12 +56,12 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <summary>
-		/// Creates a simple image with its texture region, then checks its texture out.
+		/// Gets a simple image from the model, with its texture region, then checks its texture out.
 		/// </summary>
 		/// <param name="model">The simple image model.</param>
 		/// <returns>The simple image.</returns>
 		/// <exception cref="ArgumentException">Thrown when the model has no texture region.</exception>
-		private SimpleImage CreateSimpleImage(SimpleImageModel model)
+		private SimpleImage GetSimpleImageFromModel(SimpleImageModel model)
 		{
 			if (model.TextureRegion is null)
 				throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException("Simple image does not have a texture region.", nameof(model)));
@@ -81,12 +81,12 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <summary>
-		/// Creates a composite image with its texture regions, checks they line up, then checks its texture out.
+		/// Gets a composite image from the model, with its texture regions, checks they line up, then checks its texture out.
 		/// </summary>
 		/// <param name="model">The composite image model.</param>
 		/// <returns>The composite image.</returns>
 		/// <exception cref="ArgumentException">Thrown when the texture regions are missing or do not line up.</exception>
-		private CompositeImage CreateCompositeImage(CompositeImageModel model)
+		private CompositeImage GetCompositeImageFromModel(CompositeImageModel model)
 		{
 			this.ValidateCompositeImageModel(model);
 

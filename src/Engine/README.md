@@ -18,6 +18,7 @@ The engine depends only on MonoGame. A game connects to it by adding **modules**
 - [Named types](#named-types)
 - [Graphics](#graphics)
 - [Text](#text)
+- [Audio](#audio)
 - [Input](#input)
 - [Camera](#camera)
 - [Positions, areas and collisions](#positions-areas-and-collisions)
@@ -122,12 +123,13 @@ The engine reads content through MonoGame content managers. `LoadingInstructions
 - `ContentManagers`: each content manager, by name.
 - `Linkages`: one `ContentManagerLinkage` per piece of content, giving the content manager's name, the folder inside it, and the content's name.
 
-Content is found by **content kind**. A content kind is a class that implements `IAmAContentKind` and names the folder its content lives in, through a static `ContentFolder` property. The engine reads three kinds, in `Engine.Core.Initialization.Models.BuiltIn`:
+Content is found by **content kind**. A content kind is a class that implements `IAmAContentKind` and names the folder its content lives in, through a static `ContentFolder` property. The engine reads four kinds, in `Engine.Core.Initialization.Models.BuiltIn`:
 
 | Kind | Folder | Holds |
 |---|---|---|
 | `ImageContentKind` | `Images` | Textures, compiled by the content pipeline |
 | `FontContentKind` | `Fonts` | Sprite fonts, compiled by the content pipeline |
+| `SoundEffectContentKind` | `SoundEffects` | Sound effects, compiled by the content pipeline |
 | `ControlContentKind` | `Controls` | JSON files of input actions (see [Actions](#actions)) |
 
 A linkage belongs to a kind when its `ContentFolder` equals the kind's `ContentFolder`, so always set it from the kind (`ImageContentKind.ContentFolder`) rather than writing the string by hand. A mistyped folder is never read. Folder names are case sensitive on some systems.
@@ -139,6 +141,7 @@ Content is loaded from `<content manager root>/<content manager name>/<folder>/<
 	GameContent/
 		Images/Player.xnb
 		Fonts/DebugFont.xnb
+		SoundEffects/Jump.xnb
 		Controls/Controls.json
 ```
 
@@ -147,13 +150,13 @@ Several content managers can be used at once, so content from different projects
 A game adds a kind of content of its own by adding a class:
 
 ```csharp
-public sealed class SoundContentKind : IAmAContentKind
+public sealed class SongContentKind : IAmAContentKind
 {
-	public static string ContentFolder { get; } = "Sounds";
+	public static string ContentFolder { get; } = "Songs";
 }
 ```
 
-`ILoadingInstructionsService.GetContentNamesForContentManager<SoundContentKind>(contentManagerName)` then lists that kind's content, and a `ContentAssetProvider` can load it as an asset (see [Assets](#assets)).
+`ILoadingInstructionsService.GetContentNamesForContentManager<SongContentKind>(contentManagerName)` then lists that kind's content, and a `ContentAssetProvider` can load it as an asset (see [Assets](#assets)).
 
 ## Modules
 
@@ -271,6 +274,8 @@ Every engine service is registered under its contract and can be looked up by a 
 | `IGraphicService` | Builds graphics and texture regions from models. |
 | `IImageService` | Builds simple and composite images from models. |
 | `IAnimationService` | Builds animations from models. |
+| `ISoundService` | Builds sounds from models. See [Audio](#audio). |
+| `IAudioService` | Plays sounds on the project's tracks. See [Audio](#audio). |
 | `IIndependentGraphicService` | Builds graphics that have their own position. |
 | `IGraphicTextService` | Builds text from models and measures strings. |
 | `IPositionService` | Builds positions from models. |
@@ -365,7 +370,7 @@ Assets load the first time they are used and unload once nothing uses them:
 - **Scopes.** `CreateScope(name)` makes a scope, such as for a level. `Persist<TAsset>(name, scope)` keeps an asset loaded for as long as the scope exists, whatever its other holders do. `DestroyScope(scope)` lets go of them.
 - **Sweep.** `Sweep()` forgets holders that were collected and unloads every asset left with no holder and no scope. `CollectAndSweep()` runs a garbage collection first so dropped holders are noticed. It pauses the game, so call it at a transition, such as unloading a level, not every frame. Nothing unloads until the game sweeps.
 
-`ITextureService.TryCheckoutTexture` and `IFontService.GetSpriteFont` are the usual way to get textures and fonts. Every font is loaded at start-up and kept for the life of the game.
+`ITextureService.TryCheckoutTexture` and `IFontService.GetSpriteFont` are the usual way to get textures and fonts, and `ISoundService` checks sound effects out for the sounds it builds. Every font is loaded at start-up and kept for the life of the game.
 
 ### Adding asset types and providers
 
@@ -375,10 +380,10 @@ For content compiled by the content pipeline, `ContentAssetProvider<TAsset, TCon
 
 ```csharp
 var loadingInstructionsService = gameServices.GetRequiredService<ILoadingInstructionsService>();
-var soundProvider = new ContentAssetProvider<SoundEffectAsset, SoundEffect, SoundContentKind>(
+var songProvider = new ContentAssetProvider<SongAsset, Song, SongContentKind>(
 	loadingInstructionsService,
-	soundEffect => new SoundEffectAsset { SoundEffect = soundEffect });
-var registration = AssetRegistration.For(soundProvider);
+	song => new SongAsset { Song = song });
+var registration = AssetRegistration.For(songProvider);
 ```
 
 Assets no provider covers, such as generated textures, can be registered one at a time with `IAssetService.Register<TAsset>(name, load, unload)`.
@@ -423,7 +428,7 @@ var processor = ModelProcessor.For<PlayerModel, Player>(model => playerService.G
 
 Processors match the model's exact type, so a subclass of a model needs its own processor.
 
-The engine adds processors for all of its own models: positions, areas, sub areas, collision areas, texture regions, images, independent graphics, text lines, simple and writable text, animations, triggered animations and action controls.
+The engine adds processors for all of its own models: positions, areas, sub areas, collision areas, texture regions, images, independent graphics, text lines, simple and writable text, animations, triggered animations, simple sounds, sound variants, cued sounds and action controls.
 
 A model that can't be built, such as an image whose texture is missing, always throws, and the reason is logged as an error first, so it is in the log even when something catches the exception. Bad models fail when they are loaded, not part way through play.
 
@@ -527,6 +532,66 @@ Text is drawn with a sprite font, named by its content name.
 Typing follows the operating system's text input, so keyboard layouts, Caps Lock and key repeat work. Characters the font can't draw are dropped. When a line is full the text wraps onto the next line, or is refused when there is no room left.
 
 `IGraphicTextService` builds both kinds of text from their models and measures strings and lines in a font. `IWritingService` draws a single string.
+
+## Audio
+
+Sounds play on **tracks** the game defines, such as music, the world and a narrator. The engine names none of them.
+
+### Tracks
+
+A track type is a [named type](#named-types), `AudioTrackType`. The game declares its track types and adds an `AudioTrack` for each one to `IAudioService` at start-up:
+
+```csharp
+public static class AudioTracks
+{
+	public static AudioTrackType MUSIC { get; } = new() { Name = "Music" };
+	public static AudioTrackType WORLD { get; } = new() { Name = "World" };
+}
+
+audioService.AddTrack(new AudioTrack { Type = AudioTracks.MUSIC, Volume = 1, IsMuted = false, MaxVoices = 1 });
+audioService.AddTrack(new AudioTrack { Type = AudioTracks.WORLD, Volume = 1, IsMuted = false, MaxVoices = null });
+```
+
+- `Volume` (0 to 1) multiplies the volume of every sound on the track. `SetMasterVolume` multiplies every track.
+- `MaxVoices` is how many sounds can play on the track at once, or null for no limit. A sound played on a full track is skipped and logged as a debug message. The sounds already playing always carry on.
+- Once a track is added, change it through `SetTrackVolume` and `SetTrackMuted`, which also update the sounds already playing on it. Muted sounds keep playing silently, so they are in step when the track is unmuted.
+
+### Sounds
+
+Sounds implement `IAmASound`, and something that makes a sound implements `IHaveASound`. They are built from their models by `ISoundService`.
+
+| Sound | Is |
+|---|---|
+| `SimpleSound` | One sound effect, with its track, volume (0 to 1) and pitch (-1 to 1). The only kind with a track. |
+| `SoundVariants` | Several simple sounds, one picked at random each time it plays, such as footsteps. Like an animation, it keeps its own `RandomState` as data, seeded by `ISoundService`. |
+| `CuedSound` | A sound for each cue, such as jumping or getting hurt. |
+
+`SimpleSound` and `SoundVariants` are sound clips (`IAmASoundClip`): they play without a cue. A cued sound holds only clips, so cued sounds never nest, and its clips can be on different tracks, such as a jump on the world track and a spoken line on the narrator track.
+
+A cue is a named type, `SoundCueType`. A cued sound keeps no current cue, so the sounds for several cues can play at once.
+
+Each kind of sound chooses what to play, and the audio service plays it. `IAmASound.TryGetSoundToPlay(cue, out simpleSound)` gives the simple sound to play for a cue: a simple sound gives itself, sound variants pick one, and a cued sound looks up the cue and lets its clip choose. Clips ignore the cue, and also have `TryGetSoundToPlay(out simpleSound)` with no cue. A game's own sound kind only has to implement these to be played.
+
+Each simple sound checks out its sound effect, with itself as the holder, so the sound effect stays loaded while the sound is alive. A model that can't be built, such as one naming a sound effect that isn't registered, throws when it loads. Sound effects load from the `SoundEffects` folder of each content manager.
+
+### Playing
+
+```csharp
+audioService.Play(coin.Sound);
+audioService.Play(player.Sound, PlayerCues.JUMP);
+
+var music = audioService.Play(levelMusic, isLooped: true);
+audioService.Stop(music);
+```
+
+`Play` gives back a `SoundPlayback`, or null when nothing played. A one-shot sound can ignore it, but a looped sound needs it, as only `Stop` ends a loop. Playing a sound clip with a cue ignores the cue, so any sound can be played with one.
+
+Playing never throws for a sound that can't play. Nothing plays, and the reason is logged as a warning, when:
+
+- the sound chooses nothing, such as a cued sound played without a cue or with a cue it has no sound for,
+- the sound's track was never added.
+
+Finished sounds are cleared out when their track next plays a sound, so nothing runs each frame. The engine stops and frees every sound when it is disposed.
 
 ## Input
 
@@ -762,7 +827,7 @@ throw this._loggingService.LogAsError(nameof(PlayerService), new ArgumentExcepti
 
 ## Not yet supported
 
-- **Audio playback.** Sound effect and song asset types exist, but nothing plays them and no provider loads them by default.
+- **Songs and positional audio.** Songs have an asset type but no provider and nothing plays them; music is played as sound effects. Sounds don't pan or fade with their position on screen yet.
 - **Transformed drawing.** Graphics can't be drawn rotated, scaled or flipped.
 - **Gamepads.** Input is keyboard and mouse; a gamepad can only quit the game.
 - **Collision resolution and other shapes.** Collision areas are axis-aligned rectangles, and collisions are reported but not resolved.

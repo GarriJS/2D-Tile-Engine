@@ -1,4 +1,6 @@
-﻿using Engine.Cameras.Managers;
+﻿using Engine.Audio.Services;
+using Engine.Audio.Services.Contracts;
+using Engine.Cameras.Managers;
 using Engine.Cameras.Models;
 using Engine.Cameras.Services.Contracts;
 using Engine.Controls.Managers;
@@ -136,12 +138,14 @@ namespace Engine.Core.Initialization
 			var debugService = new DebugService(runtimeWorldDrawService, runtimeOverlaidDrawService, runtimeUpdateService, gameStateService, fontService, positionService, engine.Settings.StartInDebugMode);
 			var textureService = new TextureService(assetService);
 			var areaService = new AreaService(positionService, loggingService);
-			var collisionService = new CollisionService(functionService, loggingService,engine.Settings.CollisionRuleName);
+			var collisionService = new CollisionService(functionService, loggingService, engine.Settings.CollisionRuleName);
 			var graphicService = new GraphicService(areaService, modelProcessingService, loggingService);
 			var imageService = new ImageService(textureService, graphicService, loggingService);
 			var animationService = new AnimationService(imageService, randomService, loggingService);
 			var independentGraphicService = new IndependentGraphicService(positionService, graphicService, loggingService);
 			var graphicTextService = new GraphicTextService(fontService, loggingService);
+			var soundService = new SoundService(assetService, randomService, loggingService);
+			var audioService = new AudioService(loggingService);
 
 			// The lifecycle phases run each service before the ones it depends on, whatever the order here (see IDoConfiguration)
 			(Type type, object provider)[] pairs =
@@ -169,6 +173,8 @@ namespace Engine.Core.Initialization
 				(typeof(IIndependentGraphicService), independentGraphicService),
 				(typeof(IGraphicTextService), graphicTextService),
 				(typeof(IAnimationService), animationService),
+				(typeof(ISoundService), soundService),
+				(typeof(IAudioService), audioService),
 				(typeof(IPositionService), positionService),
 				(typeof(IAreaService), areaService),
 				(typeof(ICollisionService), collisionService),

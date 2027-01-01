@@ -1,8 +1,11 @@
-﻿using Engine.Controls.Models;
+﻿using Engine.Audio.Models;
+using Engine.Audio.Services.Contracts;
+using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
 using Engine.Controls.Typing.Models;
 using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services.Contracts;
+using Engine.DiskModels.Audio;
 using Engine.DiskModels.Controls;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
@@ -64,6 +67,7 @@ namespace Engine.DiskModels
 			var independentGraphicService = gameServices.GetRequiredService<IIndependentGraphicService>();
 			var graphicTextService = gameServices.GetRequiredService<IGraphicTextService>();
 			var animationService = gameServices.GetRequiredService<IAnimationService>();
+			var soundService = gameServices.GetRequiredService<ISoundService>();
 			var actionControlService = gameServices.GetRequiredService<IActionControlService>();
 			var positionProcessor = ModelProcessor.For<PositionModel, Position>(model => positionService.GetPositionFromModel(model));
 			var areaProcessor = ModelProcessor.For<SimpleAreaModel, SimpleArea>(model => areaService.GetAreaFromModel<SimpleArea>(model));
@@ -83,6 +87,9 @@ namespace Engine.DiskModels
 			var writableTextProcessor = ModelProcessor.For<WritableTextModel, WritableText?>(model => graphicTextService.GetGraphicTextFromModel<WritableText>(model));
 			var animationProcessor = ModelProcessor.For<AnimationModel, Animation>(model => animationService.GetAnimationFromModel(model));
 			var triggeredAnimationProcessor = ModelProcessor.For<TriggeredAnimationModel, TriggeredAnimation>(model => (TriggeredAnimation)animationService.GetAnimationFromModel(model));
+			var simpleSoundProcessor = ModelProcessor.For<SimpleSoundModel, SimpleSound>(model => soundService.GetSoundFromModel<SimpleSound>(model));
+			var soundVariantsProcessor = ModelProcessor.For<SoundVariantsModel, SoundVariants>(model => soundService.GetSoundFromModel<SoundVariants>(model));
+			var cuedSoundProcessor = ModelProcessor.For<CuedSoundModel, CuedSound>(model => soundService.GetSoundFromModel<CuedSound>(model));
 			var actionControlProcessor = ModelProcessor.For<ActionControlModel, ActionControlConfiguration>(model => actionControlService.GetActionControlFromModel(model));
 			ModelProcessor[] result =
 			[
@@ -104,6 +111,9 @@ namespace Engine.DiskModels
 				writableTextProcessor,
 				animationProcessor,
 				triggeredAnimationProcessor,
+				simpleSoundProcessor,
+				soundVariantsProcessor,
+				cuedSoundProcessor,
 				actionControlProcessor,
 			];
 

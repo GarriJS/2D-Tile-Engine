@@ -33,6 +33,7 @@ namespace Common.Core.Initialization
 				AddLinkages<ControlContentKind>(linkages, contentExporter);
 				AddLinkages<FontContentKind>(linkages, contentExporter);
 				AddLinkages<ImageContentKind>(linkages, contentExporter);
+				AddLinkages<SoundEffectContentKind>(linkages, contentExporter);
 				AddLinkages<TileSetContentKind>(linkages, contentExporter);
 			}
 

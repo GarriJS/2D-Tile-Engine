@@ -1,9 +1,11 @@
-﻿using Engine.Controls.Services.Contracts;
+﻿using Engine.Audio.Services.Contracts;
+using Engine.Controls.Services.Contracts;
 using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels;
+using Engine.DiskModels.Audio;
 using Engine.DiskModels.Controls;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Physics;
@@ -34,6 +36,7 @@ namespace EngineTests.DiskModels
 			gameServices.AddService(typeof(IIndependentGraphicService), new Mock<IIndependentGraphicService>().Object);
 			gameServices.AddService(typeof(IGraphicTextService), new Mock<IGraphicTextService>().Object);
 			gameServices.AddService(typeof(IAnimationService), new Mock<IAnimationService>().Object);
+			gameServices.AddService(typeof(ISoundService), new Mock<ISoundService>().Object);
 			gameServices.AddService(typeof(IActionControlService), new Mock<IActionControlService>().Object);
 
 			return gameServices;
@@ -75,6 +78,9 @@ namespace EngineTests.DiskModels
 		[InlineData(typeof(WritableTextModel))]
 		[InlineData(typeof(AnimationModel))]
 		[InlineData(typeof(TriggeredAnimationModel))]
+		[InlineData(typeof(SimpleSoundModel))]
+		[InlineData(typeof(SoundVariantsModel))]
+		[InlineData(typeof(CuedSoundModel))]
 		[InlineData(typeof(ActionControlModel))]
 		public void LoadEngineModelProcessingMappings_RegistersAProcessorForEveryEngineModel(Type modelType)
 		{

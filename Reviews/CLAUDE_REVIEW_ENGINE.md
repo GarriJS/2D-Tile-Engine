@@ -1,40 +1,40 @@
 ﻿# Claude Review: Engine
 
-`Engine` is the core of the game: start-up and modules, assets, disk models, the update and draw loop, graphics and text, input and text editing, the camera, areas and collisions, and debugging and logging. This review covers `src/Engine` and its tests in `src/Tests/Mocks/EngineTests` and `src/Tests/Integration/EngineIntegrationTests`.
+`Engine` is the core of the game: start-up and modules, assets, disk models, the update and draw loop, graphics and text, input and text editing, the camera, areas and collisions, audio, and debugging and logging. This review covers `src/Engine` and its tests in `src/Tests/Mocks/EngineTests` and `src/Tests/Integration/EngineIntegrationTests`.
 
-**Basis:** a full read of every source folder, with XML docs checked by sampling rather than one by one; a full solution build; and the full test run with coverage. The unit tests were read only for structure and to check whether a finding is covered. The engine ran in a window only through the integration tests on the development machine. The game itself was not played, and the opt-in frame scenario was not re-run, so the frame times below were not re-measured.
+**Basis:** a full read of every source folder, with XML docs checked by sampling rather than one by one, and a fresh read of the named types, collision types and audio code; a full solution build; and the full test run with coverage. The unit tests were read only for structure and to check whether a finding is covered. The engine ran in a window only through the integration tests on the development machine, where the audio tests played sound; whether CI has an audio device was not checked. The game itself was not played, and the opt-in frame scenario was not re-run, so the frame times below were not re-measured.
 
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 852 unit tests passed; 20 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
-| Coverage | 88.9% of lines and 89.3% of branches from the unit tests; the integration tests alone cover 40.7% of lines and 26.3% of branches |
-| Size | 13,407 lines of C# in 216 files, plus 12,111 lines of unit tests in 122 files and 2,042 lines of integration tests in 24 files |
+| Tests | 910 unit tests passed; 26 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
+| Coverage | 88.4% of lines and 88.4% of branches from the unit tests; the integration tests alone cover 41.8% of lines and 28.5% of branches |
+| Size | 14,442 lines of C# in 236 files, plus 12,948 lines of unit tests in 130 files and 2,216 lines of integration tests in 25 files |
 
 ## Scorecard
 
 | Category | Score |
 |---|---|
-| Architecture and design | 10 / 10 |
+| Architecture and design | 9.75 / 10 |
 | Code quality and consistency | 10 / 10 |
-| Correctness and robustness | 9.75 / 10 |
-| Testing | 10 / 10 |
+| Correctness and robustness | 9.5 / 10 |
+| Testing | 9.75 / 10 |
 | Documentation | 10 / 10 |
 | Performance | 9.25 / 10 |
 | Build, tooling and repository | 10 / 10 |
-| Features | 7.52 / 10 |
-| **Overall (average)** | **9.57 / 10** |
+| Features | 8 / 10 |
+| **Overall (average)** | **9.53 / 10** |
 
 ---
 
-## 1. Architecture and design: 10 / 10
+## 1. Architecture and design: 9.75 / 10
 
 **Positives**
 - The engine depends on nothing else in the solution. A game plugs in one `IEngineModule` per layer, and container lookups happen only in composition roots (`ServiceInitializer`, `ModelMapper`, `AssetRegistrationMapper`).
 - Start-up runs in clear phases: configure, register, load content, post-load, start modules. `ServiceLifecycleOrder` reads each service's constructor and runs a service before the services it depends on, so the order of the registration list can't cause a phase bug.
 - `RunTimeCollection` is the one place that keeps things by layer or order. It handles adds, removes and layer changes during a visit. The update manager, both draw managers and the debug runtimes all use it.
 - `RuntimeDrawManager` holds the shared drawing code, and `RuntimeWorldDrawManager` and `RuntimeOverlaidDrawManager` only supply their transform and visible area.
-- Collision detection loops over `IAmACollisionArea.SimpleCollisionAreas`, so any collision area made of rectangles works. One project rule (a named `Func<CollisionContext, bool>`) decides which overlaps count, and collision types are opaque to the engine.
+- Collision detection loops over `IAmACollisionArea.SimpleCollisionAreas`, so any collision area made of rectangles works. One project rule (a named `Func<CollisionContext, bool>`) decides which overlaps count, and the engine only passes collision types to it.
 - Model processors (`ModelProcessor.For<TModel, TResult>`), asset registrations (`AssetRegistration.For<TAsset>`) and module functions (`FunctionGroup<T>`) are typed. The compiler checks each one, and duplicates fail at start-up.
 - Asset types (`IAmAAsset`) and content kinds (`IAmAContentKind`) are interfaces with one class per type or kind. Each content kind names its folder once.
 - Areas are only geometry. Drawing one goes through an `AreaOutline` that holds the layer and color.
@@ -42,12 +42,14 @@
 - Disk models are only data. Graphics are measured and sized only as live objects, so a composite image is sized in one place.
 - An animation keeps its random state as plain data (`Animation.RandomState`, stepped by `XorShiftRandom`), so it holds no service, can be built by hand, and never changes another animation's timings. `AnimationService` seeds it from `IRandomService`.
 - An asset carries no name of its own (`IAmAAsset` has no members), so nothing can rename a loaded asset.
+- Identifiers the game defines and the engine only compares (`CollisionType`, `AudioTrackType`, `SoundCueType`) derive from one `NamedType` record. Value equality lets a value rebuilt from its saved name equal the game's shared instance, and disk models save only the name.
+- Audio separates choosing from playing. Each sound answers `IAmASound.TryGetSoundToPlay`, so `AudioService` has no type checks and a game's own sound kind plays without changes. Tracks are defined by the game, and `SoundVariants` keeps its random state as data, as animations do.
 
 **Negatives**
-- None found.
+- `SoundPlayback.Instance` has a public setter. The audio service owns and disposes the instance, but game code can replace it, which leaves the old instance playing and never freed, or change its volume, which the next track change overwrites.
 
 **Improve**
-- Nothing at this score.
+- Make `SoundPlayback.Instance` read-only outside the engine.
 
 ## 2. Code quality and consistency: 10 / 10
 
@@ -56,7 +58,7 @@
 - Files are named after their types, folders follow the `Feature/Kind` rule, and public constants use `UPPER_SNAKE_CASE` get-only properties, with read-only lists (`KeyboardHelper.SHIFT_KEYS`).
 - Shared geometry lives in `AreaGeometry`, and areas, sub areas and collision areas all use it.
 - Classes are small and single-purpose. The text editor is split into movement, deletion, insertion and wrapping steps.
-- Model-building services fail the same way: they check the built type and throw a logged exception that names the model and the type asked for (`AreaService`, `CollisionService`, `GraphicTextService`, `ImageService`).
+- Model-building services fail the same way: they check the built type and throw a logged exception that names the model and the type asked for (`AreaService`, `CollisionService`, `GraphicTextService`, `ImageService`, `SoundService`). Their private helpers share the public `GetXFromModel` naming.
 
 **Negatives**
 - None found.
@@ -64,7 +66,7 @@
 **Improve**
 - Nothing at this score.
 
-## 3. Correctness and robustness: 9.75 / 10
+## 3. Correctness and robustness: 9.5 / 10
 
 **Positives**
 - Start-up fails early and clearly for missing loading instructions, a missing or mistyped collision rule, duplicate processors, colliding disk model names and bad controls files.
@@ -75,30 +77,35 @@
 - `ModelSerializer.Serialize` writes to a temporary file and moves it over the old one, so a failed save doesn't corrupt the old file.
 - Text editing keeps line breaks where they belong when lines join: Delete, backspace and deleting a selection take the break of the last joined line, and a joined line over the character limit wraps onto the next line.
 - Every cut to whole pixels goes through `VectorExtensions.ToPixelPoint` and `ToPixelRectangle`, which round down and round each edge, so negative coordinates land on the right pixel and touching areas still touch.
-- The engine disposes the drawing service's sprite batch and pixel texture on exit, before the graphics device goes.
+- The engine disposes the drawing service's sprite batch and pixel texture on exit, before the graphics device goes, and stops and frees every playing sound.
+- Bad sound models fail at load: a missing sound effect name, track or registered sound effect, empty variants, a repeated cue, or a cued sound inside a cued sound. Playing never throws: a sound with nothing to play, a track that was never added and a full track are logged, and the sounds already playing carry on.
 
 **Negatives**
 - A `Simple` texture region draws at its texture box size but reports its display area as its `Dimensions`. When the two differ, an `IndependentGraphic` culls against the wrong bounds and can disappear while part of it is still on screen.
 - `IJsonService.GetJsonFilePath` trusts the file name. A name with `..` or a path separator reaches outside the folder unless the caller checks `IsValidFileName` first.
+- `CollisionService` builds a `CollisionType` from whatever name a collision area model has. A model with no collision type loads with a null name instead of failing at load, and then matches no collision type the game declares.
 
 **Improve**
 - Make a `Simple` region's dimensions its texture box size, and have the JSON service reject file names that aren't valid.
+- Reject a collision area model with no collision type name, with a logged error, as `SoundService` does for a sound with no track.
 
-## 4. Testing: 10 / 10
+## 4. Testing: 9.75 / 10
 
 **Positives**
-- 843 unit tests, all passing, covering 88.8% of lines and 89% of branches.
+- 910 unit tests, all passing, covering 88.4% of lines and 88.4% of branches.
 - `EngineIntegrationTests` runs the real engine once, with a real window and graphics device. It checks the whole start-up sequence against a recording module. It checks drawing by rendering offscreen and reading the pixels back: rectangles, stretched images, the camera transform, composite images at several sizes, debug mode, the FPS and TPS counters, and text with its editing cursor. A font built in code, with every glyph a solid block, makes text checkable pixel by pixel. Each drawing test saves a screenshot.
 - Together the two suites close the unit tests' gaps. `DrawingService` (0% from unit tests) is 90% covered, `WritingService` 100%, `ServiceInitializer` 100%, `Engine` 90% and `DebugService` 98%.
 - They run in CI on Mesa's llvmpipe software OpenGL, and CI sets `ENGINE_REQUIRE_GRAPHICS_DEVICE`, so a broken graphics device fails the run instead of skipping it.
+- Audio is split so most of it needs no audio device: each sound's choosing, sound building and `AudioService`'s logging paths are unit tests, and the integration tests play real sounds to check the voice limit, track volume and mute, and `Stop`. They skip when the machine has no audio device.
 - `RunTimeCollection`, collisions, the camera and its tasks, input state, text editing (including joins of soft-wrapped lines), animation timing from a seeded random state, assets, functions, start-up order and logging have focused tests, including changes during a visit and failure paths.
 - Tests that need a `Game` share one through a fixture, and shared test helpers are written once.
 
 **Negatives**
-- None found. The least-covered classes are `SimpleImage` (64%), and `FreeMovementCameraTask` and the debug runtimes (74–75% with both suites).
+- Neither suite covers `AudioService.SetMasterVolume`, a sound that finishes on its own (every test stops its sounds), or disposing the service with sounds still playing.
+- The other least-covered classes are `SimpleImage` (64%), and `FreeMovementCameraTask` and the debug runtimes (74–75% with both suites).
 
 **Improve**
-- Nothing at this score.
+- Add integration tests for the master volume, a short sound that finishes and is cleared out, and disposing with sounds playing.
 
 ## 5. Documentation: 10 / 10
 
@@ -130,10 +137,12 @@
 - `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` each loop over the sub areas on every read. `Camera.Transform` and `Camera.VisibleArea` rebuild the matrix on every read, and `VisibleArea` also inverts it.
 - `CameraManager.ApplyControls` calls LINQ `Contains` on an `IReadOnlyList` every frame.
 - Collisions have no broad phase. This is by design: callers pass only nearby owners.
+- Each sound played creates a new `SoundEffectInstance` and `SoundPlayback`. A finished sound's instance is only freed when its track next plays or changes volume, so a track that goes quiet keeps its last instances until then.
 
 **Improve**
 - Reuse the control state's lists between frames, and keep the runtime collections' keys in a structure whose visit doesn't allocate.
 - Leave the uncached reads until a scenario shows them.
+- Clear finished sounds on every track whenever any sound plays, and pool instances if sound-heavy scenes show the allocations.
 
 ## 7. Build, tooling and repository: 10 / 10
 
@@ -149,20 +158,19 @@
 **Improve**
 - Nothing at this score.
 
-## 8. Features: 7.52 / 10
+## 8. Features: 8 / 10
 
 **Positives**
-- Broad for its size: modules, assets, saving, layered drawing, images, animations, text editing, input actions, a camera with tasks, collision detection, and debugging and logging all work together.
+- Broad for its size: modules, assets, saving, layered drawing, images, animations, text editing, input actions, a camera with tasks, collision detection, audio, and debugging and logging all work together.
 - The features share one design. Everything saveable has a disk model, everything drawn goes through the draw services by layer, and everything updated goes through the update service.
 - What a game needs first (start-up, assets, the loop, the camera) is the strongest part.
 
 **Negatives**
-- Audio can't play at all, though its assets can be registered.
 - Drawing can't rotate, scale or flip, which a top-down game needs for characters that face different ways.
 - Input is keyboard and mouse only, and collisions are found but nothing helps resolve them.
 
 **Improve**
-- Add audio playback and transformed drawing first, as those are the gaps a game would hit soonest. Gamepad actions and collision overlap depth come next.
+- Add transformed drawing first, as it is the gap a game would hit soonest. Gamepad actions and collision overlap depth come next.
 
 ### Start-up and modules: 9.75 / 10
 
@@ -179,21 +187,22 @@ A game adds one module per layer. Each supplies its services, its registrations 
 **Improve**
 - Register content kinds, so start-up can warn about a linkage whose folder no kind reads.
 
-### Assets: 8.5 / 10
+### Assets: 8.75 / 10
 
 Textures, fonts, sounds and songs are registered by name and loaded on first use. They unload on a sweep once no holder or scope keeps them.
 
 **Positives**
 - Weak holders mean nothing has to remember to release an asset, and scopes keep assets alive across a level.
 - A game can add its own asset types and providers, and conflicting names are reported.
+- Sound effects load from each content manager's `SoundEffects` folder, like textures and fonts.
 
 **Negatives**
-- Sound and song assets have no content provider and nothing that uses them.
+- Song assets have no content provider and nothing that uses them.
 - Loading is synchronous, so a large first use stalls the frame. Sweeping is manual (`Sweep`, `CollectAndSweep`), so nothing unloads unless the game asks.
 - A holder can't release an asset early. It is held until the holder is collected, and `FontService` holds every font for the whole run.
 
 **Improve**
-- Add providers for sounds and songs alongside audio playback.
+- Add a song provider when music needs streaming.
 
 ### Disk models and serialization: 8 / 10
 
@@ -296,6 +305,8 @@ Areas, sub areas and collision areas are rectangles, alone or in collections, wi
 - Collision checks allocate nothing, and results go into a list the caller reuses.
 - Area collection bounds are exactly the box around their sub areas, so they agree with `Contains`.
 
+- Collision types are named types, so a rule compares them against the game's shared instances with `==`.
+
 **Negatives**
 - Only axis-aligned rectangles; no circles or other shapes.
 - Collisions are found but not resolved; pushing things apart is left to the game.
@@ -317,27 +328,38 @@ A debug key toggles a debug flag, which shows FPS and TPS counters, one line of 
 **Improve**
 - Show recent warnings and errors on screen in debug mode.
 
-### Audio: 2 / 10
+### Audio: 7 / 10
 
-Sound effect and song asset types can be registered, but no content provider loads them by default and nothing can play them.
+Sounds play on tracks the game defines, each with a volume, a mute and an optional voice limit. A simple sound plays one sound effect, sound variants pick one at random, and a cued sound holds a clip for each cue the game defines. Sounds can loop and be stopped.
 
 **Positives**
-- The asset types fit the same load and unload system as everything else.
+- Track volume and mute apply to sounds already playing, and a full track skips the new sound while the older ones carry on.
+- Cued sounds keep no current cue, so sounds for several cues play at once, and their clips can be on different tracks.
+- Sounds are built from disk models, and each simple sound keeps its sound effect loaded while it lives.
 
 **Negatives**
-- No way to play, stop or set the volume of a sound or song.
+- Music plays as a sound effect, fully loaded into memory; songs can't be streamed.
+- Sounds don't pan or fade with their position on screen.
+- There is no pause and resume, for one sound or for everything when the game pauses.
 
 **Improve**
-- Add a small audio service that plays sound effects and songs by name, with content providers for both.
+- Pan and fade sounds by their position relative to the camera.
+- Add pause and resume, for one playback and for every track.
 
 ---
 
 ## Work list
 
+**Small**
+- Reject a collision area model with no collision type name, with a logged error. (Correctness)
+- Add integration tests for `SetMasterVolume`, a sound that finishes on its own, and disposing the audio service with sounds playing. (Testing)
+- Clear finished sounds on every track whenever any sound plays. (Performance)
+
 **Needs the user**
 - Have modules register their content kinds, so start-up can warn about a linkage whose content folder no kind reads. The engine only meets a kind as a type argument today, so it has no list to check against. (Features)
 - Make a `Simple` texture region's dimensions its texture box size, which changes what resizing a simple image does. (Correctness)
 - Have `IJsonService.GetJsonFilePath` reject file names that `IsValidFileName` refuses, instead of leaving the check to callers. (Correctness)
+- Make `SoundPlayback.Instance` read-only outside the engine, so game code can't replace an instance the audio service owns. (Architecture)
 - Fall back to the nearest base type's processor when a model type has no processor of its own. (Features)
 - Save keys and mouse buttons by name in controls files, which changes the file format. (Features)
 - Let fonts unload: check a font out where it is used instead of holding every font in `FontService` for the whole run. (Features)
@@ -348,7 +370,9 @@ Sound effect and song asset types can be registered, but no content provider loa
 - Load assets off the main thread, so a large first use doesn't stall a frame. (Features)
 
 **Features**
-- Audio playback for sound effects and songs, with content providers for both
+- Positional audio, panned and faded from the camera
+- Pausing and resuming sounds, one at a time and when the game pauses
+- Streamed songs for music
 - Rotation, scale, origin and flip when drawing
 - Gamepad buttons and sticks for actions
 - Rebinding actions while the game runs
@@ -359,10 +383,11 @@ Sound effect and song asset types can be registered, but no content provider loa
 - Camera shake
 - Recent warnings and errors shown on screen in debug mode
 
-The two Correctness items that need the user would bring Correctness to 10. Audio and transformed drawing would add the most to Features.
+The small items and the Correctness and Architecture items that need the user would bring every category but Performance and Features to 10. Transformed drawing and positional audio would add the most to Features.
 
 ## History
 
+- 2027-01-01: Partial review of named types (collision types as `NamedType` records) and the new audio: tracks, simple sounds, variants and cued sounds, sound effect content, and `GetXFromModel` naming for private model helpers. 9.53 / 10.
 - 2026-12-31: Small fixes: NaN zoom ignored, a null independent graphic model and one-frame triggered animations rejected, the TPS counter placed by the font's line spacing, a warning when a module replaces the start-up control context, and no per-frame closures or outline iterators. 9.57 / 10.
 - 2026-12-31: Work list filled in from a second look at the code, which found five robustness gaps and the TPS counter overlap. 9.5 / 10.
 - 2026-12-31: Tiled texture regions draw only their repeats inside the camera's visible area. 9.56 / 10.

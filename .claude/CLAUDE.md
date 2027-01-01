@@ -41,7 +41,7 @@ internal static ...
 - Services use **primary constructors** and an interface in a `Contracts` subfolder (`IFooService` in `Services/Contracts/`, `FooService` in `Services/`).
 - Contract interfaces for lifecycle compose small marker interfaces: `IDoConfiguration`, `ILoadContent`, `IPostLoadInitialize`.
 - Models use `public required` properties with `{ get; set; }` and are built with object initializers.
-- Disk (serialization) models live in `DiskModels/` and end in `Model`. Live objects expose `ToModel()`; services expose `GetXFromModel(model)`.
+- Disk (serialization) models live in `DiskModels/` and end in `Model`. Live objects expose `ToModel()`; services expose `GetXFromModel(model)`. Private helpers that build one kind from its model use the same naming (`GetSimpleImageFromModel`), not `CreateX`.
 - Enums: explicit values (`Start = 0`), a `[JsonConverter(typeof(JsonStringEnumConverter<T>))]` attribute when serialized.
 - **Named types** (identifiers the project defines and the engine only compares, such as `CollisionType`) are one-line sealed records deriving from `NamedType` (`public sealed record CollisionType : NamedType;`), named `XType`. Projects declare shared instances in a static holder class (`CollisionTypes.WATER`, a `public static ... { get; }`). Disk models store the `Name` string, and services rebuild the record on load. Records are only for named types; other models stay classes.
 - Collection expressions (`[]`) for initialization.

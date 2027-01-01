@@ -23,7 +23,7 @@ namespace EngineTests.Core.Assets
 			var instructions = new LoadingInstructions
 			{
 				ContentManagers = new Dictionary<string, ContentManager> { ["Game"] = new ContentManager(new GameServiceContainer()) },
-				Linkages = [Link<FontContentKind>("Game", "Mono"), Link<ImageContentKind>("Game", "Hero")],
+				Linkages = [Link<FontContentKind>("Game", "Mono"), Link<ImageContentKind>("Game", "Hero"), Link<SoundEffectContentKind>("Game", "Jump")],
 			};
 			var gameServices = new GameServiceContainer();
 			gameServices.AddService(typeof(IAssetService), assetService);
@@ -68,7 +68,7 @@ namespace EngineTests.Core.Assets
 		}
 
 		[Fact]
-		public void LoadEngineAssetRegistrations_RegistersTheImagesAndFontsOfTheContent()
+		public void LoadEngineAssetRegistrations_RegistersTheImagesFontsAndSoundEffectsOfTheContent()
 		{
 			var gameServices = CreateGameServices(out var assetService);
 
@@ -76,7 +76,9 @@ namespace EngineTests.Core.Assets
 
 			Assert.Equal(["Hero"], assetService.GetAssetNames<TextureAsset>());
 			Assert.Equal(["Mono"], assetService.GetAssetNames<SpriteFontAsset>());
+			Assert.Equal(["Jump"], assetService.GetAssetNames<SoundEffectAsset>());
 			Assert.False(assetService.IsLoaded<TextureAsset>("Hero"));
+			Assert.False(assetService.IsLoaded<SoundEffectAsset>("Jump"));
 		}
 
 		[Fact]

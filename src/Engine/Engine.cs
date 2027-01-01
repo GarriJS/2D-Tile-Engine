@@ -1,4 +1,5 @@
-﻿using Engine.Controls.Models;
+﻿using Engine.Audio.Services.Contracts;
+using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Assets;
 using Engine.Core.Contracts;
@@ -54,6 +55,11 @@ namespace Engine
 		/// The drawing service, resolved once the engine services have started.
 		/// </summary>
 		private IDrawingService _drawingService = null!;
+
+		/// <summary>
+		/// The audio service, resolved once the engine services have started.
+		/// </summary>
+		private IAudioService _audioService = null!;
 
 		/// <summary>
 		/// Gets the loading instructions, or null until <see cref="SetLoadingInstructions"/> is called.
@@ -132,6 +138,7 @@ namespace Engine
 			this._modelProcessingService = this.Services.GetRequiredService<IModelProcessingService>();
 			this._loggingService = this.Services.GetRequiredService<ILoggingService>();
 			this._drawingService = this.Services.GetRequiredService<IDrawingService>();
+			this._audioService = this.Services.GetRequiredService<IAudioService>();
 
 			// A crash is when the log matters most, and it would otherwise lose the lines still waiting to be written.
 			AppDomain.CurrentDomain.UnhandledException += this.LogUnhandledException;
@@ -231,8 +238,8 @@ namespace Engine
 
 		/// <inheritdoc />
 		/// <remarks>
-		/// Also frees the drawing service's sprite batch and pixel, before the graphics device they belong to goes, and writes out
-		/// the log, as nothing can be logged once the engine is gone.
+		/// Also frees the drawing service's sprite batch and pixel, before the graphics device they belong to goes, stops and frees
+		/// the sounds the audio service is playing, and writes out the log, as nothing can be logged once the engine is gone.
 		/// </remarks>
 		protected override void Dispose(bool disposing)
 		{
@@ -242,6 +249,9 @@ namespace Engine
 
 				if (this._drawingService is IDisposable disposableDrawingService)
 					disposableDrawingService.Dispose();
+
+				if (this._audioService is IDisposable disposableAudioService)
+					disposableAudioService.Dispose();
 
 				if (this._loggingService is IDisposable disposableLoggingService)
 					disposableLoggingService.Dispose();
