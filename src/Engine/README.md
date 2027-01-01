@@ -15,6 +15,7 @@ The engine depends only on MonoGame. A game connects to it by adding **modules**
 - [Assets](#assets)
 - [Disk models and model processing](#disk-models-and-model-processing)
 - [Named functions](#named-functions)
+- [Named types](#named-types)
 - [Graphics](#graphics)
 - [Text](#text)
 - [Input](#input)
@@ -452,6 +453,33 @@ Game code looks functions up through `IFunctionService`:
 - `GetFunction<T>(name)` returns the function, or throws. When something else has the name, the message names its type, so a type mismatch is easy to spot.
 - `TryGetFunction<T>(name, out function)` returns `false` instead of throwing.
 
+## Named types
+
+A named type is an identifier the game defines and the engine only compares, such as a collision type. Each kind is a sealed record deriving from `NamedType`, which has only a `Name`:
+
+```csharp
+public sealed record CollisionType : NamedType;
+```
+
+The game declares the values it uses once, as shared instances in a static holder class, and compares against them:
+
+```csharp
+public static class CollisionTypes
+{
+	public static CollisionType SOLID { get; } = new() { Name = "Solid" };
+	public static CollisionType WATER { get; } = new() { Name = "Water" };
+}
+
+var isWater = CollisionTypes.WATER == collision.OtherArea.CollisionType;
+```
+
+Things to know:
+
+- Equality is by value, so a value rebuilt from a saved name equals the shared instance, and named types work as dictionary keys.
+- Equality also checks the kind, so a `CollisionType` never equals another kind of named type with the same name.
+- Disk models save only the name, and the engine rebuilds the value when it loads. It does not check the name against the game's values, so a misspelled name in a file loads, and then matches nothing.
+- Extra data for a value, such as friction for a collision type, goes in a lookup the game keeps, keyed by the value.
+
 ## Graphics
 
 Graphics are sub drawables: they are drawn by an owner at the coordinates it gives. Every graphic implements `IAmAGraphic`, which has `Dimensions` (a `SubArea`), `SetDrawDimensions` to resize it, and `ToModel()`.
@@ -660,7 +688,7 @@ A thing that collides implements `IHaveCollision`: it has a position and a `Coll
 | `OffsetCollisionArea` | A rectangle at an offset from the owner's position, such as a box at the feet of a character. |
 | `CollisionAreaCollection` | Several simple collision areas, each with its own shape and collision type. |
 
-Each simple collision area has a **collision type**, an `IAmACollisionType`. The engine never looks inside it; a game implements it with whatever its rule needs, such as flags for "solid", "water" or "hurts the player". To be saved, a collision type needs a disk model derived from `CollisionTypeBaseModel` and a model processor that turns it back into the type.
+Each simple collision area has a **collision type**, a `CollisionType`, which is a [named type](#named-types). The game declares its collision types, such as "solid", "water" or "hurts the player", and its rule compares against them. The engine only saves and loads the name.
 
 Collisions are found in two passes:
 

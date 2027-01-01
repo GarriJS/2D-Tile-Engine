@@ -136,7 +136,7 @@ namespace Engine.Core.Initialization
 			var debugService = new DebugService(runtimeWorldDrawService, runtimeOverlaidDrawService, runtimeUpdateService, gameStateService, fontService, positionService, engine.Settings.StartInDebugMode);
 			var textureService = new TextureService(assetService);
 			var areaService = new AreaService(positionService, loggingService);
-			var collisionService = new CollisionService(functionService, modelProcessingService, loggingService, engine.Settings.CollisionRuleName);
+			var collisionService = new CollisionService(functionService, loggingService,engine.Settings.CollisionRuleName);
 			var graphicService = new GraphicService(areaService, modelProcessingService, loggingService);
 			var imageService = new ImageService(textureService, graphicService, loggingService);
 			var animationService = new AnimationService(imageService, randomService, loggingService);

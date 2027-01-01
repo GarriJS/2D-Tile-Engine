@@ -62,7 +62,7 @@ namespace EngineTests.Physics.Collisions
 
 			var model = collection.ToModel();
 
-			Assert.Equal(["first", "second"], model.CollisionAreas!.Select(e => ((TestCollisionTypeModel)e.CollisionType).Name));
+			Assert.Equal(["first", "second"], model.CollisionAreas!.Select(e => e.CollisionType));
 			Assert.IsType<SimpleCollisionAreaModel>(model.CollisionAreas![0]);
 			var secondModel = Assert.IsType<OffsetCollisionAreaModel>(model.CollisionAreas[1]);
 			Assert.Equal((20f, 5f), (secondModel.HorizontalOffset, secondModel.VerticalOffset));

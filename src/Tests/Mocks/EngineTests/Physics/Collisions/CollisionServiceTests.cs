@@ -16,7 +16,6 @@ namespace EngineTests.Physics.Collisions
 		{
 			var resolver = new DiskModelTypeResolver();
 			resolver.RegisterAssembly(typeof(CollisionAreaBaseModel).Assembly);
-			resolver.RegisterType<TestCollisionTypeModel>();
 			var result = new JsonSerializerOptions { TypeInfoResolver = resolver };
 
 			return result;
@@ -81,7 +80,8 @@ namespace EngineTests.Physics.Collisions
 		[Fact]
 		public void GetCollisions_SkipsTheOverlap_WhenTheRuleReturnsFalse()
 		{
-			var service = CreateService(new Func<CollisionContext, bool>(e => "water" != GetName(e.OtherArea.CollisionType)));
+			var waterType = new CollisionType { Name = "water" };
+			var service = CreateService(new Func<CollisionContext, bool>(e => waterType != e.OtherArea.CollisionType));
 			var subject = CreateBox(0, 0, 10, 10);
 			var water = CreateBox(5, 0, 10, 10, "water");
 			var wall = CreateBox(0, 5, 10, 10, "wall");
@@ -99,7 +99,7 @@ namespace EngineTests.Physics.Collisions
 			var seen = new List<(string, string)>();
 			var service = CreateService(new Func<CollisionContext, bool>(e =>
 			{
-				seen.Add((GetName(e.SubjectArea.CollisionType), GetName(e.OtherArea.CollisionType)));
+				seen.Add((e.SubjectArea.CollisionType.Name, e.OtherArea.CollisionType.Name));
 
 				return true;
 			}));
@@ -165,7 +165,7 @@ namespace EngineTests.Physics.Collisions
 
 			service.GetCollisions(CreateBox(0, 0, 10, 40), [other], results);
 
-			Assert.Equal(["top", "bottom"], results.Select(e => GetName(e.OtherArea.CollisionType)));
+			Assert.Equal(["top", "bottom"], results.Select(e => e.OtherArea.CollisionType.Name));
 			Assert.All(results, e => Assert.Same(other, e.Other));
 		}
 
@@ -289,19 +289,19 @@ namespace EngineTests.Physics.Collisions
 		[Fact]
 		public void GetCollisionAreaFromModel_ReturnsASimpleCollisionArea_ForASimpleCollisionAreaModel()
 		{
-			var model = new SimpleCollisionAreaModel { Width = 10, Height = 20, CollisionType = new TestCollisionTypeModel { Name = "water" } };
+			var model = new SimpleCollisionAreaModel { Width = 10, Height = 20, CollisionType = "water" };
 
 			var result = CreateService().GetCollisionAreaFromModel(model);
 
 			var collisionArea = Assert.IsType<SimpleCollisionArea>(result);
 			Assert.Equal((10f, 20f), (collisionArea.Width, collisionArea.Height));
-			Assert.Equal("water", GetName(collisionArea.CollisionType));
+			Assert.Equal("water", collisionArea.CollisionType.Name);
 		}
 
 		[Fact]
 		public void GetCollisionAreaFromModel_ReturnsAnOffsetCollisionArea_ForAnOffsetCollisionAreaModel()
 		{
-			var model = new OffsetCollisionAreaModel { Width = 10, Height = 20, HorizontalOffset = 3, VerticalOffset = 4, CollisionType = new TestCollisionTypeModel { Name = "a" } };
+			var model = new OffsetCollisionAreaModel { Width = 10, Height = 20, HorizontalOffset = 3, VerticalOffset = 4, CollisionType = "a" };
 
 			var result = CreateService().GetCollisionAreaFromModel(model);
 
@@ -316,8 +316,8 @@ namespace EngineTests.Physics.Collisions
 			{
 				CollisionAreas =
 				[
-					new SimpleCollisionAreaModel { Width = 1, Height = 2, CollisionType = new TestCollisionTypeModel { Name = "a" } },
-					new OffsetCollisionAreaModel { Width = 3, Height = 4, HorizontalOffset = 5, CollisionType = new TestCollisionTypeModel { Name = "b" } },
+					new SimpleCollisionAreaModel { Width = 1, Height = 2, CollisionType = "a" },
+					new OffsetCollisionAreaModel { Width = 3, Height = 4, HorizontalOffset = 5, CollisionType = "b" },
 				],
 			};
 
@@ -326,13 +326,13 @@ namespace EngineTests.Physics.Collisions
 			Assert.IsType<SimpleCollisionArea>(result.CollisionAreas[0]);
 			var offsetCollisionArea = Assert.IsType<OffsetCollisionArea>(result.CollisionAreas[1]);
 			Assert.Equal(5f, offsetCollisionArea.HorizontalOffset);
-			Assert.Equal(["a", "b"], result.CollisionAreas.Select(e => GetName(e.CollisionType)));
+			Assert.Equal(["a", "b"], result.CollisionAreas.Select(e => e.CollisionType.Name));
 		}
 
 		[Fact]
 		public void GetCollisionAreaFromModel_Throws_WhenTheModelMakesAnotherType()
 		{
-			var model = new SimpleCollisionAreaModel { Width = 1, Height = 1, CollisionType = new TestCollisionTypeModel { Name = "a" } };
+			var model = new SimpleCollisionAreaModel { Width = 1, Height = 1, CollisionType = "a" };
 
 			var exception = Assert.Throws<InvalidCastException>(() => CreateService().GetCollisionAreaFromModel<CollisionAreaCollection>(model));
 
@@ -353,7 +353,7 @@ namespace EngineTests.Physics.Collisions
 
 			Assert.IsType<SimpleCollisionArea>(result.CollisionAreas[0]);
 			Assert.IsType<OffsetCollisionArea>(result.CollisionAreas[1]);
-			Assert.Equal(["wall", "water"], result.CollisionAreas.Select(e => GetName(e.CollisionType)));
+			Assert.Equal(["wall", "water"], result.CollisionAreas.Select(e => e.CollisionType.Name));
 		}
 
 		[Fact]

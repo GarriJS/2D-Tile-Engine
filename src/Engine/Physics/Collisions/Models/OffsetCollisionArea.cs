@@ -37,14 +37,13 @@ namespace Engine.Physics.Collisions.Models
 		/// <inheritdoc />
 		public override OffsetCollisionAreaModel ToModel()
 		{
-			var collisionTypeModel = this.CollisionType.ToModel();
 			var result = new OffsetCollisionAreaModel
 			{
 				Width = this.Width,
 				Height = this.Height,
 				HorizontalOffset = this.HorizontalOffset,
 				VerticalOffset = this.VerticalOffset,
-				CollisionType = collisionTypeModel,
+				CollisionType = this.CollisionType.Name,
 			};
 
 			return result;

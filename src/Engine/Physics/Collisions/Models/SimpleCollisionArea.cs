@@ -19,12 +19,11 @@ namespace Engine.Physics.Collisions.Models
 		/// <inheritdoc />
 		public override SimpleCollisionAreaModel ToModel()
 		{
-			var collisionTypeModel = this.CollisionType.ToModel();
 			var result = new SimpleCollisionAreaModel
 			{
 				Width = this.Width,
 				Height = this.Height,
-				CollisionType = collisionTypeModel,
+				CollisionType = this.CollisionType.Name,
 			};
 
 			return result;

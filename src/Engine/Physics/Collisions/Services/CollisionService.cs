@@ -17,13 +17,11 @@ namespace Engine.Physics.Collisions.Services
 	/// start-up.
 	/// </summary>
 	/// <param name="functionService">The function service.</param>
-	/// <param name="modelProcessingService">The model processing service.</param>
 	/// <param name="loggingService">The logging service, which explains why a model could not be built.</param>
 	/// <param name="collisionRuleName">The name the project registered its collision rule under, or null for no rule.</param>
-	public sealed class CollisionService(IFunctionService functionService, IModelProcessingService modelProcessingService, ILoggingService loggingService, string? collisionRuleName) : ICollisionService
+	public sealed class CollisionService(IFunctionService functionService, ILoggingService loggingService, string? collisionRuleName) : ICollisionService
 	{
 		private readonly IFunctionService _functionService = functionService;
-		private readonly IModelProcessingService _modelProcessingService = modelProcessingService;
 		private readonly ILoggingService _loggingService = loggingService;
 
 		/// <summary>
@@ -177,7 +175,10 @@ namespace Engine.Physics.Collisions.Services
 		/// <exception cref="NotSupportedException">Thrown when the model is neither simple nor offset.</exception>
 		private SimpleCollisionAreaBase GetSimpleCollisionAreaFromModel(SimpleCollisionAreaBaseModel simpleCollisionAreaModel)
 		{
-			var collisionType = this._modelProcessingService.InvokeModel<IAmACollisionType>(simpleCollisionAreaModel.CollisionType);
+			var collisionType = new CollisionType
+			{
+				Name = simpleCollisionAreaModel.CollisionType,
+			};
 
 			switch (simpleCollisionAreaModel)
 			{

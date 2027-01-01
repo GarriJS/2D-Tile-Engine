@@ -28,7 +28,7 @@ namespace Engine.Physics.Collisions.Models.Abstract
 		/// <summary>
 		/// Gets or sets the collision type.
 		/// </summary>
-		public required IAmACollisionType CollisionType { get; set; }
+		public required CollisionType CollisionType { get; set; }
 
 		/// <summary>
 		/// The list holding only this collision area, made on first use and kept, so collision checks don't allocate.

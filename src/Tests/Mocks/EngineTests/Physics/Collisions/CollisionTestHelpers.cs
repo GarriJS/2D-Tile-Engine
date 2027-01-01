@@ -1,5 +1,4 @@
-﻿using Engine.Core.Initialization.Models;
-using Engine.Core.Initialization.Services;
+﻿using Engine.Core.Initialization.Services;
 using Engine.Physics.Collisions.Models;
 using Engine.Physics.Collisions.Models.Contracts;
 using Engine.Physics.Collisions.Services;
@@ -16,8 +15,6 @@ namespace EngineTests.Physics.Collisions
 		internal static CollisionService CreateService(Delegate? collisionRule = null, string? collisionRuleName = null)
 		{
 			var functionService = new FunctionService();
-			var modelProcessingService = new ModelProcessingService(CreateLoggingService().Object);
-			modelProcessingService.AddModelProcessor(ModelProcessor.For<TestCollisionTypeModel, TestCollisionType>(e => new TestCollisionType { Name = e.Name }));
 
 			// Naming a rule without passing a name tests the usual case, where the project registers the rule it names.
 			if (collisionRule is not null)
@@ -26,7 +23,7 @@ namespace EngineTests.Physics.Collisions
 				functionService.AddFunction(TestRuleName, collisionRule);
 			}
 
-			var result = new CollisionService(functionService, modelProcessingService, CreateLoggingService().Object, collisionRuleName);
+			var result = new CollisionService(functionService, CreateLoggingService().Object, collisionRuleName);
 			result.PostLoadInitialize();
 
 			return result;
@@ -38,7 +35,7 @@ namespace EngineTests.Physics.Collisions
 			{
 				Width = width,
 				Height = height,
-				CollisionType = new TestCollisionType { Name = name },
+				CollisionType = new CollisionType { Name = name },
 			};
 
 			return result;
@@ -52,7 +49,7 @@ namespace EngineTests.Physics.Collisions
 				Height = height,
 				HorizontalOffset = horizontalOffset,
 				VerticalOffset = verticalOffset,
-				CollisionType = new TestCollisionType { Name = name },
+				CollisionType = new CollisionType { Name = name },
 			};
 
 			return result;
@@ -73,13 +70,6 @@ namespace EngineTests.Physics.Collisions
 		{
 			var collisionArea = CreateSimpleArea(width, height, name);
 			var result = CreateOwner(x, y, collisionArea);
-
-			return result;
-		}
-
-		internal static string GetName(IAmACollisionType collisionType)
-		{
-			var result = ((TestCollisionType)collisionType).Name;
 
 			return result;
 		}

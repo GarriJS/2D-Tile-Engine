@@ -11,6 +11,6 @@ namespace Engine.DiskModels.Physics.Abstract
 		public float Height { get; set; }
 
 		[JsonPropertyName("collisionType")]
-		public CollisionTypeBaseModel CollisionType { get; set; } = null!;
+		public string CollisionType { get; set; } = null!;
 	}
 }

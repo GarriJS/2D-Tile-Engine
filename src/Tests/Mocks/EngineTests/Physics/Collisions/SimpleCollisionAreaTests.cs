@@ -69,7 +69,7 @@ namespace EngineTests.Physics.Collisions
 			var model = collisionArea.ToModel();
 
 			Assert.Equal((30f, 40f), (model.Width, model.Height));
-			Assert.Equal("water", Assert.IsType<TestCollisionTypeModel>(model.CollisionType).Name);
+			Assert.Equal("water", model.CollisionType);
 		}
 
 		[Fact]
