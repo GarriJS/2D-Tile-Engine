@@ -133,7 +133,7 @@ namespace Engine.Graphics.Services
 						((0 < column) && (column < columnCount - 1));
 
 					if ((true == isMiddle) &&
-						(TextureRegionType.Simple == textureRegions[row][column].TextureRegionType))
+						(TextureRegionMode.Simple == textureRegions[row][column].TextureRegionMode))
 						throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException($"Composite image does not have valid texture regions. The region in row {row}, column {column} stretches when the image is resized, so it can't be simple.", nameof(textureRegions)));
 				}
 

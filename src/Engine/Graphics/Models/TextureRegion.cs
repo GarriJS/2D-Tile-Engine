@@ -10,15 +10,15 @@ using System;
 namespace Engine.Graphics.Models
 {
 	/// <summary>
-	/// Represents a box cut from a texture, and the area it is drawn into. Its <see cref="TextureRegionType"/> decides whether
+	/// Represents a box cut from a texture, and the area it is drawn into. Its <see cref="TextureRegionMode"/> decides whether
 	/// it is drawn as is, stretched or repeated to fill that area.
 	/// </summary>
 	public sealed class TextureRegion : ICanBeSerialized<TextureRegionModel>
 	{
 		/// <summary>
-		/// Gets or sets the texture region type.
+		/// Gets or sets the texture region mode.
 		/// </summary>
-		public required TextureRegionType TextureRegionType { get; set; }
+		public required TextureRegionMode TextureRegionMode { get; set; }
 
 		/// <summary>
 		/// Gets or sets the texture box.
@@ -43,13 +43,13 @@ namespace Engine.Graphics.Models
 		/// <param name="color">The color the texture is tinted with. White draws it unchanged.</param>
 		public void Draw(DrawContext drawContext, Texture2D texture, Vector2 drawCoordinates, Color color)
 		{
-			switch (this.TextureRegionType)
+			switch (this.TextureRegionMode)
 			{
-				case TextureRegionType.Tile:
+				case TextureRegionMode.Tile:
 					this.DrawTiledTextureRegion(drawContext, texture, drawCoordinates, color);
 
 					break;
-				case TextureRegionType.Fill:
+				case TextureRegionMode.Fill:
 					drawContext.DrawingService.Draw(texture, drawCoordinates, this.TextureBox, this.DisplayArea.Size, color);
 
 					break;
@@ -150,7 +150,7 @@ namespace Engine.Graphics.Models
 			var subAreaModel = this.DisplayArea.ToModel();
 			var result = new TextureRegionModel
 			{
-				TextureRegionType = this.TextureRegionType,
+				TextureRegionMode = this.TextureRegionMode,
 				TextureBox = this.TextureBox,
 				DisplayArea = subAreaModel
 			};

@@ -8,8 +8,8 @@ namespace Engine.DiskModels.Drawing
 {
 	public sealed class TextureRegionModel : BaseDiskModel
 	{
-		[JsonPropertyName("textureRegionType")]
-		public TextureRegionType TextureRegionType { get; set; }
+		[JsonPropertyName("textureRegionMode")]
+		public TextureRegionMode TextureRegionMode { get; set; }
 
 		[JsonPropertyName("textureBox")]
 		public Rectangle TextureBox { get; set; }
@@ -22,7 +22,7 @@ namespace Engine.DiskModels.Drawing
 			if (obj is not TextureRegionModel textureRegionModel)
 				return false;
 
-			if ((this.TextureRegionType != textureRegionModel.TextureRegionType) ||
+			if ((this.TextureRegionMode != textureRegionModel.TextureRegionMode) ||
 				(this.TextureBox != textureRegionModel.TextureBox))
 				return false;
 
@@ -43,7 +43,7 @@ namespace Engine.DiskModels.Drawing
 		public override int GetHashCode()
 		{
 			// DisplayArea is left out because it is a mutable object that can be resized after the model is created.
-			var result = HashCode.Combine(this.TextureRegionType, this.TextureBox);
+			var result = HashCode.Combine(this.TextureRegionMode, this.TextureBox);
 
 			return result;
 		}

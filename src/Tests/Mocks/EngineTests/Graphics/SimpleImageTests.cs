@@ -12,7 +12,7 @@ namespace EngineTests.Graphics
 {
 	public class SimpleImageTests
 	{
-		private static SimpleImage CreateImage(TextureRegionType textureRegionType = TextureRegionType.Simple)
+		private static SimpleImage CreateImage(TextureRegionMode textureRegionMode = TextureRegionMode.Simple)
 		{
 			var result = new SimpleImage
 			{
@@ -20,7 +20,7 @@ namespace EngineTests.Graphics
 				Texture = null!,
 				TextureRegion = new TextureRegion
 				{
-					TextureRegionType = textureRegionType,
+					TextureRegionMode = textureRegionMode,
 					TextureBox = new Rectangle(0, 0, 16, 16),
 					DisplayArea = new SubArea { Width = 16, Height = 16 },
 				},
@@ -43,7 +43,7 @@ namespace EngineTests.Graphics
 		[Fact]
 		public void SetDrawDimensions_CopiesTheDimensions_SoChangingThemLaterDoesNotResizeTheImage()
 		{
-			var image = CreateImage(TextureRegionType.Fill);
+			var image = CreateImage(TextureRegionMode.Fill);
 			var dimensions = new SubArea { Width = 30, Height = 40 };
 
 			image.SetDrawDimensions(dimensions);
@@ -55,7 +55,7 @@ namespace EngineTests.Graphics
 		[Fact]
 		public void SetDrawDimensions_KeepsTheTextureBoxSize_WhenTheRegionIsSimple()
 		{
-			var image = CreateImage(TextureRegionType.Simple);
+			var image = CreateImage(TextureRegionMode.Simple);
 
 			image.SetDrawDimensions(new SubArea { Width = 30, Height = 40 });
 
@@ -66,7 +66,7 @@ namespace EngineTests.Graphics
 		public void Draw_StretchesToTheSetDimensions_WhenTheRegionFills()
 		{
 			var drawingService = new Mock<IDrawingService>();
-			var image = CreateImage(TextureRegionType.Fill);
+			var image = CreateImage(TextureRegionMode.Fill);
 			image.SetDrawDimensions(new SubArea { Width = 30, Height = 40 });
 
 			image.Draw(new GameTime(), CreateDrawContext(drawingService), new Vector2(3, 4), Color.White);
@@ -88,14 +88,14 @@ namespace EngineTests.Graphics
 		[Fact]
 		public void ToModel_SavesTheTextureNameAndRegion()
 		{
-			var image = CreateImage(TextureRegionType.Fill);
+			var image = CreateImage(TextureRegionMode.Fill);
 			image.SetDrawDimensions(new SubArea { Width = 30, Height = 40 });
 
 			var result = image.ToModel();
 
 			var model = Assert.IsType<SimpleImageModel>(result);
 			Assert.Equal("hero", model.TextureName);
-			Assert.Equal(TextureRegionType.Fill, model.TextureRegion!.TextureRegionType);
+			Assert.Equal(TextureRegionMode.Fill, model.TextureRegion!.TextureRegionMode);
 			Assert.Equal(new Rectangle(0, 0, 16, 16), model.TextureRegion.TextureBox);
 			Assert.Equal((30f, 40f), (model.TextureRegion.DisplayArea!.Width, model.TextureRegion.DisplayArea.Height));
 		}

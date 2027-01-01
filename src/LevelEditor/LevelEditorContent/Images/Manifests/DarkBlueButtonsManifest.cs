@@ -34,7 +34,7 @@ namespace LevelEditor.LevelEditorContent.Images.Manifests
 			TextureName = SpritesheetName,
 			TextureRegion = new TextureRegionModel
 			{
-				TextureRegionType = TextureRegionType.Simple,
+				TextureRegionMode = TextureRegionMode.Simple,
 				TextureBox = new Rectangle
 				{
 					X = x,
@@ -64,19 +64,19 @@ namespace LevelEditor.LevelEditorContent.Images.Manifests
 			TextureRegionModel[][] textureRegions =
 			[
 				[
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(0, 0, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength } },
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(cornerLength, 0, edgeLength, cornerLength), DisplayArea = new SubAreaModel{ Width = width, Height = cornerLength } },
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(edgeLength + cornerLength, 0, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength} }
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(0, 0, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength } },
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(cornerLength, 0, edgeLength, cornerLength), DisplayArea = new SubAreaModel{ Width = width, Height = cornerLength } },
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(edgeLength + cornerLength, 0, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength} }
 				],
 				[
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(0, cornerLength, cornerLength, edgeLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = height } } ,
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(cornerLength, cornerLength, edgeLength, edgeLength), DisplayArea = new SubAreaModel{ Width = width, Height = height } } ,
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(edgeLength + cornerLength, cornerLength, cornerLength, edgeLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = height } }
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(0, cornerLength, cornerLength, edgeLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = height } } ,
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(cornerLength, cornerLength, edgeLength, edgeLength), DisplayArea = new SubAreaModel{ Width = width, Height = height } } ,
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(edgeLength + cornerLength, cornerLength, cornerLength, edgeLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = height } }
 				],
 				[
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(0, edgeLength + cornerLength, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength } } ,
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(cornerLength, edgeLength + cornerLength, edgeLength, cornerLength), DisplayArea = new SubAreaModel{ Width = width, Height = cornerLength } } ,
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(edgeLength + cornerLength, edgeLength + cornerLength, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength }  }
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(0, edgeLength + cornerLength, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength } } ,
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(cornerLength, edgeLength + cornerLength, edgeLength, cornerLength), DisplayArea = new SubAreaModel{ Width = width, Height = cornerLength } } ,
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(edgeLength + cornerLength, edgeLength + cornerLength, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength }  }
 				]
 			];
 
@@ -103,19 +103,19 @@ namespace LevelEditor.LevelEditorContent.Images.Manifests
 			TextureRegionModel[][] textureRegions =
 			[
 				[
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(64, 0, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength } },
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(64 + cornerLength, 0, edgeLength, cornerLength), DisplayArea = new SubAreaModel{ Width = width, Height = cornerLength } },
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(64 + edgeLength + cornerLength, 0, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength} }
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(64, 0, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength } },
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(64 + cornerLength, 0, edgeLength, cornerLength), DisplayArea = new SubAreaModel{ Width = width, Height = cornerLength } },
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(64 + edgeLength + cornerLength, 0, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength} }
 				],
 				[
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(64, cornerLength, cornerLength, edgeLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = height } } ,
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(64 + cornerLength, cornerLength, edgeLength, edgeLength), DisplayArea = new SubAreaModel{ Width = width, Height = height } } ,
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(64 + edgeLength + cornerLength, cornerLength, cornerLength, edgeLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = height } }
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(64, cornerLength, cornerLength, edgeLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = height } } ,
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(64 + cornerLength, cornerLength, edgeLength, edgeLength), DisplayArea = new SubAreaModel{ Width = width, Height = height } } ,
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(64 + edgeLength + cornerLength, cornerLength, cornerLength, edgeLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = height } }
 				],
 				[
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(64, edgeLength + cornerLength, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength } } ,
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(64 + cornerLength, edgeLength + cornerLength, edgeLength, cornerLength), DisplayArea = new SubAreaModel{ Width = width, Height = cornerLength } } ,
-					new TextureRegionModel{ TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(64 + edgeLength + cornerLength, edgeLength + cornerLength, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength }  }
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(64, edgeLength + cornerLength, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength } } ,
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(64 + cornerLength, edgeLength + cornerLength, edgeLength, cornerLength), DisplayArea = new SubAreaModel{ Width = width, Height = cornerLength } } ,
+					new TextureRegionModel{ TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(64 + edgeLength + cornerLength, edgeLength + cornerLength, cornerLength, cornerLength), DisplayArea = new SubAreaModel{ Width = cornerLength, Height = cornerLength }  }
 				]
 			];
 

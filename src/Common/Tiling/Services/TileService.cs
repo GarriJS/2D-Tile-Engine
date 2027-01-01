@@ -41,7 +41,7 @@ namespace Common.Tiling.Services
 					TextureName = "tile_grid_dark",
 					TextureRegion = new TextureRegionModel
 					{
-						TextureRegionType = TextureRegionType.Simple,
+						TextureRegionMode = TextureRegionMode.Simple,
 						TextureBox = new Rectangle
 						{
 							Width = 160,

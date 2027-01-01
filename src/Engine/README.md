@@ -494,7 +494,7 @@ Graphics are sub drawables: they are drawn by an owner at the coordinates it giv
 
 ### Texture regions
 
-A `TextureRegion` is a rectangle of a texture (`TextureBox`) drawn in a display area (`DisplayArea`), in one of three ways (`TextureRegionType`):
+A `TextureRegion` is a rectangle of a texture (`TextureBox`) drawn in a display area (`DisplayArea`), in one of three ways (`TextureRegionMode`):
 
 | Type | Draws |
 |---|---|

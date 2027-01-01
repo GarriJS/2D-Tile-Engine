@@ -40,7 +40,7 @@ namespace CommonTests.UserInterface
 				Background = new SimpleImageModel
 				{
 					TextureName = "pallet",
-					TextureRegion = new TextureRegionModel { TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(1, 2, 3, 4) }
+					TextureRegion = new TextureRegionModel { TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(1, 2, 3, 4) }
 				},
 				Children =
 				[

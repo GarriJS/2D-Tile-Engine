@@ -46,7 +46,7 @@ namespace Common.Controls.Cursors.Services
 					TextureName = "mouse",
 					TextureRegion = new TextureRegionModel
 					{
-						TextureRegionType = TextureRegionType.Simple,
+						TextureRegionMode = TextureRegionMode.Simple,
 						TextureBox = new Rectangle
 						{
 							Width = 18,

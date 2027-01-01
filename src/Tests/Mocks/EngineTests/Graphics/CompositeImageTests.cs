@@ -23,7 +23,7 @@ namespace EngineTests.Graphics
 										   .Select(row => Enumerable.Range(0, columns)
 																	.Select(column => new TextureRegionModel
 																	{
-																		TextureRegionType = TextureRegionType.Fill,
+																		TextureRegionMode = TextureRegionMode.Fill,
 																		TextureBox = new Rectangle(column * 10, row * 10, 10, 10),
 																	})
 																	.ToArray())

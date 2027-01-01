@@ -21,9 +21,9 @@ namespace LevelEditor.UserInterface
 		/// Creates a solid color image from the palette.
 		/// </summary>
 		/// <param name="color">The palette color.</param>
-		/// <param name="textureRegionType">The texture region type.</param>
+		/// <param name="textureRegionMode">The texture region mode.</param>
 		/// <returns>The image model.</returns>
-		internal static SimpleImageModel PaletteImage(Color color, TextureRegionType textureRegionType = TextureRegionType.Fill)
+		internal static SimpleImageModel PaletteImage(Color color, TextureRegionMode textureRegionMode = TextureRegionMode.Fill)
 		{
 			var textureBox = PaletteColorToTextureBoxHelper.GetPaletteColorTextureBox(color);
 			var result = new SimpleImageModel
@@ -31,7 +31,7 @@ namespace LevelEditor.UserInterface
 				TextureName = "pallet",
 				TextureRegion = new TextureRegionModel
 				{
-					TextureRegionType = textureRegionType,
+					TextureRegionMode = textureRegionMode,
 					TextureBox = textureBox
 				}
 			};

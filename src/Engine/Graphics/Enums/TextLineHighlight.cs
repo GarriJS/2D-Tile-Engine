@@ -3,7 +3,7 @@
 	/// <summary>
 	/// Represents how much of a line of writable text is highlighted.
 	/// </summary>
-	internal enum TextHighlightResultType
+	internal enum TextLineHighlight
 	{
 		/// <summary>
 		/// None of the line is highlighted.

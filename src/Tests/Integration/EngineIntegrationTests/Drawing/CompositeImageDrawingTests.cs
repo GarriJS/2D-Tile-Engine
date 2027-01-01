@@ -71,7 +71,7 @@ namespace EngineIntegrationTests.Drawing
 				for (var column = 0; column < 3; column++)
 					textureRegions[row][column] = new TextureRegionModel
 					{
-						TextureRegionType = TextureRegionType.Fill,
+						TextureRegionMode = TextureRegionMode.Fill,
 						TextureBox = new Rectangle(column * PartSize, row * PartSize, PartSize, PartSize),
 					};
 			}

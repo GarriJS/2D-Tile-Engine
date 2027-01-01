@@ -12,11 +12,11 @@ namespace EngineTests.Graphics
 {
 	public class TextureRegionTests
 	{
-		private static TextureRegion CreateRegion(TextureRegionType type, float displayWidth, float displayHeight)
+		private static TextureRegion CreateRegion(TextureRegionMode type, float displayWidth, float displayHeight)
 		{
 			var result = new TextureRegion
 			{
-				TextureRegionType = type,
+				TextureRegionMode = type,
 				TextureBox = new Rectangle(4, 8, 16, 16),
 				DisplayArea = new SubArea { Width = displayWidth, Height = displayHeight },
 			};
@@ -30,10 +30,10 @@ namespace EngineTests.Graphics
 		}
 
 		[Theory]
-		[InlineData(TextureRegionType.Simple)]
-		[InlineData(TextureRegionType.Fill)]
-		[InlineData(TextureRegionType.Tile)]
-		public void Draw_TintsWithTheColor_ForEveryRegionType(TextureRegionType type)
+		[InlineData(TextureRegionMode.Simple)]
+		[InlineData(TextureRegionMode.Fill)]
+		[InlineData(TextureRegionMode.Tile)]
+		public void Draw_TintsWithTheColor_ForEveryRegionType(TextureRegionMode type)
 		{
 			var drawingService = new Mock<IDrawingService>();
 			var region = CreateRegion(type, 40, 40);
@@ -42,14 +42,14 @@ namespace EngineTests.Graphics
 
 			drawingService.Verify(e => e.Draw(It.IsAny<Texture2D>(), It.IsAny<Vector2>(), It.IsAny<Rectangle>(), It.Is<Color>(c => c != Color.Red)), Times.Never);
 			drawingService.Verify(e => e.Draw(It.IsAny<Texture2D>(), It.IsAny<Vector2>(), It.IsAny<Rectangle>(), It.IsAny<Vector2>(), It.Is<Color>(c => c != Color.Red)), Times.Never);
-			drawingService.Verify(e => e.Draw(It.IsAny<Texture2D>(), It.IsAny<Vector2>(), It.IsAny<Rectangle>(), Color.Red), type == TextureRegionType.Fill ? Times.Never() : Times.AtLeastOnce());
+			drawingService.Verify(e => e.Draw(It.IsAny<Texture2D>(), It.IsAny<Vector2>(), It.IsAny<Rectangle>(), Color.Red), type == TextureRegionMode.Fill ? Times.Never() : Times.AtLeastOnce());
 		}
 
 		[Fact]
 		public void Draw_DrawsTheTextureBoxOnce_ForASimpleRegion()
 		{
 			var drawingService = new Mock<IDrawingService>();
-			var region = CreateRegion(TextureRegionType.Simple, 100, 100);
+			var region = CreateRegion(TextureRegionMode.Simple, 100, 100);
 
 			region.Draw(CreateDrawContext(drawingService), null!, new Vector2(10, 20), Color.White);
 
@@ -61,7 +61,7 @@ namespace EngineTests.Graphics
 		public void Draw_StretchesTheTextureBoxToTheDisplayArea_ForAFillRegion()
 		{
 			var drawingService = new Mock<IDrawingService>();
-			var region = CreateRegion(TextureRegionType.Fill, 50, 60);
+			var region = CreateRegion(TextureRegionMode.Fill, 50, 60);
 
 			region.Draw(CreateDrawContext(drawingService), null!, new Vector2(10, 20), Color.White);
 
@@ -72,7 +72,7 @@ namespace EngineTests.Graphics
 		public void Draw_RepeatsTheTextureBox_ForATileRegionThatDividesEvenly()
 		{
 			var drawingService = new Mock<IDrawingService>();
-			var region = CreateRegion(TextureRegionType.Tile, 32, 32);
+			var region = CreateRegion(TextureRegionMode.Tile, 32, 32);
 
 			region.Draw(CreateDrawContext(drawingService), null!, new Vector2(100, 200), Color.White);
 
@@ -88,7 +88,7 @@ namespace EngineTests.Graphics
 		public void Draw_DrawsAPartialColumn_WhenTheWidthDoesNotDivideEvenly()
 		{
 			var drawingService = new Mock<IDrawingService>();
-			var region = CreateRegion(TextureRegionType.Tile, 40, 16);
+			var region = CreateRegion(TextureRegionMode.Tile, 40, 16);
 
 			region.Draw(CreateDrawContext(drawingService), null!, Vector2.Zero, Color.White);
 
@@ -102,7 +102,7 @@ namespace EngineTests.Graphics
 		public void Draw_DrawsAPartialRow_WhenTheHeightDoesNotDivideEvenly()
 		{
 			var drawingService = new Mock<IDrawingService>();
-			var region = CreateRegion(TextureRegionType.Tile, 16, 20);
+			var region = CreateRegion(TextureRegionMode.Tile, 16, 20);
 
 			region.Draw(CreateDrawContext(drawingService), null!, Vector2.Zero, Color.White);
 
@@ -115,7 +115,7 @@ namespace EngineTests.Graphics
 		public void Draw_DrawsTheCornerPiece_WhenNeitherSizeDividesEvenly()
 		{
 			var drawingService = new Mock<IDrawingService>();
-			var region = CreateRegion(TextureRegionType.Tile, 40, 20);
+			var region = CreateRegion(TextureRegionMode.Tile, 40, 20);
 
 			region.Draw(CreateDrawContext(drawingService), null!, Vector2.Zero, Color.White);
 
@@ -140,7 +140,7 @@ namespace EngineTests.Graphics
 		public void Draw_DrawsOnlyTheRepeatsInTheVisibleArea_ForATileRegion()
 		{
 			var drawingService = new Mock<IDrawingService>();
-			var region = CreateRegion(TextureRegionType.Tile, 64, 64);
+			var region = CreateRegion(TextureRegionMode.Tile, 64, 64);
 
 			region.Draw(CreateDrawContextShowing(drawingService, new Rectangle(20, 20, 8, 8)), null!, Vector2.Zero, Color.White);
 
@@ -152,7 +152,7 @@ namespace EngineTests.Graphics
 		public void Draw_SkipsARepeatThatOnlyTouchesTheVisibleArea()
 		{
 			var drawingService = new Mock<IDrawingService>();
-			var region = CreateRegion(TextureRegionType.Tile, 64, 16);
+			var region = CreateRegion(TextureRegionMode.Tile, 64, 16);
 
 			// The visible area starts where the second repeat ends and ends where the fourth starts.
 			region.Draw(CreateDrawContextShowing(drawingService, new Rectangle(32, 0, 16, 16)), null!, Vector2.Zero, Color.White);
@@ -165,7 +165,7 @@ namespace EngineTests.Graphics
 		public void Draw_DrawsTheCutLastColumn_WhenOnlyItIsVisible()
 		{
 			var drawingService = new Mock<IDrawingService>();
-			var region = CreateRegion(TextureRegionType.Tile, 40, 16);
+			var region = CreateRegion(TextureRegionMode.Tile, 40, 16);
 
 			region.Draw(CreateDrawContextShowing(drawingService, new Rectangle(34, 2, 4, 4)), null!, Vector2.Zero, Color.White);
 
@@ -177,7 +177,7 @@ namespace EngineTests.Graphics
 		public void Draw_UsesTheRegionsCoordinates_WhenCullingRepeats()
 		{
 			var drawingService = new Mock<IDrawingService>();
-			var region = CreateRegion(TextureRegionType.Tile, 32, 32);
+			var region = CreateRegion(TextureRegionMode.Tile, 32, 32);
 
 			region.Draw(CreateDrawContextShowing(drawingService, new Rectangle(-100, -100, 90, 90)), null!, new Vector2(-32, -32), Color.White);
 
@@ -197,7 +197,7 @@ namespace EngineTests.Graphics
 		public void Draw_DrawsNothing_WhenTheTileRegionIsOffScreen(float x, float y)
 		{
 			var drawingService = new Mock<IDrawingService>();
-			var region = CreateRegion(TextureRegionType.Tile, 64, 64);
+			var region = CreateRegion(TextureRegionMode.Tile, 64, 64);
 
 			region.Draw(CreateDrawContextShowing(drawingService, new Rectangle(0, 0, 100, 100)), null!, new Vector2(x, y), Color.White);
 
@@ -208,7 +208,7 @@ namespace EngineTests.Graphics
 		public void Draw_DrawsNothing_ForATileRegionSmallerThanOneTile()
 		{
 			var drawingService = new Mock<IDrawingService>();
-			var region = CreateRegion(TextureRegionType.Tile, 0, 0);
+			var region = CreateRegion(TextureRegionMode.Tile, 0, 0);
 
 			region.Draw(CreateDrawContext(drawingService), null!, Vector2.Zero, Color.White);
 
@@ -218,11 +218,11 @@ namespace EngineTests.Graphics
 		[Fact]
 		public void ToModel_CopiesTheRegion()
 		{
-			var region = CreateRegion(TextureRegionType.Fill, 50, 60);
+			var region = CreateRegion(TextureRegionMode.Fill, 50, 60);
 
 			var model = region.ToModel();
 
-			Assert.Equal(TextureRegionType.Fill, model.TextureRegionType);
+			Assert.Equal(TextureRegionMode.Fill, model.TextureRegionMode);
 			Assert.Equal(new Rectangle(4, 8, 16, 16), model.TextureBox);
 			Assert.Equal((50f, 60f), (model.DisplayArea!.Width, model.DisplayArea.Height));
 		}

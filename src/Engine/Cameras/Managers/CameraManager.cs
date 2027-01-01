@@ -11,7 +11,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Engine.Cameras.Managers
 {
@@ -209,7 +208,7 @@ namespace Engine.Cameras.Managers
 			var controlState = this._controlService.ControlState;
 			var priorControlState = this._controlService.PriorControlState;
 
-			if (true == allowedControls.Contains(CameraControl.Move))
+			if (true == IsAllowed(allowedControls, CameraControl.Move))
 			{
 				this.WarnIfTheCameraCannotMove(controlContext);
 
@@ -220,19 +219,35 @@ namespace Engine.Cameras.Managers
 				}
 			}
 
-			if ((true == allowedControls.Contains(CameraControl.Zoom)) &&
+			if ((true == IsAllowed(allowedControls, CameraControl.Zoom)) &&
 				(controlContext is ICanZoomTheCamera zoomingControlContext))
 			{
 				var zoomFactor = zoomingControlContext.GetCameraZoomFactor(gameTime, controlState, priorControlState, this.Camera);
 				this.Camera.ZoomBy(zoomFactor);
 			}
 
-			if ((true == allowedControls.Contains(CameraControl.Rotate)) &&
+			if ((true == IsAllowed(allowedControls, CameraControl.Rotate)) &&
 				(controlContext is ICanRotateTheCamera rotatingControlContext))
 			{
 				var rotationChange = rotatingControlContext.GetCameraRotationChange(gameTime, controlState, priorControlState, this.Camera);
 				this.Camera.RotateBy(rotationChange);
 			}
+		}
+
+		/// <summary>
+		/// Determines if the control is one of the allowed controls. Indexed rather than LINQ <c>Contains</c>, which goes through
+		/// the interface and allocates an enumerator, as this runs every frame.
+		/// </summary>
+		/// <param name="allowedControls">What the running task allows the control context to change.</param>
+		/// <param name="control">The control.</param>
+		/// <returns>A value indicating whether the control is allowed.</returns>
+		private static bool IsAllowed(IReadOnlyList<CameraControl> allowedControls, CameraControl control)
+		{
+			for (var i = 0; i < allowedControls.Count; i++)
+				if (control == allowedControls[i])
+					return true;
+
+			return false;
 		}
 
 		/// <summary>

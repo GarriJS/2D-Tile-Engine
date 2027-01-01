@@ -2,6 +2,7 @@
 using Engine.DiskModels.Physics;
 using Engine.Graphics.Enums;
 using Microsoft.Xna.Framework;
+using System.Text.Json;
 
 namespace EngineTests.DiskModels
 {
@@ -11,12 +12,30 @@ namespace EngineTests.DiskModels
 		{
 			var result = new TextureRegionModel
 			{
-				TextureRegionType = TextureRegionType.Tile,
+				TextureRegionMode = TextureRegionMode.Tile,
 				TextureBox = new Rectangle(0, 0, width, 16),
 				DisplayArea = displayWidth is null ? null! : new SubAreaModel { Width = displayWidth.Value, Height = 16 },
 			};
 
 			return result;
+		}
+
+		[Fact]
+		public void TextureRegionMode_IsSavedByName()
+		{
+			var json = JsonSerializer.Serialize(TextureRegionMode.Fill);
+
+			Assert.Equal("\"Fill\"", json);
+		}
+
+		[Theory]
+		[InlineData("\"Tile\"")]
+		[InlineData("2")]
+		public void TextureRegionMode_Loads_FromItsNameOrTheNumberOlderSavesUsed(string json)
+		{
+			var result = JsonSerializer.Deserialize<TextureRegionMode>(json);
+
+			Assert.Equal(TextureRegionMode.Tile, result);
 		}
 
 		[Fact]

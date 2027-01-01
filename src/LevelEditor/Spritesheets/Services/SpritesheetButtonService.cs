@@ -178,7 +178,7 @@ namespace LevelEditor.Spritesheets.Services
 						TextureName = spritesheetName,
 						TextureRegion = new TextureRegionModel
 						{
-							TextureRegionType = TextureRegionType.Simple,
+							TextureRegionMode = TextureRegionMode.Simple,
 							TextureBox = new Rectangle
 							{
 								X = i * spriteDimensions.X,

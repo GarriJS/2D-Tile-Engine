@@ -85,7 +85,7 @@ namespace Engine.Graphics.Models
 				{
 					var highlightResult = TextLineHasHighlighting(this.StartAnchor, this.EndAnchor, i);
 
-					if (TextHighlightResultType.None != highlightResult)
+					if (TextLineHighlight.None != highlightResult)
 					{
 						var highlightRectangle = this.GetHighlightRectangle(textLine.Text, textOffset, this.StartAnchor, this.EndAnchor, highlightResult);
 						drawContext.DrawingService.DrawRectangle(highlightRectangle, this.TextHighlightingState.TextHighlightColor);
@@ -152,11 +152,11 @@ namespace Engine.Graphics.Models
 		/// <param name="endAnchor">The end anchor.</param>
 		/// <param name="highlightResult">The highlight result.</param>
 		/// <returns>The highlight rectangle.</returns>
-		private Rectangle GetHighlightRectangle(string textLine, Vector2 offset, TextPosition startAnchor, TextPosition endAnchor, TextHighlightResultType highlightResult)
+		private Rectangle GetHighlightRectangle(string textLine, Vector2 offset, TextPosition startAnchor, TextPosition endAnchor, TextLineHighlight highlightResult)
 		{
 			Rectangle result;
 
-			if (TextHighlightResultType.StartLine == highlightResult)
+			if (TextLineHighlight.StartLine == highlightResult)
 			{
 				var leftDimensions = this.GetTextDimensions(textLine[..startAnchor.Index]);
 				var textLength = startAnchor.Line == endAnchor.Line ?
@@ -171,7 +171,7 @@ namespace Engine.Graphics.Models
 				};
 				result = topLeft.ToPixelRectangle(textDimensions);
 			}
-			else if (TextHighlightResultType.EndLine == highlightResult)
+			else if (TextLineHighlight.EndLine == highlightResult)
 			{
 				var textLength = startAnchor.Line == endAnchor.Line ?
 					endAnchor.Index - startAnchor.Index :
@@ -196,20 +196,20 @@ namespace Engine.Graphics.Models
 		/// <param name="endAnchor">The end anchor.</param>
 		/// <param name="line">The line.</param>
 		/// <returns>A value indicating whether the text line has highlighting.</returns>
-		private static TextHighlightResultType TextLineHasHighlighting(TextPosition startAnchor, TextPosition endAnchor, int line)
+		private static TextLineHighlight TextLineHasHighlighting(TextPosition startAnchor, TextPosition endAnchor, int line)
 		{
 			if ((startAnchor.Line <= line) &&
 				(endAnchor.Line >= line))
 			{
 				if (line == startAnchor.Line)
-					return TextHighlightResultType.StartLine;
+					return TextLineHighlight.StartLine;
 				else if (line == endAnchor.Line)
-					return TextHighlightResultType.EndLine;
+					return TextLineHighlight.EndLine;
 
-				return TextHighlightResultType.WholeLine;
+				return TextLineHighlight.WholeLine;
 			}
 
-			return TextHighlightResultType.None;
+			return TextLineHighlight.None;
 		}
 	}
 }

@@ -62,7 +62,7 @@ namespace EngineTests.Graphics
 				TextureName = textureName,
 				TextureRegion = new TextureRegionModel
 				{
-					TextureRegionType = TextureRegionType.Simple,
+					TextureRegionMode = TextureRegionMode.Simple,
 					TextureBox = new Rectangle(0, 0, 16, 16),
 				},
 			};
@@ -92,7 +92,7 @@ namespace EngineTests.Graphics
 			var model = new CompositeImageModel
 			{
 				TextureName = "hero",
-				TextureRegions = [[new TextureRegionModel { TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(0, 0, 10, 10) }]],
+				TextureRegions = [[new TextureRegionModel { TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(0, 0, 10, 10) }]],
 			};
 
 			var result = imageService.GetImageFromModel<CompositeImage>(model);
@@ -117,7 +117,7 @@ namespace EngineTests.Graphics
 
 		private static TextureRegionModel[][] CreateInvalidCompositeRegions(string invalidCase)
 		{
-			var region = new TextureRegionModel { TextureRegionType = TextureRegionType.Fill, TextureBox = new Rectangle(0, 0, 10, 10) };
+			var region = new TextureRegionModel { TextureRegionMode = TextureRegionMode.Fill, TextureBox = new Rectangle(0, 0, 10, 10) };
 			TextureRegionModel[][] result = invalidCase switch
 			{
 				"null" => null!,
@@ -153,7 +153,7 @@ namespace EngineTests.Graphics
 		{
 			var result = new TextureRegionModel
 			{
-				TextureRegionType = TextureRegionType.Fill,
+				TextureRegionMode = TextureRegionMode.Fill,
 				TextureBox = new Rectangle(0, 0, width, height),
 			};
 
@@ -208,7 +208,7 @@ namespace EngineTests.Graphics
 		{
 			var holders = new List<object>();
 			var imageService = CreateImageService(CreateTextureService(CreateTexture(), holders));
-			var simpleMiddle = new TextureRegionModel { TextureRegionType = TextureRegionType.Simple, TextureBox = new Rectangle(0, 0, 10, 10) };
+			var simpleMiddle = new TextureRegionModel { TextureRegionMode = TextureRegionMode.Simple, TextureBox = new Rectangle(0, 0, 10, 10) };
 			var model = new CompositeImageModel
 			{
 				TextureName = "hero",
@@ -225,7 +225,7 @@ namespace EngineTests.Graphics
 		public void GetImageFromModel_AllowsSimpleCorners_OfACompositeImage()
 		{
 			var imageService = CreateImageService(CreateTextureService(CreateTexture(), []));
-			var simpleCorner = new TextureRegionModel { TextureRegionType = TextureRegionType.Simple, TextureBox = new Rectangle(0, 0, 10, 10) };
+			var simpleCorner = new TextureRegionModel { TextureRegionMode = TextureRegionMode.Simple, TextureBox = new Rectangle(0, 0, 10, 10) };
 			var model = new CompositeImageModel
 			{
 				TextureName = "hero",

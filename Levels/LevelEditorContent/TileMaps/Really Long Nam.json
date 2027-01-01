@@ -106,7 +106,7 @@
     "1": {
       "Type": "SimpleImageModel",
       "textureRegion": {
-        "textureRegionType": 0,
+        "textureRegionMode": "Simple",
         "textureBox": {
           "x": 32,
           "y": 0,

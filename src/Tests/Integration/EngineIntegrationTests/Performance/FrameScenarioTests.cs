@@ -175,7 +175,7 @@ namespace EngineIntegrationTests.Performance
 							TextureName = "integration_tile",
 							TextureRegion = new TextureRegionModel
 							{
-								TextureRegionType = TextureRegionType.Simple,
+								TextureRegionMode = TextureRegionMode.Simple,
 								TextureBox = new Rectangle(0, 0, TileSize, TileSize),
 							},
 						},

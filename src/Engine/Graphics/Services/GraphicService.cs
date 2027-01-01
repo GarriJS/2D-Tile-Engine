@@ -40,7 +40,7 @@ namespace Engine.Graphics.Services
 		public TextureRegion GetTextureRegionFromModel(TextureRegionModel textureRegionModel)
 		{
 			// A tiled region divides by its texture box size, so an empty box would make the repeat count overflow when drawn.
-			if ((TextureRegionType.Tile == textureRegionModel.TextureRegionType) &&
+			if ((TextureRegionMode.Tile == textureRegionModel.TextureRegionMode) &&
 				((0 >= textureRegionModel.TextureBox.Width) ||
 				 (0 >= textureRegionModel.TextureBox.Height)))
 				throw this._loggingService.LogAsError(nameof(GraphicService), new ArgumentException($"Tiled texture region has a texture box of {textureRegionModel.TextureBox.Width} by {textureRegionModel.TextureBox.Height}. Its width and height must be above 0.", nameof(textureRegionModel)));
@@ -48,7 +48,7 @@ namespace Engine.Graphics.Services
 			SubArea displayArea;
 
 			// A simple region draws at its texture box size, so any other display area would report the wrong bounds.
-			if ((TextureRegionType.Simple != textureRegionModel.TextureRegionType) &&
+			if ((TextureRegionMode.Simple != textureRegionModel.TextureRegionMode) &&
 				(textureRegionModel.DisplayArea is not null))
 				displayArea = this._areaService.GetSubAreaFromModel(textureRegionModel.DisplayArea);
 			else
@@ -58,7 +58,7 @@ namespace Engine.Graphics.Services
 					Height = textureRegionModel.TextureBox.Height,
 				};
 
-			if ((TextureRegionType.Simple == textureRegionModel.TextureRegionType) &&
+			if ((TextureRegionMode.Simple == textureRegionModel.TextureRegionMode) &&
 				(textureRegionModel.DisplayArea is not null) &&
 				((textureRegionModel.DisplayArea.Width != textureRegionModel.TextureBox.Width) ||
 				 (textureRegionModel.DisplayArea.Height != textureRegionModel.TextureBox.Height)))
@@ -66,7 +66,7 @@ namespace Engine.Graphics.Services
 
 			var result = new TextureRegion
 			{
-				TextureRegionType = textureRegionModel.TextureRegionType,
+				TextureRegionMode = textureRegionModel.TextureRegionMode,
 				TextureBox = textureRegionModel.TextureBox,
 				DisplayArea = displayArea
 			};

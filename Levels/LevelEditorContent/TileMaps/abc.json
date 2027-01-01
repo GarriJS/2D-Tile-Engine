@@ -236,7 +236,7 @@
     "1": {
       "Type": "SimpleImageModel",
       "textureRegion": {
-        "textureRegionType": 0,
+        "textureRegionMode": "Simple",
         "textureBox": {
           "x": 256,
           "y": 0,
@@ -253,7 +253,7 @@
     "2": {
       "Type": "SimpleImageModel",
       "textureRegion": {
-        "textureRegionType": 0,
+        "textureRegionMode": "Simple",
         "textureBox": {
           "x": 0,
           "y": 0,
@@ -270,7 +270,7 @@
     "3": {
       "Type": "SimpleImageModel",
       "textureRegion": {
-        "textureRegionType": 0,
+        "textureRegionMode": "Simple",
         "textureBox": {
           "x": 96,
           "y": 0,

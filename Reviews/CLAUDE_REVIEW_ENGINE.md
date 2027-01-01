@@ -2,14 +2,14 @@
 
 `Engine` is the core of the game: start-up and modules, assets, disk models, the update and draw loop, graphics and text, input and text editing, the camera, areas and collisions, audio, and debugging and logging. This review covers `src/Engine` and its tests in `src/Tests/Mocks/EngineTests` and `src/Tests/Integration/EngineIntegrationTests`.
 
-**Basis:** a full read of every source folder, with XML docs checked by sampling rather than one by one, and a fresh read of the named types, collision types and audio code; a full solution build; and the full test run with coverage. The unit tests were read only for structure and to check whether a finding is covered. The engine ran in a window only through the integration tests on the development machine, where the audio tests played sound; whether CI has an audio device was not checked. The game itself was not played. The opt-in frame scenario was re-run in a Release build on the development machine.
+**Basis:** a full read of every source folder, with XML docs checked by sampling rather than one by one, and a fresh read of the named types, collision types and audio code; a full solution build; and the full test run with coverage. The unit tests were read only for structure and to check whether a finding is covered. The engine ran in a window only through the integration tests on the development machine, where the audio tests played sound; whether CI has an audio device was not checked. The game itself was not played. The opt-in frame scenario was last run in a Release build on the development machine, before the camera control and enum changes, which don't touch the measured paths.
 
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 941 unit tests passed; 30 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
-| Coverage | 89.4% of lines and 88.9% of branches from the unit tests; the integration tests alone cover 41.8% of lines and 29.8% of branches |
-| Size | 14,591 lines of C# in 238 files, plus 13,342 lines of unit tests in 132 files and 2,327 lines of integration tests in 25 files |
+| Tests | 944 unit tests passed; 30 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
+| Coverage | 89.4% of lines and 89.0% of branches from the unit tests; the integration tests alone cover 41.9% of lines and 29.9% of branches |
+| Size | 14,609 lines of C# in 238 files, plus 13,361 lines of unit tests in 132 files and 2,327 lines of integration tests in 25 files |
 
 ## Scorecard
 
@@ -22,9 +22,9 @@
 | Documentation | 10 / 10 |
 | Performance | 9.5 / 10 |
 | Build, tooling and repository | 10 / 10 |
-| Convention consistency | 9.5 / 10 |
+| Convention consistency | 9.75 / 10 |
 | Features | 8.05 / 10 |
-| **Overall (average)** | **9.67 / 10** |
+| **Overall (average)** | **9.7 / 10** |
 
 ---
 
@@ -94,7 +94,7 @@
 ## 4. Testing: 10 / 10
 
 **Positives**
-- 941 unit tests, all passing, covering 89.4% of lines and 88.9% of branches.
+- 944 unit tests, all passing, covering 89.4% of lines and 89.0% of branches.
 - `EngineIntegrationTests` runs the real engine once, with a real window and graphics device. It checks the whole start-up sequence against a recording module. It checks drawing by rendering offscreen and reading the pixels back: rectangles, stretched images, the camera transform, composite images at several sizes, debug mode, the FPS and TPS counters, and text with its editing cursor. A font built in code, with every glyph a solid block, makes text checkable pixel by pixel. Each drawing test saves a screenshot.
 - Together the two suites close the unit tests' gaps. `DrawingService` (0% from unit tests) is 90% covered, `WritingService` 100%, `ServiceInitializer` 100%, `Engine` 90% and `DebugService` 98%.
 - They run in CI on Mesa's llvmpipe software OpenGL, and CI sets `ENGINE_REQUIRE_GRAPHICS_DEVICE`, so a broken graphics device fails the run instead of skipping it.
@@ -114,7 +114,7 @@
 - Every member has XML docs, checked by the compiler.
 - Type summaries say what the type is for. Overlapping services say how they differ, and models say what they stand for (`Position` is an object so owners and areas can share it).
 - The important types explain why: `RunTimeCollection`, `ServiceLifecycleOrder`, `ICollisionService`, `IHaveDrawables`, `IDebugService`, `CameraManager` and `LoggingService`.
-- Contract members say what their results mean and when they fail. `IRuntimeDrawService` says adding twice does nothing and changes during a draw are safe. `Camera.MinimumZoom` explains how the limits push each other. `TextureRegionType.Simple` says its display area is always its texture box size. `IControlService.ControlState` says a state object is refilled two frames later, so callers keep values rather than the state.
+- Contract members say what their results mean and when they fail. `IRuntimeDrawService` says adding twice does nothing and changes during a draw are safe. `Camera.MinimumZoom` explains how the limits push each other. `TextureRegionMode.Simple` says its display area is always its texture box size. `IControlService.ControlState` says a state object is refilled two frames later, so callers keep values rather than the state.
 - Inline comments explain non-obvious choices, such as the forward-slash content paths, the whole-pixel camera offset and the indexed loops that avoid allocations.
 
 **Negatives**
@@ -128,7 +128,7 @@
 **Positives**
 - Frames are measured. The frame scenario in `EngineIntegrationTests` runs real frames in a Release build and writes a report. Its last report, from the development machine, put an empty 320×180 scene at about 0.20 ms a frame and a 10,000 tile scene at about 0.72 ms, with 0 bytes allocated per frame and no garbage collection in 600 frames of either.
 - World drawing is culled. The world draw manager puts the camera's visible area on `DrawContext` once per draw, and independent graphics, area outlines and drawable rectangles skip themselves when off screen. A tiled texture region draws only the repeats that overlap the visible area, so a large tiled background costs only what is on screen.
-- Collision checks, key reads and control state queries allocate nothing per frame, using indexed loops and a reused key buffer. The control service fills two control states in turn, reusing their lists, so the prior state stays whole and no state is built per frame.
+- Collision checks, key reads, control state queries and the camera manager's check of the allowed controls allocate nothing per frame, using indexed loops and a reused key buffer. The control service fills two control states in turn, reusing their lists, so the prior state stays whole and no state is built per frame.
 - `RunTimeCollection` keeps its keys in a sorted list beside a dictionary, so a visit walks them by index and allocates nothing. The runtime managers and debug runtimes visit with static actions and state (`RunTimeCollection.ForEachActive<TState>`), so they allocate no closure, and outlines are drawn as four rectangles without an iterator.
 - `CompositeImage.Dimensions` is worked out when the regions are set or resized, so culling reads it for free.
 - Assets unload once nothing uses them, and holder lists prune themselves.
@@ -136,12 +136,11 @@
 **Negatives**
 - Culling visits every drawable to check it. A spatial index would fix that, but isn't worth it at the sizes measured.
 - `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` each loop over the sub areas on every read. `Camera.Transform` and `Camera.VisibleArea` rebuild the matrix on every read, and `VisibleArea` also inverts it.
-- `CameraManager.ApplyControls` calls LINQ `Contains` on an `IReadOnlyList` every frame.
 - Collisions have no broad phase. This is by design: callers pass only nearby owners.
 - Each sound played creates a new `SoundEffectInstance` and `SoundPlayback`, and each play walks every track to clear finished sounds. A finished sound's instance is freed only when any sound next plays or its track changes volume, so when nothing plays the last instances stay until then.
 
 **Improve**
-- Leave the uncached reads until a scenario shows them, and replace the LINQ `Contains` in `CameraManager.ApplyControls` with an indexed loop.
+- Leave the uncached reads until a scenario shows them.
 - Add a spatial index for culling if scenes grow well past the 10,000 tiles measured.
 - Pool instances if sound-heavy scenes show the allocations.
 
@@ -159,7 +158,7 @@
 **Improve**
 - Nothing at this score.
 
-## 8. Convention consistency: 9.5 / 10
+## 8. Convention consistency: 9.75 / 10
 
 **Positives**
 - `CollisionType`, `AudioTrackType`, `SoundCueType` and `ActionType` all follow the `NamedType` pattern the same way: a one-line sealed record, the name saved in the disk model, and the record rebuilt by the service on load.
@@ -169,17 +168,17 @@
 - Every `GetXFromModel` builds from a closed set of model types the same way: it throws `ArgumentNullException` for a null model, picks the builder in a `switch` expression whose last arm throws a logged exception, and checks the built type. Only `GraphicService` goes through `IModelProcessingService`, because modules add their own graphic models.
 - Every start-up phase and disposal follow one order. `ServiceInitializer.StartServices` collects configurables, loadables, preparables and disposables from their interfaces, and `Engine.Dispose` disposes later layers first, so a new disposable service needs no extra code.
 - Anything that keeps its randomness as data (`Animation`, `SoundVariants`) is seeded through `IRandomService.GetRandomState`.
-- Saved enums are saved by name: `MouseButton` carries `JsonStringEnumConverter<MouseButton>`, and MonoGame's `Keys`, which can't carry an attribute, goes through `KeysArrayJsonConverter`.
+- Saved enums are saved by name: `MouseButton` and `TextureRegionMode` carry `JsonStringEnumConverter`, and MonoGame's `Keys`, which can't carry an attribute, goes through `KeysArrayJsonConverter`. `TextureRegionMode` still loads the numbers older saves used.
+- Enums are named for what they hold (`TextureRegionMode`, `TextLineHighlight`), so only named types end in `Type`.
 - Sounds choose and the service plays (`IAmASound.TryGetSoundToPlay`), the same split graphics have: the polymorphic choice sits on the model, and the state (tracks, voices, instances) stays in the service.
 - `SoundPlayback` is the one model built without `required` members: its constructor is internal and its members are `internal init`, as only the engine may create one. C# doesn't allow `required` members less visible than their type, so this is the way to keep it engine-built.
 - Identifiers that look like named types but aren't stay as they are, for good reasons: asset names (`TextureName`, `FontName`, `SoundEffectName`) are open-ended keys into the asset registry, function names such as `EngineSettings.CollisionRuleName` are keys into `IFunctionService`, and content kinds are types used as generic tags that carry a folder.
 
 **Negatives**
 - `DebugDrawRuntime` and `DebugUpdateRuntime` have no group methods, unlike the managers. Adding them needs debug versions of `IHaveDrawables` and `IHaveUpdateables`, as the debug runtimes hold `IAmDebugDrawable` and `IAmDebugUpdateable`.
-- `TextureRegionType` and `TextHighlightResultType` are enums whose `Type` ending reads like the `XType` names kept for named types.
 
 **Improve**
-- Give the debug runtimes groups if something needs them, and consider renaming the two enums, for example to `TextureRegionMode`.
+- Give the debug runtimes groups once something needs them.
 
 ## 9. Features: 8.05 / 10
 
@@ -371,13 +370,9 @@ Sounds play on tracks the game defines, each with a volume, a mute and an option
 
 ## Work list
 
-**Small**
-- Replace the LINQ `Contains` in `CameraManager.ApplyControls` with an indexed loop. (Performance)
-
 **Needs the user**
 - Have modules register their content kinds, so start-up can warn about a linkage whose content folder no kind reads. The engine only meets a kind as a type argument today, so it has no list to check against. (Features)
 - Fall back to the nearest base type's processor when a model type has no processor of its own. (Features)
-- Rename `TextureRegionType` and `TextHighlightResultType`, whose `Type` ending reads like a named type. `TextureRegionType` is a public enum used in disk models. (Consistency)
 - Add group methods to the debug runtimes, with debug versions of `IHaveDrawables` and `IHaveUpdateables`, once something needs them. (Consistency)
 - Let fonts unload: check a font out where it is used instead of holding every font in `FontService` for the whole run. (Features)
 
@@ -398,10 +393,11 @@ Sounds play on tracks the game defines, each with a volume, a mute and an option
 - Camera shake
 - Recent warnings and errors shown on screen in debug mode
 
-The Consistency items that need the user would bring Convention consistency to 10. Performance has little left until a scenario shows a cost, and transformed drawing and positional audio would add the most to Features.
+Debug runtime groups would bring Convention consistency to 10 once something needs them. Performance has little left until a scenario shows a cost, and transformed drawing and positional audio would add the most to Features.
 
 ## History
 
+- 2027-01-01: Partial review of the camera manager's allowed-control check as an indexed loop, and `TextureRegionType` and `TextHighlightResultType` renamed to `TextureRegionMode` and `TextLineHighlight`, with `TextureRegionMode` saved by name. Debug runtime groups, a spatial index, sound pooling and cached reads stay deferred until a need shows. 9.7 / 10.
 - 2027-01-01: Partial review of `IGameStateService` removed with debug mode on `IDebugService`, `SoundPlayback` made engine-built, simple texture regions kept at their texture box size, invalid JSON file names rejected, tests for `SimpleImage`, the camera tasks and the debug runtimes, and reused control state buffers and allocation-free runtime collection visits, which brought the frame scenario to 0 bytes a frame. 9.67 / 10.
 - 2027-01-01: Partial review of a collision area model with no collision type rejected at load, finished sounds cleared on every track whenever any sound plays, and integration tests for the master volume, sounds that finish on their own and disposing the audio service. 9.56 / 10.
 - 2027-01-01: Decided to remove `IGameStateService` and keep debug mode on `IDebugService`, which replaces the open decision on named flag types. Scores unchanged. 9.53 / 10.

@@ -32,7 +32,7 @@ namespace Engine.Graphics.Models
 		/// <remarks>An image whose region is simple keeps its texture box size, as that is the size it draws at.</remarks>
 		public void SetDrawDimensions(SubArea dimensions)
 		{
-			if (TextureRegionType.Simple == this.TextureRegion.TextureRegionType)
+			if (TextureRegionMode.Simple == this.TextureRegion.TextureRegionMode)
 				return;
 
 			// Copied, so a caller that reuses or changes its object, such as an animation passing one to every frame, does not resize the image.

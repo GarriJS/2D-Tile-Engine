@@ -47,7 +47,7 @@ namespace LevelEditorTests.Scenes
 			};
 			var textureRegion = new TextureRegionModel
 			{
-				TextureRegionType = TextureRegionType.Tile,
+				TextureRegionMode = TextureRegionMode.Tile,
 				TextureBox = textureBox,
 				DisplayArea = displayArea,
 			};

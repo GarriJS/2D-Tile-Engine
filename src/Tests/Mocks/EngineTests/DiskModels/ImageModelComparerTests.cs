@@ -17,7 +17,7 @@ namespace EngineTests.DiskModels
 				TextureName = textureName,
 				TextureRegion = new TextureRegionModel
 				{
-					TextureRegionType = TextureRegionType.Simple,
+					TextureRegionMode = TextureRegionMode.Simple,
 					TextureBox = new Rectangle(x, 0, 16, 16),
 				},
 			};

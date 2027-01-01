@@ -45,7 +45,7 @@ namespace EngineIntegrationTests.Drawing
 				TextureName = "integration_quadrants",
 				TextureRegion = new TextureRegionModel
 				{
-					TextureRegionType = TextureRegionType.Fill,
+					TextureRegionMode = TextureRegionMode.Fill,
 					TextureBox = new Rectangle(0, 0, 2, 2),
 					DisplayArea = new SubAreaModel
 					{

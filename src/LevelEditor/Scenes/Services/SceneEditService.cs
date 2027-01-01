@@ -164,7 +164,7 @@ namespace LevelEditor.Scenes.Services
 				TextureName = "tile_grid_light",
 				TextureRegion = new TextureRegionModel
 				{
-					TextureRegionType = TextureRegionType.Tile,
+					TextureRegionMode = TextureRegionMode.Tile,
 					TextureBox = new Rectangle
 					{
 						X = 0,

@@ -1,9 +1,12 @@
-﻿namespace Engine.Graphics.Enums
+﻿using System.Text.Json.Serialization;
+
+namespace Engine.Graphics.Enums
 {
 	/// <summary>
 	/// Represents how a texture region covers its display area when that differs from the size of its texture box.
 	/// </summary>
-	public enum TextureRegionType
+	[JsonConverter(typeof(JsonStringEnumConverter<TextureRegionMode>))]
+	public enum TextureRegionMode
 	{
 		/// <summary>
 		/// The texture box is drawn once at its own size, and the display area is always that size. Resizing does not change it.

@@ -21,11 +21,11 @@ namespace EngineTests.Graphics
 			return result;
 		}
 
-		private static TextureRegionModel CreateTextureRegionModel(TextureRegionType textureRegionType, int width, int height)
+		private static TextureRegionModel CreateTextureRegionModel(TextureRegionMode textureRegionMode, int width, int height)
 		{
 			var result = new TextureRegionModel
 			{
-				TextureRegionType = textureRegionType,
+				TextureRegionMode = textureRegionMode,
 				TextureBox = new Rectangle(0, 0, width, height),
 			};
 
@@ -63,7 +63,7 @@ namespace EngineTests.Graphics
 		public void GetTextureRegionFromModel_Throws_WhenATiledRegionHasNoTextureBoxSize(int width, int height)
 		{
 			var graphicService = CreateGraphicService();
-			var model = CreateTextureRegionModel(TextureRegionType.Tile, width, height);
+			var model = CreateTextureRegionModel(TextureRegionMode.Tile, width, height);
 
 			var exception = Assert.Throws<ArgumentException>(() => graphicService.GetTextureRegionFromModel(model));
 
@@ -74,7 +74,7 @@ namespace EngineTests.Graphics
 		public void GetTextureRegionFromModel_BuildsATiledRegion_WhenItsTextureBoxHasASize()
 		{
 			var graphicService = CreateGraphicService();
-			var model = CreateTextureRegionModel(TextureRegionType.Tile, 16, 8);
+			var model = CreateTextureRegionModel(TextureRegionMode.Tile, 16, 8);
 
 			var result = graphicService.GetTextureRegionFromModel(model);
 
@@ -85,7 +85,7 @@ namespace EngineTests.Graphics
 		public void GetTextureRegionFromModel_AllowsAnEmptyTextureBox_WhenTheRegionIsNotTiled()
 		{
 			var graphicService = CreateGraphicService();
-			var model = CreateTextureRegionModel(TextureRegionType.Simple, 0, 0);
+			var model = CreateTextureRegionModel(TextureRegionMode.Simple, 0, 0);
 
 			var result = graphicService.GetTextureRegionFromModel(model);
 
@@ -97,7 +97,7 @@ namespace EngineTests.Graphics
 		{
 			var loggingService = CreateLoggingService();
 			var graphicService = new GraphicService(new Mock<IAreaService>().Object, new Mock<IModelProcessingService>().Object, loggingService.Object);
-			var model = CreateTextureRegionModel(TextureRegionType.Simple, 16, 8);
+			var model = CreateTextureRegionModel(TextureRegionMode.Simple, 16, 8);
 			model.DisplayArea = new SubAreaModel { Width = 30, Height = 40 };
 
 			var result = graphicService.GetTextureRegionFromModel(model);
@@ -111,7 +111,7 @@ namespace EngineTests.Graphics
 		{
 			var loggingService = CreateLoggingService();
 			var graphicService = new GraphicService(new Mock<IAreaService>().Object, new Mock<IModelProcessingService>().Object, loggingService.Object);
-			var model = CreateTextureRegionModel(TextureRegionType.Simple, 16, 8);
+			var model = CreateTextureRegionModel(TextureRegionMode.Simple, 16, 8);
 			model.DisplayArea = new SubAreaModel { Width = 16, Height = 8 };
 
 			_ = graphicService.GetTextureRegionFromModel(model);
@@ -126,7 +126,7 @@ namespace EngineTests.Graphics
 			_ = areaService.Setup(e => e.GetSubAreaFromModel(It.IsAny<SubAreaModel>()))
 						   .Returns((SubAreaModel e) => new SubArea { Width = e.Width, Height = e.Height });
 			var graphicService = new GraphicService(areaService.Object, new Mock<IModelProcessingService>().Object, CreateLoggingService().Object);
-			var model = CreateTextureRegionModel(TextureRegionType.Fill, 16, 8);
+			var model = CreateTextureRegionModel(TextureRegionMode.Fill, 16, 8);
 			model.DisplayArea = new SubAreaModel { Width = 30, Height = 40 };
 
 			var result = graphicService.GetTextureRegionFromModel(model);
