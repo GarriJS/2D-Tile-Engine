@@ -75,7 +75,7 @@ namespace Engine
 		/// Gets the services to configure, in the order they are configured: layer by layer, and dependents first within a
 		/// layer (see <see cref="ServiceLifecycleOrder"/>).
 		/// </summary>
-		internal List<IDoConfiguration> Configurables { get; } = [];
+		internal List<IConfigure> Configurables { get; } = [];
 
 		/// <summary>
 		/// Gets the services that load content, in the same order as <see cref="Configurables"/>. It is cleared once the
@@ -84,9 +84,9 @@ namespace Engine
 		internal List<ILoadContent> Loadables { get; } = [];
 
 		/// <summary>
-		/// Gets the services to initialize after the content is loaded, in the same order as <see cref="Configurables"/>.
+		/// Gets the services to prepare once the content is loaded, in the same order as <see cref="Configurables"/>.
 		/// </summary>
-		internal List<IPostLoadInitialize> PostLoadInitializers { get; } = [];
+		internal List<IPrepare> Preparables { get; } = [];
 
 		/// <inheritdoc />
 		protected override void Initialize()
@@ -98,25 +98,28 @@ namespace Engine
 			this.Graphics.ApplyChanges();
 
 			foreach (var configurable in this.Configurables)
-				configurable.ConfigureService();
+				configurable.Configure();
 
 			this.LoadRegistrations();
 
 			// Initializes the game components, then calls LoadContent.
 			base.Initialize();
-
-			foreach (var initializer in this.PostLoadInitializers)
-				initializer.PostLoadInitialize();
 		}
 
 		/// <inheritdoc />
-		/// <remarks>MonoGame calls this from <see cref="Game.Initialize"/>, after the game components are initialized.</remarks>
+		/// <remarks>
+		/// MonoGame calls this from <see cref="Game.Initialize"/>, after the game components are initialized. It loads the
+		/// services' content, prepares them, and then starts the modules, so every service is ready before game code runs.
+		/// </remarks>
 		protected override void LoadContent()
 		{
 			foreach (var loadable in this.Loadables)
 				loadable.LoadContent();
 
 			this.Loadables.Clear();
+
+			foreach (var preparable in this.Preparables)
+				preparable.Prepare();
 
 			this.StartModules();
 		}

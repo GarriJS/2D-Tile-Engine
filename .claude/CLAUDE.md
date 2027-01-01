@@ -39,7 +39,7 @@ internal static ...
 
 - Classes are `sealed` unless designed for inheritance.
 - Services use **primary constructors** and an interface in a `Contracts` subfolder (`IFooService` in `Services/Contracts/`, `FooService` in `Services/`).
-- Contract interfaces for lifecycle compose small marker interfaces: `IDoConfiguration`, `ILoadContent`, `IPostLoadInitialize`.
+- Contract interfaces for lifecycle compose small marker interfaces: `IConfigure`, `ILoadContent`, `IPrepare`.
 - Models use `public required` properties with `{ get; set; }` and are built with object initializers.
 - Disk (serialization) models live in `DiskModels/` and end in `Model`. Live objects expose `ToModel()`; services expose `GetXFromModel(model)`. Private helpers that build one kind from its model use the same naming (`GetSimpleImageFromModel`), not `CreateX`.
 - Enums: explicit values (`Start = 0`), a `[JsonConverter(typeof(JsonStringEnumConverter<T>))]` attribute when serialized.
@@ -61,7 +61,7 @@ public sealed class TileService(ICursorService cursorService, IAreaService areaS
 
 - Private fields: `_camelCase`. Properties, methods, types: `PascalCase`. Locals and parameters: `camelCase`.
 - Constants: `PascalCase` for private `const` and private `static readonly` fields (`ScrollNotchPixels`); `UPPER_SNAKE_CASE` for public static constant properties (`TileConstants.TILE_SIZE`, a `public static ... { get; }`).
-- Interfaces: `I` prefix; "capability" interfaces use `IAm...` / `IHave...` / `ICan...` / `IDo...` (`IAmSubDrawable`, `ICanBeSerialized`).
+- Interfaces: `I` prefix; "capability" interfaces use `IAm...` / `IHave...` / `ICan...` / `IDo...` (`IAmSubDrawable`, `ICanBeSerialized`). Start-up phase interfaces are named `I<Verb>` after their phase, with a method of the same name (`IConfigure.Configure`, `ILoadContent.LoadContent`, `IPrepare.Prepare`).
 - **Anything that holds a service ends in `Service`**: `fontService`, `_fontService`, never `font` or `fontSvc`. This applies to locals, parameters, and fields, including composition roots (`ServiceExporter`, initializers).
 - **`Manager` is reserved for MonoGame game components.** A class deriving from `GameComponent` or `DrawableGameComponent` ends in `Manager`, lives in a `Managers/` folder, and is exposed through an `I...Service` interface. Everything that holds one still follows the `Service` rule above (`_runtimeDrawService`, not `_runtimeDrawManager`). Do not use `Manager` for other classes.
 - Descriptive, full-word names. Avoid abbreviations except established ones (`Ui`, `FPS`).
@@ -76,7 +76,7 @@ Always qualify instance members with `this.` (fields, properties, methods): `thi
 - **Disk models (`DiskModels/`, types ending in `Model`) do not get XML doc comments.** Don't add them, and don't remove their attributes.
 - Every other type and member (including private fields, properties, and interface members) gets an XML doc comment, with `<summary>`, `<param>` for each parameter, and `<returns>`. Primary-constructor parameters are documented on the class.
 - **Boilerplate docs are not required.** Don't write a `<remarks>` or summary that only restates the signature (for example "Initializes a new instance of the X"). A one-line `<summary>` is enough, and the `<param>`/`<returns>` tags stay. Spend prose only on what the name and signature don't already say: the why, constraints, side effects, or ordering requirements. Injected dependency fields (see "Dependency fields") and trivial members whose name says it all may omit docs.
-- **Members that implement a documented interface member use `/// <inheritdoc />`** instead of repeating the interface's docs. This includes members that come from marker and capability interfaces (`LoadContent`, `ConfigureService`, `Draw`, `ToModel`), and external interfaces such as `IDisposable`. The contract (summary, params, returns, exceptions, null results) is written once, on the interface; if an implementation documents more than the interface does, move that detail up to the interface. Detail that is only true of one implementation goes in a `<remarks>` under the `<inheritdoc />`. Overrides already follow this rule. Type-level docs on the implementing class stay, since they document the primary-constructor parameters.
+- **Members that implement a documented interface member use `/// <inheritdoc />`** instead of repeating the interface's docs. This includes members that come from marker and capability interfaces (`LoadContent`, `Configure`, `Draw`, `ToModel`), and external interfaces such as `IDisposable`. The contract (summary, params, returns, exceptions, null results) is written once, on the interface; if an implementation documents more than the interface does, move that detail up to the interface. Detail that is only true of one implementation goes in a `<remarks>` under the `<inheritdoc />`. Overrides already follow this rule. Type-level docs on the implementing class stay, since they document the primary-constructor parameters.
 
 ```csharp
 /// <inheritdoc />

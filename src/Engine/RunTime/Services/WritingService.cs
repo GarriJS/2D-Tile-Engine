@@ -22,7 +22,7 @@ namespace Engine.RunTime.Services
 		private SpriteBatch SpriteBatch { get; set; } = null!;
 
 		/// <inheritdoc />
-		public void ConfigureService()
+		public void Configure()
 		{
 			this.SpriteBatch = this._drawingService.SpriteBatch;
 		}

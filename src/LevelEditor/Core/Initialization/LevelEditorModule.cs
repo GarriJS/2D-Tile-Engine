@@ -76,7 +76,7 @@ namespace LevelEditor.Core.Initialization
 			var sceneEditService = new SceneEditService(areaService, runtimeWorldDrawService, sceneEditorPanelService, controlService, editorState, cursorService, hoverStateService, tileService, graphicService, cameraService, assetService);
 			var sceneCursorInteractionService = new SceneCursorInteractionService(sceneEditService, tileMapStorageService, sceneEditorPanelService, tileService, uiService, jsonService);
 
-			// The lifecycle phases run each service before the ones it depends on, whatever the order here (see IDoConfiguration)
+			// The lifecycle phases run each service before the ones it depends on, whatever the order here (see IConfigure)
 			(Type type, object provider)[] result =
 			[
 				(typeof(ILevelDirectoryService), levelDirectoryService),

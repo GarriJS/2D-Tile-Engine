@@ -92,14 +92,14 @@ namespace Engine.Core.Initialization
 
 			foreach (var provider in lifecycleOrder)
 			{
-				if (provider is IDoConfiguration configurable)
+				if (provider is IConfigure configurable)
 					engine.Configurables.Add(configurable);
 
 				if (provider is ILoadContent loadable)
 					engine.Loadables.Add(loadable);
 
-				if (provider is IPostLoadInitialize postLoadInitializer)
-					engine.PostLoadInitializers.Add(postLoadInitializer);
+				if (provider is IPrepare preparable)
+					engine.Preparables.Add(preparable);
 			}
 		}
 
@@ -147,7 +147,7 @@ namespace Engine.Core.Initialization
 			var soundService = new SoundService(assetService, randomService, loggingService);
 			var audioService = new AudioService(loggingService);
 
-			// The lifecycle phases run each service before the ones it depends on, whatever the order here (see IDoConfiguration)
+			// The lifecycle phases run each service before the ones it depends on, whatever the order here (see IConfigure)
 			(Type type, object provider)[] pairs =
 			[
 				(typeof(ContentManager), engine.Content),

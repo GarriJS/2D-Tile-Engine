@@ -41,8 +41,8 @@
 		public static string InitializeControlContext { get; } = "InitializeControlContext";
 
 		/// <summary>
-		/// Gets the name written when the module's service finishes setting up.
+		/// Gets the name written when the module's service prepares.
 		/// </summary>
-		public static string PostLoadInitialize { get; } = "PostLoadInitialize";
+		public static string Prepare { get; } = "Prepare";
 	}
 }

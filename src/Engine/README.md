@@ -231,11 +231,12 @@ Modules are **layers**. A module may use whatever the engine and the modules bef
 The engine starts in phases, and each phase finishes for every service before the next begins:
 
 1. **Create.** The engine creates its own services, then calls `GetServices` on each module in order.
-2. **Configure.** Services that implement `IDoConfiguration` have `ConfigureService()` called. Every service exists, but nothing has loaded.
+2. **Configure.** Services that implement `IConfigure` have `Configure()` called. Every service exists, but nothing has loaded.
 3. **Register.** The engine loads its own registrations, then calls `GetRegistrations` on each module in order.
-4. **Load content.** Services that implement `ILoadContent` have `LoadContent()` called.
-5. **Start modules.** `GetStartup` is called on each module in order, its initial models are processed, and the initial control context is set.
-6. **Post-load.** Services that implement `IPostLoadInitialize` have `PostLoadInitialize()` called.
+4. **Initialize components.** MonoGame initializes the game components, which are the engine's managers. This is where the controls files are read and the managers take their update and draw orders.
+5. **Load content.** Services that implement `ILoadContent` have `LoadContent()` called. Registrations are in, so assets and functions can be looked up.
+6. **Prepare.** Services that implement `IPrepare` have `Prepare()` called. Every service has its content, so a service can use what others of its own layer loaded.
+7. **Start modules.** `GetStartup` is called on each module in order, its initial models are processed, and the initial control context is set. Every service is ready by now, so this is where game code starts.
 
 Within a phase the engine goes layer by layer: engine services first, then each module's services in the order the modules were added. So:
 
@@ -243,7 +244,7 @@ Within a phase the engine goes layer by layer: engine services first, then each 
 - A service may rely on **earlier layers** having finished the current phase.
 - A service must **not** rely on another service of its own layer having finished the current phase. The order within a layer is not part of the contract.
 
-The engine enforces the last rule. Within a layer, each phase runs a service *before* the services it takes in its constructor, so a service that relies on one of its dependencies having finished the phase fails on the first run instead of working by luck. Work that needs another service of the same layer to have loaded its content belongs in `IPostLoadInitialize`. Dependencies the constructor doesn't show, such as a property set later, are not seen by this check.
+The engine enforces the last rule. Within a layer, each phase runs a service *before* the services it takes in its constructor, so a service that relies on one of its dependencies having finished the phase fails on the first run instead of working by luck. Work that needs another service of the same layer to have loaded its content belongs in `IPrepare`. Dependencies the constructor doesn't show, such as a property set later, are not seen by this check.
 
 A service implements only the phase interfaces it needs. A service contract can compose them, for example `public interface IPlayerService : ILoadContent`.
 

@@ -12,7 +12,7 @@ namespace Engine.Core.Modules.Contracts
 	{
 		/// <summary>
 		/// Gets the services of the module. They configure and load content after the services of earlier layers, but their
-		/// order within the module is not part of the contract (see IDoConfiguration).
+		/// order within the module is not part of the contract (see IConfigure).
 		/// </summary>
 		/// <param name="gameServices">The game services, holding everything earlier layers registered.</param>
 		/// <returns>The service contract pairs.</returns>
@@ -26,7 +26,7 @@ namespace Engine.Core.Modules.Contracts
 		public ModuleRegistrations GetRegistrations(GameServiceContainer gameServices);
 
 		/// <summary>
-		/// Gets the startup of the module, after content has loaded.
+		/// Gets the startup of the module, after every service has loaded its content and prepared. This is the last phase.
 		/// </summary>
 		/// <param name="gameServices">The game services.</param>
 		/// <returns>The startup.</returns>

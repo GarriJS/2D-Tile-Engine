@@ -79,7 +79,7 @@ namespace Common.Core.Initialization
 			};
 			cursorService.CursorControlComponent = cursorControlComponent;
 
-			// The lifecycle phases run each service before the ones it depends on, whatever the order here (see IDoConfiguration)
+			// The lifecycle phases run each service before the ones it depends on, whatever the order here (see IConfigure)
 			(Type type, object provider)[] result =
 			[
 				(typeof(ICommonDebugService), commonDebugService),

@@ -6,7 +6,7 @@
 	/// <remarks>
 	/// Content loads layer by layer, so a service may use content from earlier layers, such as the engine's debug texture.
 	/// It must not rely on another service of its own layer having loaded. Anything that needs that belongs in
-	/// <see cref="IPostLoadInitialize"/>. See <see cref="IDoConfiguration"/> for the full order of the phases.
+	/// <see cref="IPrepare"/>. See <see cref="IConfigure"/> for the full order of the phases.
 	/// </remarks>
 	public interface ILoadContent
 	{

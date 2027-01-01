@@ -20,10 +20,10 @@ namespace EngineIntegrationTests.Startup
 				RecordedEvents.Configure,
 				RecordedEvents.GetRegistrations,
 				RecordedEvents.LoadContent,
+				RecordedEvents.Prepare,
 				RecordedEvents.GetStartup,
 				RecordedEvents.ProcessStartupModel,
 				RecordedEvents.InitializeControlContext,
-				RecordedEvents.PostLoadInitialize,
 			], events);
 		}
 

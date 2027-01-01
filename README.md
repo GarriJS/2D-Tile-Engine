@@ -72,13 +72,14 @@ A module implements `IEngineModule`, which has three methods, each called once:
 The engine starts in phases. Each phase finishes for every service before the next one begins:
 
 1. Every service is created.
-2. Services that implement `IDoConfiguration` are configured.
+2. Services that implement `IConfigure` are configured.
 3. Every module's registrations are loaded.
-4. Services that implement `ILoadContent` load their content.
-5. Each module starts (`GetStartup`).
-6. Services that implement `IPostLoadInitialize` finish initializing.
+4. The game components (the engine's managers) initialize.
+5. Services that implement `ILoadContent` load their content.
+6. Services that implement `IPrepare` get ready.
+7. Each module starts (`GetStartup`).
 
-Within a phase the engine goes layer by layer: engine services first, then each module in the order it was added. A service may rely on earlier phases being finished for every service, and on earlier layers having finished the current phase. It must not rely on another service in its own layer having finished the current phase: the order within a layer is not part of the contract. The engine enforces this by running each phase for a service before the services of its layer that it takes in its constructor, so relying on one of them fails on the first run rather than by luck. Work that needs that belongs in a later phase, usually `IPostLoadInitialize`.
+Within a phase the engine goes layer by layer: engine services first, then each module in the order it was added. A service may rely on earlier phases being finished for every service, and on earlier layers having finished the current phase. It must not rely on another service in its own layer having finished the current phase: the order within a layer is not part of the contract. The engine enforces this by running each phase for a service before the services of its layer that it takes in its constructor, so relying on one of them fails on the first run rather than by luck. Work that needs that belongs in a later phase, usually `IPrepare`.
 
 ### Settings
 

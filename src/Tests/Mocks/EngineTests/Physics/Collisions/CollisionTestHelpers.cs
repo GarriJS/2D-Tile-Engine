@@ -24,7 +24,7 @@ namespace EngineTests.Physics.Collisions
 			}
 
 			var result = new CollisionService(functionService, CreateLoggingService().Object, collisionRuleName);
-			result.PostLoadInitialize();
+			result.Prepare();
 
 			return result;
 		}

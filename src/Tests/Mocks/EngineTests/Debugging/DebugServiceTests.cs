@@ -36,19 +36,19 @@ namespace EngineTests.Debugging
 		[Theory]
 		[InlineData(true)]
 		[InlineData(false)]
-		public void ConfigureService_CreatesTheDebugFlag_WithTheStartingValue(bool startInDebugMode)
+		public void Configure_CreatesTheDebugFlag_WithTheStartingValue(bool startInDebugMode)
 		{
 			var gameStateService = new GameStateService(new Mock<ILoggingService>().Object);
 			var service = CreateService(gameStateService, startInDebugMode);
 
-			service.ConfigureService();
+			service.Configure();
 
 			Assert.True(gameStateService.CheckGameStateFlagValue(DebugConstants.DEBUG_FLAG_NAME, out var debugModeActive));
 			Assert.Equal(startInDebugMode, debugModeActive);
 		}
 
 		[Fact]
-		public void ConfigureService_AddsTheRuntimes_WhenDebugModeStartsOn()
+		public void Configure_AddsTheRuntimes_WhenDebugModeStartsOn()
 		{
 			var gameStateService = new GameStateService(new Mock<ILoggingService>().Object);
 			var runtimeWorldDrawService = new Mock<IRuntimeWorldDrawService>();
@@ -56,7 +56,7 @@ namespace EngineTests.Debugging
 			var runtimeUpdateService = new Mock<IRuntimeUpdateService>();
 			var service = CreateService(gameStateService, runtimeWorldDrawService.Object, runtimeOverlaidDrawService.Object, runtimeUpdateService.Object, startInDebugMode: true);
 
-			service.ConfigureService();
+			service.Configure();
 
 			runtimeWorldDrawService.Verify(e => e.AddDrawable(service.DebugDrawRuntime), Times.Once);
 			runtimeOverlaidDrawService.Verify(e => e.AddDrawable(service.DebugOverlaidDrawRuntime), Times.Once);
@@ -64,7 +64,7 @@ namespace EngineTests.Debugging
 		}
 
 		[Fact]
-		public void ConfigureService_DoesNotAddTheRuntimes_WhenDebugModeStartsOff()
+		public void Configure_DoesNotAddTheRuntimes_WhenDebugModeStartsOff()
 		{
 			var gameStateService = new GameStateService(new Mock<ILoggingService>().Object);
 			var runtimeWorldDrawService = new Mock<IRuntimeWorldDrawService>();
@@ -72,7 +72,7 @@ namespace EngineTests.Debugging
 			var runtimeUpdateService = new Mock<IRuntimeUpdateService>();
 			var service = CreateService(gameStateService, runtimeWorldDrawService.Object, runtimeOverlaidDrawService.Object, runtimeUpdateService.Object, startInDebugMode: false);
 
-			service.ConfigureService();
+			service.Configure();
 
 			runtimeWorldDrawService.Verify(e => e.AddDrawable(It.IsAny<IAmDrawable>()), Times.Never);
 			runtimeOverlaidDrawService.Verify(e => e.AddDrawable(It.IsAny<IAmDrawable>()), Times.Never);
@@ -87,7 +87,7 @@ namespace EngineTests.Debugging
 			var runtimeOverlaidDrawService = new Mock<IRuntimeOverlaidDrawService>();
 			var runtimeUpdateService = new Mock<IRuntimeUpdateService>();
 			var service = CreateService(gameStateService, runtimeWorldDrawService.Object, runtimeOverlaidDrawService.Object, runtimeUpdateService.Object, startInDebugMode: false);
-			service.ConfigureService();
+			service.Configure();
 
 			_ = gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, true);
 			_ = gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, false);
@@ -101,13 +101,13 @@ namespace EngineTests.Debugging
 		}
 
 		[Fact]
-		public void PostLoadInitialize_DoesNothing_WhenThereIsNoDebugFont()
+		public void Prepare_DoesNothing_WhenThereIsNoDebugFont()
 		{
 			var gameStateService = new GameStateService(new Mock<ILoggingService>().Object);
 			var service = CreateService(gameStateService, startInDebugMode: true);
-			service.ConfigureService();
+			service.Configure();
 
-			var exception = Record.Exception(service.PostLoadInitialize);
+			var exception = Record.Exception(service.Prepare);
 
 			Assert.Null(exception);
 		}
@@ -117,8 +117,8 @@ namespace EngineTests.Debugging
 		{
 			var gameStateService = new GameStateService(new Mock<ILoggingService>().Object);
 			var service = CreateService(gameStateService, startInDebugMode: false);
-			service.ConfigureService();
-			service.PostLoadInitialize();
+			service.Configure();
+			service.Prepare();
 
 			var exception = Record.Exception(() => gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, true));
 

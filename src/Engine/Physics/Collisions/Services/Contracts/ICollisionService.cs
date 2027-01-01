@@ -17,7 +17,7 @@ namespace Engine.Physics.Collisions.Services.Contracts
 	/// registers under the name given in <see cref="EngineSettings.CollisionRuleName"/>, whether that overlap is a collision.
 	/// Without a rule, every overlap is. The engine only reports collisions; what happens because of one is up to the project.
 	/// </remarks>
-	public interface ICollisionService : IPostLoadInitialize
+	public interface ICollisionService : IPrepare
 	{
 		/// <summary>
 		/// Gets the collisions between the subject and the other owners, and adds them to the results. Each of the

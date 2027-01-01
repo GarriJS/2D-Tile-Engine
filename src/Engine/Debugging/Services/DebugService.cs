@@ -64,7 +64,7 @@ namespace Engine.Debugging.Services
 		/// on. The flag is created while configuring, so it exists before any content loads or module starts and anything that
 		/// reads it sees the starting value.
 		/// </remarks>
-		public void ConfigureService()
+		public void Configure()
 		{
 			_ = this._gameStateService.CreateGameStateFlag(DebugConstants.DEBUG_FLAG_NAME, this._startInDebugMode);
 
@@ -85,7 +85,7 @@ namespace Engine.Debugging.Services
 		}
 
 		/// <inheritdoc />
-		public void PostLoadInitialize()
+		public void Prepare()
 		{
 			var spriteFont = this._fontService.DebugSpriteFont;
 

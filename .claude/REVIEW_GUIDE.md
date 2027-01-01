@@ -33,9 +33,12 @@ Use these parts, in this order.
    5. Documentation
    6. Performance
    7. Build, tooling and repository
-   8. Features
+   8. Convention consistency
+   9. Features
 
    Each section has three lists: **Positives**, **Negatives** and **Improve**. Improve says what would raise the score.
+
+   **Convention consistency** judges whether the project solves the same problem the same way everywhere, which Code quality and consistency does not cover: that section checks each file against the style guide, this one compares the patterns across files. Look for an established pattern (such as `NamedType` for identifiers) that some code should use but doesn't, several ways of doing one job (such as building live objects from disk models), parallel parts that don't match (such as the update and draw runtimes), and names that break the project's naming scheme. When two parts differ for a good reason, say so as a positive, so the difference isn't raised again.
 6. **Features** is the last category. It opens like the other sections, with **Positives**, **Negatives** and **Improve** lists that judge the feature set as a whole: its breadth, how well the features fit together, and the biggest gaps. Then it has a subsection for each major feature of the project (`### Collisions: 7 / 10`). Pick the features that matter to someone using the project, such as "Camera" or "Tile maps", not internal parts. Include features the project is expected to have but lacks or barely has, scored low, so gaps count. Each subsection starts with a sentence or two on what the feature does, then has its own Positives, Negatives and Improve. The Features score is the average of its subsection scores.
 7. **Work list**: `## Work list`, the open work that would raise the score, as plain bullets grouped under these headings, leaving out empty groups:
    - **Small**: quick fixes Claude can make without asking.

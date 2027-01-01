@@ -12,7 +12,7 @@ namespace Engine.Debugging.Services.Contracts
 	/// without checking the flag itself. Things can be added or removed at any time; they stay in the runtimes while debug
 	/// mode is off.
 	/// </remarks>
-	public interface IDebugService : IDoConfiguration, IPostLoadInitialize
+	public interface IDebugService : IConfigure, IPrepare
 	{
 		/// <summary>
 		/// Gets the debug draw runtime, which draws in the world through the camera.

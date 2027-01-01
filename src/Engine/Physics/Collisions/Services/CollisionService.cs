@@ -40,7 +40,7 @@ namespace Engine.Physics.Collisions.Services
 		/// with the wrong delegate type, throws, so the mistake shows at startup instead of every overlap quietly becoming a
 		/// collision.
 		/// </remarks>
-		public void PostLoadInitialize()
+		public void Prepare()
 		{
 			if (this._collisionRuleName is null)
 				return;

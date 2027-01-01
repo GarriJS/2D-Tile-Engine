@@ -40,7 +40,7 @@ namespace EngineTests.Core.Initialization
 
 			Assert.Equal([engineLayerService, moduleLayerService], engine.Configurables);
 			Assert.Equal([engineLayerService, moduleLayerService], engine.Loadables);
-			Assert.Equal([engineLayerService, moduleLayerService], engine.PostLoadInitializers);
+			Assert.Equal([engineLayerService, moduleLayerService], engine.Preparables);
 		}
 
 		[Fact]
@@ -54,7 +54,7 @@ namespace EngineTests.Core.Initialization
 
 			Assert.Equal([dependent, dependency], engine.Configurables);
 			Assert.Equal([dependent, dependency], engine.Loadables);
-			Assert.Equal([dependent, dependency], engine.PostLoadInitializers);
+			Assert.Equal([dependent, dependency], engine.Preparables);
 		}
 
 		[Fact]

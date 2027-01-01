@@ -10,7 +10,7 @@ namespace Engine.Core.Initialization
 	/// </summary>
 	/// <remarks>
 	/// A service must not rely on another service of its own layer having finished a phase (see
-	/// <see cref="Contracts.IDoConfiguration"/>). The services it could rely on that way are the ones it is given in its
+	/// <see cref="Contracts.IConfigure"/>). The services it could rely on that way are the ones it is given in its
 	/// constructor, so each phase runs a service before the services of its layer it depends on. Any reliance on one of them
 	/// then fails on the first run, instead of working only because of the order the services happen to be listed in.
 	/// Dependencies the constructor does not show, such as a property a module sets later, are not seen.

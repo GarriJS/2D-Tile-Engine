@@ -271,7 +271,7 @@ namespace EngineTests.Physics.Collisions
 		}
 
 		[Fact]
-		public void PostLoadInitialize_Throws_WhenTheRuleHasTheWrongType()
+		public void Prepare_Throws_WhenTheRuleHasTheWrongType()
 		{
 			var exception = Assert.Throws<InvalidOperationException>(() => CreateService(new Func<CollisionContext, int>(e => 1)));
 
@@ -279,7 +279,7 @@ namespace EngineTests.Physics.Collisions
 		}
 
 		[Fact]
-		public void PostLoadInitialize_Throws_WhenTheNamedRuleIsNotRegistered()
+		public void Prepare_Throws_WhenTheNamedRuleIsNotRegistered()
 		{
 			var exception = Assert.Throws<InvalidOperationException>(() => CreateService(collisionRuleName: "MISSING_RULE"));
 

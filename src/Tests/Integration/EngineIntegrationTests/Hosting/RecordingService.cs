@@ -7,12 +7,12 @@ namespace EngineIntegrationTests.Hosting
 	/// check the phases ran once each and in order.
 	/// </summary>
 	/// <param name="events">The event log the phases are written to.</param>
-	public sealed class RecordingService(List<string> events) : IDoConfiguration, ILoadContent, IPostLoadInitialize
+	public sealed class RecordingService(List<string> events) : IConfigure, ILoadContent, IPrepare
 	{
 		private readonly List<string> _events = events;
 
 		/// <inheritdoc />
-		public void ConfigureService()
+		public void Configure()
 		{
 			this._events.Add(RecordedEvents.Configure);
 		}
@@ -24,9 +24,9 @@ namespace EngineIntegrationTests.Hosting
 		}
 
 		/// <inheritdoc />
-		public void PostLoadInitialize()
+		public void Prepare()
 		{
-			this._events.Add(RecordedEvents.PostLoadInitialize);
+			this._events.Add(RecordedEvents.Prepare);
 		}
 	}
 }

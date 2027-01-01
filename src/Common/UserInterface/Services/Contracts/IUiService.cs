@@ -9,7 +9,7 @@ namespace Common.UserInterface.Services.Contracts
 	/// <summary>
 	/// Owns the user interface screen, and runs and draws it.
 	/// </summary>
-	public interface IUiService : IPostLoadInitialize
+	public interface IUiService : IPrepare
 	{
 		/// <summary>
 		/// Gets the screen.

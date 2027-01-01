@@ -73,7 +73,7 @@ namespace Common.UserInterface.Services
 
 		/// <inheritdoc />
 		/// <remarks>Starts drawing the user interface.</remarks>
-		public void PostLoadInitialize()
+		public void Prepare()
 		{
 			this._runtimeOverlaidDrawService.AddDrawable(this._renderer);
 		}

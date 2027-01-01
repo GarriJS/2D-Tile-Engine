@@ -8,7 +8,7 @@ namespace Engine.RunTime.Services.Contracts
 	/// Draws a string at a screen or world position, in the sprite batch of the draw that is running. Use it for plain strings;
 	/// text that wraps, is edited or is saved is a <see cref="Graphics.Models.SimpleText"/>.
 	/// </summary>
-	public interface IWritingService : IDoConfiguration
+	public interface IWritingService : IConfigure
 	{
 		/// <summary>
 		/// Draws the text in the named font, into the draw that is running.
