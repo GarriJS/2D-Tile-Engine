@@ -40,6 +40,7 @@ namespace Engine.Physics.Collisions.Services.Contracts
 		/// <param name="collisionAreaModel">The collision area model.</param>
 		/// <returns>The collision area.</returns>
 		/// <exception cref="InvalidCastException">Thrown when the model does not make a collision area.</exception>
+		/// <exception cref="ArgumentException">Thrown when a simple collision area in the model has no collision type name.</exception>
 		public IAmACollisionArea GetCollisionAreaFromModel(CollisionAreaBaseModel collisionAreaModel);
 
 		/// <summary>
@@ -49,6 +50,7 @@ namespace Engine.Physics.Collisions.Services.Contracts
 		/// <param name="collisionAreaModel">The collision area model.</param>
 		/// <returns>The collision area.</returns>
 		/// <exception cref="InvalidCastException">Thrown when the model does not make a collision area of the type.</exception>
+		/// <exception cref="ArgumentException">Thrown when a simple collision area in the model has no collision type name.</exception>
 		public T GetCollisionAreaFromModel<T>(CollisionAreaBaseModel collisionAreaModel) where T : IAmACollisionArea;
 	}
 }

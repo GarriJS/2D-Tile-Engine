@@ -173,9 +173,14 @@ namespace Engine.Physics.Collisions.Services
 		/// </summary>
 		/// <param name="simpleCollisionAreaModel">The simple collision area model.</param>
 		/// <returns>The simple collision area.</returns>
+		/// <exception cref="ArgumentException">Thrown when the model has no collision type name.</exception>
 		/// <exception cref="NotSupportedException">Thrown when the model is neither simple nor offset.</exception>
 		private SimpleCollisionAreaBase GetSimpleCollisionAreaFromModel(SimpleCollisionAreaBaseModel simpleCollisionAreaModel)
 		{
+			// A blank name would build a collision type that no project rule can match, so the area would quietly never count.
+			if (true == string.IsNullOrWhiteSpace(simpleCollisionAreaModel.CollisionType))
+				throw this._loggingService.LogAsError(nameof(CollisionService), new ArgumentException($"A {simpleCollisionAreaModel.GetType().Name} does not have a collision type.", nameof(simpleCollisionAreaModel)));
+
 			var collisionType = new CollisionType
 			{
 				Name = simpleCollisionAreaModel.CollisionType,

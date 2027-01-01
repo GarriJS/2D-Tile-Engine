@@ -329,6 +329,33 @@ namespace EngineTests.Physics.Collisions
 			Assert.Equal(["a", "b"], result.CollisionAreas.Select(e => e.CollisionType.Name));
 		}
 
+		[Theory]
+		[InlineData(null)]
+		[InlineData(" ")]
+		public void GetCollisionAreaFromModel_Throws_WhenASimpleCollisionAreaHasNoCollisionType(string? collisionType)
+		{
+			var model = new SimpleCollisionAreaModel { Width = 1, Height = 1, CollisionType = collisionType! };
+
+			var exception = Assert.Throws<ArgumentException>(() => CreateService().GetCollisionAreaFromModel(model));
+
+			Assert.Contains("collision type", exception.Message);
+		}
+
+		[Fact]
+		public void GetCollisionAreaFromModel_Throws_WhenAPartOfACollectionHasNoCollisionType()
+		{
+			var model = new CollisionAreaCollectionModel
+			{
+				CollisionAreas =
+				[
+					new SimpleCollisionAreaModel { Width = 1, Height = 2, CollisionType = "a" },
+					new OffsetCollisionAreaModel { Width = 3, Height = 4, CollisionType = "" },
+				],
+			};
+
+			_ = Assert.Throws<ArgumentException>(() => CreateService().GetCollisionAreaFromModel(model));
+		}
+
 		[Fact]
 		public void GetCollisionAreaFromModel_Throws_WhenTheModelMakesAnotherType()
 		{

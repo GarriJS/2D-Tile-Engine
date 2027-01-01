@@ -12,8 +12,8 @@ namespace Engine.Audio.Services
 {
 	/// <summary>
 	/// Plays sounds as sound effect instances on the project's tracks. Each track keeps the playbacks it started, so its
-	/// volume can be applied to them again and its voice limit counted. Finished playbacks are cleared out when the track
-	/// next plays a sound, so nothing needs to run each frame.
+	/// volume can be applied to them again and its voice limit counted. Finished playbacks are cleared out on every track
+	/// whenever any sound plays, and on a track when its volume changes, so nothing needs to run each frame.
 	/// </summary>
 	/// <param name="loggingService">The logging service, which explains why a sound did not play.</param>
 	public sealed class AudioService(ILoggingService loggingService) : IAudioService, IDisposable
@@ -157,8 +157,11 @@ namespace Engine.Audio.Services
 				return null;
 			}
 
+			// Every track, not just this one, so a track that played once and then went quiet does not hold its finished
+			// instances until it next plays.
+			this.ClearAllFinishedPlaybacks();
+
 			var playbacks = this._playbacks[track.Type];
-			this.ClearFinishedPlaybacks(playbacks);
 
 			// Full happens in normal play, such as picking up many coins at once, so it is only worth a debug message.
 			if ((track.MaxVoices is not null) &&
@@ -215,6 +218,15 @@ namespace Engine.Audio.Services
 
 			foreach (var playback in playbacks)
 				playback.Instance.Volume = GetInstanceVolume(playback.Sound, track);
+		}
+
+		/// <summary>
+		/// Stops and frees each playback that has finished, on every track.
+		/// </summary>
+		private void ClearAllFinishedPlaybacks()
+		{
+			foreach (var playbacks in this._playbacks.Values)
+				this.ClearFinishedPlaybacks(playbacks);
 		}
 
 		/// <summary>
