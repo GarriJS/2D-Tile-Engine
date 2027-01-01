@@ -2,6 +2,7 @@
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
+using Engine.Graphics.Enums;
 using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
@@ -113,16 +114,28 @@ namespace Engine.Graphics.Services
 
 		/// <summary>
 		/// Checks that the texture regions form a grid: every row has the same number of columns, every row is the same
-		/// width, and every column is the same height.
+		/// width, and every column is the same height. Also checks that no region in a middle row or column is simple, as
+		/// those stretch when the image is resized and a simple region can't.
 		/// </summary>
 		/// <param name="textureRegions">The texture regions, by row and then column.</param>
-		/// <exception cref="ArgumentException">Thrown when the texture regions do not form a grid.</exception>
+		/// <exception cref="ArgumentException">Thrown when the texture regions do not form a grid, or a middle region is simple.</exception>
 		private void ValidateCompositeImageLayout(TextureRegion[][] textureRegions)
 		{
 			var columnCount = textureRegions[0].Length;
 
 			if (true == textureRegions.Any(e => e.Length != columnCount))
 				throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException("Composite image does not have valid texture regions. Every row must have the same number of columns.", nameof(textureRegions)));
+
+			for (var row = 0; row < textureRegions.Length; row++)
+				for (var column = 0; column < columnCount; column++)
+				{
+					var isMiddle = ((0 < row) && (row < textureRegions.Length - 1)) ||
+						((0 < column) && (column < columnCount - 1));
+
+					if ((true == isMiddle) &&
+						(TextureRegionType.Simple == textureRegions[row][column].TextureRegionType))
+						throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException($"Composite image does not have valid texture regions. The region in row {row}, column {column} stretches when the image is resized, so it can't be simple.", nameof(textureRegions)));
+				}
 
 			var firstRowWidth = textureRegions[0].Sum(e => e.DisplayArea.Width);
 

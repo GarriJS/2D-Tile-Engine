@@ -36,6 +36,23 @@ namespace EngineTests.Core
 			Assert.False(new JsonService().IsValidFileName(fileName!));
 		}
 
+		[Theory]
+		[InlineData("")]
+		[InlineData(@"..\outside")]
+		[InlineData("../outside")]
+		public void GetJsonFilePath_Throws_WhenTheFileNameIsNotValid(string fileName)
+		{
+			var exception = Assert.Throws<ArgumentException>(() => new JsonService().GetJsonFilePath(this._contentManagerName, "Maps", fileName));
+
+			Assert.Equal("fileName", exception.ParamName);
+		}
+
+		[Fact]
+		public void GetJsonFileStream_Throws_WhenTheFileNameIsNotValid()
+		{
+			_ = Assert.Throws<ArgumentException>(() => new JsonService().GetJsonFileStream(this._contentManagerName, "Maps", "../outside"));
+		}
+
 		[Fact]
 		public void GetJsonFilePath_PointsAtTheJsonFileInsideTheContentFolder()
 		{

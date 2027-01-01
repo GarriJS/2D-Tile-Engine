@@ -33,6 +33,37 @@ namespace EngineTests.RunTime
 		}
 
 		[Fact]
+		public void ForEachActive_AllocatesNothing_WithAStaticActionAndState()
+		{
+			var collection = CreateCollection(new Item("a", 1), new Item("b", 2), new Item("c", 2), new Item("d", 5));
+			var counter = new int[1];
+			Action<Item, int[]> count = static (item, state) => state[0]++;
+			collection.ForEachActive(count, counter);
+
+			var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
+			collection.ForEachActive(count, counter);
+			var allocated = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
+
+			Assert.Equal(0, allocated);
+			Assert.Equal(8, counter[0]);
+		}
+
+		[Fact]
+		public void ForEachActive_VisitsKeysInOrder_AfterKeysAreAddedAndRemoved()
+		{
+			var collection = CreateCollection(new Item("five", 5), new Item("one", 1));
+			var removed = new Item("three", 3);
+			collection.AddModel(removed);
+			collection.AddModel(new Item("minus", -2));
+			collection.RemoveModel(removed);
+			collection.AddModel(new Item("four", 4));
+
+			var visited = Visit(collection);
+
+			Assert.Equal(["minus", "one", "four", "five"], visited.Select(e => e.Name));
+		}
+
+		[Fact]
 		public void RemoveModel_RemovesTheModel_WhenItsKeyChangedSinceItWasAdded()
 		{
 			var item = new Item("item", 1);

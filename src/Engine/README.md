@@ -1,4 +1,4 @@
-# Engine
+﻿# Engine
 
 A 2D game engine built on [MonoGame](https://monogame.net/) (DesktopGL), targeting .NET 8. It gives a game a start-up sequence, assets, saving and loading, an update and draw loop, images, animations and text, keyboard and mouse input with text editing, a camera, areas and collision detection, and debugging and logging.
 
@@ -22,7 +22,6 @@ The engine depends only on MonoGame. A game connects to it by adding **modules**
 - [Input](#input)
 - [Camera](#camera)
 - [Positions, areas and collisions](#positions-areas-and-collisions)
-- [Game state flags](#game-state-flags)
 - [Debugging](#debugging)
 - [Logging](#logging)
 - [Other services and helpers](#other-services-and-helpers)
@@ -284,8 +283,7 @@ Every engine service is registered under its contract and can be looked up by a 
 | `IPositionService` | Builds positions from models. |
 | `IAreaService` | Builds areas and sub areas from models. |
 | `ICollisionService` | Builds collision areas from models and finds collisions. |
-| `IGameStateService` | Holds named true/false flags that can be watched. |
-| `IDebugService` | Holds the debug runtimes and the FPS and TPS counters. |
+| `IDebugService` | Turns debug mode on and off, and holds the debug runtimes and the FPS and TPS counters. |
 | `IRandomService` | Gives random numbers. |
 | `ContentManager` | The game's own content manager (`engine.Content`). |
 
@@ -295,7 +293,7 @@ Each frame, the engine:
 
 1. Quits if the quit key or quit button is held.
 2. Updates the game components in update order:
-   1. The control service reads the keyboard and mouse into a new `ControlState` and hands it to the active control context.
+   1. The control service reads the keyboard and mouse into a `ControlState` and hands it to the active control context.
    2. The runtime update service updates every updateable.
    3. The camera service runs the camera's tasks and applies any movement the control context asks for, so the camera sees where things moved to this frame.
    4. Game components a module added, in their own update order.
@@ -500,11 +498,11 @@ A `TextureRegion` is a rectangle of a texture (`TextureBox`) drawn in a display 
 
 | Type | Draws |
 |---|---|
-| `Simple` | The region once, at its own size. |
+| `Simple` | The region once, at its own size. Its display area is always that size, so resizing it does nothing. |
 | `Fill` | The region stretched to fill the display area. |
 | `Tile` | The region repeated to fill the display area. |
 
-A tiled region with no size is rejected when it is loaded. A tiled region draws only the repeats that overlap `DrawContext.VisibleArea`, so a large tiled background costs only what is on screen.
+A tiled region with no size is rejected when it is loaded. A simple region whose model gives another display area is loaded at its texture box size, with a warning, and a composite image with a simple region in a middle row or column, which would have to stretch, is rejected. A tiled region draws only the repeats that overlap `DrawContext.VisibleArea`, so a large tiled background costs only what is on screen.
 
 ### Images
 
@@ -589,7 +587,7 @@ var music = audioService.Play(levelMusic, isLooped: true);
 audioService.Stop(music);
 ```
 
-`Play` gives back a `SoundPlayback`, or null when nothing played. A one-shot sound can ignore it, but a looped sound needs it, as only `Stop` ends a loop. Playing a sound clip with a cue ignores the cue, so any sound can be played with one.
+`Play` gives back a `SoundPlayback`, or null when nothing played. A one-shot sound can ignore it, but a looped sound needs it, as only `Stop` ends a loop. Only the engine creates playbacks, and their `Sound` and `Instance` can't be replaced, as the audio service owns the instance. Playing a sound clip with a cue ignores the cue, so any sound can be played with one.
 
 Playing never throws for a sound that can't play. Nothing plays, and the reason is logged as a warning, when:
 
@@ -611,6 +609,8 @@ Each frame the control service reads the keyboard and mouse into a `ControlState
 - `FreshActionControls` and `ActiveActionControls`: the same for actions.
 
 It has helpers for the common questions: `KeyIsFresh`, `KeyIsActive`, `KeyIsActiveForGivenTime`, `ActionIsFresh`, `ActionIsActive` and `ActionIsActiveForGivenTime`. They don't allocate, so they are safe to call every frame.
+
+The control service fills two control states in turn, so reading input allocates nothing. A state object is refilled two frames after it was current, so keep the values you need later, not the state itself.
 
 ### Actions
 
@@ -793,20 +793,9 @@ foreach (var collision in collisions)
 
 Collision areas are sub drawables and debug sub drawables, so an owner can draw their outlines every frame or only in debug mode.
 
-## Game state flags
-
-`IGameStateService` holds named true/false flags for game-wide state.
-
-- `CreateGameStateFlag(name, initialValue)` creates a flag.
-- `CheckGameStateFlagValue(name, out value)` reads one.
-- `ChangeGameStateFlagState(name, newValue)` sets one, and calls every subscriber when the value changes.
-- `SubscribeToFlag`, `UnsubscribeToFlag` and `ClearSubscriptions` manage callbacks.
-
-Debug mode is itself a flag, named `DebugConstants.DEBUG_FLAG_NAME`, so code can subscribe to it to react when debug mode turns on or off.
-
 ## Debugging
 
-The debug key turns **debug mode** on and off. While it is on, the engine shows a frames-per-second and an updates-per-second counter in the debug font, and runs the debug runtimes.
+The debug key turns **debug mode** on and off. While it is on, the engine shows a frames-per-second and an updates-per-second counter in the debug font, and runs the debug runtimes. `IDebugService.IsDebugMode` says whether it is on, and `SetDebugMode(isDebugMode)` turns it on or off from code. It starts as `EngineSettings.StartInDebugMode`.
 
 `IDebugService` holds three debug runtimes:
 
@@ -814,7 +803,7 @@ The debug key turns **debug mode** on and off. While it is on, the engine shows 
 - `DebugOverlaidDrawRuntime` draws on the screen, above the world.
 - `DebugUpdateRuntime` updates.
 
-Anything can opt in through `IAmDebugDrawable` (`DrawDebug`) or `IAmDebugUpdateable` (`UpdateDebug`) and be added to a runtime. It then runs only in debug mode, without checking the flag itself. Things can be added or removed at any time, and stay in the runtimes while debug mode is off. `IAmDebugSubDrawable` is the same for parts drawn by their owner, such as sub areas.
+Anything can opt in through `IAmDebugDrawable` (`DrawDebug`) or `IAmDebugUpdateable` (`UpdateDebug`) and be added to a runtime. It then runs only in debug mode, without checking debug mode itself. Things can be added or removed at any time, and stay in the runtimes while debug mode is off. `IAmDebugSubDrawable` is the same for parts drawn by their owner, such as sub areas.
 
 `SetPerformanceRateCounterEnabled(false)` hides the counters. `DrawableRectangle` is a ready-made drawable and debug drawable for marking a rectangle.
 
@@ -835,7 +824,7 @@ throw this._loggingService.LogAsError(nameof(PlayerService), new ArgumentExcepti
 ## Other services and helpers
 
 - **`IRandomService.GetRandomInt(lower, upper)`** gives a random number between the bounds, both included, across the whole `int` range. **`GetRandomState()`** gives a starting state for something that keeps its own randomness as data, as animations and sound variants do.
-- **`IJsonService`** finds JSON files in content folders, rooted at the program's folder: `GetJsonFilePath` (optionally creating the folder), `GetJsonFileStream`, `GetJsonFileNames` and `IsValidFileName`.
+- **`IJsonService`** finds JSON files in content folders, rooted at the program's folder: `GetJsonFilePath` (optionally creating the folder), `GetJsonFileStream`, `GetJsonFileNames` and `IsValidFileName`. The first two throw an `ArgumentException` for a file name `IsValidFileName` refuses, so a path never reaches outside its folder.
 - **`GameServiceContainerExtensions.GetRequiredService<T>()`** looks up a service and throws, naming it, when it is missing.
 - **`RectangleExtensions.GetEdgeRectangles(thickness)`** gives the four edges of a rectangle, for drawing outlines.
 - **`RectangleJsonConverter`** saves MonoGame rectangles in JSON, and **`KeysArrayJsonConverter`** saves arrays of MonoGame keys by name.

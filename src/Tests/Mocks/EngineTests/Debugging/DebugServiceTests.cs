@@ -1,8 +1,5 @@
 ﻿using Engine.Core.Fonts.Services.Contracts;
-using Engine.Core.State;
-using Engine.Debugging.Constants;
 using Engine.Debugging.Services;
-using Engine.Debugging.Services.Contracts;
 using Engine.Physics.Positions.Services.Contracts;
 using Engine.RunTime.Models.Contracts;
 using Engine.RunTime.Services.Contracts;
@@ -12,20 +9,19 @@ namespace EngineTests.Debugging
 {
 	public class DebugServiceTests
 	{
-		private static DebugService CreateService(GameStateService gameStateService, bool startInDebugMode)
+		private static DebugService CreateService(bool startInDebugMode)
 		{
-			var result = CreateService(gameStateService, new Mock<IRuntimeWorldDrawService>().Object, new Mock<IRuntimeOverlaidDrawService>().Object, new Mock<IRuntimeUpdateService>().Object, startInDebugMode);
+			var result = CreateService(new Mock<IRuntimeWorldDrawService>().Object, new Mock<IRuntimeOverlaidDrawService>().Object, new Mock<IRuntimeUpdateService>().Object, startInDebugMode);
 
 			return result;
 		}
 
-		private static DebugService CreateService(GameStateService gameStateService, IRuntimeWorldDrawService runtimeWorldDrawService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService, IRuntimeUpdateService runtimeUpdateService, bool startInDebugMode)
+		private static DebugService CreateService(IRuntimeWorldDrawService runtimeWorldDrawService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService, IRuntimeUpdateService runtimeUpdateService, bool startInDebugMode)
 		{
 			var result = new DebugService(
 				runtimeWorldDrawService,
 				runtimeOverlaidDrawService,
 				runtimeUpdateService,
-				gameStateService,
 				new Mock<IFontService>().Object,
 				new Mock<IPositionService>().Object,
 				startInDebugMode);
@@ -36,25 +32,30 @@ namespace EngineTests.Debugging
 		[Theory]
 		[InlineData(true)]
 		[InlineData(false)]
-		public void Configure_CreatesTheDebugFlag_WithTheStartingValue(bool startInDebugMode)
+		public void Configure_SetsDebugMode_ToTheStartingValue(bool startInDebugMode)
 		{
-			var gameStateService = new GameStateService(new Mock<ILoggingService>().Object);
-			var service = CreateService(gameStateService, startInDebugMode);
+			var service = CreateService(startInDebugMode);
 
 			service.Configure();
 
-			Assert.True(gameStateService.CheckGameStateFlagValue(DebugConstants.DEBUG_FLAG_NAME, out var debugModeActive));
-			Assert.Equal(startInDebugMode, debugModeActive);
+			Assert.Equal(startInDebugMode, service.IsDebugMode);
+		}
+
+		[Fact]
+		public void IsDebugMode_IsOff_BeforeTheServiceIsConfigured()
+		{
+			var service = CreateService(startInDebugMode: true);
+
+			Assert.False(service.IsDebugMode);
 		}
 
 		[Fact]
 		public void Configure_AddsTheRuntimes_WhenDebugModeStartsOn()
 		{
-			var gameStateService = new GameStateService(new Mock<ILoggingService>().Object);
 			var runtimeWorldDrawService = new Mock<IRuntimeWorldDrawService>();
 			var runtimeOverlaidDrawService = new Mock<IRuntimeOverlaidDrawService>();
 			var runtimeUpdateService = new Mock<IRuntimeUpdateService>();
-			var service = CreateService(gameStateService, runtimeWorldDrawService.Object, runtimeOverlaidDrawService.Object, runtimeUpdateService.Object, startInDebugMode: true);
+			var service = CreateService(runtimeWorldDrawService.Object, runtimeOverlaidDrawService.Object, runtimeUpdateService.Object, startInDebugMode: true);
 
 			service.Configure();
 
@@ -66,11 +67,10 @@ namespace EngineTests.Debugging
 		[Fact]
 		public void Configure_DoesNotAddTheRuntimes_WhenDebugModeStartsOff()
 		{
-			var gameStateService = new GameStateService(new Mock<ILoggingService>().Object);
 			var runtimeWorldDrawService = new Mock<IRuntimeWorldDrawService>();
 			var runtimeOverlaidDrawService = new Mock<IRuntimeOverlaidDrawService>();
 			var runtimeUpdateService = new Mock<IRuntimeUpdateService>();
-			var service = CreateService(gameStateService, runtimeWorldDrawService.Object, runtimeOverlaidDrawService.Object, runtimeUpdateService.Object, startInDebugMode: false);
+			var service = CreateService(runtimeWorldDrawService.Object, runtimeOverlaidDrawService.Object, runtimeUpdateService.Object, startInDebugMode: false);
 
 			service.Configure();
 
@@ -80,18 +80,20 @@ namespace EngineTests.Debugging
 		}
 
 		[Fact]
-		public void ToggleDebugFlag_AddsAndRemovesTheRuntimes()
+		public void SetDebugMode_AddsAndRemovesTheRuntimes()
 		{
-			var gameStateService = new GameStateService(new Mock<ILoggingService>().Object);
 			var runtimeWorldDrawService = new Mock<IRuntimeWorldDrawService>();
 			var runtimeOverlaidDrawService = new Mock<IRuntimeOverlaidDrawService>();
 			var runtimeUpdateService = new Mock<IRuntimeUpdateService>();
-			var service = CreateService(gameStateService, runtimeWorldDrawService.Object, runtimeOverlaidDrawService.Object, runtimeUpdateService.Object, startInDebugMode: false);
+			var service = CreateService(runtimeWorldDrawService.Object, runtimeOverlaidDrawService.Object, runtimeUpdateService.Object, startInDebugMode: false);
 			service.Configure();
 
-			_ = gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, true);
-			_ = gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, false);
+			service.SetDebugMode(true);
+			var isOnAfterTurningOn = service.IsDebugMode;
+			service.SetDebugMode(false);
 
+			Assert.True(isOnAfterTurningOn);
+			Assert.False(service.IsDebugMode);
 			runtimeWorldDrawService.Verify(e => e.AddDrawable(service.DebugDrawRuntime), Times.Once);
 			runtimeWorldDrawService.Verify(e => e.RemoveDrawable(service.DebugDrawRuntime), Times.Once);
 			runtimeOverlaidDrawService.Verify(e => e.AddDrawable(service.DebugOverlaidDrawRuntime), Times.Once);
@@ -101,10 +103,21 @@ namespace EngineTests.Debugging
 		}
 
 		[Fact]
+		public void SetDebugMode_DoesNothing_WhenTheValueIsUnchanged()
+		{
+			var runtimeWorldDrawService = new Mock<IRuntimeWorldDrawService>();
+			var service = CreateService(runtimeWorldDrawService.Object, new Mock<IRuntimeOverlaidDrawService>().Object, new Mock<IRuntimeUpdateService>().Object, startInDebugMode: true);
+			service.Configure();
+
+			service.SetDebugMode(true);
+
+			runtimeWorldDrawService.Verify(e => e.AddDrawable(service.DebugDrawRuntime), Times.Once);
+		}
+
+		[Fact]
 		public void Prepare_DoesNothing_WhenThereIsNoDebugFont()
 		{
-			var gameStateService = new GameStateService(new Mock<ILoggingService>().Object);
-			var service = CreateService(gameStateService, startInDebugMode: true);
+			var service = CreateService(startInDebugMode: true);
 			service.Configure();
 
 			var exception = Record.Exception(service.Prepare);
@@ -113,14 +126,13 @@ namespace EngineTests.Debugging
 		}
 
 		[Fact]
-		public void ToggleDebugFlag_DoesNotThrow_WhenThereIsNoDebugFont()
+		public void SetDebugMode_DoesNotThrow_WhenThereIsNoDebugFont()
 		{
-			var gameStateService = new GameStateService(new Mock<ILoggingService>().Object);
-			var service = CreateService(gameStateService, startInDebugMode: false);
+			var service = CreateService(startInDebugMode: false);
 			service.Configure();
 			service.Prepare();
 
-			var exception = Record.Exception(() => gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, true));
+			var exception = Record.Exception(() => service.SetDebugMode(true));
 
 			Assert.Null(exception);
 		}

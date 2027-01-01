@@ -19,7 +19,7 @@ namespace Engine.Graphics.Services.Contracts
 		/// <exception cref="ArgumentNullException">Thrown when the model is null.</exception>
 		/// <exception cref="ArgumentException">
 		/// Thrown when the model is not a kind of image the service can build, a simple image has no texture region, a
-		/// composite image does not have valid texture regions, or no texture with the model's texture name is registered.
+		/// composite image does not have valid texture regions (including a simple region in a middle row or column), or no texture with the model's texture name is registered.
 		/// </exception>
 		public IAmAImage GetImageFromModel(ImageBaseModel model);
 
@@ -33,7 +33,7 @@ namespace Engine.Graphics.Services.Contracts
 		/// <exception cref="ArgumentNullException">Thrown when the model is null.</exception>
 		/// <exception cref="ArgumentException">
 		/// Thrown when the model is not a kind of image the service can build, a simple image has no texture region, a
-		/// composite image does not have valid texture regions, or no texture with the model's texture name is registered.
+		/// composite image does not have valid texture regions (including a simple region in a middle row or column), or no texture with the model's texture name is registered.
 		/// </exception>
 		/// <exception cref="InvalidCastException">Thrown when the model builds an image that is not of the type.</exception>
 		public T GetImageFromModel<T>(ImageBaseModel model) where T : IAmAImage;

@@ -16,14 +16,20 @@ namespace Engine.RunTime.Models
 	public sealed class RunTimeCollection<T> where T : notnull
 	{
 		/// <summary>
-		/// The models of each key, in key order.
+		/// The models of each key.
 		/// </summary>
-		private readonly SortedDictionary<int, List<T>> _activeModels = [];
+		private readonly Dictionary<int, List<T>> _activeModels = [];
+
+		/// <summary>
+		/// The keys of <see cref="_activeModels"/>, in order. Visits walk this list by index, as walking a sorted dictionary
+		/// allocates an enumerator with its own stack every time. Keys are only added and removed outside a visit.
+		/// </summary>
+		private readonly List<int> _sortedKeys = [];
 
 		/// <summary>
 		/// The models waiting for their key to be created once the visit is done.
 		/// </summary>
-		private readonly SortedDictionary<int, List<T>> _pendingListAdds = [];
+		private readonly Dictionary<int, List<T>> _pendingListAdds = [];
 
 		/// <summary>
 		/// The keys to remove once the visit is done, because their last model was removed.
@@ -75,7 +81,7 @@ namespace Engine.RunTime.Models
 			if (false == this._activeModels.TryGetValue(key, out var modelList))
 			{
 				if (false == this._currentKey.HasValue)
-					this._activeModels[key] = [model];
+					this.AddKey(key, [model]);
 				else if (true == this._pendingListAdds.TryGetValue(key, out var pendingModelList))
 				{
 					if (false == pendingModelList.Contains(model))
@@ -139,7 +145,7 @@ namespace Engine.RunTime.Models
 				if (true == this._currentKey.HasValue)
 					this._pendingListRemovals.Add(key);
 				else
-					_ = this._activeModels.Remove(key);
+					this.RemoveKey(key);
 			}
 		}
 
@@ -178,11 +184,13 @@ namespace Engine.RunTime.Models
 
 			try
 			{
-				foreach (var kvp in this._activeModels)
+				// Keys are not added or removed during a visit, so the list can be walked by index.
+				for (var i = 0; i < this._sortedKeys.Count; i++)
 				{
-					this._currentKey = kvp.Key;
+					var key = this._sortedKeys[i];
+					this._currentKey = key;
 
-					foreach (var model in kvp.Value)
+					foreach (var model in this._activeModels[key])
 					{
 						if (true == this._pendingRemovals.Contains(model))
 							continue;
@@ -210,8 +218,12 @@ namespace Engine.RunTime.Models
 			if ((true == this._currentKey.HasValue) &&
 				(true == this._activeModels.TryGetValue(this._currentKey.Value, out var modelList)))
 			{
-				modelList.AddRange(this._pendingAdds);
-				_ = modelList.RemoveAll(this._pendingRemovals.Contains);
+				// Checked first, as the method group passed to RemoveAll would allocate a delegate on every key of every visit.
+				if (0 < this._pendingAdds.Count)
+					modelList.AddRange(this._pendingAdds);
+
+				if (0 < this._pendingRemovals.Count)
+					_ = modelList.RemoveAll(this._pendingRemovals.Contains);
 
 				if (0 == modelList.Count)
 					this._pendingListRemovals.Add(this._currentKey.Value);
@@ -227,18 +239,49 @@ namespace Engine.RunTime.Models
 		private void ResolvePendingLists()
 		{
 			foreach (var kvp in this._pendingListAdds)
-				this._activeModels[kvp.Key] = kvp.Value;
+				this.AddKey(kvp.Key, kvp.Value);
 
 			foreach (var key in this._pendingListRemovals)
 			{
 				// A key can lose its last model and gain a new one in the same visit.
 				if ((true == this._activeModels.TryGetValue(key, out var modelList)) &&
 					(0 == modelList.Count))
-					_ = this._activeModels.Remove(key);
+					this.RemoveKey(key);
 			}
 
 			this._pendingListAdds.Clear();
 			this._pendingListRemovals.Clear();
+		}
+
+		/// <summary>
+		/// Adds the key with its models, keeping the keys in order. A key that is already added has its models replaced.
+		/// </summary>
+		/// <param name="key">The key.</param>
+		/// <param name="models">The models of the key.</param>
+		private void AddKey(int key, List<T> models)
+		{
+			var index = this._sortedKeys.BinarySearch(key);
+
+			// A negative index is the complement of where the key belongs.
+			if (0 > index)
+				this._sortedKeys.Insert(~index, key);
+
+			this._activeModels[key] = models;
+		}
+
+		/// <summary>
+		/// Removes the key and its models.
+		/// </summary>
+		/// <param name="key">The key.</param>
+		private void RemoveKey(int key)
+		{
+			if (false == this._activeModels.Remove(key))
+				return;
+
+			var index = this._sortedKeys.BinarySearch(key);
+
+			if (0 <= index)
+				this._sortedKeys.RemoveAt(index);
 		}
 	}
 }

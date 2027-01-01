@@ -1,6 +1,4 @@
 ﻿using Engine.Cameras.Services.Contracts;
-using Engine.Core.State.Contracts;
-using Engine.Debugging.Constants;
 using Engine.Debugging.Services.Contracts;
 using Engine.Monogame;
 using Engine.RunTime.Models;
@@ -15,18 +13,18 @@ namespace EngineIntegrationTests.Debugging
 	public sealed class DebugModeTests(EngineHost engineHost)
 	{
 		/// <summary>
-		/// Turns debug mode on or off through the debug flag. Run it on the engine thread.
+		/// Turns debug mode on or off through the debug service. Run it on the engine thread.
 		/// </summary>
 		/// <param name="engine">The engine.</param>
 		/// <param name="isOn">A value indicating whether debug mode is turned on.</param>
 		private static void SetDebugMode(Engine.Engine engine, bool isOn)
 		{
-			var gameStateService = engine.Services.GetRequiredService<IGameStateService>();
-			_ = gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, isOn);
+			var debugService = engine.Services.GetRequiredService<IDebugService>();
+			debugService.SetDebugMode(isOn);
 		}
 
 		[SkippableFact]
-		public void DebugMode_DrawsDebugDrawables_OnlyWhileTheDebugFlagIsOn()
+		public void DebugMode_DrawsDebugDrawables_OnlyWhileDebugModeIsOn()
 		{
 			engineHost.SkipIfUnavailable();
 			var drawable = new DrawableRectangle
@@ -69,7 +67,7 @@ namespace EngineIntegrationTests.Debugging
 		}
 
 		[SkippableFact]
-		public void DebugMode_UpdatesDebugUpdateables_OnlyWhileTheDebugFlagIsOn()
+		public void DebugMode_UpdatesDebugUpdateables_OnlyWhileDebugModeIsOn()
 		{
 			engineHost.SkipIfUnavailable();
 			var updateable = new CountingDebugUpdateable();

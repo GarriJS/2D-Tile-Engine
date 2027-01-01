@@ -204,6 +204,40 @@ namespace EngineTests.Graphics
 		}
 
 		[Fact]
+		public void GetImageFromModel_Throws_WhenAMiddleRegionOfACompositeImageIsSimple()
+		{
+			var holders = new List<object>();
+			var imageService = CreateImageService(CreateTextureService(CreateTexture(), holders));
+			var simpleMiddle = new TextureRegionModel { TextureRegionType = TextureRegionType.Simple, TextureBox = new Rectangle(0, 0, 10, 10) };
+			var model = new CompositeImageModel
+			{
+				TextureName = "hero",
+				TextureRegions = [[CreateRegion(10, 10), simpleMiddle, CreateRegion(10, 10)]],
+			};
+
+			var exception = Assert.Throws<ArgumentException>(() => imageService.GetImageFromModel<CompositeImage>(model));
+
+			Assert.Contains("row 0, column 1", exception.Message);
+			Assert.Empty(holders);
+		}
+
+		[Fact]
+		public void GetImageFromModel_AllowsSimpleCorners_OfACompositeImage()
+		{
+			var imageService = CreateImageService(CreateTextureService(CreateTexture(), []));
+			var simpleCorner = new TextureRegionModel { TextureRegionType = TextureRegionType.Simple, TextureBox = new Rectangle(0, 0, 10, 10) };
+			var model = new CompositeImageModel
+			{
+				TextureName = "hero",
+				TextureRegions = [[simpleCorner, CreateRegion(10, 10), simpleCorner]],
+			};
+
+			var result = imageService.GetImageFromModel<CompositeImage>(model);
+
+			Assert.Equal(30f, result.Dimensions.Width);
+		}
+
+		[Fact]
 		public void GetImageFromModel_ThrowsBeforeCheckingOutTheTexture_WhenASimpleImageHasNoTextureRegion()
 		{
 			var holders = new List<object>();

@@ -18,7 +18,8 @@ namespace Engine.Graphics.Models.Contracts
 
 		/// <summary>
 		/// Sets the size the graphic is drawn at. How it fills the size depends on the graphic: an image follows its texture
-		/// regions, and an animation resizes every frame. The size is copied, so changing the object afterwards does nothing.
+		/// regions, and an animation resizes every frame. An image whose only region is simple keeps its texture box size. The size
+		/// is copied, so changing the object afterwards does nothing.
 		/// </summary>
 		/// <param name="dimensions">The size to draw at.</param>
 		public void SetDrawDimensions(SubArea dimensions);

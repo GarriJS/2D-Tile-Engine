@@ -22,7 +22,6 @@ using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.Modules.Contracts;
 using Engine.Core.Modules.Models;
-using Engine.Core.State.Contracts;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Physics;
 using Engine.Graphics.Services.Contracts;
@@ -57,7 +56,6 @@ namespace Common.Core.Initialization
 			var graphicService = gameServices.GetRequiredService<IGraphicService>();
 			var graphicTextService = gameServices.GetRequiredService<IGraphicTextService>();
 			var imageService = gameServices.GetRequiredService<IImageService>();
-			var gameStateService = gameServices.GetRequiredService<IGameStateService>();
 
 			// Built in dependency order
 			var commonDebugService = new CommonDebugService(debugService);
@@ -73,7 +71,7 @@ namespace Common.Core.Initialization
 				Y = default
 			};
 			var cursorPosition = positionService.GetPositionFromModel(cursorPositionModel);
-			var cursorControlComponent = new CursorControlComponent(cursorService, uiService, hoverStateService, commonDebugService, gameStateService, runtimeOverlaidDrawService)
+			var cursorControlComponent = new CursorControlComponent(cursorService, uiService, hoverStateService, commonDebugService, debugService, runtimeOverlaidDrawService)
 			{
 				CursorPosition = cursorPosition
 			};

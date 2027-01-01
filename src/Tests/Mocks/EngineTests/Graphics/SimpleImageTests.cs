@@ -1,4 +1,5 @@
-﻿using Engine.Graphics.Enums;
+﻿using Engine.DiskModels.Drawing;
+using Engine.Graphics.Enums;
 using Engine.Graphics.Models;
 using Engine.Physics.Areas.Models.SubAreas;
 using Engine.RunTime.Services.Contracts;
@@ -11,7 +12,7 @@ namespace EngineTests.Graphics
 {
 	public class SimpleImageTests
 	{
-		private static SimpleImage CreateImage()
+		private static SimpleImage CreateImage(TextureRegionType textureRegionType = TextureRegionType.Simple)
 		{
 			var result = new SimpleImage
 			{
@@ -19,7 +20,7 @@ namespace EngineTests.Graphics
 				Texture = null!,
 				TextureRegion = new TextureRegion
 				{
-					TextureRegionType = TextureRegionType.Simple,
+					TextureRegionType = textureRegionType,
 					TextureBox = new Rectangle(0, 0, 16, 16),
 					DisplayArea = new SubArea { Width = 16, Height = 16 },
 				},
@@ -42,13 +43,61 @@ namespace EngineTests.Graphics
 		[Fact]
 		public void SetDrawDimensions_CopiesTheDimensions_SoChangingThemLaterDoesNotResizeTheImage()
 		{
-			var image = CreateImage();
+			var image = CreateImage(TextureRegionType.Fill);
 			var dimensions = new SubArea { Width = 30, Height = 40 };
 
 			image.SetDrawDimensions(dimensions);
 			dimensions.Width = 99;
 
 			Assert.Equal((30f, 40f), (image.Dimensions.Width, image.Dimensions.Height));
+		}
+
+		[Fact]
+		public void SetDrawDimensions_KeepsTheTextureBoxSize_WhenTheRegionIsSimple()
+		{
+			var image = CreateImage(TextureRegionType.Simple);
+
+			image.SetDrawDimensions(new SubArea { Width = 30, Height = 40 });
+
+			Assert.Equal((16f, 16f), (image.Dimensions.Width, image.Dimensions.Height));
+		}
+
+		[Fact]
+		public void Draw_StretchesToTheSetDimensions_WhenTheRegionFills()
+		{
+			var drawingService = new Mock<IDrawingService>();
+			var image = CreateImage(TextureRegionType.Fill);
+			image.SetDrawDimensions(new SubArea { Width = 30, Height = 40 });
+
+			image.Draw(new GameTime(), CreateDrawContext(drawingService), new Vector2(3, 4), Color.White);
+
+			drawingService.Verify(e => e.Draw(It.IsAny<Texture2D>(), new Vector2(3, 4), new Rectangle(0, 0, 16, 16), new Vector2(30, 40), Color.White), Times.Once);
+		}
+
+		[Fact]
+		public void Draw_AddsTheOffset_ToTheCoordinates()
+		{
+			var drawingService = new Mock<IDrawingService>();
+			var image = CreateImage();
+
+			image.Draw(new GameTime(), CreateDrawContext(drawingService), new Vector2(3, 4), Color.White, new Vector2(10, 20));
+
+			drawingService.Verify(e => e.Draw(It.IsAny<Texture2D>(), new Vector2(13, 24), new Rectangle(0, 0, 16, 16), Color.White), Times.Once);
+		}
+
+		[Fact]
+		public void ToModel_SavesTheTextureNameAndRegion()
+		{
+			var image = CreateImage(TextureRegionType.Fill);
+			image.SetDrawDimensions(new SubArea { Width = 30, Height = 40 });
+
+			var result = image.ToModel();
+
+			var model = Assert.IsType<SimpleImageModel>(result);
+			Assert.Equal("hero", model.TextureName);
+			Assert.Equal(TextureRegionType.Fill, model.TextureRegion!.TextureRegionType);
+			Assert.Equal(new Rectangle(0, 0, 16, 16), model.TextureRegion.TextureBox);
+			Assert.Equal((30f, 40f), (model.TextureRegion.DisplayArea!.Width, model.TextureRegion.DisplayArea.Height));
 		}
 	}
 }

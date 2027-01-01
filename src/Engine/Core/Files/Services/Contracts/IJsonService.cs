@@ -15,6 +15,7 @@ namespace Engine.Core.Files.Services.Contracts
 		/// <param name="folderName">The folder inside the content manager's folder.</param>
 		/// <param name="fileName">The file name, without the <c>.json</c> extension.</param>
 		/// <returns>The open stream, or <see langword="null" /> when the file does not exist.</returns>
+		/// <exception cref="System.ArgumentException">Thrown when <see cref="IsValidFileName"/> refuses the file name.</exception>
 		public FileStream? GetJsonFileStream(string contentManagerName, string folderName, string fileName);
 
 		/// <summary>
@@ -27,6 +28,9 @@ namespace Engine.Core.Files.Services.Contracts
 		/// A value indicating whether to create the folder when it does not exist, such as before saving into it.
 		/// </param>
 		/// <returns>The full path, ending in <c>.json</c>, whether or not the file exists.</returns>
+		/// <exception cref="System.ArgumentException">
+		/// Thrown when <see cref="IsValidFileName"/> refuses the file name, so the path always stays inside the folder.
+		/// </exception>
 		public string GetJsonFilePath(string contentManagerName, string folderName, string fileName, bool createDirectoryIfDoesNotExist = false);
 
 		/// <summary>

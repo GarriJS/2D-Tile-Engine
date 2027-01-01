@@ -16,8 +16,6 @@ using Engine.Core.Fonts.Services.Contracts;
 using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services;
 using Engine.Core.Initialization.Services.Contracts;
-using Engine.Core.State;
-using Engine.Core.State.Contracts;
 using Engine.Core.Textures.Services;
 using Engine.Core.Textures.Services.Contracts;
 using Engine.Debugging.Services;
@@ -143,10 +141,9 @@ namespace Engine.Core.Initialization
 			var runtimeOverlaidDrawService = new RuntimeOverlaidDrawManager(engine, drawContext);
 			var modelProcessingService = new ModelProcessingService(loggingService);
 			var functionService = new FunctionService();
-			var gameStateService = new GameStateService(loggingService);
 			var positionService = new PositionService();
 			var randomService = new RandomService();
-			var debugService = new DebugService(runtimeWorldDrawService, runtimeOverlaidDrawService, runtimeUpdateService, gameStateService, fontService, positionService, engine.Settings.StartInDebugMode);
+			var debugService = new DebugService(runtimeWorldDrawService, runtimeOverlaidDrawService, runtimeUpdateService, fontService, positionService, engine.Settings.StartInDebugMode);
 			var textureService = new TextureService(assetService);
 			var areaService = new AreaService(positionService, loggingService);
 			var collisionService = new CollisionService(functionService, loggingService, engine.Settings.CollisionRuleName);
@@ -170,7 +167,6 @@ namespace Engine.Core.Initialization
 				(typeof(IControlService), controlService),
 				(typeof(IFunctionService), functionService),
 				(typeof(IJsonService), jsonService),
-				(typeof(IGameStateService), gameStateService),
 				(typeof(IAssetService), assetService),
 				(typeof(IDebugService), debugService),
 				(typeof(ITextureService), textureService),

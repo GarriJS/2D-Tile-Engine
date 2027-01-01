@@ -1,6 +1,4 @@
-﻿using Engine.Core.State.Contracts;
-using Engine.Debugging.Constants;
-using Engine.Debugging.Services.Contracts;
+﻿using Engine.Debugging.Services.Contracts;
 using Engine.Monogame;
 using Engine.RunTime.Services.Contracts;
 using EngineIntegrationTests.Hosting;
@@ -36,10 +34,9 @@ namespace EngineIntegrationTests.Debugging
 
 			var (imageWithCounters, imageWithoutCounters) = engineHost.Invoke(e =>
 			{
-				var gameStateService = e.Services.GetRequiredService<IGameStateService>();
 				var debugService = e.Services.GetRequiredService<IDebugService>();
 				var overlaidDrawService = (IDrawable)e.Services.GetRequiredService<IRuntimeOverlaidDrawService>();
-				_ = gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, true);
+				debugService.SetDebugMode(true);
 
 				try
 				{
@@ -58,7 +55,7 @@ namespace EngineIntegrationTests.Debugging
 				finally
 				{
 					debugService.SetPerformanceRateCounterEnabled(true);
-					_ = gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, false);
+					debugService.SetDebugMode(false);
 				}
 			});
 

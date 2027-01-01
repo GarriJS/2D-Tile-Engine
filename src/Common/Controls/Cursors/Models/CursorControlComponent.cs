@@ -4,8 +4,7 @@ using Common.Controls.Models.Contracts;
 using Common.Debugging.Services.Contracts;
 using Common.UserInterface.Services.Contracts;
 using Engine.Controls.Models;
-using Engine.Core.State.Contracts;
-using Engine.Debugging.Constants;
+using Engine.Debugging.Services.Contracts;
 using Engine.Physics.Positions.Models;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
@@ -22,15 +21,15 @@ namespace Common.Controls.Cursors.Models
 	/// <param name="uiService">The user interface service.</param>
 	/// <param name="hoverStateService">The hover state service.</param>
 	/// <param name="commonDebugService">The common debug service.</param>
-	/// <param name="gameStateService">The game state service.</param>
+	/// <param name="debugService">The debug service, which says whether debug mode is on.</param>
 	/// <param name="runtimeOverlaidDrawService">The runtime overlaid draw service.</param>
-	public sealed class CursorControlComponent(ICursorService cursorService, IUiService uiService, IHoverStateService hoverStateService, ICommonDebugService commonDebugService, IGameStateService gameStateService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService) : IAmACursorControlContextComponent
+	public sealed class CursorControlComponent(ICursorService cursorService, IUiService uiService, IHoverStateService hoverStateService, ICommonDebugService commonDebugService, IDebugService debugService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService) : IAmACursorControlContextComponent
 	{
 		private readonly ICursorService _cursorService = cursorService;
 		private readonly IUiService _uiService = uiService;
 		private readonly IHoverStateService _hoverStateService = hoverStateService;
 		private readonly ICommonDebugService _commonDebugService = commonDebugService;
-		private readonly IGameStateService _gameStateService = gameStateService;
+		private readonly IDebugService _debugService = debugService;
 		private readonly IRuntimeOverlaidDrawService _runtimeOverlaidDrawService = runtimeOverlaidDrawService;
 
 		/// <summary>
@@ -100,7 +99,7 @@ namespace Common.Controls.Cursors.Models
 			}
 
 			this.UpdateActiveCursors(gameTime);
-			this._gameStateService.CheckGameStateFlagValue(DebugConstants.DEBUG_FLAG_NAME, out var isDebugMode);
+			var isDebugMode = this._debugService.IsDebugMode;
 
 			// Last, as a click may change the cursors, the screen or the control context.
 			this._uiService.Update(gameTime, controlState);

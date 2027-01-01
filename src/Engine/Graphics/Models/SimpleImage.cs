@@ -1,5 +1,6 @@
 ﻿using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
+using Engine.Graphics.Enums;
 using Engine.Graphics.Models.Contracts;
 using Engine.Physics.Areas.Models.SubAreas;
 using Engine.RunTime.Models;
@@ -28,8 +29,12 @@ namespace Engine.Graphics.Models
 		public required TextureRegion TextureRegion { get; set; }
 
 		/// <inheritdoc />
+		/// <remarks>An image whose region is simple keeps its texture box size, as that is the size it draws at.</remarks>
 		public void SetDrawDimensions(SubArea dimensions)
 		{
+			if (TextureRegionType.Simple == this.TextureRegion.TextureRegionType)
+				return;
+
 			// Copied, so a caller that reuses or changes its object, such as an animation passing one to every frame, does not resize the image.
 			var displayArea = new SubArea
 			{

@@ -1,5 +1,4 @@
 ﻿using Engine.Core.Fonts.Services.Contracts;
-using Engine.Core.State.Contracts;
 using Engine.Debugging.Constants;
 using Engine.Debugging.Models;
 using Engine.Debugging.Services.Contracts;
@@ -10,29 +9,25 @@ using Engine.RunTime.Services.Contracts;
 namespace Engine.Debugging.Services
 {
 	/// <summary>
-	/// Adds the debug runtimes to the draw and update loops while the debug flag is on, and removes them when it goes off.
+	/// Adds the debug runtimes to the draw and update loops while debug mode is on, and removes them when it goes off.
 	/// </summary>
 	/// <param name="runtimeWorldDrawService">The runtime world draw service.</param>
 	/// <param name="runtimeOverlaidDrawService">The runtime overlaid draw service.</param>
 	/// <param name="runtimeUpdateService">The runtime update service.</param>
-	/// <param name="gameStateService">The game state service.</param>
 	/// <param name="fontService">The font service.</param>
 	/// <param name="positionService">The position service.</param>
 	/// <param name="startInDebugMode">A value indicating whether debug mode is on when the game starts.</param>
-	public sealed class DebugService(IRuntimeWorldDrawService runtimeWorldDrawService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService, IRuntimeUpdateService runtimeUpdateService, IGameStateService gameStateService, IFontService fontService, IPositionService positionService, bool startInDebugMode) : IDebugService
+	public sealed class DebugService(IRuntimeWorldDrawService runtimeWorldDrawService, IRuntimeOverlaidDrawService runtimeOverlaidDrawService, IRuntimeUpdateService runtimeUpdateService, IFontService fontService, IPositionService positionService, bool startInDebugMode) : IDebugService
 	{
 		private readonly IRuntimeWorldDrawService _runtimeWorldDrawService = runtimeWorldDrawService;
 		private readonly IRuntimeOverlaidDrawService _runtimeOverlaidDrawService = runtimeOverlaidDrawService;
 		private readonly IRuntimeUpdateService _runtimeUpdateService = runtimeUpdateService;
-		private readonly IGameStateService _gameStateService = gameStateService;
 		private readonly IFontService _fontService = fontService;
 		private readonly IPositionService _positionService = positionService;
 		private readonly bool _startInDebugMode = startInDebugMode;
 
-		/// <summary>
-		/// Gets or sets a value indicating whether the debug runtimes are added to the draw and update services.
-		/// </summary>
-		private bool RuntimesActive { get; set; } = false;
+		/// <inheritdoc />
+		public bool IsDebugMode { get; private set; } = false;
 
 		/// <summary>
 		/// Gets or sets a value indicating whether the performance counters are active.
@@ -60,14 +55,11 @@ namespace Engine.Debugging.Services
 
 		/// <inheritdoc />
 		/// <remarks>
-		/// Creates the debug flag with its starting value and creates the debug runtimes, adding them only if debug mode starts
-		/// on. The flag is created while configuring, so it exists before any content loads or module starts and anything that
-		/// reads it sees the starting value.
+		/// Creates the debug runtimes and sets the starting debug mode, adding them only if debug mode starts on. This happens
+		/// while configuring, so debug mode has its starting value before any content loads or module starts.
 		/// </remarks>
 		public void Configure()
 		{
-			_ = this._gameStateService.CreateGameStateFlag(DebugConstants.DEBUG_FLAG_NAME, this._startInDebugMode);
-
 			this.DebugDrawRuntime = new DebugDrawRuntime
 			{
 				DrawLayer = DebugConstants.DEBUG_DRAW_LAYER
@@ -80,8 +72,7 @@ namespace Engine.Debugging.Services
 			{
 				UpdateOrder = DebugConstants.DEBUG_UPDATE_ORDER
 			};
-			this.SetRuntimesActive(this._startInDebugMode);
-			this._gameStateService.SubscribeToFlag(DebugConstants.DEBUG_FLAG_NAME, this.SetRuntimesActive);
+			this.SetDebugMode(this._startInDebugMode);
 		}
 
 		/// <inheritdoc />
@@ -130,17 +121,14 @@ namespace Engine.Debugging.Services
 			this.SetPerformanceRateCounterEnabled(true);
 		}
 
-		/// <summary>
-		/// Adds the debug runtimes to the draw and update services, or removes them, so nothing in them draws or updates outside
-		/// debug mode. Subscribed to the debug flag.
-		/// </summary>
-		/// <param name="active">A value indicating whether debug mode is on.</param>
-		private void SetRuntimesActive(bool active)
+		/// <inheritdoc />
+		/// <remarks>Adds the debug runtimes to the draw and update services, or removes them.</remarks>
+		public void SetDebugMode(bool isDebugMode)
 		{
-			if (active == this.RuntimesActive)
+			if (isDebugMode == this.IsDebugMode)
 				return;
 
-			if (true == active)
+			if (true == isDebugMode)
 			{
 				this._runtimeWorldDrawService.AddDrawable(this.DebugDrawRuntime);
 				this._runtimeOverlaidDrawService.AddDrawable(this.DebugOverlaidDrawRuntime);
@@ -153,7 +141,7 @@ namespace Engine.Debugging.Services
 				this._runtimeUpdateService.RemoveUpdateable(this.DebugUpdateRuntime);
 			}
 
-			this.RuntimesActive = active;
+			this.IsDebugMode = isDebugMode;
 		}
 
 		/// <inheritdoc />

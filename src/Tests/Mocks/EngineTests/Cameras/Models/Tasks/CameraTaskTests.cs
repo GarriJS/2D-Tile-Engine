@@ -123,6 +123,59 @@ namespace EngineTests.Cameras.Models.Tasks
 		}
 
 		[Fact]
+		public void FreeMovementCameraTask_LeavesTheCameraAlone_WhenItStartsForTheFirstTime()
+		{
+			var camera = CreateCamera(0, 0);
+			var task = new FreeMovementCameraTask();
+			camera.SetView(View(500, 500, zoom: 4, rotation: 1));
+
+			task.Start(camera);
+
+			Assert.Equal(new Vector2(500, 500), camera.Position.Coordinates);
+			Assert.Equal(4, camera.Zoom);
+		}
+
+		[Fact]
+		public void FreeMovementCameraTask_NeverFinishes()
+		{
+			var camera = CreateCamera(0, 0);
+			var task = new FreeMovementCameraTask();
+			task.Start(camera);
+
+			var finished = task.Update(Frame(100_000), camera);
+
+			Assert.False(finished);
+		}
+
+		[Fact]
+		public void FreeMovementCameraTask_GetDestination_IsTheCurrentView_BeforeItIsStopped()
+		{
+			var camera = CreateCamera(0, 0);
+			var task = new FreeMovementCameraTask();
+			camera.SetView(View(200, 100, zoom: 2));
+
+			var result = task.GetDestination(camera);
+
+			Assert.Equal(new Vector2(200, 100), result.Center);
+			Assert.Equal(2, result.Zoom);
+		}
+
+		[Fact]
+		public void FreeMovementCameraTask_GetDestination_IsTheViewItWasStoppedAt_OnceStopped()
+		{
+			var camera = CreateCamera(0, 0);
+			var task = new FreeMovementCameraTask();
+			camera.SetView(View(200, 100, zoom: 2));
+			task.Stop(camera);
+			camera.SetView(View(900, 900));
+
+			var result = task.GetDestination(camera);
+
+			Assert.Equal(new Vector2(200, 100), result.Center);
+			Assert.Equal(2, result.Zoom);
+		}
+
+		[Fact]
 		public void ReturnCameraTask_FinishesAtTheDestinationOfTheGivenTask()
 		{
 			var camera = CreateCamera(0, 0);

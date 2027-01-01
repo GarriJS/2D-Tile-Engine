@@ -1,7 +1,10 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
+using Engine.Debugging.Enums;
 using Engine.DiskModels.Drawing;
+using Engine.DiskModels.Physics;
 using Engine.Graphics.Enums;
 using Engine.Graphics.Services;
+using Engine.Physics.Areas.Models.SubAreas;
 using Engine.Physics.Areas.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Moq;
@@ -87,6 +90,48 @@ namespace EngineTests.Graphics
 			var result = graphicService.GetTextureRegionFromModel(model);
 
 			Assert.Equal(0, result.TextureBox.Width);
+		}
+
+		[Fact]
+		public void GetTextureRegionFromModel_UsesTheTextureBoxSize_AndWarns_WhenASimpleRegionHasAnotherDisplayArea()
+		{
+			var loggingService = CreateLoggingService();
+			var graphicService = new GraphicService(new Mock<IAreaService>().Object, new Mock<IModelProcessingService>().Object, loggingService.Object);
+			var model = CreateTextureRegionModel(TextureRegionType.Simple, 16, 8);
+			model.DisplayArea = new SubAreaModel { Width = 30, Height = 40 };
+
+			var result = graphicService.GetTextureRegionFromModel(model);
+
+			Assert.Equal((16f, 8f), (result.DisplayArea.Width, result.DisplayArea.Height));
+			loggingService.Verify(e => e.Log(LogLevel.Warn, nameof(GraphicService), It.Is<string>(m => m.Contains("ignored"))), Times.Once);
+		}
+
+		[Fact]
+		public void GetTextureRegionFromModel_DoesNotWarn_WhenASimpleRegionsDisplayAreaMatchesItsTextureBox()
+		{
+			var loggingService = CreateLoggingService();
+			var graphicService = new GraphicService(new Mock<IAreaService>().Object, new Mock<IModelProcessingService>().Object, loggingService.Object);
+			var model = CreateTextureRegionModel(TextureRegionType.Simple, 16, 8);
+			model.DisplayArea = new SubAreaModel { Width = 16, Height = 8 };
+
+			_ = graphicService.GetTextureRegionFromModel(model);
+
+			loggingService.Verify(e => e.Log(It.IsAny<LogLevel>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+		}
+
+		[Fact]
+		public void GetTextureRegionFromModel_UsesTheModelsDisplayArea_WhenTheRegionFills()
+		{
+			var areaService = new Mock<IAreaService>();
+			_ = areaService.Setup(e => e.GetSubAreaFromModel(It.IsAny<SubAreaModel>()))
+						   .Returns((SubAreaModel e) => new SubArea { Width = e.Width, Height = e.Height });
+			var graphicService = new GraphicService(areaService.Object, new Mock<IModelProcessingService>().Object, CreateLoggingService().Object);
+			var model = CreateTextureRegionModel(TextureRegionType.Fill, 16, 8);
+			model.DisplayArea = new SubAreaModel { Width = 30, Height = 40 };
+
+			var result = graphicService.GetTextureRegionFromModel(model);
+
+			Assert.Equal((30f, 40f), (result.DisplayArea.Width, result.DisplayArea.Height));
 		}
 	}
 }

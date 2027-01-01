@@ -31,16 +31,32 @@ namespace Engine.Controls.Managers
 		/// </summary>
 		private readonly StringBuilder _typedTextBuffer = new();
 
+		/// <summary>
+		/// One of the two control states the manager fills in turn. Each frame the one holding the state from two frames ago is
+		/// cleared and filled, so the prior state stays whole and nothing is allocated.
+		/// </summary>
+		private readonly ControlStateBuffer _firstBuffer = new();
+
+		/// <summary>
+		/// The other of the two control states the manager fills in turn.
+		/// </summary>
+		private readonly ControlStateBuffer _secondBuffer = new();
+
+		/// <summary>
+		/// A value indicating whether the first buffer holds this frame's control state, and the second the prior one.
+		/// </summary>
+		private bool _isFirstBufferCurrent = true;
+
 		private List<ActionControlConfiguration> ActionControlConfigurations { get; set; } = [];
 
 		/// <inheritdoc />
 		public ControlContext? ControlContext { get; private set; }
 
 		/// <inheritdoc />
-		public ControlState PriorControlState { get; private set; } = CreateEmptyControlState();
+		public ControlState PriorControlState { get => (true == this._isFirstBufferCurrent) ? this._secondBuffer.State : this._firstBuffer.State; }
 
 		/// <inheritdoc />
-		public ControlState ControlState { get; private set; } = CreateEmptyControlState();
+		public ControlState ControlState { get => (true == this._isFirstBufferCurrent) ? this._firstBuffer.State : this._secondBuffer.State; }
 
 		/// <summary>
 		/// Initializes the control manager.
@@ -49,7 +65,6 @@ namespace Engine.Controls.Managers
 		{
 			this.UpdateOrder = ManagerOrderConstants.CONTROL_MANAGER_UPDATE_ORDER;
 			this.ActionControlConfigurations = this._actionControlService.GetActionControls();
-			this.ControlState = CreateEmptyControlState();
 			this.Game.Window.TextInput += this.OnTextInput;
 			base.Initialize();
 		}
@@ -70,8 +85,10 @@ namespace Engine.Controls.Managers
 		/// <param name="gameTime">The game time.</param>
 		public override void Update(GameTime gameTime)
 		{
-			this.PriorControlState = this.ControlState;
-			this.ControlState = this.GetCurrentControlState(gameTime);
+			// The buffer holding the prior state is two frames old once the current state becomes the prior one, so it is refilled.
+			this._isFirstBufferCurrent = false == this._isFirstBufferCurrent;
+			var target = (true == this._isFirstBufferCurrent) ? this._firstBuffer : this._secondBuffer;
+			_ = this.GetCurrentControlState(gameTime, target);
 			this.ControlContext?.ProcessControlState(gameTime, this.ControlState, this.PriorControlState);
 
 			base.Update(gameTime);
@@ -105,8 +122,9 @@ namespace Engine.Controls.Managers
 		/// Gets the current control state.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
+		/// <param name="target">The buffer to fill, which must not hold the prior control state.</param>
 		/// <returns>The control state.</returns>
-		private ControlState GetCurrentControlState(GameTime gameTime)
+		private ControlState GetCurrentControlState(GameTime gameTime, ControlStateBuffer target)
 		{
 			var keyboardState = Keyboard.GetState();
 			var pressedKeyCount = keyboardState.GetPressedKeyCount();
@@ -121,17 +139,15 @@ namespace Engine.Controls.Managers
 			var typedText = this._typedTextBuffer.ToString();
 			_ = this._typedTextBuffer.Clear();
 
-			var result = CreateControlState(this.PriorControlState, activeKeys, mouseState, this.ActionControlConfigurations, gameTime.ElapsedGameTime.TotalMilliseconds, typedText);
+			var result = FillControlState(this.PriorControlState, target, activeKeys, mouseState, this.ActionControlConfigurations, gameTime.ElapsedGameTime.TotalMilliseconds, typedText);
 
 			return result;
 		}
 
 		/// <summary>
-		/// Creates the control state for this frame from the keys and mouse buttons held now and the state of the frame before.
+		/// Creates the control state for this frame in a new buffer, from the keys and mouse buttons held now and the state of
+		/// the frame before.
 		/// </summary>
-		/// <remarks>
-		/// Allocates only the new state and its lists, which are kept as the prior state of the next frame and so cannot be reused.
-		/// </remarks>
 		/// <param name="priorControlState">The control state of the frame before.</param>
 		/// <param name="activeKeys">The keys held now.</param>
 		/// <param name="mouseState">The mouse state now.</param>
@@ -141,11 +157,36 @@ namespace Engine.Controls.Managers
 		/// <returns>The control state.</returns>
 		internal static ControlState CreateControlState(ControlState priorControlState, ReadOnlySpan<Keys> activeKeys, MouseState mouseState, List<ActionControlConfiguration> actionControlConfigurations, double elapsedMilliseconds, string typedText = "")
 		{
+			var target = new ControlStateBuffer();
+			var result = FillControlState(priorControlState, target, activeKeys, mouseState, actionControlConfigurations, elapsedMilliseconds, typedText);
+
+			return result;
+		}
+
+		/// <summary>
+		/// Fills the buffer's control state for this frame from the keys and mouse buttons held now and the state of the frame
+		/// before.
+		/// </summary>
+		/// <remarks>
+		/// Reuses the buffer's lists, so a frame allocates nothing once the lists have grown to fit. The buffer must not hold the
+		/// prior control state, as that is read while the buffer is filled.
+		/// </remarks>
+		/// <param name="priorControlState">The control state of the frame before.</param>
+		/// <param name="target">The buffer to fill.</param>
+		/// <param name="activeKeys">The keys held now.</param>
+		/// <param name="mouseState">The mouse state now.</param>
+		/// <param name="actionControlConfigurations">The action controls that can be triggered.</param>
+		/// <param name="elapsedMilliseconds">The time since the frame before, in milliseconds.</param>
+		/// <param name="typedText">The text typed since the frame before.</param>
+		/// <returns>The control state.</returns>
+		internal static ControlState FillControlState(ControlState priorControlState, ControlStateBuffer target, ReadOnlySpan<Keys> activeKeys, MouseState mouseState, List<ActionControlConfiguration> actionControlConfigurations, double elapsedMilliseconds, string typedText)
+		{
 			var mouseVerticalScrollDelta = GetMouseVerticalScrollDelta(mouseState, priorControlState.MouseState);
-			var activeActionControls = new List<ElapsedTimeExtender<ActionControlConfiguration>>(priorControlState.ActiveActionControls.Count);
-			var freshActionControls = new List<ActionControlConfiguration>();
-			var pressedKeys = new List<ElapsedTimeExtender<Keys>>(activeKeys.Length);
-			var freshPressedKeys = new List<Keys>();
+			target.Clear();
+			var activeActionControls = target.ActiveActionControls;
+			var freshActionControls = target.FreshActionControls;
+			var pressedKeys = target.PressedKeys;
+			var freshPressedKeys = target.FreshPressedKeys;
 
 			// Actions still triggered keep their time and come first.
 			// The prior state's lists are walked by index, as a foreach through the interface would allocate an enumerator.
@@ -221,36 +262,10 @@ namespace Engine.Controls.Managers
 				pressedKeys.Add(pressedKey);
 			}
 
-			var result = new ControlState
-			{
-				MouseState = mouseState,
-				MouseVerticalScrollDelta = mouseVerticalScrollDelta,
-				FreshPressedKeys = freshPressedKeys,
-				TypedText = typedText,
-				PressedKeys = pressedKeys,
-				FreshActionControls = freshActionControls,
-				ActiveActionControls = activeActionControls
-			};
-
-			return result;
-		}
-
-		/// <summary>
-		/// Creates the control state of a frame in which nothing is held.
-		/// </summary>
-		/// <returns>The empty control state.</returns>
-		private static ControlState CreateEmptyControlState()
-		{
-			var result = new ControlState
-			{
-				MouseState = default,
-				MouseVerticalScrollDelta = default,
-				TypedText = string.Empty,
-				FreshPressedKeys = [],
-				PressedKeys = [],
-				FreshActionControls = [],
-				ActiveActionControls = []
-			};
+			var result = target.State;
+			result.MouseState = mouseState;
+			result.MouseVerticalScrollDelta = mouseVerticalScrollDelta;
+			result.TypedText = typedText;
 
 			return result;
 		}

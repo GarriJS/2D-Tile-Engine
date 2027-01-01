@@ -32,7 +32,7 @@ namespace Engine.Controls.Models
 		/// It follows the keyboard layout, Caps Lock and the system's key repeat, which key presses alone cannot tell. It holds
 		/// only text and tabs, never control characters, so keys such as backspace and enter are read from the keys instead.
 		/// </remarks>
-		public required string TypedText { get; init; }
+		public required string TypedText { get; set; }
 
 		/// <summary>
 		/// Gets the keys first pressed this frame.

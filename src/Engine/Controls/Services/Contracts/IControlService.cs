@@ -13,8 +13,18 @@ namespace Engine.Controls.Services.Contracts
 		/// </summary>
 		public ControlContext? ControlContext { get; }
 
+		/// <summary>
+		/// Gets the control state of the frame before.
+		/// </summary>
 		public ControlState PriorControlState { get; }
 
+		/// <summary>
+		/// Gets the control state of this frame.
+		/// </summary>
+		/// <remarks>
+		/// The service fills two control states in turn to avoid allocating each frame, so a state object is refilled two frames
+		/// after it was current. Keep the values needed later, not the state itself.
+		/// </remarks>
 		public ControlState ControlState { get; }
 
 		/// <summary>

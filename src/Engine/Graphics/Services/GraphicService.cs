@@ -1,4 +1,5 @@
 ﻿using Engine.Core.Initialization.Services.Contracts;
+using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
@@ -46,7 +47,9 @@ namespace Engine.Graphics.Services
 
 			SubArea displayArea;
 
-			if (textureRegionModel.DisplayArea is not null)
+			// A simple region draws at its texture box size, so any other display area would report the wrong bounds.
+			if ((TextureRegionType.Simple != textureRegionModel.TextureRegionType) &&
+				(textureRegionModel.DisplayArea is not null))
 				displayArea = this._areaService.GetSubAreaFromModel(textureRegionModel.DisplayArea);
 			else
 				displayArea = new SubArea
@@ -54,6 +57,12 @@ namespace Engine.Graphics.Services
 					Width = textureRegionModel.TextureBox.Width,
 					Height = textureRegionModel.TextureBox.Height,
 				};
+
+			if ((TextureRegionType.Simple == textureRegionModel.TextureRegionType) &&
+				(textureRegionModel.DisplayArea is not null) &&
+				((textureRegionModel.DisplayArea.Width != textureRegionModel.TextureBox.Width) ||
+				 (textureRegionModel.DisplayArea.Height != textureRegionModel.TextureBox.Height)))
+				this._loggingService.Log(LogLevel.Warn, nameof(GraphicService), $"A simple texture region has a display area of {textureRegionModel.DisplayArea.Width} by {textureRegionModel.DisplayArea.Height}, but a simple region is always its texture box size of {textureRegionModel.TextureBox.Width} by {textureRegionModel.TextureBox.Height}, so the display area was ignored.");
 
 			var result = new TextureRegion
 			{

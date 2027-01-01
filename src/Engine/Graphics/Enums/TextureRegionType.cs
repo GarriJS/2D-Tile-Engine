@@ -6,7 +6,7 @@
 	public enum TextureRegionType
 	{
 		/// <summary>
-		/// The texture box is drawn once at its own size, ignoring the display area.
+		/// The texture box is drawn once at its own size, and the display area is always that size. Resizing does not change it.
 		/// </summary>
 		Simple = 0,
 

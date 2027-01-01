@@ -77,6 +77,43 @@ namespace EngineTests.Controls.Managers
 		}
 
 		[Fact]
+		public void FillControlState_RefillsTheBuffer_AndLeavesThePriorStateWhole()
+		{
+			var firstBuffer = new ControlStateBuffer();
+			var secondBuffer = new ControlStateBuffer();
+			var first = ControlManager.FillControlState(secondBuffer.State, firstBuffer, [Keys.A], default, Actions, FrameMilliseconds, "a");
+			var second = ControlManager.FillControlState(first, secondBuffer, [Keys.A, Keys.B], default, Actions, FrameMilliseconds, "b");
+
+			var third = ControlManager.FillControlState(second, firstBuffer, [Keys.B], default, Actions, FrameMilliseconds, "c");
+
+			Assert.Same(first, third);
+			Assert.Equal([Keys.A, Keys.B], second.PressedKeys.Select(e => e.Subject));
+			Assert.Equal([Keys.B], second.FreshPressedKeys);
+			Assert.Equal("b", second.TypedText);
+			Assert.Equal([Keys.B], third.PressedKeys.Select(e => e.Subject));
+			Assert.Empty(third.FreshPressedKeys);
+			Assert.Equal(FrameMilliseconds, third.PressedKeys[0].ElapsedTime);
+			Assert.Equal("c", third.TypedText);
+		}
+
+		[Fact]
+		public void FillControlState_ClearsWhatTheBufferHeld_TwoFramesBefore()
+		{
+			var firstBuffer = new ControlStateBuffer();
+			var secondBuffer = new ControlStateBuffer();
+			var first = ControlManager.FillControlState(secondBuffer.State, firstBuffer, [Keys.A, Keys.Space], CreateMouseState(left: true), Actions, FrameMilliseconds, "a");
+			var second = ControlManager.FillControlState(first, secondBuffer, [], default, Actions, FrameMilliseconds, string.Empty);
+
+			var third = ControlManager.FillControlState(second, firstBuffer, [], default, Actions, FrameMilliseconds, string.Empty);
+
+			Assert.Empty(third.PressedKeys);
+			Assert.Empty(third.FreshPressedKeys);
+			Assert.Empty(third.ActiveActionControls);
+			Assert.Empty(third.FreshActionControls);
+			Assert.Equal(string.Empty, third.TypedText);
+		}
+
+		[Fact]
 		public void CreateControlState_CarriesTheTypedText()
 		{
 			var state = ControlManager.CreateControlState(CreateEmptyState(), [], default, Actions, FrameMilliseconds, "h\u00e9");

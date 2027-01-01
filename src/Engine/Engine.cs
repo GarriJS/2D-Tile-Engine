@@ -6,8 +6,6 @@ using Engine.Core.Initialization;
 using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.Core.Modules.Contracts;
-using Engine.Core.State.Contracts;
-using Engine.Debugging.Constants;
 using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels;
@@ -35,9 +33,9 @@ namespace Engine
 		private IFunctionService _functionService = null!;
 
 		/// <summary>
-		/// The game state service, resolved once the engine services have started.
+		/// The debug service, resolved once the engine services have started.
 		/// </summary>
-		private IGameStateService _gameStateService = null!;
+		private IDebugService _debugService = null!;
 
 		/// <summary>
 		/// The model processing service, resolved once the engine services have started.
@@ -132,7 +130,7 @@ namespace Engine
 			ServiceInitializer.StartEngineServices(this, this.LoadingInstructions);
 			this._controlService = this.Services.GetRequiredService<IControlService>();
 			this._functionService = this.Services.GetRequiredService<IFunctionService>();
-			this._gameStateService = this.Services.GetRequiredService<IGameStateService>();
+			this._debugService = this.Services.GetRequiredService<IDebugService>();
 			this._modelProcessingService = this.Services.GetRequiredService<IModelProcessingService>();
 			this._loggingService = this.Services.GetRequiredService<ILoggingService>();
 
@@ -205,10 +203,7 @@ namespace Engine
 
 			// Read after the game components update, so the control state is this frame's and the toggle shows in this frame's draw.
 			if (true == this.Settings.IsDebugToggleRequested(this._controlService.ControlState))
-			{
-				_ = this._gameStateService.CheckGameStateFlagValue(DebugConstants.DEBUG_FLAG_NAME, out var currentValue);
-				_ = this._gameStateService.ChangeGameStateFlagState(DebugConstants.DEBUG_FLAG_NAME, false == currentValue);
-			}
+				this._debugService.SetDebugMode(false == this._debugService.IsDebugMode);
 		}
 
 		/// <inheritdoc />

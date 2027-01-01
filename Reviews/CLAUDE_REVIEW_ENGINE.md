@@ -2,33 +2,33 @@
 
 `Engine` is the core of the game: start-up and modules, assets, disk models, the update and draw loop, graphics and text, input and text editing, the camera, areas and collisions, audio, and debugging and logging. This review covers `src/Engine` and its tests in `src/Tests/Mocks/EngineTests` and `src/Tests/Integration/EngineIntegrationTests`.
 
-**Basis:** a full read of every source folder, with XML docs checked by sampling rather than one by one, and a fresh read of the named types, collision types and audio code; a full solution build; and the full test run with coverage. The unit tests were read only for structure and to check whether a finding is covered. The engine ran in a window only through the integration tests on the development machine, where the audio tests played sound; whether CI has an audio device was not checked. The game itself was not played, and the opt-in frame scenario was not re-run, so the frame times below were not re-measured.
+**Basis:** a full read of every source folder, with XML docs checked by sampling rather than one by one, and a fresh read of the named types, collision types and audio code; a full solution build; and the full test run with coverage. The unit tests were read only for structure and to check whether a finding is covered. The engine ran in a window only through the integration tests on the development machine, where the audio tests played sound; whether CI has an audio device was not checked. The game itself was not played. The opt-in frame scenario was re-run in a Release build on the development machine.
 
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 929 unit tests passed; 30 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
-| Coverage | 88.5% of lines and 88.9% of branches from the unit tests; the integration tests alone cover 41.7% of lines and 28.7% of branches |
-| Size | 14,589 lines of C# in 239 files, plus 13,170 lines of unit tests in 131 files and 2,332 lines of integration tests in 25 files |
+| Tests | 941 unit tests passed; 30 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
+| Coverage | 89.4% of lines and 88.9% of branches from the unit tests; the integration tests alone cover 41.8% of lines and 29.8% of branches |
+| Size | 14,591 lines of C# in 238 files, plus 13,342 lines of unit tests in 132 files and 2,327 lines of integration tests in 25 files |
 
 ## Scorecard
 
 | Category | Score |
 |---|---|
-| Architecture and design | 9.75 / 10 |
+| Architecture and design | 10 / 10 |
 | Code quality and consistency | 10 / 10 |
-| Correctness and robustness | 9.75 / 10 |
-| Testing | 9.75 / 10 |
+| Correctness and robustness | 10 / 10 |
+| Testing | 10 / 10 |
 | Documentation | 10 / 10 |
-| Performance | 9.25 / 10 |
+| Performance | 9.5 / 10 |
 | Build, tooling and repository | 10 / 10 |
 | Convention consistency | 9.5 / 10 |
 | Features | 8.05 / 10 |
-| **Overall (average)** | **9.56 / 10** |
+| **Overall (average)** | **9.67 / 10** |
 
 ---
 
-## 1. Architecture and design: 9.75 / 10
+## 1. Architecture and design: 10 / 10
 
 **Positives**
 - The engine depends on nothing else in the solution. A game plugs in one `IEngineModule` per layer, and container lookups happen only in composition roots (`ServiceInitializer`, `ModelMapper`, `AssetRegistrationMapper`).
@@ -39,20 +39,21 @@
 - Model processors (`ModelProcessor.For<TModel, TResult>`), asset registrations (`AssetRegistration.For<TAsset>`) and module functions (`FunctionGroup<T>`) are typed. The compiler checks each one, and duplicates fail at start-up.
 - Asset types (`IAmAAsset`) and content kinds (`IAmAContentKind`) are interfaces with one class per type or kind. Each content kind names its folder once.
 - Areas are only geometry. Drawing one goes through an `AreaOutline` that holds the layer and color.
-- The debug runtimes are in the loops only while the debug flag is on, so anything added to them shows only in debug mode.
+- Debug mode belongs to `IDebugService`, as `IsDebugMode` and `SetDebugMode`. The debug runtimes are in the loops only while it is on, so anything added to them shows only in debug mode, and turning it on is a plain call that can be followed.
 - Disk models are only data. Graphics are measured and sized only as live objects, so a composite image is sized in one place.
 - An animation keeps its random state as plain data (`Animation.RandomState`, stepped by `XorShiftRandom`), so it holds no service, can be built by hand, and never changes another animation's timings. `AnimationService` seeds it from `IRandomService`.
 - An asset carries no name of its own (`IAmAAsset` has no members), so nothing can rename a loaded asset.
 - Identifiers the game defines and the engine only compares (`CollisionType`, `AudioTrackType`, `SoundCueType`) derive from one `NamedType` record. Value equality lets a value rebuilt from its saved name equal the game's shared instance, and disk models save only the name.
 - Audio separates choosing from playing. Each sound answers `IAmASound.TryGetSoundToPlay`, so `AudioService` has no type checks and a game's own sound kind plays without changes. Tracks are defined by the game, and `SoundVariants` keeps its random state as data, as animations do.
 
+- Only the engine creates a `SoundPlayback` and sets its `Sound` and `Instance`, so game code can't replace an instance the audio service owns and frees.
+
 **Negatives**
-- `SoundPlayback.Instance` has a public setter. The audio service owns and disposes the instance, but game code can replace it, which leaves the old instance playing and never freed, or change its volume, which the next track change overwrites.
+- None found.
 - `IGameStateService` is a general store of named flags, but its only flag is debug mode, which `DebugService` already owns. The engine flips it by name and `DebugService` subscribes to it by name, so a misspelled name fails silently and turning debug mode on can't be followed as a call. It also has no saving or loading, so it can't become the game's progress store either.
 
 **Improve**
-- Make `SoundPlayback.Instance` read-only outside the engine.
-- Remove `IGameStateService` and keep debug mode on `IDebugService`, as an `IsDebugMode` property and a method that sets it.
+- Nothing at this score.
 
 ## 2. Code quality and consistency: 10 / 10
 
@@ -69,43 +70,43 @@
 **Improve**
 - Nothing at this score.
 
-## 3. Correctness and robustness: 9.75 / 10
+## 3. Correctness and robustness: 10 / 10
 
 **Positives**
 - Start-up fails early and clearly for missing loading instructions, a missing or mistyped collision rule, duplicate processors, colliding disk model names and bad controls files. A collision area model with no collision type fails at load with a logged error, so it can't load as an area no rule matches.
-- Animations (including triggered animations with fewer than two frames), composite images and tiled texture regions are checked when built from their models, so bad data fails at load, not during play. A model that can't be built throws, and the reason is logged first through `ILoggingService.LogAsError`.
+- Animations (including triggered animations with fewer than two frames), composite images (including a simple region in a middle row or column, which would have to stretch) and tiled texture regions are checked when built from their models, so bad data fails at load, not during play. A model that can't be built throws, and the reason is logged first through `ILoggingService.LogAsError`.
 - `RunTimeCollection` stays consistent when the visited action throws, and records each model's key so it can always be removed.
 - The camera's zoom limits can't cross or drop to zero, its zoom ignores NaN, and its task queue caps how many tasks finish in one frame.
 - Logging never blocks the game. Lines go through a bounded queue to a background writer, dropped lines are counted, and the log is flushed on crash and on exit.
-- `ModelSerializer.Serialize` writes to a temporary file and moves it over the old one, so a failed save doesn't corrupt the old file.
+- `ModelSerializer.Serialize` writes to a temporary file and moves it over the old one, so a failed save doesn't corrupt the old file. `IJsonService` throws for a file name `IsValidFileName` refuses, so no path reaches outside its content folder, whatever the caller checked.
+- A `Simple` texture region's display area is always its texture box size: a different one in its model is logged and ignored, and resizing a simple image does nothing. Its `Dimensions` therefore match what it draws, so culling uses the right bounds.
 - Text editing keeps line breaks where they belong when lines join: Delete, backspace and deleting a selection take the break of the last joined line, and a joined line over the character limit wraps onto the next line.
 - Every cut to whole pixels goes through `VectorExtensions.ToPixelPoint` and `ToPixelRectangle`, which round down and round each edge, so negative coordinates land on the right pixel and touching areas still touch.
 - The engine disposes the drawing service's sprite batch and pixel texture on exit, before the graphics device goes, and stops and frees every playing sound.
 - Bad sound models fail at load: a missing sound effect name, track or registered sound effect, empty variants, a repeated cue, or a cued sound inside a cued sound. Playing never throws: a sound with nothing to play, a track that was never added and a full track are logged, and the sounds already playing carry on.
 
 **Negatives**
-- A `Simple` texture region draws at its texture box size but reports its display area as its `Dimensions`. When the two differ, an `IndependentGraphic` culls against the wrong bounds and can disappear while part of it is still on screen.
-- `IJsonService.GetJsonFilePath` trusts the file name. A name with `..` or a path separator reaches outside the folder unless the caller checks `IsValidFileName` first.
+- None found.
 
 **Improve**
-- Make a `Simple` region's dimensions its texture box size, and have the JSON service reject file names that aren't valid.
+- Nothing at this score.
 
-## 4. Testing: 9.75 / 10
+## 4. Testing: 10 / 10
 
 **Positives**
-- 929 unit tests, all passing, covering 88.5% of lines and 88.9% of branches.
+- 941 unit tests, all passing, covering 89.4% of lines and 88.9% of branches.
 - `EngineIntegrationTests` runs the real engine once, with a real window and graphics device. It checks the whole start-up sequence against a recording module. It checks drawing by rendering offscreen and reading the pixels back: rectangles, stretched images, the camera transform, composite images at several sizes, debug mode, the FPS and TPS counters, and text with its editing cursor. A font built in code, with every glyph a solid block, makes text checkable pixel by pixel. Each drawing test saves a screenshot.
 - Together the two suites close the unit tests' gaps. `DrawingService` (0% from unit tests) is 90% covered, `WritingService` 100%, `ServiceInitializer` 100%, `Engine` 90% and `DebugService` 98%.
 - They run in CI on Mesa's llvmpipe software OpenGL, and CI sets `ENGINE_REQUIRE_GRAPHICS_DEVICE`, so a broken graphics device fails the run instead of skipping it.
 - Audio is split so most of it needs no audio device: each sound's choosing, sound building and `AudioService`'s logging paths are unit tests, and the integration tests play real sounds to check the voice limit, track volume and mute, the master volume, `Stop`, a short sound that finishes on its own and is cleared out (on its own track and from another), and disposing the service with sounds still playing. They skip when the machine has no audio device.
-- `RunTimeCollection`, collisions, the camera and its tasks, input state, text editing (including joins of soft-wrapped lines), animation timing from a seeded random state, assets, functions, start-up order and logging have focused tests, including changes during a visit and failure paths.
+- `RunTimeCollection` (including a check that a visit allocates nothing), the control state's reused buffers, the debug runtimes, collisions, the camera and every camera task, `SimpleImage`, input state, text editing (including joins of soft-wrapped lines), animation timing from a seeded random state, assets, functions, start-up order and logging have focused tests, including changes during a visit and failure paths.
 - Tests that need a `Game` share one through a fixture, and shared test helpers are written once.
 
 **Negatives**
-- The least-covered classes are `SimpleImage` (64%), and `FreeMovementCameraTask` and the debug runtimes (74–75% with both suites).
+- None found.
 
 **Improve**
-- Cover the rest of `SimpleImage`, `FreeMovementCameraTask` and the debug runtimes.
+- Nothing at this score.
 
 ## 5. Documentation: 10 / 10
 
@@ -113,7 +114,7 @@
 - Every member has XML docs, checked by the compiler.
 - Type summaries say what the type is for. Overlapping services say how they differ, and models say what they stand for (`Position` is an object so owners and areas can share it).
 - The important types explain why: `RunTimeCollection`, `ServiceLifecycleOrder`, `ICollisionService`, `IHaveDrawables`, `IDebugService`, `CameraManager` and `LoggingService`.
-- Contract members say what their results mean and when they fail. `IRuntimeDrawService` says adding twice does nothing and changes during a draw are safe. `Camera.MinimumZoom` explains how the limits push each other. `TextureRegionType.Simple` says it ignores the display area.
+- Contract members say what their results mean and when they fail. `IRuntimeDrawService` says adding twice does nothing and changes during a draw are safe. `Camera.MinimumZoom` explains how the limits push each other. `TextureRegionType.Simple` says its display area is always its texture box size. `IControlService.ControlState` says a state object is refilled two frames later, so callers keep values rather than the state.
 - Inline comments explain non-obvious choices, such as the forward-slash content paths, the whole-pixel camera offset and the indexed loops that avoid allocations.
 
 **Negatives**
@@ -122,26 +123,26 @@
 **Improve**
 - Nothing at this score.
 
-## 6. Performance: 9.25 / 10
+## 6. Performance: 9.5 / 10
 
 **Positives**
-- Frames are measured. The frame scenario in `EngineIntegrationTests` runs real frames in a Release build and writes a report. Its last report, from the development machine, put an empty 320×180 scene at about 0.23 ms a frame and about 820 bytes allocated, and neither that scene nor a 10,000 tile scene ran the garbage collector in 600 frames.
+- Frames are measured. The frame scenario in `EngineIntegrationTests` runs real frames in a Release build and writes a report. Its last report, from the development machine, put an empty 320×180 scene at about 0.20 ms a frame and a 10,000 tile scene at about 0.72 ms, with 0 bytes allocated per frame and no garbage collection in 600 frames of either.
 - World drawing is culled. The world draw manager puts the camera's visible area on `DrawContext` once per draw, and independent graphics, area outlines and drawable rectangles skip themselves when off screen. A tiled texture region draws only the repeats that overlap the visible area, so a large tiled background costs only what is on screen.
-- Collision checks, key reads and control state queries allocate nothing per frame, using indexed loops and a reused key buffer. The runtime managers and debug runtimes visit their collections with static actions and state (`RunTimeCollection.ForEachActive<TState>`), so they allocate no closure, and outlines are drawn as four rectangles without an iterator.
+- Collision checks, key reads and control state queries allocate nothing per frame, using indexed loops and a reused key buffer. The control service fills two control states in turn, reusing their lists, so the prior state stays whole and no state is built per frame.
+- `RunTimeCollection` keeps its keys in a sorted list beside a dictionary, so a visit walks them by index and allocates nothing. The runtime managers and debug runtimes visit with static actions and state (`RunTimeCollection.ForEachActive<TState>`), so they allocate no closure, and outlines are drawn as four rectangles without an iterator.
 - `CompositeImage.Dimensions` is worked out when the regions are set or resized, so culling reads it for free.
 - Assets unload once nothing uses them, and holder lists prune themselves.
 
 **Negatives**
 - Culling visits every drawable to check it. A spatial index would fix that, but isn't worth it at the sizes measured.
-- Each frame builds a new `ControlState` and four lists, and each visit of a `RunTimeCollection` walks a `SortedDictionary`, whose enumerator allocates a stack. The last measurement put the per-frame allocation under 1 KB.
 - `AreaCollection.Width`, `Height`, `TopLeft` and `Bounds` each loop over the sub areas on every read. `Camera.Transform` and `Camera.VisibleArea` rebuild the matrix on every read, and `VisibleArea` also inverts it.
 - `CameraManager.ApplyControls` calls LINQ `Contains` on an `IReadOnlyList` every frame.
 - Collisions have no broad phase. This is by design: callers pass only nearby owners.
 - Each sound played creates a new `SoundEffectInstance` and `SoundPlayback`, and each play walks every track to clear finished sounds. A finished sound's instance is freed only when any sound next plays or its track changes volume, so when nothing plays the last instances stay until then.
 
 **Improve**
-- Reuse the control state's lists between frames, and keep the runtime collections' keys in a structure whose visit doesn't allocate.
-- Leave the uncached reads until a scenario shows them.
+- Leave the uncached reads until a scenario shows them, and replace the LINQ `Contains` in `CameraManager.ApplyControls` with an indexed loop.
+- Add a spatial index for culling if scenes grow well past the 10,000 tiles measured.
 - Pool instances if sound-heavy scenes show the allocations.
 
 ## 7. Build, tooling and repository: 10 / 10
@@ -170,6 +171,7 @@
 - Anything that keeps its randomness as data (`Animation`, `SoundVariants`) is seeded through `IRandomService.GetRandomState`.
 - Saved enums are saved by name: `MouseButton` carries `JsonStringEnumConverter<MouseButton>`, and MonoGame's `Keys`, which can't carry an attribute, goes through `KeysArrayJsonConverter`.
 - Sounds choose and the service plays (`IAmASound.TryGetSoundToPlay`), the same split graphics have: the polymorphic choice sits on the model, and the state (tracks, voices, instances) stays in the service.
+- `SoundPlayback` is the one model built without `required` members: its constructor is internal and its members are `internal init`, as only the engine may create one. C# doesn't allow `required` members less visible than their type, so this is the way to keep it engine-built.
 - Identifiers that look like named types but aren't stay as they are, for good reasons: asset names (`TextureName`, `FontName`, `SoundEffectName`) are open-ended keys into the asset registry, function names such as `EngineSettings.CollisionRuleName` are keys into `IFunctionService`, and content kinds are types used as generic tags that carry a folder.
 
 **Negatives**
@@ -335,11 +337,11 @@ Areas, sub areas and collision areas are rectangles, alone or in collections, wi
 
 ### Debugging and logging: 8 / 10
 
-A debug key toggles a debug flag, which shows FPS and TPS counters, one line of the debug font apart. While the flag is on, debug runtimes in the world and the overlay draw and update anything that opts in. Logging writes to the debugger and to a file per run, keeping the last five.
+A debug key toggles debug mode, which code can also read and set through `IDebugService`, and which shows FPS and TPS counters, one line of the debug font apart. While it is on, debug runtimes in the world and the overlay draw and update anything that opts in. Logging writes to the debugger and to a file per run, keeping the last five.
 
 **Positives**
 - Logging never stalls the game and survives a crash.
-- Anything can opt into debug drawing or updating through small interfaces, and it shows only in debug mode without checking the flag itself.
+- Anything can opt into debug drawing or updating through small interfaces, and it shows only in debug mode without checking debug mode itself.
 
 **Negatives**
 - There is no on-screen log or console.
@@ -370,22 +372,16 @@ Sounds play on tracks the game defines, each with a volume, a mute and an option
 ## Work list
 
 **Small**
-- Add tests for the uncovered parts of `SimpleImage`, `FreeMovementCameraTask` and the debug runtimes. (Testing)
-- Remove `IGameStateService`, its tests and its README section. Give `IDebugService` an `IsDebugMode` property and a method that sets it, which turns the debug runtimes on or off. Have the engine's debug key call that method. (Architecture)
+- Replace the LINQ `Contains` in `CameraManager.ApplyControls` with an indexed loop. (Performance)
 
 **Needs the user**
 - Have modules register their content kinds, so start-up can warn about a linkage whose content folder no kind reads. The engine only meets a kind as a type argument today, so it has no list to check against. (Features)
-- Make a `Simple` texture region's dimensions its texture box size, which changes what resizing a simple image does. (Correctness)
-- Have `IJsonService.GetJsonFilePath` reject file names that `IsValidFileName` refuses, instead of leaving the check to callers. (Correctness)
-- Make `SoundPlayback.Instance` read-only outside the engine, so game code can't replace an instance the audio service owns. (Architecture)
 - Fall back to the nearest base type's processor when a model type has no processor of its own. (Features)
 - Rename `TextureRegionType` and `TextHighlightResultType`, whose `Type` ending reads like a named type. `TextureRegionType` is a public enum used in disk models. (Consistency)
 - Add group methods to the debug runtimes, with debug versions of `IHaveDrawables` and `IHaveUpdateables`, once something needs them. (Consistency)
 - Let fonts unload: check a font out where it is used instead of holding every font in `FontService` for the whole run. (Features)
 
 **Longer work**
-- Reuse the control state's lists between frames, double-buffered so the prior state stays valid. (Performance)
-- Keep the runtime collections' keys in a structure whose visit doesn't allocate, in place of the `SortedDictionary`. (Performance)
 - Load assets off the main thread, so a large first use doesn't stall a frame. (Features)
 
 **Features**
@@ -402,10 +398,11 @@ Sounds play on tracks the game defines, each with a volume, a mute and an option
 - Camera shake
 - Recent warnings and errors shown on screen in debug mode
 
-The small items and the Correctness, Architecture and Consistency items that need the user would bring every category but Performance and Features to 10. Transformed drawing and positional audio would add the most to Features.
+The Consistency items that need the user would bring Convention consistency to 10. Performance has little left until a scenario shows a cost, and transformed drawing and positional audio would add the most to Features.
 
 ## History
 
+- 2027-01-01: Partial review of `IGameStateService` removed with debug mode on `IDebugService`, `SoundPlayback` made engine-built, simple texture regions kept at their texture box size, invalid JSON file names rejected, tests for `SimpleImage`, the camera tasks and the debug runtimes, and reused control state buffers and allocation-free runtime collection visits, which brought the frame scenario to 0 bytes a frame. 9.67 / 10.
 - 2027-01-01: Partial review of a collision area model with no collision type rejected at load, finished sounds cleared on every track whenever any sound plays, and integration tests for the master volume, sounds that finish on their own and disposing the audio service. 9.56 / 10.
 - 2027-01-01: Decided to remove `IGameStateService` and keep debug mode on `IDebugService`, which replaces the open decision on named flag types. Scores unchanged. 9.53 / 10.
 - 2027-01-01: Convention consistency work: `ActionType` named type with keys and mouse buttons saved by name, one way to build from models with null models rejected, disposal in lifecycle order, `IRandomService.GetRandomState`, updateable groups, and names, folder and member order fixed; 16 tests added. Test counts updated; coverage and size not re-measured. 9.53 / 10.

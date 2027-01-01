@@ -45,6 +45,10 @@ namespace Engine.Core.Files.Services
 		/// <inheritdoc />
 		public string GetJsonFilePath(string contentManagerName, string folderName, string fileName, bool createDirectoryIfDoesNotExist = false)
 		{
+			// Checked here rather than left to callers, so a name with a path separator can never reach outside the folder.
+			if (false == this.IsValidFileName(fileName))
+				throw new ArgumentException($"'{fileName}' is not a valid file name. It must not be blank or hold a path separator or a character the file system doesn't allow.", nameof(fileName));
+
 			var folderPath = Path.Combine(this._rootDirectory, contentManagerName, folderName);
 
 			if ((true == createDirectoryIfDoesNotExist) &&

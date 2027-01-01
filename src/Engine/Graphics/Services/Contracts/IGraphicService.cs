@@ -24,7 +24,10 @@ namespace Engine.Graphics.Services.Contracts
 		/// Gets the texture region from the model.
 		/// </summary>
 		/// <param name="textureRegionModel">The texture region model.</param>
-		/// <returns>The texture region. Without a display area in the model, it is drawn at the size of its texture box.</returns>
+		/// <returns>
+		/// The texture region. Without a display area in the model, it is drawn at the size of its texture box. A simple region's
+		/// display area is always its texture box size; a different one in the model is logged as a warning and ignored.
+		/// </returns>
 		/// <exception cref="System.ArgumentException">Thrown, and logged, when the region is tiled and its texture box has no width or height.</exception>
 		public TextureRegion GetTextureRegionFromModel(TextureRegionModel textureRegionModel);
 	}
