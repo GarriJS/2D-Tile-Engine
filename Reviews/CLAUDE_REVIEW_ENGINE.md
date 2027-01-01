@@ -48,9 +48,11 @@
 
 **Negatives**
 - `SoundPlayback.Instance` has a public setter. The audio service owns and disposes the instance, but game code can replace it, which leaves the old instance playing and never freed, or change its volume, which the next track change overwrites.
+- `IGameStateService` is a general store of named flags, but its only flag is debug mode, which `DebugService` already owns. The engine flips it by name and `DebugService` subscribes to it by name, so a misspelled name fails silently and turning debug mode on can't be followed as a call. It also has no saving or loading, so it can't become the game's progress store either.
 
 **Improve**
 - Make `SoundPlayback.Instance` read-only outside the engine.
+- Remove `IGameStateService` and keep debug mode on `IDebugService`, as an `IsDebugMode` property and a method that sets it.
 
 ## 2. Code quality and consistency: 10 / 10
 
@@ -174,12 +176,10 @@
 - Identifiers that look like named types but aren't stay as they are, for good reasons: asset names (`TextureName`, `FontName`, `SoundEffectName`) are open-ended keys into the asset registry, function names such as `EngineSettings.CollisionRuleName` are keys into `IFunctionService`, and content kinds are types used as generic tags that carry a folder.
 
 **Negatives**
-- Game state flags are strings. Every `IGameStateService` member takes a `string flagName`, and `DebugConstants.DEBUG_FLAG_NAME` is a string constant. The flags are compared ignoring case, which a `NamedType` record does not do, so moving them needs a decision on case.
 - `DebugDrawRuntime` and `DebugUpdateRuntime` have no group methods, unlike the managers. Adding them needs debug versions of `IHaveDrawables` and `IHaveUpdateables`, as the debug runtimes hold `IAmDebugDrawable` and `IAmDebugUpdateable`.
 - `TextureRegionType` and `TextHighlightResultType` are enums whose `Type` ending reads like the `XType` names kept for named types.
 
 **Improve**
-- Decide whether game state flags become a `GameStateFlagType` with exact matching.
 - Give the debug runtimes groups if something needs them, and consider renaming the two enums, for example to `TextureRegionMode`.
 
 ## 9. Features: 8.05 / 10
@@ -377,6 +377,7 @@ Sounds play on tracks the game defines, each with a volume, a mute and an option
 - Reject a collision area model with no collision type name, with a logged error. (Correctness)
 - Add integration tests for `SetMasterVolume`, a sound that finishes on its own, and disposing the audio service with sounds playing. (Testing)
 - Clear finished sounds on every track whenever any sound plays. (Performance)
+- Remove `IGameStateService`, its tests and its README section. Give `IDebugService` an `IsDebugMode` property and a method that sets it, which turns the debug runtimes on or off. Have the engine's debug key call that method. (Architecture)
 
 **Needs the user**
 - Have modules register their content kinds, so start-up can warn about a linkage whose content folder no kind reads. The engine only meets a kind as a type argument today, so it has no list to check against. (Features)
@@ -384,7 +385,6 @@ Sounds play on tracks the game defines, each with a volume, a mute and an option
 - Have `IJsonService.GetJsonFilePath` reject file names that `IsValidFileName` refuses, instead of leaving the check to callers. (Correctness)
 - Make `SoundPlayback.Instance` read-only outside the engine, so game code can't replace an instance the audio service owns. (Architecture)
 - Fall back to the nearest base type's processor when a model type has no processor of its own. (Features)
-- Decide whether game state flags become a `GameStateFlagType`, which would match names exactly instead of ignoring case. (Consistency)
 - Rename `TextureRegionType` and `TextHighlightResultType`, whose `Type` ending reads like a named type. `TextureRegionType` is a public enum used in disk models. (Consistency)
 - Add group methods to the debug runtimes, with debug versions of `IHaveDrawables` and `IHaveUpdateables`, once something needs them. (Consistency)
 - Let fonts unload: check a font out where it is used instead of holding every font in `FontService` for the whole run. (Features)
@@ -412,6 +412,7 @@ The small items and the Correctness, Architecture and Consistency items that nee
 
 ## History
 
+- 2027-01-01: Decided to remove `IGameStateService` and keep debug mode on `IDebugService`, which replaces the open decision on named flag types. Scores unchanged. 9.53 / 10.
 - 2027-01-01: Convention consistency work: `ActionType` named type with keys and mouse buttons saved by name, one way to build from models with null models rejected, disposal in lifecycle order, `IRandomService.GetRandomState`, updateable groups, and names, folder and member order fixed; 16 tests added. Test counts updated; coverage and size not re-measured. 9.53 / 10.
 - 2027-01-01: Start-up phase interfaces renamed to `IConfigure`, `ILoadContent` and `IPrepare`, and preparing moved before the modules start, so the collision rule is found before any start-up code runs. 9.36 / 10.
 - 2027-01-01: Added the Convention consistency category from a pass over the engine's patterns: named types, building from models, disposal, the update and draw runtimes, naming, and why audio has no `Update`. 9.36 / 10.
