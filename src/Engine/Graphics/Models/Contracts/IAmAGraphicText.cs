@@ -10,7 +10,7 @@ namespace Engine.Graphics.Models.Contracts
 	/// Represents text that can be drawn, with its font, color, lines and limits. Like a graphic, it has no position of its
 	/// own.
 	/// </summary>
-	public interface IAmGraphicText : IAmSubWritable
+	public interface IAmAGraphicText : IAmSubWritable
 	{
 		/// <summary>
 		/// Gets or sets the most characters a line may hold before the text wraps, or null for no limit.

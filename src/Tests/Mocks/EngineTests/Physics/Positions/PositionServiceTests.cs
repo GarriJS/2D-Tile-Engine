@@ -27,5 +27,13 @@ namespace EngineTests.Physics.Positions
 
 			Assert.NotSame(first, second);
 		}
+
+		[Fact]
+		public void GetPositionFromModel_Throws_WhenTheModelIsNull()
+		{
+			var service = new PositionService();
+
+			_ = Assert.Throws<ArgumentNullException>(() => service.GetPositionFromModel(null!));
+		}
 	}
 }

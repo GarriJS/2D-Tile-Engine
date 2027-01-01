@@ -1,5 +1,5 @@
-﻿using BaseContent.BaseContentConstants.Controls;
-using Common.Controls.Cameras;
+﻿using Common.Controls.Cameras;
+using Common.Controls.Constants;
 using Engine.Controls.Models;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -8,15 +8,15 @@ namespace CommonTests.Controls.Cameras
 {
 	public class CameraMovementHelperTests
 	{
-		private static ControlState CreateControlState(params string[] activeActionNames)
+		private static ControlState CreateControlState(params ActionType[] activeActions)
 		{
-			var activeActionControls = activeActionNames.Select(e => new ElapsedTimeExtender<ActionControlConfiguration>
+			var activeActionControls = activeActions.Select(e => new ElapsedTimeExtender<ActionControlConfiguration>
 			{
 				ElapsedTime = 0,
 				PriorElapsedTime = 0,
 				Subject = new ActionControlConfiguration
 				{
-					ActionName = e,
+					ActionType = e,
 					ControlKeys = null,
 					ControlMouseButtons = null,
 				},
@@ -56,10 +56,10 @@ namespace CommonTests.Controls.Cameras
 		[Fact]
 		public void GetCameraMovement_MovesEachWay_ByTheTimeThatPassed()
 		{
-			var up = CameraMovementHelper.GetCameraMovement(Frame(100), CreateControlState(BaseControlNames.CameraUp));
-			var down = CameraMovementHelper.GetCameraMovement(Frame(100), CreateControlState(BaseControlNames.CameraDown));
-			var left = CameraMovementHelper.GetCameraMovement(Frame(100), CreateControlState(BaseControlNames.CameraLeft));
-			var right = CameraMovementHelper.GetCameraMovement(Frame(50), CreateControlState(BaseControlNames.CameraRight));
+			var up = CameraMovementHelper.GetCameraMovement(Frame(100), CreateControlState(BaseControlActions.CAMERA_UP));
+			var down = CameraMovementHelper.GetCameraMovement(Frame(100), CreateControlState(BaseControlActions.CAMERA_DOWN));
+			var left = CameraMovementHelper.GetCameraMovement(Frame(100), CreateControlState(BaseControlActions.CAMERA_LEFT));
+			var right = CameraMovementHelper.GetCameraMovement(Frame(50), CreateControlState(BaseControlActions.CAMERA_RIGHT));
 
 			Assert.Equal(new Vector2(0, -60), up);
 			Assert.Equal(new Vector2(0, 60), down);
@@ -70,7 +70,7 @@ namespace CommonTests.Controls.Cameras
 		[Fact]
 		public void GetCameraMovement_MovesDiagonallyAsFastAsStraight()
 		{
-			var controlState = CreateControlState(BaseControlNames.CameraUp, BaseControlNames.CameraRight);
+			var controlState = CreateControlState(BaseControlActions.CAMERA_UP, BaseControlActions.CAMERA_RIGHT);
 
 			var result = CameraMovementHelper.GetCameraMovement(Frame(100), controlState);
 
@@ -82,7 +82,7 @@ namespace CommonTests.Controls.Cameras
 		[Fact]
 		public void GetCameraMovement_IsZero_WhenOppositeControlsAreHeld()
 		{
-			var controlState = CreateControlState(BaseControlNames.CameraLeft, BaseControlNames.CameraRight);
+			var controlState = CreateControlState(BaseControlActions.CAMERA_LEFT, BaseControlActions.CAMERA_RIGHT);
 
 			var result = CameraMovementHelper.GetCameraMovement(Frame(100), controlState);
 

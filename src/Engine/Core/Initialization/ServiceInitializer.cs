@@ -40,6 +40,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.Collections.Generic;
 
 namespace Engine.Core.Initialization
 {
@@ -89,6 +90,7 @@ namespace Engine.Core.Initialization
 			}
 
 			var lifecycleOrder = ServiceLifecycleOrder.GetDependentsFirst(serviceContractPairs);
+			var disposables = new List<IDisposable>();
 
 			foreach (var provider in lifecycleOrder)
 			{
@@ -100,7 +102,16 @@ namespace Engine.Core.Initialization
 
 				if (provider is IPrepare preparable)
 					engine.Preparables.Add(preparable);
+
+				// MonoGame disposes the game components and the content manager itself.
+				if ((provider is IDisposable disposable) &&
+					(provider is not GameComponent) &&
+					(provider is not ContentManager))
+					disposables.Add(disposable);
 			}
+
+			// Later layers use earlier ones, so each layer goes in front of the layers before it and is disposed first.
+			engine.Disposables.InsertRange(0, disposables);
 		}
 
 		/// <summary>

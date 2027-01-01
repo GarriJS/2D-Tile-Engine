@@ -96,8 +96,8 @@ namespace EngineTests.Graphics
 
 			text.Write(CreateGameTime(16), CreateDrawContext(new Mock<IDrawingService>(), writingService), new Vector2(5, 7), new Vector2(1, 1));
 
-			writingService.Verify(e => e.Draw(text.Font, "ab", new Vector2(6, 8), Color.Red), Times.Once);
-			writingService.Verify(e => e.Draw(text.Font, "cd", new Vector2(6, 8 + LineHeight), Color.Red), Times.Once);
+			writingService.Verify(e => e.Write(text.Font, "ab", new Vector2(6, 8), Color.Red), Times.Once);
+			writingService.Verify(e => e.Write(text.Font, "cd", new Vector2(6, 8 + LineHeight), Color.Red), Times.Once);
 			writingService.VerifyNoOtherCalls();
 		}
 
@@ -109,7 +109,7 @@ namespace EngineTests.Graphics
 
 			text.Write(CreateGameTime(16), CreateDrawContext(new Mock<IDrawingService>(), writingService), Vector2.Zero);
 
-			writingService.Verify(e => e.Draw(text.Font, "cd", new Vector2(0, 2 * LineHeight), Color.Red), Times.Once);
+			writingService.Verify(e => e.Write(text.Font, "cd", new Vector2(0, 2 * LineHeight), Color.Red), Times.Once);
 		}
 
 		[Fact]

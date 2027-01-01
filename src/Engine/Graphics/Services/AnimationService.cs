@@ -38,8 +38,7 @@ namespace Engine.Graphics.Services
 				frames[i] = this._imageService.GetImageFromModel(frameModels[i]);
 
 			var frameDuration = this.GetFirstFrameDuration(animationModel);
-			// Seeded once from the service, so all randomness starts there while the animation keeps its own state as data.
-			var randomState = unchecked((uint)this._randomService.GetRandomInt(int.MinValue, int.MaxValue));
+			var randomState = this._randomService.GetRandomState();
 			Animation result = animationModel switch
 			{
 				TriggeredAnimationModel triggeredAnimationModel => new TriggeredAnimation

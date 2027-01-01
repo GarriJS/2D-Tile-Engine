@@ -67,9 +67,9 @@ namespace EngineTests.Graphics
 
 			this.Write(text, new Vector2(5, 7));
 
-			this._writingService.Verify(e => e.Draw(text.Font, "ab", new Vector2(5, 7), Color.Red), Times.Once);
-			this._writingService.Verify(e => e.Draw(text.Font, string.Empty, new Vector2(5, 7 + LineHeight), Color.Red), Times.Once);
-			this._writingService.Verify(e => e.Draw(text.Font, "cd", new Vector2(5, 7 + (2 * LineHeight)), Color.Red), Times.Once);
+			this._writingService.Verify(e => e.Write(text.Font, "ab", new Vector2(5, 7), Color.Red), Times.Once);
+			this._writingService.Verify(e => e.Write(text.Font, string.Empty, new Vector2(5, 7 + LineHeight), Color.Red), Times.Once);
+			this._writingService.Verify(e => e.Write(text.Font, "cd", new Vector2(5, 7 + (2 * LineHeight)), Color.Red), Times.Once);
 			this._drawingService.VerifyNoOtherCalls();
 		}
 
@@ -105,7 +105,7 @@ namespace EngineTests.Graphics
 			var drawOrder = new List<string>();
 			this._drawingService.Setup(e => e.DrawRectangle(It.IsAny<Rectangle>(), Color.Yellow))
 								.Callback(() => drawOrder.Add("highlight"));
-			this._writingService.Setup(e => e.Draw(text.Font, "abcd", It.IsAny<Vector2>(), Color.Red))
+			this._writingService.Setup(e => e.Write(text.Font, "abcd", It.IsAny<Vector2>(), Color.Red))
 								.Callback(() => drawOrder.Add("text"));
 
 			this.Write(text, Vector2.Zero);

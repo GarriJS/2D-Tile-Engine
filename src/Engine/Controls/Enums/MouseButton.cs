@@ -1,33 +1,36 @@
-﻿namespace Engine.Controls.Enums
+﻿using System.Text.Json.Serialization;
+
+namespace Engine.Controls.Enums
 {
 	/// <summary>
 	/// Represents a mouse button an action control can be bound to. MonoGame has no mouse button enum, so controls files name
 	/// buttons by these values.
 	/// </summary>
-	public enum MouseButtonTypes
+	[JsonConverter(typeof(JsonStringEnumConverter<MouseButton>))]
+	public enum MouseButton
 	{
 		/// <summary>
-		/// The left button type.
+		/// The left button.
 		/// </summary>
 		LeftButton = 0,
 
 		/// <summary>
-		/// The right button type.
+		/// The right button.
 		/// </summary>
 		RightButton = 1,
 
 		/// <summary>
-		/// The middle button type.
+		/// The middle button.
 		/// </summary>
 		MiddleButton = 2,
 
 		/// <summary>
-		/// The X button 1 type.
+		/// The first extra button.
 		/// </summary>
 		XButton1 = 3,
 
 		/// <summary>
-		/// The X button 2 type.
+		/// The second extra button.
 		/// </summary>
 		XButton2 = 4,
 	}

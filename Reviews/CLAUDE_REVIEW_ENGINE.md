@@ -7,7 +7,7 @@
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 910 unit tests passed; 26 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
+| Tests | 926 unit tests passed; 26 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
 | Coverage | 88.4% of lines and 88.4% of branches from the unit tests; the integration tests alone cover 41.8% of lines and 28.5% of branches |
 | Size | 14,442 lines of C# in 236 files, plus 12,948 lines of unit tests in 130 files and 2,216 lines of integration tests in 25 files |
 
@@ -22,9 +22,9 @@
 | Documentation | 10 / 10 |
 | Performance | 9.25 / 10 |
 | Build, tooling and repository | 10 / 10 |
-| Convention consistency | 8 / 10 |
-| Features | 8 / 10 |
-| **Overall (average)** | **9.36 / 10** |
+| Convention consistency | 9.5 / 10 |
+| Features | 8.05 / 10 |
+| **Overall (average)** | **9.53 / 10** |
 
 ---
 
@@ -93,7 +93,7 @@
 ## 4. Testing: 9.75 / 10
 
 **Positives**
-- 910 unit tests, all passing, covering 88.4% of lines and 88.4% of branches.
+- 926 unit tests, all passing, covering 88.4% of lines and 88.4% of branches.
 - `EngineIntegrationTests` runs the real engine once, with a real window and graphics device. It checks the whole start-up sequence against a recording module. It checks drawing by rendering offscreen and reading the pixels back: rectangles, stretched images, the camera transform, composite images at several sizes, debug mode, the FPS and TPS counters, and text with its editing cursor. A font built in code, with every glyph a solid block, makes text checkable pixel by pixel. Each drawing test saves a screenshot.
 - Together the two suites close the unit tests' gaps. `DrawingService` (0% from unit tests) is 90% covered, `WritingService` 100%, `ServiceInitializer` 100%, `Engine` 90% and `DebugService` 98%.
 - They run in CI on Mesa's llvmpipe software OpenGL, and CI sets `ENGINE_REQUIRE_GRAPHICS_DEVICE`, so a broken graphics device fails the run instead of skipping it.
@@ -159,37 +159,30 @@
 **Improve**
 - Nothing at this score.
 
-## 8. Convention consistency: 8 / 10
+## 8. Convention consistency: 9.5 / 10
 
 **Positives**
-- `CollisionType`, `AudioTrackType` and `SoundCueType` all follow the `NamedType` pattern the same way: a one-line sealed record, the name saved in the disk model, and the record rebuilt by the service on load.
+- `CollisionType`, `AudioTrackType`, `SoundCueType` and `ActionType` all follow the `NamedType` pattern the same way: a one-line sealed record, the name saved in the disk model, and the record rebuilt by the service on load.
 - Every engine service with per-frame work is a game component named `...Manager`, in a `Managers/` folder, behind an `I...Service` contract, with its order in `ManagerOrderConstants`.
-- The update manager, both draw managers and both debug runtimes keep their members in a `RunTimeCollection` and share the same add, remove and change-order methods.
+- The update manager, both draw managers and both debug runtimes keep their members in a `RunTimeCollection` and share the same add, remove and change-order methods. Drawables and updateables both come in groups (`IHaveDrawables`, `IHaveUpdateables`) with matching add and remove methods.
 - Audio has no `Update`, and that is right. The update and draw managers hold things that need work every frame, and a sound played is a one-off event, so `AudioService` is an immediate service like `DrawingService`. Finished sounds are cleared when a track next plays or changes volume, before the voice limit is checked, so the limit stays correct without a per-frame tick. This is the same catch-up-on-use idea that lets `Animation` advance inside `Draw`. The service should become an `AudioManager` when positional audio needs per-frame panning.
+- Every `GetXFromModel` builds from a closed set of model types the same way: it throws `ArgumentNullException` for a null model, picks the builder in a `switch` expression whose last arm throws a logged exception, and checks the built type. Only `GraphicService` goes through `IModelProcessingService`, because modules add their own graphic models.
+- Every start-up phase and disposal follow one order. `ServiceInitializer.StartServices` collects configurables, loadables, preparables and disposables from their interfaces, and `Engine.Dispose` disposes later layers first, so a new disposable service needs no extra code.
+- Anything that keeps its randomness as data (`Animation`, `SoundVariants`) is seeded through `IRandomService.GetRandomState`.
+- Saved enums are saved by name: `MouseButton` carries `JsonStringEnumConverter<MouseButton>`, and MonoGame's `Keys`, which can't carry an attribute, goes through `KeysArrayJsonConverter`.
 - Sounds choose and the service plays (`IAmASound.TryGetSoundToPlay`), the same split graphics have: the polymorphic choice sits on the model, and the state (tracks, voices, instances) stays in the service.
 - Identifiers that look like named types but aren't stay as they are, for good reasons: asset names (`TextureName`, `FontName`, `SoundEffectName`) are open-ended keys into the asset registry, function names such as `EngineSettings.CollisionRuleName` are keys into `IFunctionService`, and content kinds are types used as generic tags that carry a folder.
 
 **Negatives**
-- Action names don't use the `NamedType` pattern. `ActionControlConfiguration.ActionName` is a `string`, and `ControlState.ActionNameIsFresh`, `ActionNameIsActive` and `ActionNameIsActiveForGivenTime` compare strings, so a mistyped action name compiles and silently never fires.
-- Game state flags are strings too. Every `IGameStateService` member takes a `string flagName`, and `DebugConstants.DEBUG_FLAG_NAME` is a string constant. The flags are compared ignoring case, which a `NamedType` record does not do, so moving them needs a decision on case.
-- Building live objects from disk models is done four ways: an `if`/`else` chain (`SoundService`, `ImageService`), a `switch` statement (`CollisionService`, `AreaService.GetAreaFromModel`), a `switch` expression (`GraphicTextService`, `AreaService.GetSubAreaFromModel`, `AnimationService`), and `IModelProcessingService` (only `GraphicService`).
-- `GetXFromModel` methods treat a null model differently. `IGraphicService.GetGraphicFromModel` and the `IGraphicTextService` methods accept null and return null, while sound, image, area and collision throw. `CollisionService.GetCollisionAreaFromModel` also skips the `ArgumentNullException.ThrowIfNull` the others make.
-- Disposal is kept by hand. `ServiceInitializer.StartServices` collects configurables, loadables and preparables from their phase interfaces, but `Engine.Dispose` names the drawing, audio and logging services one by one, so a new disposable service is easy to forget.
-- The random state seed is written out twice, as `unchecked((uint)this._randomService.GetRandomInt(int.MinValue, int.MaxValue))` in both `AnimationService` and `SoundService`.
-- The update and draw runtimes don't match. Draw has `IHaveDrawables` with `AddDrawableGroup` and `RemoveDrawableGroup`, update has no group, and `DebugDrawRuntime` and `DebugUpdateRuntime` copy the manager methods without the group ones.
-- `ActionControlModel` saves keys and mouse buttons as `int[]`, converted back by `ActionControlService.ToEnumValue`, while other saved enums use `JsonStringEnumConverter<T>`. `MouseButtonTypes` has no converter attribute.
-- Some names break the project's scheme: `IWritingService.Draw` beside `IAmSubWritable.Write`; `IAmGraphicText` without the "A" of `IAmAGraphic`, `IAmAImage` and `IAmAArea`; `ControlContext.ProcessControlState` beside `IAmAControlContextComponent.ConsumeControlState`; and `MouseButtonTypes`, which is plural and whose `Types` ending clashes with the `XType` names kept for named types (`TextureRegionType` and `TextHighlightResultType` clash more mildly).
-- `Core/Files/Models/Contract/` is the one singular `Contract` folder, so `ICanBeSerialized` lives in `Engine.Core.Files.Models.Contract`.
-- Member order drifts in a few types: `DebugDrawRuntime` and `DebugUpdateRuntime` put the `required` property above the private field, `Camera` puts `SmallestZoomLimit` between its properties, and `ControlManager` mixes private helpers among its public members.
+- Game state flags are strings. Every `IGameStateService` member takes a `string flagName`, and `DebugConstants.DEBUG_FLAG_NAME` is a string constant. The flags are compared ignoring case, which a `NamedType` record does not do, so moving them needs a decision on case.
+- `DebugDrawRuntime` and `DebugUpdateRuntime` have no group methods, unlike the managers. Adding them needs debug versions of `IHaveDrawables` and `IHaveUpdateables`, as the debug runtimes hold `IAmDebugDrawable` and `IAmDebugUpdateable`.
+- `TextureRegionType` and `TextHighlightResultType` are enums whose `Type` ending reads like the `XType` names kept for named types.
 
 **Improve**
-- Add an `ActionType` named type for actions, with `ControlState` taking it, and save keys and mouse buttons by name at the same time.
 - Decide whether game state flags become a `GameStateFlagType` with exact matching.
-- Use one way to build live objects from models: a `switch` expression for closed engine hierarchies, and `IModelProcessingService` only where modules add their own types. Pick one null rule for `GetXFromModel`.
-- Collect every `IDisposable` service in the lifecycle order and dispose them in `Engine.Dispose`, add an `IRandomService` method for a random state seed, and give updateables groups to match drawables.
-- Fix the names, the `Contract` folder and the member order.
+- Give the debug runtimes groups if something needs them, and consider renaming the two enums, for example to `TextureRegionMode`.
 
-## 9. Features: 8 / 10
+## 9. Features: 8.05 / 10
 
 **Positives**
 - Broad for its size: modules, assets, saving, layered drawing, images, animations, text editing, input actions, a camera with tasks, collision detection, audio, and debugging and logging all work together.
@@ -235,26 +228,25 @@ Textures, fonts, sounds and songs are registered by name and loaded on first use
 **Improve**
 - Add a song provider when music needs streaming.
 
-### Disk models and serialization: 8 / 10
+### Disk models and serialization: 8.5 / 10
 
 Everything saveable has a disk model, and typed processors turn models into live objects. Disk model types are found by assembly and saved with a type name, and name clashes fail at start-up.
 
 **Positives**
 - Processors are typed and unique, and a mismatch names the model and the expected type.
 - Live objects save themselves through `ToModel()`, and saves are written safely through a temporary file.
+- Controls files name their keys and mouse buttons (`"Space"`, `"LeftButton"`), so they can be read and edited by hand, and a name that doesn't exist stops start-up naming the file.
 
 **Negatives**
 - Processors match the exact model type only, so a subclass of a model needs its own processor.
-- Controls files store keys and mouse buttons as numbers, so they are hard to read and edit by hand.
 - `AreaCollectionModel` saves a width and height that loading ignores.
 
 **Improve**
 - Fall back to the nearest base type's processor when there is no exact match.
-- Save keys and mouse buttons by name.
 
 ### Updating and drawing: 9 / 10
 
-Updateables run by update order and drawables by draw layer, in a world pass through the camera and an overlay pass on the screen above it. Drawable groups let each part of something sit on its own layer.
+Updateables run by update order and drawables by draw layer, in a world pass through the camera and an overlay pass on the screen above it. Drawable and updateable groups let each part of something sit on its own layer or order.
 
 **Positives**
 - Adds, removes and layer changes are safe at any time, including during an update or draw.
@@ -303,7 +295,7 @@ Keyboard and mouse state is read once per frame into a `ControlState`, with how 
 
 **Positives**
 - Fresh and held keys and actions, held times, scroll and typed text are all in one place each frame.
-- Actions are data, so controls can change without code.
+- Actions are data, so controls can change without code, and game code asks about an `ActionType` it declares once, so a mistyped action is a compile error rather than a silent miss.
 
 **Negatives**
 - Gamepads can only quit the game; actions can't use gamepad buttons or sticks.
@@ -385,9 +377,6 @@ Sounds play on tracks the game defines, each with a volume, a mute and an option
 - Reject a collision area model with no collision type name, with a logged error. (Correctness)
 - Add integration tests for `SetMasterVolume`, a sound that finishes on its own, and disposing the audio service with sounds playing. (Testing)
 - Clear finished sounds on every track whenever any sound plays. (Performance)
-- Add an `IRandomService` method that gives a random state seed, and use it in `AnimationService` and `SoundService`. (Consistency)
-- Collect every `IDisposable` service in the lifecycle order and dispose them from `Engine.Dispose`, in place of the hand-kept list. (Consistency)
-- Add `ArgumentNullException.ThrowIfNull` to `CollisionService.GetCollisionAreaFromModel`, and put the `DebugDrawRuntime`, `DebugUpdateRuntime`, `Camera` and `ControlManager` members in order. (Consistency)
 
 **Needs the user**
 - Have modules register their content kinds, so start-up can warn about a linkage whose content folder no kind reads. The engine only meets a kind as a type argument today, so it has no list to check against. (Features)
@@ -395,12 +384,9 @@ Sounds play on tracks the game defines, each with a volume, a mute and an option
 - Have `IJsonService.GetJsonFilePath` reject file names that `IsValidFileName` refuses, instead of leaving the check to callers. (Correctness)
 - Make `SoundPlayback.Instance` read-only outside the engine, so game code can't replace an instance the audio service owns. (Architecture)
 - Fall back to the nearest base type's processor when a model type has no processor of its own. (Features)
-- Add an `ActionType` named type for actions and have `ControlState` take it instead of action name strings. (Consistency)
-- Save keys and mouse buttons by name in controls files, which changes the file format; best done with `ActionType`. (Features, Consistency)
 - Decide whether game state flags become a `GameStateFlagType`, which would match names exactly instead of ignoring case. (Consistency)
-- Pick one way to build live objects from disk models and one rule for null models in `GetXFromModel`. (Consistency)
-- Rename `IAmGraphicText`, `MouseButtonTypes`, `IWritingService.Draw` and `IAmAControlContextComponent.ConsumeControlState`, and the `Core/Files/Models/Contract` folder, to fit the naming scheme. (Consistency)
-- Give updateables groups, to match `IHaveDrawables`, and add the group methods to the debug runtimes. (Consistency)
+- Rename `TextureRegionType` and `TextHighlightResultType`, whose `Type` ending reads like a named type. `TextureRegionType` is a public enum used in disk models. (Consistency)
+- Add group methods to the debug runtimes, with debug versions of `IHaveDrawables` and `IHaveUpdateables`, once something needs them. (Consistency)
 - Let fonts unload: check a font out where it is used instead of holding every font in `FontService` for the whole run. (Features)
 
 **Longer work**
@@ -426,6 +412,7 @@ The small items and the Correctness, Architecture and Consistency items that nee
 
 ## History
 
+- 2027-01-01: Convention consistency work: `ActionType` named type with keys and mouse buttons saved by name, one way to build from models with null models rejected, disposal in lifecycle order, `IRandomService.GetRandomState`, updateable groups, and names, folder and member order fixed; 16 tests added. Test counts updated; coverage and size not re-measured. 9.53 / 10.
 - 2027-01-01: Start-up phase interfaces renamed to `IConfigure`, `ILoadContent` and `IPrepare`, and preparing moved before the modules start, so the collision rule is found before any start-up code runs. 9.36 / 10.
 - 2027-01-01: Added the Convention consistency category from a pass over the engine's patterns: named types, building from models, disposal, the update and draw runtimes, naming, and why audio has no `Update`. 9.36 / 10.
 

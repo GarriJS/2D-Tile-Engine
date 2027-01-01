@@ -36,18 +36,12 @@ namespace Engine.Graphics.Services
 		{
 			ArgumentNullException.ThrowIfNull(model);
 
-			IAmAImage image;
-
-			if (model is SimpleImageModel simpleImageModel)
-				image = this.GetSimpleImageFromModel(simpleImageModel);
-			else if (model is CompositeImageModel compositeImageModel)
-				image = this.GetCompositeImageFromModel(compositeImageModel);
-			else
+			IAmAImage image = model switch
 			{
-				var modelTypeName = model.GetType().Name;
-
-				throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException($"No image can be built from a {modelTypeName}.", nameof(model)));
-			}
+				SimpleImageModel simpleImageModel => this.GetSimpleImageFromModel(simpleImageModel),
+				CompositeImageModel compositeImageModel => this.GetCompositeImageFromModel(compositeImageModel),
+				_ => throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException($"No image can be built from a {model.GetType().Name}.", nameof(model))),
+			};
 
 			if (image is not T result)
 				throw this._loggingService.LogAsError(nameof(ImageService), new InvalidCastException($"A {model.GetType().Name} builds a {image.GetType().Name}, which is not the {typeof(T).Name} asked for."));

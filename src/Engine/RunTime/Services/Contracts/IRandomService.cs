@@ -14,5 +14,12 @@
 		/// <returns>A random int.</returns>
 		/// <exception cref="System.ArgumentOutOfRangeException">Thrown when the lower bound is above the upper bound.</exception>
 		public int GetRandomInt(int lowerBound, int upperBound);
+
+		/// <summary>
+		/// Gets a random starting state for something that keeps its own randomness as data, such as an animation or sound
+		/// variants. Seeding every such state from here keeps all randomness starting in one place.
+		/// </summary>
+		/// <returns>A random state, which can be any value.</returns>
+		public uint GetRandomState();
 	}
 }

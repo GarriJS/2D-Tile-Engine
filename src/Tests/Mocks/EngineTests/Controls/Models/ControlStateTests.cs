@@ -5,11 +5,21 @@ namespace EngineTests.Controls.Models
 {
 	public class ControlStateTests
 	{
+		private static ActionType Action(string actionName)
+		{
+			var result = new ActionType
+			{
+				Name = actionName,
+			};
+
+			return result;
+		}
+
 		private static ActionControlConfiguration CreateAction(string actionName)
 		{
 			var result = new ActionControlConfiguration
 			{
-				ActionName = actionName,
+				ActionType = Action(actionName),
 				ControlKeys = [],
 				ControlMouseButtons = [],
 			};
@@ -87,31 +97,31 @@ namespace EngineTests.Controls.Models
 		}
 
 		[Fact]
-		public void ActionNameIsFresh_ReturnsTrue_OnlyForFreshActions()
+		public void ActionIsFresh_ReturnsTrue_OnlyForFreshActions()
 		{
 			var state = CreateState(freshActions: ["Jump"]);
 
-			Assert.True(state.ActionNameIsFresh("Jump"));
-			Assert.False(state.ActionNameIsFresh("Run"));
+			Assert.True(state.ActionIsFresh(Action("Jump")));
+			Assert.False(state.ActionIsFresh(Action("Run")));
 		}
 
 		[Fact]
-		public void ActionNameIsActive_ReturnsTrue_OnlyForActiveActions()
+		public void ActionIsActive_ReturnsTrue_OnlyForActiveActions()
 		{
 			var state = CreateState(activeActions: [("Run", 0)]);
 
-			Assert.True(state.ActionNameIsActive("Run"));
-			Assert.False(state.ActionNameIsActive("Jump"));
+			Assert.True(state.ActionIsActive(Action("Run")));
+			Assert.False(state.ActionIsActive(Action("Jump")));
 		}
 
 		[Theory]
 		[InlineData(49, false)]
 		[InlineData(50, true)]
-		public void ActionNameIsActiveForGivenTime_RequiresTheActionToHaveBeenHeldLongEnough(double elapsed, bool expected)
+		public void ActionIsActiveForGivenTime_RequiresTheActionToHaveBeenHeldLongEnough(double elapsed, bool expected)
 		{
 			var state = CreateState(activeActions: [("Run", elapsed)]);
 
-			var result = state.ActionNameIsActiveForGivenTime("Run", 50);
+			var result = state.ActionIsActiveForGivenTime(Action("Run"), 50);
 
 			Assert.Equal(expected, result);
 		}
@@ -124,9 +134,9 @@ namespace EngineTests.Controls.Models
 			Assert.False(state.KeyIsFresh(Keys.A));
 			Assert.False(state.KeyIsActive(Keys.A));
 			Assert.False(state.KeyIsActiveForGivenTime(Keys.A, 0));
-			Assert.False(state.ActionNameIsFresh("Jump"));
-			Assert.False(state.ActionNameIsActive("Jump"));
-			Assert.False(state.ActionNameIsActiveForGivenTime("Jump", 0));
+			Assert.False(state.ActionIsFresh(Action("Jump")));
+			Assert.False(state.ActionIsActive(Action("Jump")));
+			Assert.False(state.ActionIsActiveForGivenTime(Action("Jump"), 0));
 		}
 	}
 }

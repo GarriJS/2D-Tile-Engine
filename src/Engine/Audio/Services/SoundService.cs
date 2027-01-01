@@ -38,20 +38,13 @@ namespace Engine.Audio.Services
 		{
 			ArgumentNullException.ThrowIfNull(model);
 
-			IAmASound sound;
-
-			if (model is SimpleSoundModel simpleSoundModel)
-				sound = this.GetSimpleSoundFromModel(simpleSoundModel);
-			else if (model is SoundVariantsModel soundVariantsModel)
-				sound = this.GetSoundVariantsFromModel(soundVariantsModel);
-			else if (model is CuedSoundModel cuedSoundModel)
-				sound = this.GetCuedSoundFromModel(cuedSoundModel);
-			else
+			IAmASound sound = model switch
 			{
-				var modelTypeName = model.GetType().Name;
-
-				throw this._loggingService.LogAsError(nameof(SoundService), new ArgumentException($"No sound can be built from a {modelTypeName}.", nameof(model)));
-			}
+				SimpleSoundModel simpleSoundModel => this.GetSimpleSoundFromModel(simpleSoundModel),
+				SoundVariantsModel soundVariantsModel => this.GetSoundVariantsFromModel(soundVariantsModel),
+				CuedSoundModel cuedSoundModel => this.GetCuedSoundFromModel(cuedSoundModel),
+				_ => throw this._loggingService.LogAsError(nameof(SoundService), new ArgumentException($"No sound can be built from a {model.GetType().Name}.", nameof(model))),
+			};
 
 			if (sound is not T result)
 				throw this._loggingService.LogAsError(nameof(SoundService), new InvalidCastException($"A {model.GetType().Name} builds a {sound.GetType().Name}, which is not the {typeof(T).Name} asked for."));
@@ -118,8 +111,7 @@ namespace Engine.Audio.Services
 				sounds[index] = this.GetSimpleSoundFromModel(soundModel);
 			}
 
-			// Seeded once from the service, so all randomness starts there while the sound variants keep their own state as data.
-			var randomState = unchecked((uint)this._randomService.GetRandomInt(int.MinValue, int.MaxValue));
+			var randomState = this._randomService.GetRandomState();
 			var result = new SoundVariants
 			{
 				Sounds = sounds,

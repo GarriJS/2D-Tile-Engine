@@ -8,10 +8,19 @@ namespace Engine.Controls.Models
 	/// </summary>
 	public sealed class ActionControlConfiguration
 	{
-		public required string ActionName { get; set; }
+		/// <summary>
+		/// Gets or sets the action.
+		/// </summary>
+		public required ActionType ActionType { get; set; }
 
+		/// <summary>
+		/// Gets or sets the keys that trigger the action, or null for none.
+		/// </summary>
 		public required Keys[]? ControlKeys { get; set; }
 
-		public required MouseButtonTypes[]? ControlMouseButtons { get; set; }
+		/// <summary>
+		/// Gets or sets the mouse buttons that trigger the action, or null for none.
+		/// </summary>
+		public required MouseButton[]? ControlMouseButtons { get; set; }
 	}
 }

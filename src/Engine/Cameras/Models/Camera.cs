@@ -12,6 +12,11 @@ namespace Engine.Cameras.Models
 	public sealed class Camera : IHavePosition
 	{
 		/// <summary>
+		/// The lowest value either zoom limit can take. A zoom of zero or below would divide by zero or flip the view.
+		/// </summary>
+		private const float SmallestZoomLimit = 0.001f;
+
+		/// <summary>
 		/// The zoom.
 		/// </summary>
 		private float _zoom = 1;
@@ -20,6 +25,16 @@ namespace Engine.Cameras.Models
 		/// The rotation, in radians.
 		/// </summary>
 		private float _rotation;
+
+		/// <summary>
+		/// The smallest zoom allowed.
+		/// </summary>
+		private float _minimumZoom = 0.1f;
+
+		/// <summary>
+		/// The largest zoom allowed.
+		/// </summary>
+		private float _maximumZoom = 10f;
 
 		/// <summary>
 		/// Gets the position of the camera, which is the world coordinates at the center of the screen. Unlike the position of an
@@ -47,21 +62,6 @@ namespace Engine.Cameras.Models
 			Width = 0,
 			Height = 0,
 		};
-
-		/// <summary>
-		/// The lowest value either zoom limit can take. A zoom of zero or below would divide by zero or flip the view.
-		/// </summary>
-		private const float SmallestZoomLimit = 0.001f;
-
-		/// <summary>
-		/// The smallest zoom allowed.
-		/// </summary>
-		private float _minimumZoom = 0.1f;
-
-		/// <summary>
-		/// The largest zoom allowed.
-		/// </summary>
-		private float _maximumZoom = 10f;
 
 		/// <summary>
 		/// Gets or sets the smallest zoom allowed. Setting it above <see cref="MaximumZoom"/> raises the maximum to match.

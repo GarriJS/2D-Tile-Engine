@@ -64,14 +64,14 @@ namespace Common.Controls.Cursors.Models
 		private readonly List<Cursor> _secondaryHoverCursors = [];
 
 		/// <inheritdoc />
-		public void ConsumeControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
+		public void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
 		{
 			var hoverState = this._hoverStateService.GetCursorHoverState();
-			this.ConsumeControlState(gameTime, controlState, priorControlState, hoverState);
+			this.ProcessControlState(gameTime, controlState, priorControlState, hoverState);
 		}
 
 		/// <inheritdoc />
-		public void ConsumeControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState, HoverState hoverState)
+		public void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState, HoverState hoverState)
 		{
 			this._commonDebugService.ClearDebugUiBounds();
 

@@ -12,12 +12,12 @@ namespace Common.Controls.Models.Contracts
 	public interface IAmACursorControlContextComponent : IAmAControlContextComponent
 	{
 		/// <summary>
-		/// Consumes the control state.
+		/// Processes the control state.
 		/// </summary>
 		/// <param name="gameTime">The game time.</param>
 		/// <param name="controlState">The control state.</param>
 		/// <param name="priorControlState">The prior control state.</param>
 		/// <param name="hoverState">The hover state.</param>
-		public void ConsumeControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState, HoverState hoverState);
+		public void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState, HoverState hoverState);
 	}
 }

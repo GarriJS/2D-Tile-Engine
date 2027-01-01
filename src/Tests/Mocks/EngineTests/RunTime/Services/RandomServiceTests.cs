@@ -49,5 +49,17 @@ namespace EngineTests.RunTime.Services
 
 			_ = Assert.Throws<ArgumentOutOfRangeException>(() => service.GetRandomInt(2, 1));
 		}
+
+		[Fact]
+		public void GetRandomState_GivesDifferentStates_AcrossCalls()
+		{
+			var service = new RandomService();
+			var states = new HashSet<uint>();
+
+			for (var i = 0; i < 20; i++)
+				_ = states.Add(service.GetRandomState());
+
+			Assert.True(1 < states.Count);
+		}
 	}
 }

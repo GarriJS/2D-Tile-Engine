@@ -1,12 +1,10 @@
-﻿using Engine.Controls.Enums;
-using Engine.Controls.Models;
+﻿using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Files.Services.Contracts;
 using Engine.Core.Initialization.Models.BuiltIn;
 using Engine.Core.Initialization.Services.Contracts;
 using Engine.DiskModels;
 using Engine.DiskModels.Controls;
-using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
@@ -54,32 +52,22 @@ namespace Engine.Controls.Services
 		/// <inheritdoc />
 		public ActionControlConfiguration GetActionControlFromModel(ActionControlModel actionControlModel)
 		{
-			Keys[]? controlKeys = null;
-			MouseButtonTypes[]? controlMouseButtons = null;
+			ArgumentNullException.ThrowIfNull(actionControlModel);
 
-			if ((actionControlModel.ControlKeys is not null) &&
-				(0 < actionControlModel.ControlKeys.Length))
+			if (true == string.IsNullOrWhiteSpace(actionControlModel.ActionName))
+				throw new InvalidOperationException("An action control has no action name.");
+
+			var controlKeys = GetDefinedValues(actionControlModel.ControlKeys, actionControlModel.ActionName);
+			var controlMouseButtons = GetDefinedValues(actionControlModel.ControlMouseButtons, actionControlModel.ActionName);
+			var actionType = new ActionType
 			{
-				controlKeys = new Keys[actionControlModel.ControlKeys.Length];
-
-				for (var i = 0; i < actionControlModel.ControlKeys.Length; i++)
-					controlKeys[i] = ToEnumValue<Keys>(actionControlModel.ControlKeys[i], actionControlModel.ActionName);
-			}
-
-			if ((actionControlModel.ControlMouseButtons is not null) &&
-				(0 < actionControlModel.ControlMouseButtons.Length))
-			{
-				controlMouseButtons = new MouseButtonTypes[actionControlModel.ControlMouseButtons.Length];
-
-				for (var i = 0; i < actionControlModel.ControlMouseButtons.Length; i++)
-					controlMouseButtons[i] = ToEnumValue<MouseButtonTypes>(actionControlModel.ControlMouseButtons[i], actionControlModel.ActionName);
-			}
-
+				Name = actionControlModel.ActionName,
+			};
 			var result = new ActionControlConfiguration
 			{
-				ActionName = actionControlModel.ActionName,
+				ActionType = actionType,
 				ControlKeys = controlKeys,
-				ControlMouseButtons = controlMouseButtons
+				ControlMouseButtons = controlMouseButtons,
 			};
 
 			return result;
@@ -115,19 +103,25 @@ namespace Engine.Controls.Services
 		}
 
 		/// <summary>
-		/// Converts a number from a controls file to a key or mouse button.
+		/// Gets a copy of the keys or mouse buttons of an action control, checking each is a real value.
 		/// </summary>
 		/// <typeparam name="TEnum">The key or mouse button type.</typeparam>
-		/// <param name="value">The number.</param>
-		/// <param name="actionName">The action the number belongs to, to name it when the number is not valid.</param>
-		/// <returns>The key or mouse button.</returns>
-		/// <exception cref="InvalidOperationException">Thrown when the number is not a key or mouse button.</exception>
-		private static TEnum ToEnumValue<TEnum>(int value, string actionName) where TEnum : struct, Enum
+		/// <param name="values">The keys or mouse buttons from the model.</param>
+		/// <param name="actionName">The action they belong to, to name it when a value is not valid.</param>
+		/// <returns>The keys or mouse buttons, or null when the model has none.</returns>
+		/// <exception cref="InvalidOperationException">Thrown when a value is not a key or mouse button.</exception>
+		private static TEnum[]? GetDefinedValues<TEnum>(TEnum[]? values, string actionName) where TEnum : struct, Enum
 		{
-			var result = (TEnum)Enum.ToObject(typeof(TEnum), value);
+			if ((values is null) ||
+				(0 == values.Length))
+				return null;
 
-			if (false == Enum.IsDefined(result))
-				throw new InvalidOperationException($"The action '{actionName}' has {value}, which is not a {typeof(TEnum).Name} value.");
+			// Mouse buttons are read by name, but the enum converter also lets a number through.
+			foreach (var value in values)
+				if (false == Enum.IsDefined(value))
+					throw new InvalidOperationException($"The action '{actionName}' has {value}, which is not a {typeof(TEnum).Name} value.");
+
+			var result = (TEnum[])values.Clone();
 
 			return result;
 		}

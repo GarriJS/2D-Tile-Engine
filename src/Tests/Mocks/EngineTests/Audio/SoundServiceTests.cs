@@ -126,8 +126,8 @@ namespace EngineTests.Audio
 		public void GetSoundFromModel_SeedsSoundVariants_FromTheRandomService()
 		{
 			var randomService = new Mock<IRandomService>();
-			randomService.Setup(e => e.GetRandomInt(int.MinValue, int.MaxValue))
-						 .Returns(-1);
+			randomService.Setup(e => e.GetRandomState())
+						 .Returns(uint.MaxValue);
 			var service = CreateService([], randomService);
 			var model = new SoundVariantsModel { Sounds = [CreateSimpleSoundModel("step1")] };
 

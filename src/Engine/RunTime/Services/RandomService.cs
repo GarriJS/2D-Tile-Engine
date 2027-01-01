@@ -22,5 +22,13 @@ namespace Engine.RunTime.Services
 
 			return randomValue;
 		}
+
+		/// <inheritdoc />
+		public uint GetRandomState()
+		{
+			var result = (uint)this._random.NextInt64(0, (long)uint.MaxValue + 1);
+
+			return result;
+		}
 	}
 }

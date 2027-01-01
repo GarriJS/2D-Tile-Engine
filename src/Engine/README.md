@@ -248,6 +248,8 @@ The engine enforces the last rule. Within a layer, each phase runs a service *be
 
 A service implements only the phase interfaces it needs. A service contract can compose them, for example `public interface IPlayerService : ILoadContent`.
 
+A service that implements `IDisposable` is disposed when the engine closes, before the graphics device goes: later layers first, and within a layer a service before the services it depends on, so nothing is disposed while another service still uses it. The game components and the content manager are left to MonoGame.
+
 ## The services the engine provides
 
 Every engine service is registered under its contract and can be looked up by a module with `GetRequiredService<T>()`.
@@ -337,6 +339,8 @@ There are two draw services, and a drawable goes in one of them:
 Both have `AddDrawable`, `RemoveDrawable` and `ChangeDrawableLayer`, and draw lowest draw layer first.
 
 Something made of several parts on different layers, such as a map with a floor and a roof, implements `IHaveDrawables` and is added with `AddDrawableGroup`. Each of its drawables is added on its own layer, so other drawables can be drawn between them. Adding the group again adds only the drawables not added yet and moves any whose layer changed. Before taking a drawable out of a group, remove it from the draw service.
+
+Updating works the same way: something whose parts update at different orders implements `IHaveUpdateables` and is added to `IRuntimeUpdateService` with `AddUpdateableGroup`.
 
 Drawables and updateables can be added, removed or moved at any time, including while the frame is running and by themselves. Changes to the layer being run take effect from the next frame, so a frame never sees its list change under it.
 
@@ -606,28 +610,38 @@ Each frame the control service reads the keyboard and mouse into a `ControlState
 - `PressedKeys`: keys held this frame, each with how long it has been held, in milliseconds.
 - `FreshActionControls` and `ActiveActionControls`: the same for actions.
 
-It has helpers for the common questions: `KeyIsFresh`, `KeyIsActive`, `KeyIsActiveForGivenTime`, `ActionNameIsFresh`, `ActionNameIsActive` and `ActionNameIsActiveForGivenTime`. They don't allocate, so they are safe to call every frame.
+It has helpers for the common questions: `KeyIsFresh`, `KeyIsActive`, `KeyIsActiveForGivenTime`, `ActionIsFresh`, `ActionIsActive` and `ActionIsActiveForGivenTime`. They don't allocate, so they are safe to call every frame.
 
 ### Actions
 
-An action is a name triggered by any of a list of keys or mouse buttons, so game code asks "is *Jump* pressed?" rather than "is space pressed?", and controls can change without changing code. Actions are read at start-up from every controls file in the loading instructions (the `ControlContentKind`). A controls file is a JSON array:
+An action is an `ActionType` triggered by any of a list of keys or mouse buttons, so game code asks "is *Jump* pressed?" rather than "is space pressed?", and controls can change without changing code. `ActionType` is a [named type](#named-types): controls files give the action's name, and game code keeps one shared instance of each action to ask about. Actions are read at start-up from every controls file in the loading instructions (the `ControlContentKind`). A controls file is a JSON array:
 
 ```json
 [
 	{
 		"actionName": "Jump",
-		"controlKeys": [ 32 ],
+		"controlKeys": [ "Space" ],
 		"controlMouseButtons": []
 	},
 	{
 		"actionName": "Select",
 		"controlKeys": [],
-		"controlMouseButtons": [ 0 ]
+		"controlMouseButtons": [ "LeftButton" ]
 	}
 ]
 ```
 
-Keys are MonoGame `Keys` values, and mouse buttons are `MouseButtonTypes` values (`LeftButton = 0`, `RightButton = 1`, `MiddleButton = 2`, `XButton1 = 3`, `XButton2 = 4`). A file that isn't valid JSON, or a number that isn't a key or button, stops start-up with a message naming the file.
+Keys are named by MonoGame's `Keys` names (`"Space"`, `"Escape"`, `"W"`), and mouse buttons by the `MouseButton` names (`"LeftButton"`, `"RightButton"`, `"MiddleButton"`, `"XButton1"`, `"XButton2"`). A file that isn't valid JSON, or names a key or button that doesn't exist, stops start-up with a message naming the file.
+
+```csharp
+public static class GameActions
+{
+	public static ActionType JUMP { get; } = new()
+	{
+		Name = "Jump",
+	};
+}
+```
 
 ### Control contexts
 
@@ -643,11 +657,11 @@ public sealed class GameplayControlContext : ControlContext
 
 	public override void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
 	{
-		if (true == controlState.ActionNameIsFresh("Jump"))
+		if (true == controlState.ActionIsFresh(GameActions.JUMP))
 			this.Jump();
 
 		foreach (var component in this.ControlContextComponents)
-			component.ConsumeControlState(gameTime, controlState, priorControlState);
+			component.ProcessControlState(gameTime, controlState, priorControlState);
 	}
 }
 ```
@@ -820,11 +834,11 @@ throw this._loggingService.LogAsError(nameof(PlayerService), new ArgumentExcepti
 
 ## Other services and helpers
 
-- **`IRandomService.GetRandomInt(lower, upper)`** gives a random number between the bounds, both included, across the whole `int` range.
+- **`IRandomService.GetRandomInt(lower, upper)`** gives a random number between the bounds, both included, across the whole `int` range. **`GetRandomState()`** gives a starting state for something that keeps its own randomness as data, as animations and sound variants do.
 - **`IJsonService`** finds JSON files in content folders, rooted at the program's folder: `GetJsonFilePath` (optionally creating the folder), `GetJsonFileStream`, `GetJsonFileNames` and `IsValidFileName`.
 - **`GameServiceContainerExtensions.GetRequiredService<T>()`** looks up a service and throws, naming it, when it is missing.
 - **`RectangleExtensions.GetEdgeRectangles(thickness)`** gives the four edges of a rectangle, for drawing outlines.
-- **`RectangleJsonConverter`** saves MonoGame rectangles in JSON.
+- **`RectangleJsonConverter`** saves MonoGame rectangles in JSON, and **`KeysArrayJsonConverter`** saves arrays of MonoGame keys by name.
 
 ## Not yet supported
 

@@ -1,4 +1,7 @@
-﻿using System.Text.Json.Serialization;
+﻿using Engine.Controls.Enums;
+using Engine.DiskModels.Monogame.Converters;
+using Microsoft.Xna.Framework.Input;
+using System.Text.Json.Serialization;
 
 namespace Engine.DiskModels.Controls
 {
@@ -8,9 +11,10 @@ namespace Engine.DiskModels.Controls
 		public string ActionName { get; set; } = null!;
 
 		[JsonPropertyName("controlKeys")]
-		public int[] ControlKeys { get; set; } = null!;
+		[JsonConverter(typeof(KeysArrayJsonConverter))]
+		public Keys[]? ControlKeys { get; set; }
 
 		[JsonPropertyName("controlMouseButtons")]
-		public int[] ControlMouseButtons { get; set; } = null!;
+		public MouseButton[]? ControlMouseButtons { get; set; }
 	}
 }

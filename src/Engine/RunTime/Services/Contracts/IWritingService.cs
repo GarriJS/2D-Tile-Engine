@@ -11,22 +11,22 @@ namespace Engine.RunTime.Services.Contracts
 	public interface IWritingService : IConfigure
 	{
 		/// <summary>
-		/// Draws the text in the named font, into the draw that is running.
+		/// Writes the text in the named font, into the draw that is running.
 		/// </summary>
 		/// <param name="fontName">The font name.</param>
 		/// <param name="text">The text, which may hold new lines.</param>
 		/// <param name="position">The top left corner of the text.</param>
 		/// <param name="color">The color.</param>
 		/// <exception cref="System.InvalidOperationException">Thrown when no font with the name is loaded.</exception>
-		public void Draw(string fontName, string text, Vector2 position, Color color);
+		public void Write(string fontName, string text, Vector2 position, Color color);
 
 		/// <summary>
-		/// Draws the text in the font, into the draw that is running.
+		/// Writes the text in the font, into the draw that is running.
 		/// </summary>
 		/// <param name="font">The font.</param>
 		/// <param name="text">The text, which may hold new lines.</param>
 		/// <param name="position">The top left corner of the text.</param>
 		/// <param name="color">The color.</param>
-		public void Draw(SpriteFont font, string text, Vector2 position, Color color);
+		public void Write(SpriteFont font, string text, Vector2 position, Color color);
 	}
 }

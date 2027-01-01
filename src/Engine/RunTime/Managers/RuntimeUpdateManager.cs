@@ -3,6 +3,7 @@ using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
 using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
+using System;
 
 namespace Engine.RunTime.Managers
 {
@@ -39,6 +40,24 @@ namespace Engine.RunTime.Managers
 		public void RemoveUpdateable(IAmUpdateable updateable)
 		{
 			this._runTimeCollection.RemoveModel(updateable);
+		}
+
+		/// <inheritdoc />
+		public void AddUpdateableGroup(IHaveUpdateables updateableGroup)
+		{
+			ArgumentNullException.ThrowIfNull(updateableGroup);
+
+			foreach (var updateable in updateableGroup.Updateables)
+				this.AddUpdateable(updateable);
+		}
+
+		/// <inheritdoc />
+		public void RemoveUpdateableGroup(IHaveUpdateables updateableGroup)
+		{
+			ArgumentNullException.ThrowIfNull(updateableGroup);
+
+			foreach (var updateable in updateableGroup.Updateables)
+				this.RemoveUpdateable(updateable);
 		}
 
 		/// <inheritdoc />

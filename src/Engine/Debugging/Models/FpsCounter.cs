@@ -43,7 +43,7 @@ namespace Engine.Debugging.Models
 				(this.RateMeter.Rate is double rate))
 				this.FpsText = $"FPS: {Math.Round(rate)}";
 
-			drawContext.WritingService.Draw(this.Font, this.FpsText, this.Position.Coordinates, Color.MonoGameOrange);
+			drawContext.WritingService.Write(this.Font, this.FpsText, this.Position.Coordinates, Color.MonoGameOrange);
 		}
 	}
 }

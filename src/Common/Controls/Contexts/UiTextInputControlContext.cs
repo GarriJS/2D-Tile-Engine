@@ -51,7 +51,7 @@ namespace Common.Controls.Contexts
 				this.ExitTyping();
 
 			foreach (var component in this.ControlContextComponents)
-				component.ConsumeControlState(gameTime, controlState, priorControlState);
+				component.ProcessControlState(gameTime, controlState, priorControlState);
 
 			if (true == this.TextInput.IsActive)
 			{

@@ -41,7 +41,7 @@ namespace Engine.Debugging.Models
 		/// <inheritdoc />
 		public void DrawDebug(GameTime gameTime, DrawContext drawContext)
 		{
-			drawContext.WritingService.Draw(this.Font, this.TpsText, this.Position.Coordinates, Color.MonoGameOrange);
+			drawContext.WritingService.Write(this.Font, this.TpsText, this.Position.Coordinates, Color.MonoGameOrange);
 		}
 
 		/// <inheritdoc />

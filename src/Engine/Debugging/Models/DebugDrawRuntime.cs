@@ -14,9 +14,6 @@ namespace Engine.Debugging.Models
 	/// </remarks>
 	public sealed class DebugDrawRuntime : IAmDrawable
 	{
-		/// <inheritdoc />
-		public required int DrawLayer { get; set; }
-
 		/// <summary>
 		/// The drawables, by draw layer.
 		/// </summary>
@@ -24,6 +21,9 @@ namespace Engine.Debugging.Models
 		{
 			KeyFunction = drawable => drawable.DrawLayer
 		};
+
+		/// <inheritdoc />
+		public required int DrawLayer { get; set; }
 
 		/// <summary>
 		/// Adds the drawable.

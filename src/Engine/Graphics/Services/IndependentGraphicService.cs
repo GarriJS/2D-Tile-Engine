@@ -24,10 +24,10 @@ namespace Engine.Graphics.Services
 		{
 			ArgumentNullException.ThrowIfNull(independentGraphicModel);
 
-			var graphic = this._graphicService.GetGraphicFromModel(independentGraphicModel.Graphic);
-
-			if (graphic is null)
+			if (independentGraphicModel.Graphic is null)
 				throw this._loggingService.LogAsError(nameof(IndependentGraphicService), new ArgumentException("Independent graphic does not have a graphic.", nameof(independentGraphicModel)));
+
+			var graphic = this._graphicService.GetGraphicFromModel(independentGraphicModel.Graphic);
 
 			var position = this._positionService.GetPositionFromModel(independentGraphicModel.Position);
 			var result = new IndependentGraphic

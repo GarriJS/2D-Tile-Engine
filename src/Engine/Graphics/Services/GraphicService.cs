@@ -25,10 +25,9 @@ namespace Engine.Graphics.Services
 		private readonly ILoggingService _loggingService = loggingService;
 
 		/// <inheritdoc />
-		public IAmAGraphic? GetGraphicFromModel(GraphicBaseModel? model)
+		public IAmAGraphic GetGraphicFromModel(GraphicBaseModel model)
 		{
-			if (model is null)
-				return null;
+			ArgumentNullException.ThrowIfNull(model);
 
 			if (false == this._modelProcessingService.TryInvokeModel<IAmAGraphic>(model, out var result))
 				throw this._loggingService.LogAsError(nameof(GraphicService), new ArgumentException($"No graphic can be made from a {model.GetType().Name}. No processor that makes a graphic is added for it.", nameof(model)));

@@ -92,7 +92,7 @@ namespace Engine.Graphics.Models
 					}
 				}
 
-				drawContext.WritingService.Draw(this.Font, textLine.Text, textOffset, this.TextColor);
+				drawContext.WritingService.Write(this.Font, textLine.Text, textOffset, this.TextColor);
 				var lineDimensions = this.GetTextDimensions(textLine.Text, includeFontHeightWhenEmpty: true);
 				textOffset.Y += lineDimensions.Y;
 			}

@@ -38,12 +38,12 @@ namespace LevelEditor.Controls.Contexts
 			{
 				if (component is IAmACursorControlContextComponent cursorComponent)
 				{
-					cursorComponent.ConsumeControlState(gameTime, controlState, priorControlState, hoverState);
+					cursorComponent.ProcessControlState(gameTime, controlState, priorControlState, hoverState);
 
 					continue;
 				}
 
-				component.ConsumeControlState(gameTime, controlState, priorControlState);
+				component.ProcessControlState(gameTime, controlState, priorControlState);
 			}
 		}
 

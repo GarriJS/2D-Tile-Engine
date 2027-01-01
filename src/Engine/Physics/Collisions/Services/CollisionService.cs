@@ -132,37 +132,38 @@ namespace Engine.Physics.Collisions.Services
 		/// <inheritdoc />
 		public T GetCollisionAreaFromModel<T>(CollisionAreaBaseModel collisionAreaModel) where T : IAmACollisionArea
 		{
-			IAmACollisionArea? collisionArea = null;
+			ArgumentNullException.ThrowIfNull(collisionAreaModel);
 
-			switch (collisionAreaModel)
+			IAmACollisionArea collisionArea = collisionAreaModel switch
 			{
-				case SimpleCollisionAreaBaseModel simpleCollisionAreaModel:
-
-					collisionArea = this.GetSimpleCollisionAreaFromModel(simpleCollisionAreaModel);
-
-					break;
-
-				case CollisionAreaCollectionModel collisionAreaCollectionModel:
-
-					var partModels = collisionAreaCollectionModel.CollisionAreas ?? [];
-					var parts = new SimpleCollisionAreaBase[partModels.Length];
-
-					for (var i = 0; i < parts.Length; i++)
-						parts[i] = this.GetSimpleCollisionAreaFromModel(partModels[i]);
-
-					collisionArea = new CollisionAreaCollection
-					{
-						CollisionAreas = parts,
-					};
-
-					break;
-			}
-
-			if (collisionArea is null)
-				throw this._loggingService.LogAsError(nameof(CollisionService), new InvalidCastException($"No collision area can be built from a {collisionAreaModel.GetType().Name}. The collision service builds collision areas from a {nameof(SimpleCollisionAreaBaseModel)} or a {nameof(CollisionAreaCollectionModel)}."));
+				SimpleCollisionAreaBaseModel simpleCollisionAreaModel => this.GetSimpleCollisionAreaFromModel(simpleCollisionAreaModel),
+				CollisionAreaCollectionModel collisionAreaCollectionModel => this.GetCollisionAreaCollectionFromModel(collisionAreaCollectionModel),
+				_ => throw this._loggingService.LogAsError(nameof(CollisionService), new InvalidCastException($"No collision area can be built from a {collisionAreaModel.GetType().Name}. The collision service builds collision areas from a {nameof(SimpleCollisionAreaBaseModel)} or a {nameof(CollisionAreaCollectionModel)}.")),
+			};
 
 			if (collisionArea is not T result)
 				throw this._loggingService.LogAsError(nameof(CollisionService), new InvalidCastException($"A {collisionAreaModel.GetType().Name} builds a {collisionArea.GetType().Name}, which is not the {typeof(T).Name} asked for."));
+
+			return result;
+		}
+
+		/// <summary>
+		/// Gets a collision area collection from its model.
+		/// </summary>
+		/// <param name="collisionAreaCollectionModel">The collision area collection model.</param>
+		/// <returns>The collision area collection.</returns>
+		private CollisionAreaCollection GetCollisionAreaCollectionFromModel(CollisionAreaCollectionModel collisionAreaCollectionModel)
+		{
+			var partModels = collisionAreaCollectionModel.CollisionAreas ?? [];
+			var parts = new SimpleCollisionAreaBase[partModels.Length];
+
+			for (var i = 0; i < parts.Length; i++)
+				parts[i] = this.GetSimpleCollisionAreaFromModel(partModels[i]);
+
+			var result = new CollisionAreaCollection
+			{
+				CollisionAreas = parts,
+			};
 
 			return result;
 		}
@@ -179,37 +180,26 @@ namespace Engine.Physics.Collisions.Services
 			{
 				Name = simpleCollisionAreaModel.CollisionType,
 			};
-
-			switch (simpleCollisionAreaModel)
+			SimpleCollisionAreaBase result = simpleCollisionAreaModel switch
 			{
-				case OffsetCollisionAreaModel offsetCollisionAreaModel:
+				OffsetCollisionAreaModel offsetCollisionAreaModel => new OffsetCollisionArea
+				{
+					Width = offsetCollisionAreaModel.Width,
+					Height = offsetCollisionAreaModel.Height,
+					HorizontalOffset = offsetCollisionAreaModel.HorizontalOffset,
+					VerticalOffset = offsetCollisionAreaModel.VerticalOffset,
+					CollisionType = collisionType,
+				},
+				SimpleCollisionAreaModel => new SimpleCollisionArea
+				{
+					Width = simpleCollisionAreaModel.Width,
+					Height = simpleCollisionAreaModel.Height,
+					CollisionType = collisionType,
+				},
+				_ => throw this._loggingService.LogAsError(nameof(CollisionService), new NotSupportedException($"The simple collision area model type {simpleCollisionAreaModel.GetType()} is not supported.")),
+			};
 
-					var offsetCollisionArea = new OffsetCollisionArea
-					{
-						Width = offsetCollisionAreaModel.Width,
-						Height = offsetCollisionAreaModel.Height,
-						HorizontalOffset = offsetCollisionAreaModel.HorizontalOffset,
-						VerticalOffset = offsetCollisionAreaModel.VerticalOffset,
-						CollisionType = collisionType,
-					};
-
-					return offsetCollisionArea;
-
-				case SimpleCollisionAreaModel:
-
-					var simpleCollisionArea = new SimpleCollisionArea
-					{
-						Width = simpleCollisionAreaModel.Width,
-						Height = simpleCollisionAreaModel.Height,
-						CollisionType = collisionType,
-					};
-
-					return simpleCollisionArea;
-
-				default:
-
-					throw this._loggingService.LogAsError(nameof(CollisionService), new NotSupportedException($"The simple collision area model type {simpleCollisionAreaModel.GetType()} is not supported."));
-			}
+			return result;
 		}
 	}
 }

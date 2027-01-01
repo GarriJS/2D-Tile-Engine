@@ -34,54 +34,28 @@ namespace Engine.Physics.Areas.Services
 		/// <inheritdoc />
 		public T GetAreaFromModel<T>(IAmAAreaModel areaModel, Position? position = null) where T : IAmAArea
 		{
+			ArgumentNullException.ThrowIfNull(areaModel);
+
 			position ??= this._positionService.GetPositionFromModel(areaModel.Position);
-			IAmAArea? area = null;
-
-			switch (areaModel)
+			IAmAArea area = areaModel switch
 			{
-				case AreaCollectionModel areaCollectionModel:
-
-					var subAreaModels = areaCollectionModel.SubAreas ?? [];
-					var areas = new OffsetSubArea[subAreaModels.Length];
-
-					for (var i = 0; i < areas.Length; i++)
-						areas[i] = this.GetOffsetSubAreaFromModel(subAreaModels[i]);
-
-					area = new AreaCollection
-					{
-						Position = position,
-						SubAreas = areas
-					};
-
-					break;
-
-				case OffsetAreaModel offsetAreaModel:
-
-					area = new OffsetArea
-					{
-						Width = offsetAreaModel.Width,
-						Height = offsetAreaModel.Height,
-						Position = position,
-						VerticalOffset = offsetAreaModel.VerticalOffset,
-						HorizontalOffset = offsetAreaModel.HorizontalOffset
-					};
-
-					break;
-
-				case SimpleAreaModel simpleAreaModel:
-
-					area = new SimpleArea
-					{
-						Width = simpleAreaModel.Width,
-						Height = simpleAreaModel.Height,
-						Position = position,
-					};
-
-					break;
-			}
-
-			if (area is null)
-				throw this._loggingService.LogAsError(nameof(AreaService), new InvalidCastException($"No area can be built from a {areaModel.GetType().Name}. The area service builds areas from a {nameof(AreaCollectionModel)}, an {nameof(OffsetAreaModel)} or a {nameof(SimpleAreaModel)}."));
+				AreaCollectionModel areaCollectionModel => this.GetAreaCollectionFromModel(areaCollectionModel, position),
+				OffsetAreaModel offsetAreaModel => new OffsetArea
+				{
+					Width = offsetAreaModel.Width,
+					Height = offsetAreaModel.Height,
+					Position = position,
+					VerticalOffset = offsetAreaModel.VerticalOffset,
+					HorizontalOffset = offsetAreaModel.HorizontalOffset,
+				},
+				SimpleAreaModel simpleAreaModel => new SimpleArea
+				{
+					Width = simpleAreaModel.Width,
+					Height = simpleAreaModel.Height,
+					Position = position,
+				},
+				_ => throw this._loggingService.LogAsError(nameof(AreaService), new InvalidCastException($"No area can be built from a {areaModel.GetType().Name}. The area service builds areas from a {nameof(AreaCollectionModel)}, an {nameof(OffsetAreaModel)} or a {nameof(SimpleAreaModel)}.")),
+			};
 
 			if (area is not T result)
 				throw this._loggingService.LogAsError(nameof(AreaService), new InvalidCastException($"A {areaModel.GetType().Name} builds a {area.GetType().Name}, which is not the {typeof(T).Name} asked for."));
@@ -92,6 +66,8 @@ namespace Engine.Physics.Areas.Services
 		/// <inheritdoc />
 		public SubArea GetSubAreaFromModel(SubAreaModel subAreaModel)
 		{
+			ArgumentNullException.ThrowIfNull(subAreaModel);
+
 			var result = new SubArea
 			{
 				Width = subAreaModel.Width,
@@ -104,6 +80,8 @@ namespace Engine.Physics.Areas.Services
 		/// <inheritdoc />
 		public OffsetSubArea GetOffsetSubAreaFromModel(OffsetSubAreaModel offsetSubAreaModel)
 		{
+			ArgumentNullException.ThrowIfNull(offsetSubAreaModel);
+
 			var result = new OffsetSubArea
 			{
 				Width = offsetSubAreaModel.Width,
@@ -118,18 +96,40 @@ namespace Engine.Physics.Areas.Services
 		/// <inheritdoc />
 		public T GetSubAreaFromModel<T>(SubAreaBaseModel subAreaModel) where T : SubAreaBase
 		{
-			SubAreaBase? subArea = subAreaModel switch
+			ArgumentNullException.ThrowIfNull(subAreaModel);
+
+			SubAreaBase subArea = subAreaModel switch
 			{
 				OffsetSubAreaModel offsetSubAreaModel => this.GetOffsetSubAreaFromModel(offsetSubAreaModel),
 				SubAreaModel plainSubAreaModel => this.GetSubAreaFromModel(plainSubAreaModel),
-				_ => null
+				_ => throw this._loggingService.LogAsError(nameof(AreaService), new InvalidCastException($"No sub area can be built from a {subAreaModel.GetType().Name}. The area service builds sub areas from an {nameof(OffsetSubAreaModel)} or a {nameof(SubAreaModel)}.")),
 			};
-
-			if (subArea is null)
-				throw this._loggingService.LogAsError(nameof(AreaService), new InvalidCastException($"No sub area can be built from a {subAreaModel.GetType().Name}. The area service builds sub areas from an {nameof(OffsetSubAreaModel)} or a {nameof(SubAreaModel)}."));
 
 			if (subArea is not T result)
 				throw this._loggingService.LogAsError(nameof(AreaService), new InvalidCastException($"A {subAreaModel.GetType().Name} builds a {subArea.GetType().Name}, which is not the {typeof(T).Name} asked for."));
+
+			return result;
+		}
+
+		/// <summary>
+		/// Gets an area collection from its model.
+		/// </summary>
+		/// <param name="areaCollectionModel">The area collection model.</param>
+		/// <param name="position">The position the area collection shares with its owner.</param>
+		/// <returns>The area collection.</returns>
+		private AreaCollection GetAreaCollectionFromModel(AreaCollectionModel areaCollectionModel, Position position)
+		{
+			var subAreaModels = areaCollectionModel.SubAreas ?? [];
+			var subAreas = new OffsetSubArea[subAreaModels.Length];
+
+			for (var i = 0; i < subAreas.Length; i++)
+				subAreas[i] = this.GetOffsetSubAreaFromModel(subAreaModels[i]);
+
+			var result = new AreaCollection
+			{
+				Position = position,
+				SubAreas = subAreas,
+			};
 
 			return result;
 		}

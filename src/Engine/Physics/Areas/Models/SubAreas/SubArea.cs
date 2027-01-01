@@ -1,4 +1,4 @@
-﻿using Engine.Core.Files.Models.Contract;
+﻿using Engine.Core.Files.Models.Contracts;
 using Engine.DiskModels.Physics;
 using Engine.Physics.Areas.Models.SubAreas.Abstract;
 using Microsoft.Xna.Framework;

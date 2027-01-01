@@ -366,5 +366,11 @@ namespace EngineTests.Physics.Collisions
 
 			Assert.DoesNotContain("\"position\"", json);
 		}
+
+		[Fact]
+		public void GetCollisionAreaFromModel_Throws_WhenTheModelIsNull()
+		{
+			_ = Assert.Throws<ArgumentNullException>(() => CreateService().GetCollisionAreaFromModel(null!));
+		}
 	}
 }

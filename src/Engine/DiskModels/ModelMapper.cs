@@ -82,9 +82,9 @@ namespace Engine.DiskModels
 			var simpleImageProcessor = ModelProcessor.For<SimpleImageModel, SimpleImage>(model => imageService.GetImageFromModel<SimpleImage>(model));
 			var compositeImageProcessor = ModelProcessor.For<CompositeImageModel, CompositeImage>(model => imageService.GetImageFromModel<CompositeImage>(model));
 			var independentGraphicProcessor = ModelProcessor.For<IndependentGraphicModel, IndependentGraphic>(model => independentGraphicService.GetIndependentGraphicFromModel(model));
-			var textLineProcessor = ModelProcessor.For<TextLineModel, TextLine?>(model => graphicTextService.GetTextLineFromModel(model));
-			var simpleTextProcessor = ModelProcessor.For<SimpleTextModel, SimpleText?>(model => graphicTextService.GetGraphicTextFromModel<SimpleText>(model));
-			var writableTextProcessor = ModelProcessor.For<WritableTextModel, WritableText?>(model => graphicTextService.GetGraphicTextFromModel<WritableText>(model));
+			var textLineProcessor = ModelProcessor.For<TextLineModel, TextLine>(model => graphicTextService.GetTextLineFromModel(model));
+			var simpleTextProcessor = ModelProcessor.For<SimpleTextModel, SimpleText>(model => graphicTextService.GetGraphicTextFromModel<SimpleText>(model));
+			var writableTextProcessor = ModelProcessor.For<WritableTextModel, WritableText>(model => graphicTextService.GetGraphicTextFromModel<WritableText>(model));
 			var animationProcessor = ModelProcessor.For<AnimationModel, Animation>(model => animationService.GetAnimationFromModel(model));
 			var triggeredAnimationProcessor = ModelProcessor.For<TriggeredAnimationModel, TriggeredAnimation>(model => (TriggeredAnimation)animationService.GetAnimationFromModel(model));
 			var simpleSoundProcessor = ModelProcessor.For<SimpleSoundModel, SimpleSound>(model => soundService.GetSoundFromModel<SimpleSound>(model));

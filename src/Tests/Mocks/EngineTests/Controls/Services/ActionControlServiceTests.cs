@@ -1,4 +1,5 @@
 ﻿using Engine.Controls.Enums;
+using Engine.Controls.Models;
 using Engine.Controls.Services;
 using Engine.Core.Files.Services.Contracts;
 using Engine.Core.Initialization.Models;
@@ -36,26 +37,36 @@ namespace EngineTests.Controls.Services
 		}
 
 		[Fact]
-		public void GetActionControlFromModel_ConvertsKeysAndMouseButtons()
+		public void GetActionControlFromModel_BuildsTheActionTypeAndCopiesKeysAndMouseButtons()
 		{
 			var model = new ActionControlModel
 			{
 				ActionName = "Fire",
-				ControlKeys = [(int)Keys.Space, (int)Keys.Enter],
-				ControlMouseButtons = [(int)MouseButtonTypes.RightButton],
+				ControlKeys = [Keys.Space, Keys.Enter],
+				ControlMouseButtons = [MouseButton.RightButton],
+			};
+
+			var expectedActionType = new ActionType
+			{
+				Name = "Fire",
 			};
 
 			var result = CreateService().GetActionControlFromModel(model);
 
-			Assert.Equal("Fire", result.ActionName);
+			Assert.Equal(expectedActionType, result.ActionType);
 			Assert.Equal([Keys.Space, Keys.Enter], result.ControlKeys);
-			Assert.Equal([MouseButtonTypes.RightButton], result.ControlMouseButtons);
+			Assert.Equal([MouseButton.RightButton], result.ControlMouseButtons);
 		}
 
 		[Fact]
 		public void GetActionControlFromModel_LeavesTheListsNull_WhenTheModelHasNone()
 		{
-			var model = new ActionControlModel { ActionName = "Idle", ControlKeys = null!, ControlMouseButtons = [] };
+			var model = new ActionControlModel
+			{
+				ActionName = "Idle",
+				ControlKeys = null,
+				ControlMouseButtons = [],
+			};
 
 			var result = CreateService().GetActionControlFromModel(model);
 
@@ -66,13 +77,33 @@ namespace EngineTests.Controls.Services
 		[Theory]
 		[InlineData(999, 0)]
 		[InlineData(32, 9)]
-		public void GetActionControlFromModel_ThrowsNamingTheAction_WhenANumberIsNotAKeyOrMouseButton(int key, int mouseButton)
+		public void GetActionControlFromModel_ThrowsNamingTheAction_WhenAValueIsNotAKeyOrMouseButton(int key, int mouseButton)
 		{
-			var model = new ActionControlModel { ActionName = "Fire", ControlKeys = [key], ControlMouseButtons = [mouseButton] };
+			var model = new ActionControlModel
+			{
+				ActionName = "Fire",
+				ControlKeys = [(Keys)key],
+				ControlMouseButtons = [(MouseButton)mouseButton],
+			};
 
 			var exception = Assert.Throws<InvalidOperationException>(() => CreateService().GetActionControlFromModel(model));
 
 			Assert.Contains("'Fire'", exception.Message);
+		}
+
+		[Theory]
+		[InlineData(null)]
+		[InlineData(" ")]
+		public void GetActionControlFromModel_Throws_WhenTheModelHasNoActionName(string? actionName)
+		{
+			var model = new ActionControlModel
+			{
+				ActionName = actionName!,
+				ControlKeys = [Keys.Space],
+				ControlMouseButtons = null,
+			};
+
+			_ = Assert.Throws<InvalidOperationException>(() => CreateService().GetActionControlFromModel(model));
 		}
 
 		private ActionControlService CreateServiceReading(string fileContents)
@@ -107,13 +138,27 @@ namespace EngineTests.Controls.Services
 		[Fact]
 		public void GetActionControls_LoadsEveryControlFileOfEveryContentManager()
 		{
-			var service = this.CreateServiceReading("""[{"actionName":"Jump","controlKeys":[32],"controlMouseButtons":[]},{"actionName":"Click","controlKeys":[],"controlMouseButtons":[0]}]""");
+			var service = this.CreateServiceReading("""[{"actionName":"Jump","controlKeys":["Space"],"controlMouseButtons":[]},{"actionName":"Click","controlKeys":[],"controlMouseButtons":["LeftButton"]}]""");
 
 			var result = service.GetActionControls();
 
-			Assert.Equal(["Jump", "Click"], result.Select(e => e.ActionName));
-			Assert.Equal([(Keys)32], result[0].ControlKeys);
-			Assert.Equal([MouseButtonTypes.LeftButton], result[1].ControlMouseButtons);
+			Assert.Equal(["Jump", "Click"], result.Select(e => e.ActionType.Name));
+			Assert.Equal([Keys.Space], result[0].ControlKeys);
+			Assert.Equal([MouseButton.LeftButton], result[1].ControlMouseButtons);
+		}
+
+		[Theory]
+		[InlineData("""[{"actionName":"Jump","controlKeys":[32],"controlMouseButtons":null}]""")]
+		[InlineData("""[{"actionName":"Jump","controlKeys":["Spacebar"],"controlMouseButtons":null}]""")]
+		[InlineData("""[{"actionName":"Jump","controlKeys":["32"],"controlMouseButtons":null}]""")]
+		[InlineData("""[{"actionName":"Jump","controlKeys":null,"controlMouseButtons":["Thumb"]}]""")]
+		public void GetActionControls_ThrowsNamingTheFile_WhenAKeyOrMouseButtonIsNotNamed(string fileContents)
+		{
+			var service = this.CreateServiceReading(fileContents);
+
+			var exception = Assert.Throws<InvalidOperationException>(() => service.GetActionControls());
+
+			Assert.Contains("'Controls'", exception.Message);
 		}
 
 		[Fact]

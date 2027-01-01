@@ -50,12 +50,15 @@ namespace EngineTests.Graphics
 		}
 
 		[Fact]
-		public void GetIndependentGraphicFromModel_Throws_WhenTheGraphicServiceGivesNoGraphic()
+		public void GetIndependentGraphicFromModel_Throws_WhenTheModelHasNoGraphic()
 		{
 			var graphicService = new Mock<IGraphicService>();
 			var service = new IndependentGraphicService(new Mock<IPositionService>().Object, graphicService.Object, CreateLoggingService().Object);
+			var model = CreateModel(1);
+			model.Graphic = null!;
 
-			Assert.Throws<ArgumentException>(() => service.GetIndependentGraphicFromModel(CreateModel(1)));
+			_ = Assert.Throws<ArgumentException>(() => service.GetIndependentGraphicFromModel(model));
+			graphicService.Verify(e => e.GetGraphicFromModel(It.IsAny<GraphicBaseModel>()), Times.Never);
 		}
 
 		[Fact]

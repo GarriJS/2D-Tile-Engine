@@ -11,23 +11,32 @@ namespace EngineTests.Controls.Managers
 
 		private static readonly ActionControlConfiguration Jump = new()
 		{
-			ActionName = "jump",
+			ActionType = new()
+			{
+				Name = "jump",
+			},
 			ControlKeys = [Keys.Space, Keys.W],
 			ControlMouseButtons = [],
 		};
 
 		private static readonly ActionControlConfiguration Select = new()
 		{
-			ActionName = "select",
+			ActionType = new()
+			{
+				Name = "select",
+			},
 			ControlKeys = null!,
-			ControlMouseButtons = [MouseButtonTypes.LeftButton],
+			ControlMouseButtons = [MouseButton.LeftButton],
 		};
 
 		private static readonly ActionControlConfiguration Pan = new()
 		{
-			ActionName = "pan",
+			ActionType = new()
+			{
+				Name = "pan",
+			},
 			ControlKeys = [],
-			ControlMouseButtons = [MouseButtonTypes.MiddleButton],
+			ControlMouseButtons = [MouseButton.MiddleButton],
 		};
 
 		private static readonly List<ActionControlConfiguration> Actions = [Jump, Select, Pan];

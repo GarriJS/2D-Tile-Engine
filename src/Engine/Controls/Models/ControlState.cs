@@ -102,41 +102,41 @@ namespace Engine.Controls.Models
 		}
 
 		/// <summary>
-		/// Determines if the action name is fresh.
+		/// Determines if the action was triggered this frame.
 		/// </summary>
-		/// <param name="actionName">The action name.</param>
-		/// <returns>A value indicating whether the action name is fresh.</returns>
-		public bool ActionNameIsFresh(string actionName)
+		/// <param name="actionType">The action.</param>
+		/// <returns>A value indicating whether the action is fresh.</returns>
+		public bool ActionIsFresh(ActionType actionType)
 		{
 			for (var i = 0; i < this.FreshActionControls.Count; i++)
-				if (this.FreshActionControls[i].ActionName == actionName)
+				if (this.FreshActionControls[i].ActionType == actionType)
 					return true;
 
 			return false;
 		}
 
 		/// <summary>
-		/// Determines if the action name is active.
+		/// Determines if the action is active.
 		/// </summary>
-		/// <param name="actionName">The action name.</param>
-		/// <returns>A value indicating whether the action name is active.</returns>
-		public bool ActionNameIsActive(string actionName)
+		/// <param name="actionType">The action.</param>
+		/// <returns>A value indicating whether the action is active.</returns>
+		public bool ActionIsActive(ActionType actionType)
 		{
-			var result = this.ActionNameIsActiveForGivenTime(actionName, 0);
+			var result = this.ActionIsActiveForGivenTime(actionType, 0);
 
 			return result;
 		}
 
 		/// <summary>
-		/// Determines if the action name is active for at least the given amount of time.
+		/// Determines if the action has been active for at least the given amount of time.
 		/// </summary>
-		/// <param name="actionName">The action name.</param>
+		/// <param name="actionType">The action.</param>
 		/// <param name="time">The time in milliseconds.</param>
-		/// <returns>A value indicating whether the action name has been active for the given amount of time.</returns>
-		public bool ActionNameIsActiveForGivenTime(string actionName, double time)
+		/// <returns>A value indicating whether the action has been active for the given amount of time.</returns>
+		public bool ActionIsActiveForGivenTime(ActionType actionType, double time)
 		{
 			for (var i = 0; i < this.ActiveActionControls.Count; i++)
-				if ((this.ActiveActionControls[i].Subject.ActionName == actionName) &&
+				if ((this.ActiveActionControls[i].Subject.ActionType == actionType) &&
 					(this.ActiveActionControls[i].ElapsedTime >= time))
 					return true;
 

@@ -3,66 +3,66 @@
     "type": "ActionControlModel",
     "actionName": "leftClick",
     "controlKeys": null,
-    "controlMouseButtons": [ 0 ]
+    "controlMouseButtons": [ "LeftButton" ]
   },
   {
     "type": "ActionControlModel",
     "actionName": "rightClick",
     "controlKeys": null,
-    "controlMouseButtons": [ 1 ]
+    "controlMouseButtons": [ "RightButton" ]
   },
   {
     "type": "ActionControlModel",
     "actionName": "middleClick",
     "controlKeys": null,
-    "controlMouseButtons": [ 3 ]
+    "controlMouseButtons": [ "MiddleButton" ]
   },
   {
     "type": "ActionControlModel",
     "actionName": "up",
-    "controlKeys": [ 87 ],
+    "controlKeys": [ "W" ],
     "controlMouseButtons": null
   },
   {
     "type": "ActionControlModel",
     "actionName": "down",
-    "controlKeys": [ 83 ],
+    "controlKeys": [ "S" ],
     "controlMouseButtons": null
   },
   {
     "type": "ActionControlModel",
     "actionName": "left",
-    "controlKeys": [ 65 ],
+    "controlKeys": [ "A" ],
     "controlMouseButtons": null
   },
   {
     "type": "ActionControlModel",
     "actionName": "right",
-    "controlKeys": [ 68 ],
+    "controlKeys": [ "D" ],
     "controlMouseButtons": null
   },
   {
     "type": "ActionControlModel",
     "actionName": "cameraLeft",
-    "controlKeys": [ 37 ],
+    "controlKeys": [ "Left" ],
     "controlMouseButtons": null
   },
   {
     "type": "ActionControlModel",
     "actionName": "cameraUp",
-    "controlKeys": [ 38 ],
+    "controlKeys": [ "Up" ],
     "controlMouseButtons": null
   },
   {
     "type": "ActionControlModel",
     "actionName": "cameraRight",
-    "controlKeys": [ 39 ],
+    "controlKeys": [ "Right" ],
     "controlMouseButtons": null
   },
   {
     "type": "ActionControlModel",
     "actionName": "cameraDown",
-    "controlKeys": [ 40 ],
+    "controlKeys": [ "Down" ],
     "controlMouseButtons": null
   }
 ]

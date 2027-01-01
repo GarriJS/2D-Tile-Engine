@@ -1,5 +1,5 @@
 ﻿using Engine.Controls.Typing.Models;
-using Engine.Core.Files.Models.Contract;
+using Engine.Core.Files.Models.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Models.Contracts;
 using Engine.RunTime.Models;
@@ -13,7 +13,7 @@ namespace Engine.Graphics.Models
 	/// <summary>
 	/// Represents text drawn in one font and color, line by line. It can't be edited; <see cref="WritableText"/> adds that.
 	/// </summary>
-	public class SimpleText : IAmGraphicText, ICanBeSerialized<GraphicalTextModel>
+	public class SimpleText : IAmAGraphicText, ICanBeSerialized<GraphicalTextModel>
 	{
 		/// <inheritdoc />
 		public required int? MaxLineCharacterCount { get; set; }
@@ -106,7 +106,7 @@ namespace Engine.Graphics.Models
 
 			foreach (var textLine in this.TextLines)
 			{
-				drawContext.WritingService.Draw(this.Font, textLine.Text, textOffset, this.TextColor);
+				drawContext.WritingService.Write(this.Font, textLine.Text, textOffset, this.TextColor);
 				var lineDimensions = this.GetTextDimensions(textLine.Text, includeFontHeightWhenEmpty: true);
 				textOffset.Y += lineDimensions.Y;
 			}

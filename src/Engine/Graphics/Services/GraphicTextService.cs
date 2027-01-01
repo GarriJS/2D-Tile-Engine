@@ -66,10 +66,9 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <inheritdoc />
-		public TextLine? GetTextLineFromModel(TextLineModel? model)
+		public TextLine GetTextLineFromModel(TextLineModel model)
 		{
-			if (model is null)
-				return null;
+			ArgumentNullException.ThrowIfNull(model);
 
 			var result = new TextLine
 			{
@@ -81,28 +80,24 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <inheritdoc />
-		public IAmGraphicText? GetGraphicTextFromModel(GraphicalTextModel? model)
+		public IAmAGraphicText GetGraphicTextFromModel(GraphicalTextModel model)
 		{
-			var result = this.GetGraphicTextFromModel<IAmGraphicText>(model);
+			var result = this.GetGraphicTextFromModel<IAmAGraphicText>(model);
 
 			return result;
 		}
 
 		/// <inheritdoc />
-		public T? GetGraphicTextFromModel<T>(GraphicalTextModel? model) where T : IAmGraphicText
+		public T GetGraphicTextFromModel<T>(GraphicalTextModel model) where T : IAmAGraphicText
 		{
-			if (model is null)
-				return default;
+			ArgumentNullException.ThrowIfNull(model);
 
-			IAmGraphicText? text = model switch
+			IAmAGraphicText text = model switch
 			{
 				WritableTextModel writableTextModel => this.GetWritableTextFromModel(writableTextModel),
 				SimpleTextModel simpleTextModel => this.GetSimpleTextFromModel(simpleTextModel),
-				_ => null
+				_ => throw this._loggingService.LogAsError(nameof(GraphicTextService), new ArgumentException($"No text can be made from a {model.GetType().Name}. The graphic text service makes text from a {nameof(SimpleTextModel)} or a {nameof(WritableTextModel)}.", nameof(model))),
 			};
-
-			if (text is null)
-				throw this._loggingService.LogAsError(nameof(GraphicTextService), new ArgumentException($"No text can be made from a {model.GetType().Name}. The graphic text service makes text from a {nameof(SimpleTextModel)} or a {nameof(WritableTextModel)}.", nameof(model)));
 
 			if (text is not T result)
 				throw this._loggingService.LogAsError(nameof(GraphicTextService), new ArgumentException($"A {model.GetType().Name} makes a {text.GetType().Name}, which is not the {typeof(T).Name} asked for.", nameof(model)));
@@ -111,10 +106,9 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <inheritdoc />
-		public SimpleText? GetSimpleTextFromModel(SimpleTextModel? model)
+		public SimpleText GetSimpleTextFromModel(SimpleTextModel model)
 		{
-			if (model is null)
-				return null;
+			ArgumentNullException.ThrowIfNull(model);
 
 			var font = this.GetFont(model.FontName);
 			var textLines = this.GetTextLinesFromModels(model.TextLines);
@@ -132,10 +126,9 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <inheritdoc />
-		public WritableText? GetWritableTextFromModel(WritableTextModel? model)
+		public WritableText GetWritableTextFromModel(WritableTextModel model)
 		{
-			if (model is null)
-				return null;
+			ArgumentNullException.ThrowIfNull(model);
 
 			var font = this.GetFont(model.FontName);
 			var textLines = this.GetTextLinesFromModels(model.TextLines);
@@ -204,10 +197,11 @@ namespace Engine.Graphics.Services
 
 			foreach (var model in models)
 			{
-				var textLine = this.GetTextLineFromModel(model);
+				if (model is null)
+					continue;
 
-				if (textLine is not null)
-					result.Add(textLine);
+				var textLine = this.GetTextLineFromModel(model);
+				result.Add(textLine);
 			}
 
 			return result;

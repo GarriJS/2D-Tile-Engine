@@ -1,4 +1,4 @@
-﻿namespace Engine.Core.Files.Models.Contract
+﻿namespace Engine.Core.Files.Models.Contracts
 {
 	/// <summary>
 	/// Represents a live object that can be saved, by turning it back into the disk model it is built from.

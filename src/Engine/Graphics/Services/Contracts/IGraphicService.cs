@@ -15,9 +15,10 @@ namespace Engine.Graphics.Services.Contracts
 		/// Gets the graphic from the model, through the model processor added for the model's type.
 		/// </summary>
 		/// <param name="model">The model.</param>
-		/// <returns>The graphic, or null when the model is null.</returns>
+		/// <returns>The graphic.</returns>
+		/// <exception cref="System.ArgumentNullException">Thrown when the model is null.</exception>
 		/// <exception cref="System.ArgumentException">Thrown, and logged, when no processor that makes a graphic is added for the model's type.</exception>
-		public IAmAGraphic? GetGraphicFromModel(GraphicBaseModel? model);
+		public IAmAGraphic GetGraphicFromModel(GraphicBaseModel model);
 
 		/// <summary>
 		/// Gets the texture region from the model.

@@ -159,11 +159,9 @@ namespace EngineTests.Graphics
 		}
 
 		[Fact]
-		public void GetGraphicTextFromModel_ReturnsNull_WhenTheModelIsNull()
+		public void GetGraphicTextFromModel_Throws_WhenTheModelIsNull()
 		{
-			var result = this._graphicTextService.GetGraphicTextFromModel(null);
-
-			Assert.Null(result);
+			_ = Assert.Throws<ArgumentNullException>(() => this._graphicTextService.GetGraphicTextFromModel(null!));
 		}
 
 		[Fact]

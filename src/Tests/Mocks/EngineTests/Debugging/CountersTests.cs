@@ -80,7 +80,7 @@ namespace EngineTests.Debugging
 				counter.DrawDebug(CreateGameTime(1000.0 / 60), CreateDrawContext(new Mock<IDrawingService>(), writingService));
 
 			Assert.Equal("FPS: 2", counter.FpsText);
-			writingService.Verify(e => e.Draw(It.IsAny<SpriteFont>(), "FPS: 2", new Vector2(10, 20), Color.MonoGameOrange), Times.Once);
+			writingService.Verify(e => e.Write(It.IsAny<SpriteFont>(), "FPS: 2", new Vector2(10, 20), Color.MonoGameOrange), Times.Once);
 		}
 
 		[Fact]
@@ -102,7 +102,7 @@ namespace EngineTests.Debugging
 
 			counter.DrawDebug(CreateGameTime(16), CreateDrawContext(new Mock<IDrawingService>(), writingService));
 
-			writingService.Verify(e => e.Draw(It.IsAny<SpriteFont>(), "TPS: 60", new Vector2(10, 20), Color.MonoGameOrange), Times.Once);
+			writingService.Verify(e => e.Write(It.IsAny<SpriteFont>(), "TPS: 60", new Vector2(10, 20), Color.MonoGameOrange), Times.Once);
 		}
 	}
 }

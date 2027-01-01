@@ -30,13 +30,11 @@ namespace EngineTests.Graphics
 		}
 
 		[Fact]
-		public void GetGraphicFromModel_ReturnsNull_WhenTheModelIsNull()
+		public void GetGraphicFromModel_Throws_WhenTheModelIsNull()
 		{
 			var graphicService = CreateGraphicService();
 
-			var result = graphicService.GetGraphicFromModel(null);
-
-			Assert.Null(result);
+			_ = Assert.Throws<ArgumentNullException>(() => graphicService.GetGraphicFromModel(null!));
 		}
 
 		[Fact]

@@ -1,4 +1,4 @@
-﻿using BaseContent.BaseContentConstants.Controls;
+﻿using Common.Controls.Constants;
 using Common.Controls.Cursors.Models;
 using Common.Controls.Cursors.Services.Contracts;
 using Common.Controls.Models.Contracts;
@@ -54,16 +54,16 @@ namespace LevelEditor.Scenes.Models
 		public GridBackground BackgroundGraphic { get; private set; }
 
 		/// <inheritdoc />
-		public void ConsumeControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
+		public void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState)
 		{
 			var hoverState = this._hoverStateService.GetCursorHoverState();
-			this.ConsumeControlState(gameTime, controlState, priorControlState, hoverState);
+			this.ProcessControlState(gameTime, controlState, priorControlState, hoverState);
 		}
 
 		/// <inheritdoc />
-		public void ConsumeControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState, HoverState hoverState)
+		public void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState, HoverState hoverState)
 		{
-			if (false == controlState.ActionNameIsActive(BaseControlNames.LeftClick))
+			if (false == controlState.ActionIsActive(BaseControlActions.LEFT_CLICK))
 				return;
 
 			if ((this._sceneEditService.CurrentScene is null) ||

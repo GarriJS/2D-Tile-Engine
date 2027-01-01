@@ -54,50 +54,6 @@ namespace Engine.Controls.Managers
 			base.Initialize();
 		}
 
-		/// <summary>
-		/// Keeps the typed character for the next update, unless it is a control character (see
-		/// <see cref="KeyboardHelper.IsTextCharacter"/>).
-		/// </summary>
-		/// <param name="sender">The window.</param>
-		/// <param name="eventArgs">The event arguments, holding the character.</param>
-		private void OnTextInput(object? sender, TextInputEventArgs eventArgs)
-		{
-			if (false == KeyboardHelper.IsTextCharacter(eventArgs.Character))
-				return;
-
-			_ = this._typedTextBuffer.Append(eventArgs.Character);
-		}
-
-		/// <inheritdoc />
-		/// <remarks>Stops listening to the window, which outlives the manager.</remarks>
-		protected override void Dispose(bool disposing)
-		{
-			if (true == disposing)
-				this.Game.Window.TextInput -= this.OnTextInput;
-
-			base.Dispose(disposing);
-		}
-
-		/// <summary>
-		/// Creates the control state of a frame in which nothing is held.
-		/// </summary>
-		/// <returns>The empty control state.</returns>
-		private static ControlState CreateEmptyControlState()
-		{
-			var result = new ControlState
-			{
-				MouseState = default,
-				MouseVerticalScrollDelta = default,
-				TypedText = string.Empty,
-				FreshPressedKeys = [],
-				PressedKeys = [],
-				FreshActionControls = [],
-				ActiveActionControls = []
-			};
-
-			return result;
-		}
-
 		/// <inheritdoc />
 		public void SetControlContext(ControlContext controlContext)
 		{
@@ -119,6 +75,30 @@ namespace Engine.Controls.Managers
 			this.ControlContext?.ProcessControlState(gameTime, this.ControlState, this.PriorControlState);
 
 			base.Update(gameTime);
+		}
+
+		/// <inheritdoc />
+		/// <remarks>Stops listening to the window, which outlives the manager.</remarks>
+		protected override void Dispose(bool disposing)
+		{
+			if (true == disposing)
+				this.Game.Window.TextInput -= this.OnTextInput;
+
+			base.Dispose(disposing);
+		}
+
+		/// <summary>
+		/// Keeps the typed character for the next update, unless it is a control character (see
+		/// <see cref="KeyboardHelper.IsTextCharacter"/>).
+		/// </summary>
+		/// <param name="sender">The window.</param>
+		/// <param name="eventArgs">The event arguments, holding the character.</param>
+		private void OnTextInput(object? sender, TextInputEventArgs eventArgs)
+		{
+			if (false == KeyboardHelper.IsTextCharacter(eventArgs.Character))
+				return;
+
+			_ = this._typedTextBuffer.Append(eventArgs.Character);
 		}
 
 		/// <summary>
@@ -256,6 +236,26 @@ namespace Engine.Controls.Managers
 		}
 
 		/// <summary>
+		/// Creates the control state of a frame in which nothing is held.
+		/// </summary>
+		/// <returns>The empty control state.</returns>
+		private static ControlState CreateEmptyControlState()
+		{
+			var result = new ControlState
+			{
+				MouseState = default,
+				MouseVerticalScrollDelta = default,
+				TypedText = string.Empty,
+				FreshPressedKeys = [],
+				PressedKeys = [],
+				FreshActionControls = [],
+				ActiveActionControls = []
+			};
+
+			return result;
+		}
+
+		/// <summary>
 		/// Determines if any of the action control's keys or mouse buttons is held.
 		/// </summary>
 		/// <param name="actionControlConfiguration">The action control.</param>
@@ -328,15 +328,15 @@ namespace Engine.Controls.Managers
 		/// <param name="mouseState">The mouse state.</param>
 		/// <param name="mouseButton">The mouse button.</param>
 		/// <returns>A value indicating whether the mouse button is pressed.</returns>
-		private static bool IsPressed(MouseState mouseState, MouseButtonTypes mouseButton)
+		private static bool IsPressed(MouseState mouseState, MouseButton mouseButton)
 		{
 			var buttonState = mouseButton switch
 			{
-				MouseButtonTypes.LeftButton => mouseState.LeftButton,
-				MouseButtonTypes.RightButton => mouseState.RightButton,
-				MouseButtonTypes.MiddleButton => mouseState.MiddleButton,
-				MouseButtonTypes.XButton1 => mouseState.XButton1,
-				MouseButtonTypes.XButton2 => mouseState.XButton2,
+				MouseButton.LeftButton => mouseState.LeftButton,
+				MouseButton.RightButton => mouseState.RightButton,
+				MouseButton.MiddleButton => mouseState.MiddleButton,
+				MouseButton.XButton1 => mouseState.XButton1,
+				MouseButton.XButton2 => mouseState.XButton2,
 				_ => ButtonState.Released,
 			};
 			var result = ButtonState.Pressed == buttonState;

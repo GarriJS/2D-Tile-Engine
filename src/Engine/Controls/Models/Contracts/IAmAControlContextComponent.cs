@@ -15,6 +15,6 @@ namespace Engine.Controls.Models.Contracts
 		/// <param name="gameTime">The game time.</param>
 		/// <param name="controlState">The control state.</param>
 		/// <param name="priorControlState">The prior control state.</param>
-		public void ConsumeControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState);
+		public void ProcessControlState(GameTime gameTime, ControlState controlState, ControlState priorControlState);
 	}
 }

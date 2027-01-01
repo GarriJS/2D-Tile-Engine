@@ -27,7 +27,7 @@ namespace EngineIntegrationTests.Drawing
 				var drawingService = e.Services.GetRequiredService<IDrawingService>();
 				var writingService = e.Services.GetRequiredService<IWritingService>();
 				drawingService.BeginDraw();
-				writingService.Draw(IntegrationFont.Name, "AB", TextPosition, Color.Red);
+				writingService.Write(IntegrationFont.Name, "AB", TextPosition, Color.Red);
 				drawingService.EndDraw();
 			}));
 
@@ -55,7 +55,7 @@ namespace EngineIntegrationTests.Drawing
 
 				try
 				{
-					var thrown = Record.Exception(() => writingService.Draw("no_such_font", "AB", TextPosition, Color.Red));
+					var thrown = Record.Exception(() => writingService.Write("no_such_font", "AB", TextPosition, Color.Red));
 
 					return thrown;
 				}

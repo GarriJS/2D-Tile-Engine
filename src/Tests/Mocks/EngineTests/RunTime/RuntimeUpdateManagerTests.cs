@@ -44,6 +44,50 @@ namespace EngineTests.RunTime
 		}
 
 		[Fact]
+		public void AddUpdateableGroup_UpdatesEachUpdateableAtItsOwnOrder_WithOtherUpdateablesBetween()
+		{
+			var updated = new List<string>();
+			var manager = this.CreateManager();
+			var group = new TestUpdateableGroup(new TestUpdateable("last", 3, updated), new TestUpdateable("first", 1, updated));
+			manager.AddUpdateable(new TestUpdateable("between", 2, updated));
+
+			manager.AddUpdateableGroup(group);
+			manager.Update(new GameTime());
+
+			Assert.Equal(["first", "between", "last"], updated);
+		}
+
+		[Fact]
+		public void AddUpdateableGroup_AddedAgain_AddsOnlyTheNewUpdateables()
+		{
+			var updated = new List<string>();
+			var manager = this.CreateManager();
+			var group = new TestUpdateableGroup(new TestUpdateable("first", 1, updated));
+			manager.AddUpdateableGroup(group);
+
+			group.UpdateableList.Add(new TestUpdateable("second", 2, updated));
+			manager.AddUpdateableGroup(group);
+			manager.Update(new GameTime());
+
+			Assert.Equal(["first", "second"], updated);
+		}
+
+		[Fact]
+		public void RemoveUpdateableGroup_StopsUpdatingEveryUpdateableInTheGroup()
+		{
+			var updated = new List<string>();
+			var manager = this.CreateManager();
+			var group = new TestUpdateableGroup(new TestUpdateable("a", 1, updated), new TestUpdateable("b", 2, updated));
+			manager.AddUpdateableGroup(group);
+			manager.AddUpdateable(new TestUpdateable("kept", 3, updated));
+
+			manager.RemoveUpdateableGroup(group);
+			manager.Update(new GameTime());
+
+			Assert.Equal(["kept"], updated);
+		}
+
+		[Fact]
 		public void RemoveUpdateable_DuringAnUpdate_SkipsAnUpdateableNotUpdatedYet()
 		{
 			var updated = new List<string>();

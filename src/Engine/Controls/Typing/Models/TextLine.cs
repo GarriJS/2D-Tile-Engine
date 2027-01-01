@@ -1,4 +1,4 @@
-﻿using Engine.Core.Files.Models.Contract;
+﻿using Engine.Core.Files.Models.Contracts;
 using Engine.DiskModels.Drawing;
 
 namespace Engine.Controls.Typing.Models

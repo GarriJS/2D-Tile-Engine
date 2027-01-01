@@ -28,14 +28,14 @@ namespace Engine.RunTime.Services
 		}
 
 		/// <inheritdoc />
-		public void Draw(string fontName, string text, Vector2 position, Color color)
+		public void Write(string fontName, string text, Vector2 position, Color color)
 		{
 			var font = this._fontService.GetSpriteFont(fontName) ?? throw new InvalidOperationException($"No font named '{fontName}' is loaded.");
-			this.Draw(font, text, position, color);
+			this.Write(font, text, position, color);
 		}
 
 		/// <inheritdoc />
-		public void Draw(SpriteFont font, string text, Vector2 position, Color color)
+		public void Write(SpriteFont font, string text, Vector2 position, Color color)
 		{
 			this.SpriteBatch.DrawString(font, text, position, color);
 		}

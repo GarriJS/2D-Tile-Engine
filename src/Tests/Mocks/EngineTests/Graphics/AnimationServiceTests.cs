@@ -93,7 +93,7 @@ namespace EngineTests.Graphics
 		public void GetAnimationFromModel_SeedsTheAnimationsRandomState_FromTheRandomService()
 		{
 			var animationService = this.CreateAnimationService();
-			_ = this._randomService.Setup(e => e.GetRandomInt(int.MinValue, int.MaxValue)).Returns(-1);
+			_ = this._randomService.Setup(e => e.GetRandomState()).Returns(uint.MaxValue);
 
 			var result = animationService.GetAnimationFromModel(CreateModel(minDuration: 50, maxDuration: 150));
 

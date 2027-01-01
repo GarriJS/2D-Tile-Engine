@@ -10,16 +10,16 @@ namespace Engine.Debugging.Models
 	/// </summary>
 	public sealed class DebugUpdateRuntime : IAmUpdateable
 	{
-		/// <inheritdoc />
-		public required int UpdateOrder { get; set; }
-
 		/// <summary>
-		/// Gets the run time collection.
+		/// The updateables, by update order.
 		/// </summary>
 		private readonly RunTimeCollection<IAmDebugUpdateable> _runTimeCollection = new()
 		{
 			KeyFunction = updateable => updateable.UpdateOrder
 		};
+
+		/// <inheritdoc />
+		public required int UpdateOrder { get; set; }
 
 		/// <summary>
 		/// Adds the updateable.

@@ -52,35 +52,39 @@ namespace Engine.Graphics.Services.Contracts
 		/// Gets the text line from the model.
 		/// </summary>
 		/// <param name="model">The model.</param>
-		/// <returns>The text line, or null when the model is null.</returns>
-		public TextLine? GetTextLineFromModel(TextLineModel? model);
+		/// <returns>The text line.</returns>
+		/// <exception cref="ArgumentNullException">Thrown when the model is null.</exception>
+		public TextLine GetTextLineFromModel(TextLineModel model);
 
 		/// <summary>
 		/// Gets the graphic text from the model.
 		/// </summary>
 		/// <param name="model">The model.</param>
-		/// <returns>The graphic text, or null when the model is null.</returns>
+		/// <returns>The graphic text.</returns>
+		/// <exception cref="ArgumentNullException">Thrown when the model is null.</exception>
 		/// <exception cref="ArgumentException">Thrown, and logged, when no text can be made from the model's type.</exception>
 		/// <exception cref="InvalidOperationException">Thrown, and logged, when the model's font is not loaded.</exception>
-		public IAmGraphicText? GetGraphicTextFromModel(GraphicalTextModel? model);
+		public IAmAGraphicText GetGraphicTextFromModel(GraphicalTextModel model);
 
 		/// <summary>
 		/// Gets the graphic text from the model.
 		/// </summary>
 		/// <typeparam name="T">The type of graphic text.</typeparam>
 		/// <param name="model">The model.</param>
-		/// <returns>The graphic text, or null when the model is null.</returns>
+		/// <returns>The graphic text.</returns>
+		/// <exception cref="ArgumentNullException">Thrown when the model is null.</exception>
 		/// <exception cref="ArgumentException">Thrown, and logged, when no text can be made from the model's type, or the text it makes is not a <typeparamref name="T"/>.</exception>
 		/// <exception cref="InvalidOperationException">Thrown, and logged, when the model's font is not loaded.</exception>
-		public T? GetGraphicTextFromModel<T>(GraphicalTextModel? model) where T : IAmGraphicText;
+		public T GetGraphicTextFromModel<T>(GraphicalTextModel model) where T : IAmAGraphicText;
 
 		/// <summary>
 		/// Gets the simple text from the model.
 		/// </summary>
 		/// <param name="model">The graphic text model.</param>
-		/// <returns>The simple text, or null when the model is null.</returns>
+		/// <returns>The simple text.</returns>
+		/// <exception cref="ArgumentNullException">Thrown when the model is null.</exception>
 		/// <exception cref="InvalidOperationException">Thrown, and logged, when the model's font is not loaded.</exception>
-		public SimpleText? GetSimpleTextFromModel(SimpleTextModel? model);
+		public SimpleText GetSimpleTextFromModel(SimpleTextModel model);
 
 		/// <summary>
 		/// Gets the writable text from the model, with the cursor at the end of its last line. A model with no lines gives
@@ -88,8 +92,9 @@ namespace Engine.Graphics.Services.Contracts
 		/// and cursor colors fall back to the defaults in <see cref="Constants.TextConstants"/> when the model gives none.
 		/// </summary>
 		/// <param name="model">The model.</param>
-		/// <returns>The writable text, or null when the model is null.</returns>
+		/// <returns>The writable text.</returns>
+		/// <exception cref="ArgumentNullException">Thrown when the model is null.</exception>
 		/// <exception cref="InvalidOperationException">Thrown, and logged, when the model's font is not loaded.</exception>
-		public WritableText? GetWritableTextFromModel(WritableTextModel? model);
+		public WritableText GetWritableTextFromModel(WritableTextModel model);
 	}
 }

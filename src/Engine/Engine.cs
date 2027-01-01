@@ -1,5 +1,4 @@
-﻿using Engine.Audio.Services.Contracts;
-using Engine.Controls.Models;
+﻿using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
 using Engine.Core.Assets;
 using Engine.Core.Contracts;
@@ -13,7 +12,6 @@ using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels;
 using Engine.Monogame;
-using Engine.RunTime.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System;
@@ -52,16 +50,6 @@ namespace Engine
 		private ILoggingService _loggingService = null!;
 
 		/// <summary>
-		/// The drawing service, resolved once the engine services have started.
-		/// </summary>
-		private IDrawingService _drawingService = null!;
-
-		/// <summary>
-		/// The audio service, resolved once the engine services have started.
-		/// </summary>
-		private IAudioService _audioService = null!;
-
-		/// <summary>
 		/// Gets the loading instructions, or null until <see cref="SetLoadingInstructions"/> is called.
 		/// </summary>
 		internal LoadingInstructions? LoadingInstructions { get; private set; }
@@ -87,6 +75,13 @@ namespace Engine
 		/// Gets the services to prepare once the content is loaded, in the same order as <see cref="Configurables"/>.
 		/// </summary>
 		internal List<IPrepare> Preparables { get; } = [];
+
+		/// <summary>
+		/// Gets the services to dispose when the engine is disposed, in the order they are disposed: later layers first, and
+		/// dependents first within a layer, so no service is disposed while another still uses it. The game components and
+		/// the content manager are left out, as MonoGame disposes them.
+		/// </summary>
+		internal List<IDisposable> Disposables { get; } = [];
 
 		/// <inheritdoc />
 		protected override void Initialize()
@@ -140,8 +135,6 @@ namespace Engine
 			this._gameStateService = this.Services.GetRequiredService<IGameStateService>();
 			this._modelProcessingService = this.Services.GetRequiredService<IModelProcessingService>();
 			this._loggingService = this.Services.GetRequiredService<ILoggingService>();
-			this._drawingService = this.Services.GetRequiredService<IDrawingService>();
-			this._audioService = this.Services.GetRequiredService<IAudioService>();
 
 			// A crash is when the log matters most, and it would otherwise lose the lines still waiting to be written.
 			AppDomain.CurrentDomain.UnhandledException += this.LogUnhandledException;
@@ -241,8 +234,9 @@ namespace Engine
 
 		/// <inheritdoc />
 		/// <remarks>
-		/// Also frees the drawing service's sprite batch and pixel, before the graphics device they belong to goes, stops and frees
-		/// the sounds the audio service is playing, and writes out the log, as nothing can be logged once the engine is gone.
+		/// Also disposes every disposable service (see <see cref="Disposables"/>) before MonoGame disposes the graphics device,
+		/// so the drawing service frees its sprite batch and pixel while the device still exists. The audio service stops its
+		/// sounds, and the logging service, which every other service uses, is disposed last and writes out the log.
 		/// </remarks>
 		protected override void Dispose(bool disposing)
 		{
@@ -250,14 +244,8 @@ namespace Engine
 			{
 				AppDomain.CurrentDomain.UnhandledException -= this.LogUnhandledException;
 
-				if (this._drawingService is IDisposable disposableDrawingService)
-					disposableDrawingService.Dispose();
-
-				if (this._audioService is IDisposable disposableAudioService)
-					disposableAudioService.Dispose();
-
-				if (this._loggingService is IDisposable disposableLoggingService)
-					disposableLoggingService.Dispose();
+				foreach (var disposable in this.Disposables)
+					disposable.Dispose();
 			}
 
 			base.Dispose(disposing);

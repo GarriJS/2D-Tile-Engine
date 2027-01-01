@@ -193,5 +193,17 @@ namespace EngineTests.Physics.Areas
 			Assert.Contains(nameof(SubAreaModel), exception.Message);
 			Assert.Contains(nameof(OffsetSubArea), exception.Message);
 		}
+
+		[Fact]
+		public void GetAreaFromModel_Throws_WhenTheModelIsNull()
+		{
+			_ = Assert.Throws<ArgumentNullException>(() => CreateService().GetAreaFromModel(null!));
+		}
+
+		[Fact]
+		public void GetSubAreaFromModel_Throws_WhenTheModelIsNull()
+		{
+			_ = Assert.Throws<ArgumentNullException>(() => CreateService().GetSubAreaFromModel<SubAreaBase>(null!));
+		}
 	}
 }

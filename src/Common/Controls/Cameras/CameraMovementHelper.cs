@@ -1,4 +1,4 @@
-﻿using BaseContent.BaseContentConstants.Controls;
+﻿using Common.Controls.Constants;
 using Engine.Controls.Models;
 using Microsoft.Xna.Framework;
 
@@ -29,16 +29,16 @@ namespace Common.Controls.Cameras
 		{
 			var direction = Vector2.Zero;
 
-			if (true == controlState.ActionNameIsActive(BaseControlNames.CameraUp))
+			if (true == controlState.ActionIsActive(BaseControlActions.CAMERA_UP))
 				direction.Y -= 1;
 
-			if (true == controlState.ActionNameIsActive(BaseControlNames.CameraDown))
+			if (true == controlState.ActionIsActive(BaseControlActions.CAMERA_DOWN))
 				direction.Y += 1;
 
-			if (true == controlState.ActionNameIsActive(BaseControlNames.CameraLeft))
+			if (true == controlState.ActionIsActive(BaseControlActions.CAMERA_LEFT))
 				direction.X -= 1;
 
-			if (true == controlState.ActionNameIsActive(BaseControlNames.CameraRight))
+			if (true == controlState.ActionIsActive(BaseControlActions.CAMERA_RIGHT))
 				direction.X += 1;
 
 			if (Vector2.Zero == direction)

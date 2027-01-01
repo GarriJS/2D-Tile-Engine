@@ -180,7 +180,7 @@ namespace Common.UserInterface.Services
 
 			foreach (var line in text.Split('\n'))
 			{
-				drawContext.WritingService.Draw(fontName, line, position, tint);
+				drawContext.WritingService.Write(fontName, line, position, tint);
 				position.Y += lineHeight;
 			}
 		}
@@ -224,7 +224,7 @@ namespace Common.UserInterface.Services
 			var padding = 4f;
 			var area = this._screen.PlaceTooltip(this.PointerPosition, new UiSize(textSize.X + (padding * 2), textSize.Y + (padding * 2)));
 			drawContext.DrawingService.DrawRectangle(new Rectangle((int)area.X, (int)area.Y, (int)area.Width, (int)area.Height), Color.Black * 0.85f);
-			drawContext.WritingService.Draw(font, tooltip, new Vector2(area.X + padding, area.Y + padding), Color.White);
+			drawContext.WritingService.Write(font, tooltip, new Vector2(area.X + padding, area.Y + padding), Color.White);
 		}
 
 		/// <summary>

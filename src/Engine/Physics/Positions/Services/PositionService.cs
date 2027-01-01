@@ -2,6 +2,7 @@
 using Engine.Physics.Positions.Models;
 using Engine.Physics.Positions.Services.Contracts;
 using Microsoft.Xna.Framework;
+using System;
 
 namespace Engine.Physics.Positions.Services
 {
@@ -13,6 +14,8 @@ namespace Engine.Physics.Positions.Services
 		/// <inheritdoc />
 		public Position GetPositionFromModel(PositionModel positionModel)
 		{
+			ArgumentNullException.ThrowIfNull(positionModel);
+
 			var result = new Position
 			{
 				Coordinates = new Vector2

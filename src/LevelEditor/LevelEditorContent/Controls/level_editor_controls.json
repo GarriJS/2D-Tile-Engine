@@ -2,7 +2,7 @@
   {
     "type": "ActionControlModel",
     "actionName": "esc",
-    "controlKeys": null,
-    "controlMouseButtons": [ 0 ]
+    "controlKeys": [ "Escape" ],
+    "controlMouseButtons": null
   }
 ]

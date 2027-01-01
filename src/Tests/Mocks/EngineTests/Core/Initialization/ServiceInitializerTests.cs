@@ -1,4 +1,6 @@
 ﻿using Engine.Core.Initialization;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Content;
 using static EngineTests.Core.Settings.EngineSettingsTestHelpers;
 
 namespace EngineTests.Core.Initialization
@@ -68,6 +70,31 @@ namespace EngineTests.Core.Initialization
 			ServiceInitializer.StartServices(engine, [(typeof(DependentLifecycleService), moduleLayerService)]);
 
 			Assert.Equal([engineLayerService, moduleLayerService], engine.Loadables);
+		}
+
+		[Fact]
+		public void StartServices_QueuesDisposables_LaterLayersFirst_AndDependentsFirstWithinALayer()
+		{
+			using var engine = new Engine.Engine(CreateEngineSettings());
+			var engineLayerDependency = new LifecycleService();
+			var engineLayerDependent = new DependentLifecycleService(engineLayerDependency);
+			var moduleLayerService = new DependentLifecycleService(engineLayerDependency);
+
+			ServiceInitializer.StartServices(engine, [(typeof(IEngineLayerService), engineLayerDependency), (typeof(DependentLifecycleService), engineLayerDependent)]);
+			ServiceInitializer.StartServices(engine, [(typeof(IDisposable), moduleLayerService)]);
+
+			Assert.Equal([moduleLayerService, engineLayerDependent, engineLayerDependency], engine.Disposables);
+		}
+
+		[Fact]
+		public void StartServices_LeavesOutOfTheDisposables_TheGameComponentsAndTheContentManager()
+		{
+			using var engine = new Engine.Engine(CreateEngineSettings());
+			var gameComponent = new GameComponent(engine);
+
+			ServiceInitializer.StartServices(engine, [(typeof(GameComponent), gameComponent), (typeof(ContentManager), engine.Content)]);
+
+			Assert.Empty(engine.Disposables);
 		}
 	}
 }

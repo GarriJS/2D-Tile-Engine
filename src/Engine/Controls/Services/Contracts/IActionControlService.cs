@@ -15,7 +15,8 @@ namespace Engine.Controls.Services.Contracts
 		/// </summary>
 		/// <returns>The action controls.</returns>
 		/// <exception cref="InvalidOperationException">
-		/// Thrown when a controls file is not valid JSON, naming the file, or holds a number that is not a key or mouse button.
+		/// Thrown when a controls file is not valid JSON or names a key or mouse button that does not exist, naming the file, or
+		/// when an action has no name or a value that is not a key or mouse button.
 		/// </exception>
 		public List<ActionControlConfiguration> GetActionControls();
 
@@ -24,7 +25,8 @@ namespace Engine.Controls.Services.Contracts
 		/// </summary>
 		/// <param name="actionControlModel">The action control model.</param>
 		/// <returns>The action control, with null lists where the model has no keys or mouse buttons.</returns>
-		/// <exception cref="InvalidOperationException">Thrown when the model holds a number that is not a key or mouse button.</exception>
+		/// <exception cref="ArgumentNullException">Thrown when the model is null.</exception>
+		/// <exception cref="InvalidOperationException">Thrown when the model has no action name, or holds a value that is not a key or mouse button.</exception>
 		public ActionControlConfiguration GetActionControlFromModel(ActionControlModel actionControlModel);
 	}
 }
