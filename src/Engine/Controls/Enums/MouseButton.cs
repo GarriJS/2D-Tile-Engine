@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Serialization;
+﻿using Engine.DiskModels.Converters;
+using System.Text.Json.Serialization;
 
 namespace Engine.Controls.Enums
 {
@@ -6,7 +7,7 @@ namespace Engine.Controls.Enums
 	/// Represents a mouse button an action control can be bound to. MonoGame has no mouse button enum, so controls files name
 	/// buttons by these values.
 	/// </summary>
-	[JsonConverter(typeof(JsonStringEnumConverter<MouseButton>))]
+	[JsonConverter(typeof(NamedEnumJsonConverter<MouseButton>))]
 	public enum MouseButton
 	{
 		/// <summary>

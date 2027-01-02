@@ -87,6 +87,24 @@ namespace EngineTests.Graphics
 			Assert.All(image.TextureRegions[0].Concat(image.TextureRegions[^1]), e => Assert.Equal(10f, e.DisplayArea.Height));
 		}
 
+		[Theory]
+		[InlineData(1, 1, 10, 10)]
+		[InlineData(2, 2, 20, 20)]
+		[InlineData(1, 3, 100, 10)]
+		[InlineData(3, 1, 10, 80)]
+		[InlineData(2, 3, 100, 20)]
+		[InlineData(3, 2, 20, 80)]
+		public void SetDrawDimensions_StretchesOnlyTheWayItHasAMiddle_WithOneOrTwoRowsOrColumns(int rows, int columns, float expectedWidth, float expectedHeight)
+		{
+			var image = LoadImage(CreateModel(rows, columns));
+
+			image.SetDrawDimensions(new SubArea { Width = 100, Height = 80 });
+
+			Assert.Equal((expectedWidth, expectedHeight), (image.Dimensions.Width, image.Dimensions.Height));
+			Assert.All(image.TextureRegions, row => Assert.Equal(expectedWidth, row.Sum(e => e.DisplayArea.Width), 3));
+			Assert.All(Enumerable.Range(0, columns), column => Assert.Equal(expectedHeight, image.TextureRegions.Sum(e => e[column].DisplayArea.Height), 3));
+		}
+
 		[Fact]
 		public void Dimensions_FollowsSetDrawDimensions_WithoutBuildingANewObjectEachRead()
 		{

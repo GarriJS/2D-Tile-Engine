@@ -856,6 +856,7 @@ throw this._loggingService.LogAsError(nameof(PlayerService), new ArgumentExcepti
 - **`GameServiceContainerExtensions.GetRequiredService<T>()`** looks up a service and throws, naming it, when it is missing.
 - **`RectangleExtensions.GetEdgeRectangles(thickness)`** gives the four edges of a rectangle, for drawing outlines.
 - **`RectangleJsonConverter`** saves MonoGame rectangles in JSON, and **`KeysArrayJsonConverter`** saves arrays of MonoGame keys by name.
+- **`NamedEnumJsonConverter<TEnum>`** saves an enum by name and reads only exact names, for values written by hand, such as `MouseButton`. Unlike `JsonStringEnumConverter`, it refuses numbers and names joined by commas.
 
 ## Not yet supported
 

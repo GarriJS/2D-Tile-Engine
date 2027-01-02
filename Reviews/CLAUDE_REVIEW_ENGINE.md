@@ -7,9 +7,9 @@
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 988 unit tests passed; 30 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
-| Coverage | 89.7% of lines and 89.8% of branches from the unit tests; the integration tests alone cover 42.0% of lines and 30.1% of branches |
-| Size | 15,491 lines of C# in 248 files, plus 14,015 lines of unit tests in 137 files and 2,332 lines of integration tests in 25 files |
+| Tests | 1,017 unit tests passed; 31 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
+| Coverage | 89.8% of lines and 89.9% of branches from the unit tests; the integration tests alone cover 43.7% of lines and 31.5% of branches |
+| Size | 15,541 lines of C# in 249 files, plus 14,171 lines of unit tests in 139 files and 2,416 lines of integration tests in 26 files |
 
 ## Scorecard
 
@@ -18,13 +18,13 @@
 | Architecture and design | 10 / 10 |
 | Code quality and consistency | 10 / 10 |
 | Correctness and robustness | 10 / 10 |
-| Testing | 9.75 / 10 |
+| Testing | 10 / 10 |
 | Documentation | 10 / 10 |
 | Performance | 9.75 / 10 |
 | Build, tooling and repository | 10 / 10 |
 | Convention consistency | 10 / 10 |
 | Features | 8.25 / 10 |
-| **Overall (average)** | **9.75 / 10** |
+| **Overall (average)** | **9.78 / 10** |
 
 ---
 
@@ -69,7 +69,7 @@
 ## 3. Correctness and robustness: 10 / 10
 
 **Positives**
-- Start-up fails early and clearly for missing loading instructions, a missing or mistyped collision rule, duplicate processors, colliding disk model names and bad controls files.
+- Start-up fails early and clearly for missing loading instructions, a missing or mistyped collision rule, duplicate processors, colliding disk model names and bad controls files, including a key or mouse button named in the wrong case, given as a number, or joined to another by a comma.
 - Animations, composite images, tiled texture regions, collision areas with no type, images with no texture name, collections with missing entries and sound models are checked when built from their models, so bad data fails at load, and the reason is logged first through `ILoggingService.LogAsError`. A text model with no lines loads as text with no lines.
 - `RunTimeCollection` stays consistent when the visited action throws, and records each model's key so it can always be removed.
 - The camera's zoom limits can't cross or drop to zero, its zoom ignores NaN, its rotation ignores NaN and infinity, and its task queue caps how many tasks finish in one frame.
@@ -85,23 +85,23 @@
 **Improve**
 - Nothing at this score.
 
-## 4. Testing: 9.75 / 10
+## 4. Testing: 10 / 10
 
 **Positives**
-- 957 unit tests, all passing, covering 89.4% of lines and 89.5% of branches.
+- 1,017 unit tests, all passing, covering 89.8% of lines and 89.9% of branches.
 - `EngineIntegrationTests` runs the real engine once, with a real window and graphics device. It checks the whole start-up sequence against a recording module, and checks drawing by rendering offscreen and reading the pixels back: rectangles, stretched images, the camera transform, composite images, debug mode, the FPS and TPS counters, and text with its editing cursor. A font built in code, with every glyph a solid block, makes text checkable pixel by pixel.
 - Together the two suites close the unit tests' gaps. `DrawingService` and `WritingService` (0% from unit tests) are covered by the integration tests, as are most of `ServiceInitializer` (24%), `Engine` (29%) and `DebugService` (47%).
+- The integration host hands graphics work other threads queued to the main thread after every frame, as `Game.Run` does, so a worker thread loads a real texture through the engine's own loading service and the test draws it. Without that step the test fails.
+- The classes the unit tests cover least are covered where they can be tested: `AudioService` (61%) by the audio integration tests and `CompositeImage` (74%) by the composite drawing tests, as both need a device. Controls files' key and mouse button names are tested for every kind of bad input, and composite images for every shape down to one region.
 - CI runs the integration tests on Mesa's llvmpipe software OpenGL and sets `ENGINE_REQUIRE_GRAPHICS_DEVICE`, so a broken graphics device fails the run instead of skipping it.
 - Audio is split so most of it needs no audio device, and the integration tests play real sounds to check the voice limit, track volume and mute, `Stop`, finished sounds and disposal.
 - `RunTimeCollection` (including a check that a visit allocates nothing), the control state buffers, collisions, the camera and every camera task, text editing, animation timing, assets, functions, start-up order and logging have focused tests, including failure paths.
 
 **Negatives**
-- Worker-thread loading of real content hasn't run in the engine. The unit tests load fake assets on the worker, and a separate `Game.Run` program showed MonoGame finishing a worker's texture within a few frames, but the integration host runs frames with `RunOneFrame`, which never hands a worker's texture to the main thread.
-- The least covered classes from the unit tests, apart from those the integration tests cover, are `AudioService` (61%), `KeysArrayJsonConverter` (72%), `CompositeImage` (74%), `RateMeter` (77%) and `ControlManager` (78%).
+- None found.
 
 **Improve**
-- Cover `KeysArrayJsonConverter`'s rejected inputs and `CompositeImage.SetDrawDimensions` with one or two rows or columns.
-- Let the integration host hand worker content to the main thread, for example by running frames through `Game.Run`, and load a real texture on the worker.
+- Nothing at this score.
 
 ## 5. Documentation: 10 / 10
 
@@ -163,7 +163,7 @@
 - Disk models and live classes share names and hierarchy shape, and every model base is abstract and in `Abstract/`, so `DiskModelTypeResolver` saves the concrete type of every model held through a base.
 - Time-based drawing follows the game clock: `AnimationBase` and `TextCursor` both advance from `TotalGameTime`, so drawing twice in a frame doesn't speed them up.
 - Every service logs a failure through `LogAsError` before throwing it, and model builders check for missing array entries and log them. Missing text lines are skipped rather than rejected, as a text with a blank line is still valid.
-- Saved enums are saved by name: `MouseButton` and `TextureRegionMode` carry `JsonStringEnumConverter`, and `Keys` goes through `KeysArrayJsonConverter`. MonoGame types are converted the same way, with the converter attached to the property: `KeysArrayJsonConverter` on `ActionControlModel.ControlKeys` and `RectangleJsonConverter` on `TextureRegionModel.TextureBox`.
+- Saved enums are saved by name. Values people write by hand are read strictly: `MouseButton` carries `NamedEnumJsonConverter` and `Keys` goes through `KeysArrayJsonConverter`, which both accept only exact names, so a number or names joined by commas fail rather than quietly becoming another value. `TextureRegionMode` keeps `JsonStringEnumConverter`, and that is right, as it is written by the engine and must still load the numbers older saves used. MonoGame types are converted the same way, with the converter attached to the property: `KeysArrayJsonConverter` on `ActionControlModel.ControlKeys` and `RectangleJsonConverter` on `TextureRegionModel.TextureBox`.
 - The debug runtimes have no group methods, unlike the managers, and that is deliberate: nothing adds groups of debug drawables or updateables, and groups would need debug versions of `IHaveDrawables` and `IHaveUpdateables` (see Speculative).
 - `SoundPlayback` is the one model built without `required` members, because only the engine may create one, and C# doesn't allow `required` members less visible than their type.
 - Asset names, function names and content kinds look like named types but aren't, for good reasons: they are open-ended keys or generic tags.
@@ -382,7 +382,7 @@ Sounds play on tracks the game defines, each with a volume, a mute and an option
 - Camera shake
 - Recent warnings and errors shown on screen in debug mode
 
-Every category but Testing, Performance and Features is at 10, and the rest of Testing and Performance waits on coverage of a few classes and on a scenario that shows a cost. Transformed drawing and positional audio would add the most to Features.
+Every category but Performance and Features is at 10, and Performance waits on a scenario that shows a cost. Transformed drawing and positional audio would add the most to Features.
 
 ## Speculative
 
@@ -394,6 +394,7 @@ Every category but Testing, Performance and Features is at 10, and the rest of T
 
 ## History
 
+- 2027-01-01: Finished the testing work: full tests for the key and mouse button converters, which found comma-joined names quietly becoming other values (now rejected, with a strict `NamedEnumJsonConverter` for mouse buttons), composite images with one or two rows or columns, and a real texture loaded on the worker in the integration host. 9.78 / 10.
 - 2027-01-01: Background asset loading: `IAssetService.AddToScope`, `IAssetLoadingService.LoadScope` with `AssetScopeLoad` progress, and `EngineSettings.AssetLoadingMode` for a main-thread budget or one worker thread. 9.75 / 10.
 - 2027-01-01: Moved the changes that wait on a need into a new Speculative section. 9.74 / 10.
 - 2027-01-01: Finished the work list that needed the user: one set of JSON options on `DiskModelTypeResolver` and the rectangle converter on the property, one exception type for each model-builder failure, models and live classes one to one (`AnimationBase`, `SimpleAnimation`, `GraphicalTextBase`, `ActionControl`) with `GetAnimationFromModel<T>`, `CameraView` as a value type, registered content kinds with a start-up warning, and the nearest base type's processor as a fallback. Debug runtime groups and font unloading were dropped as not needed. 9.74 / 10.

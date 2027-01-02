@@ -4,6 +4,7 @@ using Engine.Core.Settings.Models;
 using Engine.Debugging.Enums;
 using Microsoft.Xna.Framework;
 using System.Collections.Concurrent;
+using System.Reflection;
 using System.Runtime.ExceptionServices;
 
 namespace EngineIntegrationTests.Hosting
@@ -39,6 +40,18 @@ namespace EngineIntegrationTests.Hosting
 		/// How long to wait for the engine thread to finish when the host is disposed.
 		/// </summary>
 		private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(10);
+
+		/// <summary>
+		/// MonoGame's internal step that runs the graphics work other threads queued for the main thread, such as creating a
+		/// texture a worker loaded.
+		/// </summary>
+		/// <remarks>
+		/// <see cref="Game.Run()"/> calls it every loop, but <see cref="Game.RunOneFrame"/>, which the host runs frames with, does
+		/// not. Without it a worker thread loading a texture would wait forever. It is internal, so it is found by reflection,
+		/// and a MonoGame version without it fails every test here rather than hanging one.
+		/// </remarks>
+		private static readonly MethodInfo RunQueuedGraphicsWorkMethod = typeof(Game).Assembly.GetType("Microsoft.Xna.Framework.Threading")?.GetMethod("Run", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+			?? throw new InvalidOperationException("MonoGame has no Threading.Run, which the host calls after each frame to hand worker threads' graphics work to the main thread.");
 
 		/// <summary>
 		/// The work queued for the engine thread, in order.
@@ -172,12 +185,14 @@ namespace EngineIntegrationTests.Hosting
 		}
 
 		/// <summary>
-		/// Runs one frame of the engine. Only call it from work given to <see cref="Invoke{T}"/>.
+		/// Runs one frame of the engine, then the graphics work other threads queued for the main thread, as
+		/// <see cref="Game.Run()"/> does. Only call it from work given to <see cref="Invoke{T}"/>.
 		/// </summary>
 		/// <param name="engine">The engine.</param>
 		public void RunFrame(Engine.Engine engine)
 		{
 			engine.RunOneFrame();
+			_ = RunQueuedGraphicsWorkMethod.Invoke(null, null);
 			this.FramesRun++;
 		}
 
@@ -270,9 +285,8 @@ namespace EngineIntegrationTests.Hosting
 				DebugSpriteFontName = IntegrationFont.Name,
 				LogDirectory = null,
 				MinimumLogLevel = LogLevel.Warn,
-				// The host runs frames with RunOneFrame, which never hands a worker's graphics content to the main thread, as
-				// Game.Run does, so a worker would wait forever on a texture.
-				AssetLoadingMode = AssetLoadingMode.MainThread,
+				// The worker, as RunFrame hands its graphics work to the main thread, so the tests cover the harder mode.
+				AssetLoadingMode = AssetLoadingMode.WorkerThread,
 				CollisionRuleName = null,
 			};
 

@@ -153,6 +153,8 @@ namespace EngineTests.Controls.Services
 		[InlineData("""[{"actionName":"Jump","controlKeys":["Spacebar"],"controlMouseButtons":null}]""")]
 		[InlineData("""[{"actionName":"Jump","controlKeys":["32"],"controlMouseButtons":null}]""")]
 		[InlineData("""[{"actionName":"Jump","controlKeys":null,"controlMouseButtons":["Thumb"]}]""")]
+		[InlineData("""[{"actionName":"Jump","controlKeys":["Space, Enter"],"controlMouseButtons":null}]""")]
+		[InlineData("""[{"actionName":"Jump","controlKeys":null,"controlMouseButtons":["LeftButton, MiddleButton"]}]""")]
 		public void GetActionControls_ThrowsNamingTheFile_WhenAKeyOrMouseButtonIsNotNamed(string fileContents)
 		{
 			var service = this.CreateServiceReading(fileContents);

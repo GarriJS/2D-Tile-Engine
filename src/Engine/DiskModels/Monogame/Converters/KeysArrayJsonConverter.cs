@@ -13,7 +13,10 @@ namespace Engine.DiskModels.Monogame.Converters
 	public sealed class KeysArrayJsonConverter : JsonConverter<Keys[]>
 	{
 		/// <inheritdoc />
-		/// <remarks>Only key names are read. A number or an unknown name throws a <see cref="JsonException"/> naming it.</remarks>
+		/// <remarks>
+		/// Only exact key names are read. A number, an unknown name or several names joined by commas throws a
+		/// <see cref="JsonException"/> naming it.
+		/// </remarks>
 		public override Keys[] Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 		{
 			if (JsonTokenType.StartArray != reader.TokenType)
@@ -29,10 +32,13 @@ namespace Engine.DiskModels.Monogame.Converters
 
 				var keyName = reader.GetString();
 
-				if ((false == Enum.TryParse<Keys>(keyName, out var key)) ||
-					(false == Enum.IsDefined(key)) ||
-					(true == int.TryParse(keyName, out _)))
+				// Only an exact name counts: parsing alone also takes numbers, and reads "Space, Enter" as the key both values
+				// combine into.
+				if ((keyName is null) ||
+					(false == Enum.IsDefined(typeof(Keys), keyName)))
 					throw new JsonException($"'{keyName}' is not the name of a key.");
+
+				var key = Enum.Parse<Keys>(keyName);
 
 				keys.Add(key);
 			}

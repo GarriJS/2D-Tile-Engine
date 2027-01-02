@@ -123,7 +123,7 @@ namespace Engine.Controls.Services
 				(0 == values.Length))
 				return null;
 
-			// Mouse buttons are read by name, but the enum converter also lets a number through.
+			// The JSON converters only read names, but a model built in code can hold any number.
 			foreach (var value in values)
 				if (false == Enum.IsDefined(value))
 					throw this._loggingService.LogAsError(nameof(ActionControlService), new InvalidOperationException($"The action '{actionName}' has {value}, which is not a {typeof(TEnum).Name} value."));
