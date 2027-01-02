@@ -2,16 +2,7 @@
 
 The engine features to build before moving on from the engine, in order. Each one is something a top-down game needs early and that only the engine can provide. It also has to suit a platformer, so none of them assumes a genre. When one is done, delete it here and record it in the engine review's History.
 
-## 1. Collision overlap depth
-
-Say how far two collision areas overlap, and in which direction, so a game can push a player back out of a wall.
-
-- The engine finds overlaps today but gives nothing to resolve them with.
-- It stays genre-neutral: how to respond, whether by sliding or stopping, with gravity or without, stays with the game.
-
-Size: small.
-
-## 2. Pausing
+## 1. Pausing
 
 Stop the world's clock while a pause menu keeps running, and pause and resume sounds.
 
@@ -20,7 +11,7 @@ Stop the world's clock while a pause menu keeps running, and pause and resume so
 
 Size: small to medium.
 
-## 3. Z sorting
+## 2. Z sorting
 
 Draw objects in the same layer by depth, such as their feet in a top-down game, so something lower on screen draws in front.
 
@@ -32,7 +23,7 @@ Draw objects in the same layer by depth, such as their feet in a top-down game, 
 
 Size: medium.
 
-## 4. Positional audio
+## 3. Positional audio
 
 Pan and fade sounds by where they are, relative to the listener.
 

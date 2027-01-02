@@ -47,6 +47,60 @@ namespace Engine.Physics.Areas
 		}
 
 		/// <summary>
+		/// Gets the box where two areas, each given by its top left corner and size, overlap.
+		/// </summary>
+		/// <param name="topLeft">The top left corner of the first area.</param>
+		/// <param name="size">The width and height of the first area.</param>
+		/// <param name="otherTopLeft">The top left corner of the other area.</param>
+		/// <param name="otherSize">The width and height of the other area.</param>
+		/// <returns>The top left corner and size of the overlap, with no size when the areas don't overlap.</returns>
+		internal static (Vector2 TopLeft, Vector2 Size) GetIntersection(Vector2 topLeft, Vector2 size, Vector2 otherTopLeft, Vector2 otherSize)
+		{
+			var intersectionTopLeft = Vector2.Max(topLeft, otherTopLeft);
+			var bottomRight = Vector2.Min(topLeft + size, otherTopLeft + otherSize);
+			var intersectionSize = Vector2.Max(Vector2.Zero, bottomRight - intersectionTopLeft);
+			var result = (intersectionTopLeft, intersectionSize);
+
+			return result;
+		}
+
+		/// <summary>
+		/// Gets the shortest move that takes the first area out of the other: along whichever axis they overlap less, away
+		/// from the other area's center. Overlaps equal on both axes move along the horizontal one, and areas centered on the
+		/// same point move left or up.
+		/// </summary>
+		/// <param name="topLeft">The top left corner of the first area.</param>
+		/// <param name="size">The width and height of the first area.</param>
+		/// <param name="otherTopLeft">The top left corner of the other area.</param>
+		/// <param name="otherSize">The width and height of the other area.</param>
+		/// <param name="intersectionSize">The size of their overlap, from <see cref="GetIntersection"/>.</param>
+		/// <returns>The move, which is zero when the areas don't overlap.</returns>
+		internal static Vector2 GetSeparation(Vector2 topLeft, Vector2 size, Vector2 otherTopLeft, Vector2 otherSize, Vector2 intersectionSize)
+		{
+			var center = topLeft + (size / 2);
+			var otherCenter = otherTopLeft + (otherSize / 2);
+
+			if (intersectionSize.X <= intersectionSize.Y)
+			{
+				var horizontalResult = new Vector2
+				{
+					X = (center.X <= otherCenter.X) ? -intersectionSize.X : intersectionSize.X,
+					Y = 0,
+				};
+
+				return horizontalResult;
+			}
+
+			var result = new Vector2
+			{
+				X = 0,
+				Y = (center.Y <= otherCenter.Y) ? -intersectionSize.Y : intersectionSize.Y,
+			};
+
+			return result;
+		}
+
+		/// <summary>
 		/// Draws a one pixel wide outline of the area with the top left corner and size, cut to whole pixels.
 		/// </summary>
 		/// <param name="drawContext">The draw context.</param>

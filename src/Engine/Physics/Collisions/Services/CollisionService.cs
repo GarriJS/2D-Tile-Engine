@@ -104,6 +104,8 @@ namespace Engine.Physics.Collisions.Services
 			if (false == overlaps)
 				return;
 
+			var (intersectionCoordinate, intersectionSize) = AreaGeometry.GetIntersection(subjectCoordinate, subjectArea.Size, otherCoordinate, otherArea.Size);
+			var separation = AreaGeometry.GetSeparation(subjectCoordinate, subjectArea.Size, otherCoordinate, otherArea.Size, intersectionSize);
 			var context = new CollisionContext
 			{
 				Subject = subject,
@@ -112,6 +114,10 @@ namespace Engine.Physics.Collisions.Services
 				Other = other,
 				OtherArea = otherArea,
 				OtherCoordinate = otherCoordinate,
+				IntersectionCoordinate = intersectionCoordinate,
+				IntersectionWidth = intersectionSize.X,
+				IntersectionHeight = intersectionSize.Y,
+				Separation = separation,
 			};
 
 			if ((this._collisionRule is not null) &&

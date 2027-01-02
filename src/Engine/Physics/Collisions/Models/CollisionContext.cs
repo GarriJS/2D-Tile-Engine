@@ -10,8 +10,9 @@ namespace Engine.Physics.Collisions.Models
 	/// </summary>
 	/// <remarks>
 	/// Each side gives the owner, the simple collision area that overlapped (its collision type and size), and where that area
-	/// was in the world. Unlike other models it is a struct with init-only properties, because one is made for every
-	/// overlapping pair.
+	/// was in the world. The overlap itself is described too, with where it is and the shortest move out of it, so a project can
+	/// resolve collisions its own way; the engine never moves anything. Unlike other models it is a struct with init-only
+	/// properties, because one is made for every overlapping pair.
 	/// </remarks>
 	public readonly struct CollisionContext
 	{
@@ -44,5 +45,27 @@ namespace Engine.Physics.Collisions.Models
 		/// Gets the top left corner of the other owner's overlapping area, in the world.
 		/// </summary>
 		public required Vector2 OtherCoordinate { get; init; }
+
+		/// <summary>
+		/// Gets the top left corner of the box where the two areas overlap, in the world.
+		/// </summary>
+		public required Vector2 IntersectionCoordinate { get; init; }
+
+		/// <summary>
+		/// Gets the width of the box where the two areas overlap, which is how deep they overlap horizontally.
+		/// </summary>
+		public required float IntersectionWidth { get; init; }
+
+		/// <summary>
+		/// Gets the height of the box where the two areas overlap, which is how deep they overlap vertically.
+		/// </summary>
+		public required float IntersectionHeight { get; init; }
+
+		/// <summary>
+		/// Gets the shortest move that takes the subject's area out of the other's: along whichever axis they overlap less, away
+		/// from the other area's center, such as (-6, 0) for a subject 6 pixels into a wall on its right. Overlaps equal on both
+		/// axes move along the horizontal one. It is only a suggestion: the project decides whether and how to move anything.
+		/// </summary>
+		public required Vector2 Separation { get; init; }
 	}
 }

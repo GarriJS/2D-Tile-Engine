@@ -7,9 +7,9 @@
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 1,068 unit tests passed; 37 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
-| Coverage | 89.7% of lines and 89.4% of branches from the unit tests; the integration tests alone cover 43.9% of lines and 32.4% of branches |
-| Size | 16,380 lines of C# in 256 files, plus 14,760 lines of unit tests in 143 files and 2,629 lines of integration tests in 28 files |
+| Tests | 1,082 unit tests passed; 37 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
+| Coverage | 89.8% of lines and 89.4% of branches from the unit tests; the integration tests alone cover 43.7% of lines and 32.3% of branches |
+| Size | 16,457 lines of C# in 256 files, plus 14,874 lines of unit tests in 143 files and 2,629 lines of integration tests in 28 files |
 
 ## Scorecard
 
@@ -23,8 +23,8 @@
 | Performance | 9.75 / 10 |
 | Build, tooling and repository | 10 / 10 |
 | Convention consistency | 10 / 10 |
-| Features | 8.48 / 10 |
-| **Overall (average)** | **9.8 / 10** |
+| Features | 8.6 / 10 |
+| **Overall (average)** | **9.82 / 10** |
 
 ---
 
@@ -89,7 +89,7 @@
 ## 4. Testing: 10 / 10
 
 **Positives**
-- 1,068 unit tests, all passing, covering 89.7% of lines and 89.4% of branches.
+- 1,082 unit tests, all passing, covering 89.8% of lines and 89.4% of branches.
 - `EngineIntegrationTests` runs the real engine once, with a real window and graphics device. It checks the whole start-up sequence against a recording module, and checks drawing by rendering offscreen and reading the pixels back: rectangles, stretched images, the camera transform, composite images, debug mode, the FPS and TPS counters, and text with its editing cursor. A font built in code, with every glyph a solid block, makes text checkable pixel by pixel.
 - Together the two suites close the unit tests' gaps. `DrawingService` and `WritingService` (0% from unit tests) are covered by the integration tests, as are most of `ServiceInitializer` (24%), `Engine` (29%) and `DebugService` (47%).
 - The integration host hands graphics work other threads queued to the main thread after every frame, as `Game.Run` does, so a worker thread loads a real texture through the engine's own loading service and the test draws it. Without that step the test fails.
@@ -175,7 +175,7 @@
 **Improve**
 - Nothing at this score.
 
-## 9. Features: 8.48 / 10
+## 9. Features: 8.6 / 10
 
 **Positives**
 - Broad for its size: modules, assets, saving, layered drawing, images, animations, text editing, input actions, a camera with tasks, collision detection, audio, and debugging and logging all work together.
@@ -184,10 +184,10 @@
 
 **Negatives**
 - The game clock can't be paused, so a pause menu can't stop the world while it runs.
-- Input is keyboard and mouse only, and collisions are found but nothing helps resolve them.
+- Input is keyboard and mouse only.
 
 **Improve**
-- Work through the engine roadmap: collision overlap depth, pausing, Z sorting and positional audio.
+- Work through the engine roadmap: pausing, Z sorting and positional audio.
 
 ### Start-up and modules: 10 / 10
 
@@ -334,21 +334,21 @@ The camera moves, zooms and rotates, stays inside optional world limits, and run
 **Improve**
 - Add a shake task.
 
-### Areas and collisions: 7.5 / 10
+### Areas and collisions: 9 / 10
 
-Areas, sub areas and collision areas are rectangles, alone or in collections, with half-open edges. Collision detection finds overlaps between owners' collision areas and asks one project rule which ones count.
+Areas, sub areas and collision areas are rectangles, alone or in collections, with half-open edges. Collision detection finds overlaps between owners' collision areas, describes each overlap, and asks one project rule which ones count.
 
 **Positives**
 - Collision areas have no position of their own, so they move with their owner and can be shared.
-- Collision checks allocate nothing, and results go into a list the caller reuses.
+- Collision checks allocate nothing, which a test checks, and results go into a list the caller reuses.
+- Each collision describes its overlap: the box where the areas overlap, and the shortest move out of it along the shallower axis. The engine never applies it, so resolution stays with the game, which can slide along walls, land on floors or ignore triggers as it likes.
 - Area collection bounds are exactly the box around their sub areas, so they agree with `Contains`.
 
 **Negatives**
 - Only axis-aligned rectangles; no circles or other shapes.
-- Collisions are found but not resolved; pushing things apart is left to the game.
 
 **Improve**
-- Add a helper that gives the overlap depth of a collision, which resolution needs.
+- Add other shapes when a game design needs them.
 
 ### Debugging and logging: 8 / 10
 
@@ -393,7 +393,6 @@ Sounds play on tracks the game defines, each with a volume, a mute and an option
 - Streamed songs for music
 - Gamepad buttons and sticks for actions
 - Rebinding actions while the game runs
-- Overlap depth for collisions
 - Circles and other collision shapes
 - Animation events
 - Text line limits by width, and word wrapping
@@ -412,6 +411,7 @@ Every category but Performance and Features is at 10, and Performance waits on a
 
 ## History
 
+- 2027-01-02: Collision overlap depth: each `CollisionContext` gives the intersection box and the shortest separation, which the engine never applies. 9.82 / 10.
 - 2027-01-02: Resolution scaling: `EngineSettings.GameResolution` draws each frame at a fixed resolution into an image scaled into the window by a whole number or to fit, with the camera and mouse in game pixels, through the new `IScreenService`. 9.8 / 10.
 - 2027-01-02: Transformed drawing: `DrawTransform` rotates, scales, flips and tints any graphic around an origin, composite and tiled images transform as a whole, and `IndependentGraphic` saves its transform. Resolution scaling and pausing noted as gaps. 9.8 / 10.
 - 2027-01-01: Finished the testing work: full tests for the key and mouse button converters, which found comma-joined names quietly becoming other values (now rejected, with a strict `NamedEnumJsonConverter` for mouse buttons), composite images with one or two rows or columns, and a real texture loaded on the worker in the integration host. 9.78 / 10.

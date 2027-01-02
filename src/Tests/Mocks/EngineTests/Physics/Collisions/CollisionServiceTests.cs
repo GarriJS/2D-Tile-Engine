@@ -78,6 +78,50 @@ namespace EngineTests.Physics.Collisions
 		}
 
 		[Fact]
+		public void GetCollisions_DescribesTheOverlap_AndTheShortestMoveOutOfIt()
+		{
+			var service = CreateService();
+			var results = new List<CollisionContext>();
+
+			service.GetCollisions(CreateBox(10, 0, 16, 16), [CreateBox(20, 0, 16, 16)], results);
+
+			var collision = Assert.Single(results);
+			Assert.Equal(new Vector2(20, 0), collision.IntersectionCoordinate);
+			Assert.Equal((6f, 16f), (collision.IntersectionWidth, collision.IntersectionHeight));
+			Assert.Equal(new Vector2(-6, 0), collision.Separation);
+		}
+
+		[Fact]
+		public void GetCollisions_AllocatesNothing_WhenTheResultsListHasRoom()
+		{
+			var service = CreateService();
+			var subject = CreateBox(10, 0, 16, 16);
+			IHaveCollision[] others = [CreateBox(20, 0, 16, 16), CreateBox(0, 10, 16, 16)];
+			var results = new List<CollisionContext>(4);
+			service.GetCollisions(subject, others, results);
+			results.Clear();
+
+			var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
+			service.GetCollisions(subject, others, results);
+			var allocated = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
+
+			Assert.Equal(0, allocated);
+			Assert.Equal(2, results.Count);
+		}
+
+		[Fact]
+		public void GetCollisions_GivesTheRuleTheOverlap()
+		{
+			var separations = new List<Vector2>();
+			var service = CreateService(new Func<CollisionContext, bool>(e => { separations.Add(e.Separation); return true; }));
+			var results = new List<CollisionContext>();
+
+			service.GetCollisions(CreateBox(0, 10, 16, 16), [CreateBox(0, 20, 16, 16)], results);
+
+			Assert.Equal([new Vector2(0, -6)], separations);
+		}
+
+		[Fact]
 		public void GetCollisions_SkipsTheOverlap_WhenTheRuleReturnsFalse()
 		{
 			var waterType = new CollisionType { Name = "water" };

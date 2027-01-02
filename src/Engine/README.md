@@ -847,12 +847,25 @@ foreach (var collision in collisions)
 	this.React(collision);
 ```
 
-`GetCollisions` checks the subject against every other owner it is given and adds a `CollisionContext` to the results for each collision. Each context gives, for both sides, the owner, the simple collision area that overlapped (with its collision type and size), and where that area was in the world. Things to know:
+`GetCollisions` checks the subject against every other owner it is given and adds a `CollisionContext` to the results for each collision. Each context gives, for both sides, the owner, the simple collision area that overlapped (with its collision type and size), and where that area was in the world. It also describes the overlap, so a game can resolve it its own way:
+
+- `IntersectionCoordinate`, `IntersectionWidth` and `IntersectionHeight` are the box where the two areas overlap; its width and height are how deep they overlap on each axis.
+- `Separation` is the shortest move that takes the subject out of the other area: along whichever axis they overlap less, away from the other's center. A player 6 pixels into a wall on its right gets (-6, 0). It is only a suggestion, and the rule sees it too.
+
+```csharp
+foreach (var collision in collisions)
+	if (collision.OtherArea.CollisionType == CollisionTypes.SOLID)
+		player.Position.Coordinates += collision.Separation;
+```
+
+A top-down game usually moves on one axis at a time, resolving after each, so the player slides along walls; a platformer lands on floors and lets the player jump through one-way platforms. Those rules stay with the game.
+
+Things to know:
 
 - The engine does no searching: every owner passed is checked, so pass only those near the subject.
 - An owner is never checked against itself, so the subject can be in the list of others.
 - The results are not cleared, so collisions from several calls can be gathered in one list, and the list can be reused each frame. Checks allocate nothing.
-- The engine only reports collisions. What happens because of one, such as pushing things apart, is up to the game.
+- The engine only reports and describes collisions. It never moves anything: whether and how to push things apart is up to the game.
 
 Collision areas are sub drawables and debug sub drawables, so an owner can draw their outlines every frame or only in debug mode.
 
@@ -897,5 +910,5 @@ throw this._loggingService.LogAsError(nameof(PlayerService), new ArgumentExcepti
 
 - **Songs and positional audio.** Songs have an asset type but no provider and nothing plays them; music is played as sound effects. Sounds don't pan or fade with their position on screen yet.
 - **Gamepads.** Input is keyboard and mouse; a gamepad can only quit the game.
-- **Collision resolution and other shapes.** Collision areas are axis-aligned rectangles, and collisions are reported but not resolved.
+- **Other collision shapes.** Collision areas are axis-aligned rectangles.
 - **Automatic culling.** Culling is opt-in: the world draw still visits every drawable added, and a drawable that doesn't check `DrawContext.IsVisible` is drawn every frame.
