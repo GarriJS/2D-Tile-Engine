@@ -114,6 +114,9 @@ Running the engine without calling `SetLoadingInstructions` fails at once with a
 | `LogDirectory` | The folder log files go in. `null` logs to the debugger only. |
 | `MinimumLogLevel` | The lowest `LogLevel` that is logged. |
 | `CollisionRuleName` | The name of the function that decides which overlaps are collisions. `null` makes every overlap a collision. See [Collisions](#collisions). |
+| `AssetLoadingMode` | Where background asset loads run: `MainThread`, a slice of each frame, or `WorkerThread`. See [Loading in the background](#loading-in-the-background). |
+| `GameResolution` | The resolution the game is drawn at, such as 320 by 180 for pixel art, scaled up to the window. `null` draws straight to the window at its own size. See [Resolution scaling](#resolution-scaling). |
+| `ResolutionScaling` | How the game resolution is scaled up to the window: `WholeNumber` or `Fit`. |
 
 ## Content and loading instructions
 
@@ -360,12 +363,23 @@ Graphics, images, animations and collision areas are sub drawables, so one image
 
 `DrawContext` is passed to everything that draws, and holds:
 
-- `DrawingService` (`IDrawingService`): draws a texture region at coordinates with a color, draws it stretched to a size, and draws a filled rectangle. It also exposes the `SpriteBatch`, a one-pixel white `Pixel` texture, and the `Transform` of the current draw. Code that ends the sprite batch and begins it again part way through, to change the rasterizer state for example, must pass that transform back to `BeginDraw`, or what it draws next is no longer seen through the camera.
+- `DrawingService` (`IDrawingService`): draws a texture region at coordinates with a color, stretched to a size, flipped into a rectangle, or rotated and scaled around an origin, and draws a filled rectangle. It also exposes the `SpriteBatch`, a one-pixel white `Pixel` texture, and the `Transform` of the current draw. Code that ends the sprite batch and begins it again part way through, to change the rasterizer state for example, must pass that transform back to `BeginDraw`, or what it draws next is no longer seen through the camera.
 - `WritingService` (`IWritingService`): draws a string with a font, given by name or as a `SpriteFont`.
 - `GraphicsDeviceService`: MonoGame's graphics device service.
 - `VisibleArea`: during the world draw, the part of the world on screen (the camera's `VisibleArea`); null during the overlay draw and outside the draw managers. `IsVisible(bounds)` says whether bounds overlap it, and is always true when it is null. Independent graphics, area outlines and drawable rectangles skip themselves when off screen, and a tiled texture region draws only the repeats on screen. A drawable made of many parts can use it to skip the parts that are off screen.
 
 Drawing uses alpha blending and point sampling, so pixel art stays sharp.
+
+### Resolution scaling
+
+With `EngineSettings.GameResolution` set, the game is drawn at that resolution and scaled up to the window, as pixel-art games usually are:
+
+- Each frame, the world and the overlay are both drawn into an image of exactly the game resolution, so everything sits on the game's pixel grid, rotated sprites included. The image is then stretched into the window with point sampling, centered, with black bars where the window's shape differs.
+- `ResolutionScaling.WholeNumber` scales by 1x, 2x, 3x and so on, so every game pixel is the same size on screen; a window smaller than the game falls back to fitting. `ResolutionScaling.Fit` fills as much of the window as the shape allows, with the thinnest bars, though some game pixels are then drawn a screen pixel larger than others.
+- The camera's viewport is the game resolution, whatever the window's size, so resizing the window only changes the scale.
+- `ControlState.MousePosition` is in game pixels, so it lines up with what is drawn, and can be passed straight to `Camera.ScreenToWorld`. It is outside the game when the mouse is over a bar. `ControlState.MouseState`'s own position stays in window pixels.
+
+`IScreenService` has `GameSize`, the size the game is drawn at, `GameArea`, where the game sits in the window, and `WindowToGame`, which turns any window point into game pixels. The engine calls its `BeginFrame` and `EndFrame` around each frame's draw passes. Without a game resolution, the game is drawn straight to the window, `GameSize` is the window's size and mouse positions are window pixels.
 
 ## Assets
 
@@ -882,7 +896,6 @@ throw this._loggingService.LogAsError(nameof(PlayerService), new ArgumentExcepti
 ## Not yet supported
 
 - **Songs and positional audio.** Songs have an asset type but no provider and nothing plays them; music is played as sound effects. Sounds don't pan or fade with their position on screen yet.
-- **Transformed drawing.** Graphics can't be drawn rotated, scaled or flipped.
 - **Gamepads.** Input is keyboard and mouse; a gamepad can only quit the game.
 - **Collision resolution and other shapes.** Collision areas are axis-aligned rectangles, and collisions are reported but not resolved.
 - **Automatic culling.** Culling is opt-in: the world draw still visits every drawable added, and a drawable that doesn't check `DrawContext.IsVisible` is drawn every frame.

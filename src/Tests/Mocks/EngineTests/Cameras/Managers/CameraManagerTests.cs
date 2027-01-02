@@ -5,9 +5,9 @@ using Engine.Cameras.Models.Tasks;
 using Engine.Controls.Models;
 using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
+using Engine.Screens.Services.Contracts;
 using EngineTests.RunTime;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using Moq;
 using static EngineTests.Cameras.CameraTestHelpers;
 
@@ -21,9 +21,22 @@ namespace EngineTests.Cameras.Managers
 			camera ??= CreateCamera();
 			loggingService ??= new Mock<ILoggingService>().Object;
 			var controlService = CreateControlService(controlContext);
-			var result = new CameraManager(this.Game, new Mock<IGraphicsDeviceService>().Object, controlService.Object, loggingService, camera);
+			var result = new CameraManager(this.Game, new Mock<IScreenService>().Object, controlService.Object, loggingService, camera);
 
 			return result;
+		}
+
+		[Fact]
+		public void Update_SizesTheViewportToTheGame()
+		{
+			var camera = CreateCamera();
+			var screenService = new Mock<IScreenService>();
+			screenService.SetupGet(e => e.GameSize).Returns(new Point(320, 180));
+			var manager = new CameraManager(this.Game, screenService.Object, CreateControlService(null).Object, new Mock<ILoggingService>().Object, camera);
+
+			manager.Update(new GameTime());
+
+			Assert.Equal((320f, 180f), (camera.Viewport.Width, camera.Viewport.Height));
 		}
 
 		[Fact]
@@ -250,7 +263,7 @@ namespace EngineTests.Cameras.Managers
 		{
 			var loggingService = new Mock<ILoggingService>();
 			var controlService = CreateControlService(new PlainControlContext());
-			var manager = new CameraManager(this.Game, new Mock<IGraphicsDeviceService>().Object, controlService.Object, loggingService.Object, CreateCamera());
+			var manager = new CameraManager(this.Game, new Mock<IScreenService>().Object, controlService.Object, loggingService.Object, CreateCamera());
 			manager.BaseTask = new RecordingTask("base", [], allowedControls: [CameraControl.Move]);
 
 			manager.RunTasks(Frame(16));

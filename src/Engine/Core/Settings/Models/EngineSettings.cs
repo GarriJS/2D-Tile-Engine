@@ -1,6 +1,7 @@
 ﻿using Engine.Controls.Models;
 using Engine.Core.Assets.Enums;
 using Engine.Debugging.Enums;
+using Engine.Screens.Enums;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
@@ -78,6 +79,17 @@ namespace Engine.Core.Settings.Models
 		/// every platform, or on one worker thread, which keeps frames smooth while a large load runs.
 		/// </summary>
 		public required AssetLoadingMode AssetLoadingMode { get; set; }
+
+		/// <summary>
+		/// Gets or sets the resolution the game is drawn at, such as 320 by 180 for pixel art, which is then scaled into the
+		/// window; or null to draw straight to the window at its own size.
+		/// </summary>
+		public required Point? GameResolution { get; set; }
+
+		/// <summary>
+		/// Gets or sets how the game resolution is scaled up to the window, when one is set.
+		/// </summary>
+		public required ResolutionScaling ResolutionScaling { get; set; }
 
 		/// <summary>
 		/// Gets or sets the name of the collision rule, a <c>Func&lt;CollisionContext, bool&gt;</c> a module registers among its

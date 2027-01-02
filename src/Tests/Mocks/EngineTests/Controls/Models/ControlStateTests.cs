@@ -38,6 +38,7 @@ namespace EngineTests.Controls.Models
 			var result = new ControlState
 			{
 				MouseState = new MouseState(12, 34, 0, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released),
+				MousePosition = default,
 				MouseVerticalScrollDelta = 0,
 				TypedText = string.Empty,
 				FreshPressedKeys = [.. (freshKeys ?? [])],
@@ -47,14 +48,6 @@ namespace EngineTests.Controls.Models
 			};
 
 			return result;
-		}
-
-		[Fact]
-		public void MousePosition_ReturnsTheMouseStatePosition()
-		{
-			var state = CreateState();
-
-			Assert.Equal(new Microsoft.Xna.Framework.Vector2(12, 34), state.MousePosition);
 		}
 
 		[Fact]

@@ -2,16 +2,7 @@
 
 The engine features to build before moving on from the engine, in order. Each one is something a top-down game needs early and that only the engine can provide. It also has to suit a platformer, so none of them assumes a genre. When one is done, delete it here and record it in the engine review's History.
 
-## 1. Resolution scaling
-
-Render at a fixed game resolution, such as 320×180 for pixel art, and scale it to the window, by whole numbers or with letterboxing.
-
-- The camera's visible area and its screen-to-world conversion, and the mouse position, must all go through the same scaling.
-- It belongs in the engine because it wraps the draw pass and MonoGame's viewport.
-
-Size: medium.
-
-## 2. Collision overlap depth
+## 1. Collision overlap depth
 
 Say how far two collision areas overlap, and in which direction, so a game can push a player back out of a wall.
 
@@ -20,7 +11,7 @@ Say how far two collision areas overlap, and in which direction, so a game can p
 
 Size: small.
 
-## 3. Pausing
+## 2. Pausing
 
 Stop the world's clock while a pause menu keeps running, and pause and resume sounds.
 
@@ -29,7 +20,7 @@ Stop the world's clock while a pause menu keeps running, and pause and resume so
 
 Size: small to medium.
 
-## 4. Z sorting
+## 3. Z sorting
 
 Draw objects in the same layer by depth, such as their feet in a top-down game, so something lower on screen draws in front.
 
@@ -41,7 +32,7 @@ Draw objects in the same layer by depth, such as their feet in a top-down game, 
 
 Size: medium.
 
-## 5. Positional audio
+## 4. Positional audio
 
 Pan and fade sounds by where they are, relative to the listener.
 

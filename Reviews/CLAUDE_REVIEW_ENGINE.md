@@ -7,9 +7,9 @@
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 1,049 unit tests passed; 34 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
-| Coverage | 90.0% of lines and 89.9% of branches from the unit tests; the integration tests alone cover 43.2% of lines and 31.6% of branches |
-| Size | 16,092 lines of C# in 252 files, plus 14,585 lines of unit tests in 141 files and 2,526 lines of integration tests in 27 files |
+| Tests | 1,068 unit tests passed; 37 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
+| Coverage | 89.7% of lines and 89.4% of branches from the unit tests; the integration tests alone cover 43.9% of lines and 32.4% of branches |
+| Size | 16,380 lines of C# in 256 files, plus 14,760 lines of unit tests in 143 files and 2,629 lines of integration tests in 28 files |
 
 ## Scorecard
 
@@ -23,7 +23,7 @@
 | Performance | 9.75 / 10 |
 | Build, tooling and repository | 10 / 10 |
 | Convention consistency | 10 / 10 |
-| Features | 8.43 / 10 |
+| Features | 8.48 / 10 |
 | **Overall (average)** | **9.8 / 10** |
 
 ---
@@ -42,6 +42,7 @@
 - Randomness that must not be shared is plain data: `AnimationBase.RandomState` and `SoundVariants.RandomState` are stepped by `XorShiftRandom`, so neither holds a service and neither changes another's timings.
 - Audio separates choosing from playing. Each sound answers `IAmASound.TryGetSoundToPlay`, so `AudioService` has no type checks, and only the engine creates a `SoundPlayback`.
 - Debug mode belongs to `IDebugService`. The debug runtimes are in the loops only while it is on, so anything added to them shows only in debug mode.
+- `IScreenService` owns the game resolution: the camera takes its viewport size from it and the control manager turns the mouse into game pixels through it, so the rest of the engine works in game pixels without knowing whether the game is scaled.
 - `DiskModelTypeResolver.SerializerOptions` are the one set of JSON options for disk models, with the resolver and the rectangle converter, so a caller can't put them together wrongly. A project that needs another setting copies them.
 - Models and live objects match one to one: each engine disk model has a live class of the same name, and abstract model bases pair with abstract live bases (`AnimationBaseModel` and `AnimationBase`, `GraphicalTextBaseModel` and `GraphicalTextBase`). No concrete class doubles as a base.
 
@@ -88,7 +89,7 @@
 ## 4. Testing: 10 / 10
 
 **Positives**
-- 1,049 unit tests, all passing, covering 90.0% of lines and 89.9% of branches.
+- 1,068 unit tests, all passing, covering 89.7% of lines and 89.4% of branches.
 - `EngineIntegrationTests` runs the real engine once, with a real window and graphics device. It checks the whole start-up sequence against a recording module, and checks drawing by rendering offscreen and reading the pixels back: rectangles, stretched images, the camera transform, composite images, debug mode, the FPS and TPS counters, and text with its editing cursor. A font built in code, with every glyph a solid block, makes text checkable pixel by pixel.
 - Together the two suites close the unit tests' gaps. `DrawingService` and `WritingService` (0% from unit tests) are covered by the integration tests, as are most of `ServiceInitializer` (24%), `Engine` (29%) and `DebugService` (47%).
 - The integration host hands graphics work other threads queued to the main thread after every frame, as `Game.Run` does, so a worker thread loads a real texture through the engine's own loading service and the test draws it. Without that step the test fails.
@@ -156,7 +157,7 @@
 
 **Positives**
 - `CollisionType`, `AudioTrackType`, `SoundCueType` and `ActionType` all follow the `NamedType` pattern the same way.
-- Every engine service with per-frame work is a game component named `...Manager`, in a `Managers/` folder, behind an `I...Service` contract, with its order in `ManagerOrderConstants`. Background loading follows it: `AssetLoadingManager` does the per-frame work, and `AssetService` stays an immediate service that asks it whether a worker is loading.
+- Every engine service with per-frame work is a game component named `...Manager`, in a `Managers/` folder, behind an `I...Service` contract, with its order in `ManagerOrderConstants`. `ScreenService` is the one exception, and that is right: it has to wrap every draw pass of a frame, which a component drawing at one point in the frame can't, so the engine calls its `BeginFrame` and `EndFrame` around them. Background loading follows the rule: `AssetLoadingManager` does the per-frame work, and `AssetService` stays an immediate service that asks it whether a worker is loading.
 - The update manager, both draw managers and both debug runtimes keep their members in a `RunTimeCollection` and share the same add, remove and change-order methods.
 - Audio has no `Update`, and that is right: a sound played is a one-off event, so `AudioService` is an immediate service like `DrawingService`, and it clears finished sounds whenever any sound plays. It should become a manager when positional audio needs per-frame panning.
 - Every `GetXFromModel` over a closed set of model types picks its builder in a `switch` expression whose last arm throws a logged exception, and checks the built type, with a generic `GetXFromModel<T>` beside it. They all fail the same way: `ArgumentException` when no builder handles the model, and `InvalidCastException` when the built object isn't the type asked for. `IModelProcessingService.InvokeModel` follows the same rule. Only `GraphicService` goes through `IModelProcessingService`, because modules add their own graphic models.
@@ -174,7 +175,7 @@
 **Improve**
 - Nothing at this score.
 
-## 9. Features: 8.43 / 10
+## 9. Features: 8.48 / 10
 
 **Positives**
 - Broad for its size: modules, assets, saving, layered drawing, images, animations, text editing, input actions, a camera with tasks, collision detection, audio, and debugging and logging all work together.
@@ -182,12 +183,11 @@
 - What a game needs first (start-up, assets, the loop, the camera) is the strongest part.
 
 **Negatives**
-- There is no resolution scaling: a game can't render at a fixed resolution, such as for pixel art, and scale it to the window.
 - The game clock can't be paused, so a pause menu can't stop the world while it runs.
 - Input is keyboard and mouse only, and collisions are found but nothing helps resolve them.
 
 **Improve**
-- Work through the engine roadmap: resolution scaling, collision overlap depth, pausing, Z sorting and positional audio.
+- Work through the engine roadmap: collision overlap depth, pausing, Z sorting and positional audio.
 
 ### Start-up and modules: 10 / 10
 
@@ -302,6 +302,23 @@ Keyboard and mouse state is read once per frame into a `ControlState`, with how 
 **Improve**
 - Add gamepad buttons and sticks to actions.
 
+### Screen and resolution: 9 / 10
+
+With a game resolution set, each frame is drawn at that resolution and scaled into the window, by a whole number or to fit, with black bars. Without one, the game draws straight to the window.
+
+**Positives**
+- The world and the overlay are drawn into one image of exactly the game resolution, so everything, rotated sprites included, sits on the game's pixel grid, and the image is stretched with point sampling.
+- The camera's viewport is the game resolution, so resizing the window only changes the scale, and `ControlState.MousePosition` is in game pixels, so clicks line up with what is drawn.
+- The scaling math is a small pure helper, tested for every shape of window, and the screen service is tested against the real device by reading the window back.
+- It is off unless a game resolution is set, so a tool that wants the full window draws exactly as before.
+
+**Negatives**
+- The engine's own frame with a game resolution hasn't run end to end: the integration host's engine draws straight to the window, so the screen service was tested on its own with the real device.
+- The overlay can only be drawn at the game resolution, so text can't be drawn at the window's full sharpness while the world is scaled.
+
+**Improve**
+- Run a second integration host with a game resolution, to check a whole engine frame and the camera through it.
+
 ### Camera: 9.25 / 10
 
 The camera moves, zooms and rotates, stays inside optional world limits, and runs tasks: follow, pan, hold, return and free movement. Control contexts can move, zoom or turn it when the running task allows.
@@ -383,7 +400,7 @@ Sounds play on tracks the game defines, each with a volume, a mute and an option
 - Camera shake
 - Recent warnings and errors shown on screen in debug mode
 
-Every category but Performance and Features is at 10, and Performance waits on a scenario that shows a cost. Resolution scaling, pausing and positional audio would add the most to Features.
+Every category but Performance and Features is at 10, and Performance waits on a scenario that shows a cost. Pausing and positional audio would add the most to Features.
 
 ## Speculative
 
@@ -395,6 +412,7 @@ Every category but Performance and Features is at 10, and Performance waits on a
 
 ## History
 
+- 2027-01-02: Resolution scaling: `EngineSettings.GameResolution` draws each frame at a fixed resolution into an image scaled into the window by a whole number or to fit, with the camera and mouse in game pixels, through the new `IScreenService`. 9.8 / 10.
 - 2027-01-02: Transformed drawing: `DrawTransform` rotates, scales, flips and tints any graphic around an origin, composite and tiled images transform as a whole, and `IndependentGraphic` saves its transform. Resolution scaling and pausing noted as gaps. 9.8 / 10.
 - 2027-01-01: Finished the testing work: full tests for the key and mouse button converters, which found comma-joined names quietly becoming other values (now rejected, with a strict `NamedEnumJsonConverter` for mouse buttons), composite images with one or two rows or columns, and a real texture loaded on the worker in the integration host. 9.78 / 10.
 - 2027-01-01: Background asset loading: `IAssetService.AddToScope`, `IAssetLoadingService.LoadScope` with `AssetScopeLoad` progress, and `EngineSettings.AssetLoadingMode` for a main-thread budget or one worker thread. 9.75 / 10.

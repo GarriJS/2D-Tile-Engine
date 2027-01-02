@@ -3,6 +3,7 @@ using Engine.Controls.Models;
 using Engine.Controls.Services.Contracts;
 using Engine.Controls.Typing;
 using Engine.RunTime.Constants;
+using Engine.Screens.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System;
@@ -17,9 +18,11 @@ namespace Engine.Controls.Managers
 	/// </summary>
 	/// <param name="game">The game.</param>
 	/// <param name="actionControlService">The action control service.</param>
-	public sealed class ControlManager(Game game, IActionControlService actionControlService) : GameComponent(game), IControlService
+	/// <param name="screenService">The screen service, which turns the mouse position into game pixels.</param>
+	public sealed class ControlManager(Game game, IActionControlService actionControlService, IScreenService screenService) : GameComponent(game), IControlService
 	{
 		private readonly IActionControlService _actionControlService = actionControlService;
+		private readonly IScreenService _screenService = screenService;
 
 		/// <summary>
 		/// The keys held this frame. It is kept between frames and only grows, so reading the keyboard allocates nothing.
@@ -143,6 +146,7 @@ namespace Engine.Controls.Managers
 			_ = this._typedTextBuffer.Clear();
 
 			var result = FillControlState(this.PriorControlState, target, activeKeys, mouseState, this._actionControls, gameTime.ElapsedGameTime.TotalMilliseconds, typedText);
+			result.MousePosition = this._screenService.WindowToGame(result.MousePosition);
 
 			return result;
 		}
@@ -267,6 +271,7 @@ namespace Engine.Controls.Managers
 
 			var result = target.State;
 			result.MouseState = mouseState;
+			result.MousePosition = mouseState.Position.ToVector2();
 			result.MouseVerticalScrollDelta = mouseVerticalScrollDelta;
 			result.TypedText = typedText;
 

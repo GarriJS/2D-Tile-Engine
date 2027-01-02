@@ -11,9 +11,11 @@ namespace Engine.Controls.Models
 	public sealed class ControlState
 	{
 		/// <summary>
-		/// Gets the mouse position.
+		/// Gets or sets the mouse position, in game pixels: with a game resolution, the pixel of the game the mouse is over,
+		/// and otherwise its position in the window. Use it rather than <see cref="MouseState"/>'s position, which is always in
+		/// window pixels.
 		/// </summary>
-		public Vector2 MousePosition { get => this.MouseState.Position.ToVector2(); }
+		public required Vector2 MousePosition { get; set; }
 
 		/// <summary>
 		/// Gets or sets the mouse state.

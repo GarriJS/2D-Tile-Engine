@@ -1,5 +1,6 @@
 ﻿using Engine.Controls.Managers;
 using Engine.Controls.Services.Contracts;
+using Engine.Screens.Services.Contracts;
 using EngineTests.RunTime;
 using Moq;
 
@@ -10,7 +11,7 @@ namespace EngineTests.Controls.Managers
 	{
 		private ControlManager CreateManager()
 		{
-			var result = new ControlManager(this.Game, new Mock<IActionControlService>().Object);
+			var result = new ControlManager(this.Game, new Mock<IActionControlService>().Object, new Mock<IScreenService>().Object);
 
 			return result;
 		}

@@ -4,6 +4,7 @@ using Common.Core.Initialization;
 using Engine.Core.Assets.Enums;
 using Engine.Core.Settings.Models;
 using Engine.Debugging.Enums;
+using Engine.Screens.Enums;
 using LevelEditor.Core.Initialization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -27,6 +28,8 @@ var settings = new EngineSettings
 	LogDirectory = Path.Combine(AppContext.BaseDirectory, "logs"),
 	MinimumLogLevel = LogLevel.Info,
 	AssetLoadingMode = AssetLoadingMode.MainThread,
+	GameResolution = null,
+	ResolutionScaling = ResolutionScaling.WholeNumber,
 	CollisionRuleName = null,
 };
 

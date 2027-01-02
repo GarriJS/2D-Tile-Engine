@@ -35,6 +35,8 @@ using Engine.RunTime.Managers;
 using Engine.RunTime.Models;
 using Engine.RunTime.Services;
 using Engine.RunTime.Services.Contracts;
+using Engine.Screens.Services;
+using Engine.Screens.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -131,14 +133,15 @@ namespace Engine.Core.Initialization
 			var fontService = new FontService(assetService, loggingService, engine.Settings.DebugSpriteFontName);
 			var drawingService = new DrawingService(graphicsDeviceService);
 			var writingService = new WritingService(drawingService, fontService, loggingService);
+			var screenService = new ScreenService(graphicsDeviceService, drawingService, engine.Settings.GameResolution, engine.Settings.ResolutionScaling);
 			var drawContext = new DrawContext(drawingService, writingService, graphicsDeviceService);
 			var runtimeUpdateService = new RuntimeUpdateManager(engine);
 			var loadingInstructionsService = new LoadingInstructionsService(loadingInstructions);
 			var jsonService = new JsonService();
 			var actionControlService = new ActionControlService(jsonService, loadingInstructionsService, loggingService);
-			var controlService = new ControlManager(engine, actionControlService);
+			var controlService = new ControlManager(engine, actionControlService, screenService);
 			var camera = CreateCamera(engine);
-			var cameraService = new CameraManager(engine, graphicsDeviceService, controlService, loggingService, camera);
+			var cameraService = new CameraManager(engine, screenService, controlService, loggingService, camera);
 			var runtimeWorldDrawService = new RuntimeWorldDrawManager(engine, drawContext, cameraService);
 			var runtimeOverlaidDrawService = new RuntimeOverlaidDrawManager(engine, drawContext);
 			var modelProcessingService = new ModelProcessingService(loggingService);
@@ -176,6 +179,7 @@ namespace Engine.Core.Initialization
 				(typeof(IActionControlService), actionControlService),
 				(typeof(IFontService), fontService),
 				(typeof(IDrawingService), drawingService),
+				(typeof(IScreenService), screenService),
 				(typeof(IWritingService), writingService),
 				(typeof(DrawContext), drawContext),
 				(typeof(IGraphicService), graphicService),

@@ -2,6 +2,7 @@
 using Engine.Core.Initialization.Models;
 using Engine.Core.Settings.Models;
 using Engine.Debugging.Enums;
+using Engine.Screens.Enums;
 using Microsoft.Xna.Framework;
 using System.Collections.Concurrent;
 using System.Reflection;
@@ -287,6 +288,8 @@ namespace EngineIntegrationTests.Hosting
 				MinimumLogLevel = LogLevel.Warn,
 				// The worker, as RunFrame hands its graphics work to the main thread, so the tests cover the harder mode.
 				AssetLoadingMode = AssetLoadingMode.WorkerThread,
+				GameResolution = null,
+				ResolutionScaling = ResolutionScaling.WholeNumber,
 				CollisionRuleName = null,
 			};
 

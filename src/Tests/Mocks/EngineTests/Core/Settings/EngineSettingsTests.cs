@@ -2,6 +2,7 @@
 using Engine.Core.Assets.Enums;
 using Engine.Core.Settings.Models;
 using Engine.Debugging.Enums;
+using Engine.Screens.Enums;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
@@ -26,6 +27,8 @@ namespace EngineTests.Core.Settings
 				LogDirectory = null,
 				MinimumLogLevel = LogLevel.Trace,
 				AssetLoadingMode = AssetLoadingMode.MainThread,
+				GameResolution = null,
+				ResolutionScaling = ResolutionScaling.WholeNumber,
 				CollisionRuleName = null,
 			};
 
@@ -45,6 +48,7 @@ namespace EngineTests.Core.Settings
 			var result = new ControlState
 			{
 				MouseState = default,
+				MousePosition = default,
 				MouseVerticalScrollDelta = 0,
 				TypedText = string.Empty,
 				FreshPressedKeys = [.. freshKeys],

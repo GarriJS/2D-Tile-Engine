@@ -42,6 +42,7 @@ namespace Engine.Controls.Models
 			this.State = new ControlState
 			{
 				MouseState = default,
+				MousePosition = default,
 				MouseVerticalScrollDelta = default,
 				TypedText = string.Empty,
 				FreshPressedKeys = this.FreshPressedKeys,

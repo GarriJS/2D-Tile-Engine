@@ -46,6 +46,7 @@ namespace EngineTests.Controls.Managers
 			var result = new ControlState
 			{
 				MouseState = default,
+				MousePosition = default,
 				MouseVerticalScrollDelta = 0,
 				TypedText = string.Empty,
 				FreshPressedKeys = [],
@@ -74,6 +75,16 @@ namespace EngineTests.Controls.Managers
 			var result = ControlManager.CreateControlState(priorState, heldKeys, mouseState, Actions, FrameMilliseconds);
 
 			return result;
+		}
+
+		[Fact]
+		public void CreateControlState_TakesTheMousePositionFromTheMouseState()
+		{
+			var mouseState = new MouseState(12, 34, 0, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released);
+
+			var result = NextFrame(CreateEmptyState(), [], mouseState);
+
+			Assert.Equal(new Microsoft.Xna.Framework.Vector2(12, 34), result.MousePosition);
 		}
 
 		[Fact]

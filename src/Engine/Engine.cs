@@ -10,6 +10,7 @@ using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels;
 using Engine.Monogame;
+using Engine.Screens.Services.Contracts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System;
@@ -46,6 +47,11 @@ namespace Engine
 		/// The logging service, resolved once the engine services have started.
 		/// </summary>
 		private ILoggingService _loggingService = null!;
+
+		/// <summary>
+		/// The screen service, resolved once the engine services have started, which brackets each frame's drawing.
+		/// </summary>
+		private IScreenService _screenService = null!;
 
 		/// <summary>
 		/// Gets the loading instructions, or null until <see cref="SetLoadingInstructions"/> is called.
@@ -133,6 +139,7 @@ namespace Engine
 			this._debugService = this.Services.GetRequiredService<IDebugService>();
 			this._modelProcessingService = this.Services.GetRequiredService<IModelProcessingService>();
 			this._loggingService = this.Services.GetRequiredService<ILoggingService>();
+			this._screenService = this.Services.GetRequiredService<IScreenService>();
 
 			// A crash is when the log matters most, and it would otherwise lose the lines still waiting to be written.
 			AppDomain.CurrentDomain.UnhandledException += this.LogUnhandledException;
@@ -218,8 +225,11 @@ namespace Engine
 		/// <remarks>Clears the screen to the background color before the game components draw.</remarks>
 		protected override void Draw(GameTime gameTime)
 		{
+			// With a game resolution, everything between these is drawn into the game's image, then scaled into the window.
+			this._screenService.BeginFrame();
 			this.GraphicsDevice.Clear(this.Settings.BackgroundColor);
 			base.Draw(gameTime);
+			this._screenService.EndFrame();
 		}
 
 		/// <summary>

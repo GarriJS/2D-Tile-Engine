@@ -7,8 +7,8 @@ using Engine.Controls.Services.Contracts;
 using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Engine.RunTime.Constants;
+using Engine.Screens.Services.Contracts;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 
@@ -24,13 +24,13 @@ namespace Engine.Cameras.Managers
 	/// moving it leaves the camera where it is, and a warning is logged once for that control context.
 	/// </remarks>
 	/// <param name="game">The game.</param>
-	/// <param name="graphicsDeviceService">The graphics device service, to keep the camera's viewport size current.</param>
+	/// <param name="screenService">The screen service, to keep the camera's viewport the size the game is drawn at.</param>
 	/// <param name="controlService">The control service, to find the active control context.</param>
 	/// <param name="loggingService">The logging service.</param>
 	/// <param name="camera">The camera.</param>
-	public sealed class CameraManager(Game game, IGraphicsDeviceService graphicsDeviceService, IControlService controlService, ILoggingService loggingService, Camera camera) : GameComponent(game), ICameraService
+	public sealed class CameraManager(Game game, IScreenService screenService, IControlService controlService, ILoggingService loggingService, Camera camera) : GameComponent(game), ICameraService
 	{
-		private readonly IGraphicsDeviceService _graphicsDeviceService = graphicsDeviceService;
+		private readonly IScreenService _screenService = screenService;
 		private readonly IControlService _controlService = controlService;
 		private readonly ILoggingService _loggingService = loggingService;
 
@@ -114,9 +114,9 @@ namespace Engine.Cameras.Managers
 		/// <param name="gameTime">The game time.</param>
 		public override void Update(GameTime gameTime)
 		{
-			var viewport = this._graphicsDeviceService.GraphicsDevice.Viewport;
-			this.Camera.Viewport.Width = viewport.Width;
-			this.Camera.Viewport.Height = viewport.Height;
+			var gameSize = this._screenService.GameSize;
+			this.Camera.Viewport.Width = gameSize.X;
+			this.Camera.Viewport.Height = gameSize.Y;
 			this.RunTasks(gameTime);
 
 			base.Update(gameTime);
