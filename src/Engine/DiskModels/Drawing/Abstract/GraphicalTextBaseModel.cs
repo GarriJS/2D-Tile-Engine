@@ -1,9 +1,9 @@
 ﻿using Microsoft.Xna.Framework;
 using System.Text.Json.Serialization;
 
-namespace Engine.DiskModels.Drawing
+namespace Engine.DiskModels.Drawing.Abstract
 {
-	public class GraphicalTextModel : BaseDiskModel
+	public abstract class GraphicalTextBaseModel : BaseDiskModel
 	{
 		[JsonPropertyName("textColor")]
 		public Color TextColor { get; set; }

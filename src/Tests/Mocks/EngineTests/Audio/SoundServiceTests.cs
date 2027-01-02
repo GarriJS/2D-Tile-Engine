@@ -256,7 +256,7 @@ namespace EngineTests.Audio
 			var service = CreateService([]);
 			var resolver = new DiskModelTypeResolver();
 			resolver.RegisterAssembly(typeof(SoundBaseModel).Assembly);
-			var options = new JsonSerializerOptions { TypeInfoResolver = resolver };
+			var options = resolver.SerializerOptions;
 			var cuedSound = new CuedSound
 			{
 				Sounds = new()

@@ -52,6 +52,69 @@ namespace EngineTests.Core.Initialization
 		}
 
 		[Fact]
+		public void GetModelProcessorForType_UsesTheBaseTypesProcessor_WhenTheTypeHasNone()
+		{
+			var service = CreateService();
+			var baseProcessor = ModelProcessor.For<BaseTestModel, string>(e => "base");
+			service.AddModelProcessor(baseProcessor);
+
+			var result = service.GetModelProcessorForType(typeof(FurtherDerivedTestModel));
+
+			Assert.Same(baseProcessor, result);
+		}
+
+		[Fact]
+		public void GetModelProcessorForType_UsesTheNearestBaseTypesProcessor()
+		{
+			var service = CreateService();
+			service.AddModelProcessor(ModelProcessor.For<BaseTestModel, string>(e => "base"));
+			var derivedProcessor = ModelProcessor.For<DerivedTestModel, string>(e => "derived");
+			service.AddModelProcessor(derivedProcessor);
+
+			var result = service.GetModelProcessorForType(typeof(FurtherDerivedTestModel));
+
+			Assert.Same(derivedProcessor, result);
+		}
+
+		[Fact]
+		public void GetModelProcessorForType_PrefersTheTypesOwnProcessor()
+		{
+			var service = CreateService();
+			service.AddModelProcessor(ModelProcessor.For<BaseTestModel, string>(e => "base"));
+			var ownProcessor = ModelProcessor.For<FurtherDerivedTestModel, string>(e => "own");
+			service.AddModelProcessor(ownProcessor);
+
+			var result = service.GetModelProcessorForType(typeof(FurtherDerivedTestModel));
+
+			Assert.Same(ownProcessor, result);
+		}
+
+		[Fact]
+		public void GetModelProcessorForType_FindsAProcessorAddedAfterAnEarlierLookup()
+		{
+			var service = CreateService();
+			service.AddModelProcessor(ModelProcessor.For<BaseTestModel, string>(e => "base"));
+			_ = service.GetModelProcessorForType(typeof(FurtherDerivedTestModel));
+			var derivedProcessor = ModelProcessor.For<DerivedTestModel, string>(e => "derived");
+			service.AddModelProcessor(derivedProcessor);
+
+			var result = service.GetModelProcessorForType(typeof(FurtherDerivedTestModel));
+
+			Assert.Same(derivedProcessor, result);
+		}
+
+		[Fact]
+		public void InvokeModel_BuildsADerivedModel_WithTheBaseTypesProcessor()
+		{
+			var service = CreateService();
+			service.AddModelProcessor(ModelProcessor.For<BaseTestModel, string>(e => $"base {e.Value}"));
+
+			var result = service.InvokeModel<string>(new DerivedTestModel { Value = 3 });
+
+			Assert.Equal("base 3", result);
+		}
+
+		[Fact]
 		public void GetModelProcessorForType_ReturnsNull_ForAnUnmappedType()
 		{
 			var service = CreateService();
@@ -129,7 +192,7 @@ namespace EngineTests.Core.Initialization
 		{
 			var service = CreateService();
 
-			var exception = Assert.Throws<InvalidOperationException>(() => service.InvokeModel<string>(new Unmapped()));
+			var exception = Assert.Throws<ArgumentException>(() => service.InvokeModel<string>(new Unmapped()));
 
 			Assert.Contains(nameof(Unmapped), exception.Message);
 		}
@@ -139,7 +202,7 @@ namespace EngineTests.Core.Initialization
 		{
 			var service = CreateService();
 
-			var exception = Assert.Throws<InvalidOperationException>(() => service.InvokeModel<int>(new Input(2)));
+			var exception = Assert.Throws<InvalidCastException>(() => service.InvokeModel<int>(new Input(2)));
 
 			Assert.Contains(nameof(String), exception.Message);
 			Assert.Contains(nameof(Int32), exception.Message);

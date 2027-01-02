@@ -9,7 +9,8 @@ using System.Diagnostics.CodeAnalysis;
 namespace Engine.Core.Initialization.Services
 {
 	/// <summary>
-	/// Keeps the model processors by the exact type of model each takes, and refuses a second processor for the same type.
+	/// Keeps the model processors by the type of model each takes, and refuses a second processor for the same type. A model
+	/// whose type has no processor of its own uses the processor of its nearest base type that has one.
 	/// </summary>
 	/// <param name="loggingService">The logging service.</param>
 	public sealed class ModelProcessingService(ILoggingService loggingService) : IModelProcessingService
@@ -21,6 +22,12 @@ namespace Engine.Core.Initialization.Services
 		/// </summary>
 		private readonly Dictionary<Type, ModelProcessor> _modelProcessingMappings = [];
 
+		/// <summary>
+		/// The processor found for each model type looked up so far, including a base type's or none, so each type's base types
+		/// are walked once. Cleared whenever a processor is added, as it can change what a type resolves to.
+		/// </summary>
+		private readonly Dictionary<Type, ModelProcessor?> _resolvedProcessors = [];
+
 		/// <inheritdoc />
 		public void AddModelProcessor(ModelProcessor processor)
 		{
@@ -28,6 +35,8 @@ namespace Engine.Core.Initialization.Services
 
 			if (false == this._modelProcessingMappings.TryAdd(processor.ModelType, processor))
 				throw new ArgumentException($"A processor for the model {processor.ModelType.Name} is already added. Each model type can have one processor, across modules.", nameof(processor));
+
+			this._resolvedProcessors.Clear();
 		}
 
 		/// <inheritdoc />
@@ -38,7 +47,9 @@ namespace Engine.Core.Initialization.Services
 				if (model is null)
 					continue;
 
-				if (false == this._modelProcessingMappings.TryGetValue(model.GetType(), out var processor))
+				var processor = this.GetModelProcessorForType(model.GetType());
+
+				if (processor is null)
 				{
 					this._loggingService.Log(LogLevel.Warn, nameof(ModelProcessingService), $"No processor is registered for the initial model {model.GetType().Name}, so it was skipped.");
 
@@ -97,13 +108,13 @@ namespace Engine.Core.Initialization.Services
 			var modelTypeName = model.GetType().Name;
 
 			if (false == this.TryInvokeModel(model, out var typelessResult))
-				throw this._loggingService.LogAsError(nameof(ModelProcessingService), new InvalidOperationException($"No processor is added for the model {modelTypeName}."));
+				throw this._loggingService.LogAsError(nameof(ModelProcessingService), new ArgumentException($"No processor is added for the model {modelTypeName}.", nameof(model)));
 
 			if (typelessResult is not TResult result)
 			{
 				var resultTypeName = typelessResult?.GetType().Name ?? "null";
 
-				throw this._loggingService.LogAsError(nameof(ModelProcessingService), new InvalidOperationException($"The model {modelTypeName} produced {resultTypeName}, but a {typeof(TResult).Name} was expected."));
+				throw this._loggingService.LogAsError(nameof(ModelProcessingService), new InvalidCastException($"The model {modelTypeName} produced {resultTypeName}, but a {typeof(TResult).Name} was expected."));
 			}
 
 			return result;
@@ -112,7 +123,16 @@ namespace Engine.Core.Initialization.Services
 		/// <inheritdoc />
 		public ModelProcessor? GetModelProcessorForType(Type type)
 		{
-			_ = this._modelProcessingMappings.TryGetValue(type, out var result);
+			ArgumentNullException.ThrowIfNull(type);
+
+			if (true == this._resolvedProcessors.TryGetValue(type, out var result))
+				return result;
+
+			for (var candidate = type; candidate is not null; candidate = candidate.BaseType)
+				if (true == this._modelProcessingMappings.TryGetValue(candidate, out result))
+					break;
+
+			this._resolvedProcessors[type] = result;
 
 			return result;
 		}

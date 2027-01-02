@@ -38,11 +38,11 @@ namespace Engine.Cameras.Models.Tasks
 		/// <inheritdoc />
 		public void Start(Camera camera)
 		{
-			if (this._stoppedView is null)
+			if (this._stoppedView is not CameraView stoppedView)
 				return;
 
-			camera.Zoom = this._stoppedView.Zoom;
-			camera.Rotation = this._stoppedView.Rotation;
+			camera.Zoom = stoppedView.Zoom;
+			camera.Rotation = stoppedView.Rotation;
 		}
 
 		/// <inheritdoc />

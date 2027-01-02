@@ -6,7 +6,7 @@ namespace Engine.Controls.Models
 	/// <summary>
 	/// Represents an action and the keys and mouse buttons that trigger it.
 	/// </summary>
-	public sealed class ActionControlConfiguration
+	public sealed class ActionControl
 	{
 		/// <summary>
 		/// Gets or sets the action.

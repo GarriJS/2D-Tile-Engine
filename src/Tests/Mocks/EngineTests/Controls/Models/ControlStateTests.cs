@@ -15,9 +15,9 @@ namespace EngineTests.Controls.Models
 			return result;
 		}
 
-		private static ActionControlConfiguration CreateAction(string actionName)
+		private static ActionControl CreateAction(string actionName)
 		{
-			var result = new ActionControlConfiguration
+			var result = new ActionControl
 			{
 				ActionType = Action(actionName),
 				ControlKeys = [],
@@ -33,7 +33,7 @@ namespace EngineTests.Controls.Models
 											 .ToList();
 			var fresh = (freshActions ?? []).Select(e => CreateAction(e))
 											.ToList();
-			var active = (activeActions ?? []).Select(e => new ElapsedTimeExtender<ActionControlConfiguration> { Subject = CreateAction(e.Name), ElapsedTime = e.Elapsed, PriorElapsedTime = 0 })
+			var active = (activeActions ?? []).Select(e => new ElapsedTimeExtender<ActionControl> { Subject = CreateAction(e.Name), ElapsedTime = e.Elapsed, PriorElapsedTime = 0 })
 											  .ToList();
 			var result = new ControlState
 			{

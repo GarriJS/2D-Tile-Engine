@@ -1,5 +1,6 @@
 ﻿using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
+using Engine.Graphics.Models.Abstract;
 
 namespace Engine.Graphics.Models
 {
@@ -9,7 +10,7 @@ namespace Engine.Graphics.Models
 	/// <remarks>
 	/// Rests on its resting frame until triggered, then plays through its frames once and stops on the resting frame again.
 	/// </remarks>
-	public sealed class TriggeredAnimation : Animation
+	public sealed class TriggeredAnimation : AnimationBase
 	{
 		/// <summary>
 		/// Gets a value indicating whether this animation has been triggered.

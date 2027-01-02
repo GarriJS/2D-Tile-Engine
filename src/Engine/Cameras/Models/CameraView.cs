@@ -5,22 +5,25 @@ namespace Engine.Cameras.Models
 	/// <summary>
 	/// Represents what a camera looks at: where, how closely and at what angle. Used to remember a view or to aim for one.
 	/// </summary>
-	public sealed class CameraView
+	/// <remarks>
+	/// A value type, so the pan and return tasks, which blend a new view every frame, allocate nothing.
+	/// </remarks>
+	public readonly struct CameraView
 	{
 		/// <summary>
-		/// Gets or sets the world coordinates at the center of the screen.
+		/// Gets the world coordinates at the center of the screen.
 		/// </summary>
-		public required Vector2 Center { get; set; }
+		public required Vector2 Center { get; init; }
 
 		/// <summary>
-		/// Gets or sets the zoom, where 1 draws one world unit as one pixel and 2 draws it as two.
+		/// Gets the zoom, where 1 draws one world unit as one pixel and 2 draws it as two.
 		/// </summary>
-		public required float Zoom { get; set; }
+		public required float Zoom { get; init; }
 
 		/// <summary>
-		/// Gets or sets the rotation of the camera, in radians. The world appears turned the opposite way.
+		/// Gets the rotation of the camera, in radians. The world appears turned the opposite way.
 		/// </summary>
-		public required float Rotation { get; set; }
+		public required float Rotation { get; init; }
 
 		/// <summary>
 		/// Gets the view part way between two views. The rotation turns the shortest way round.

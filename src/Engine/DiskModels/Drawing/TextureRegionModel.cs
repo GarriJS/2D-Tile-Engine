@@ -1,4 +1,5 @@
-﻿using Engine.DiskModels.Physics;
+﻿using Engine.DiskModels.Monogame.Converters;
+using Engine.DiskModels.Physics;
 using Engine.Graphics.Enums;
 using Microsoft.Xna.Framework;
 using System;
@@ -12,6 +13,7 @@ namespace Engine.DiskModels.Drawing
 		public TextureRegionMode TextureRegionMode { get; set; }
 
 		[JsonPropertyName("textureBox")]
+		[JsonConverter(typeof(RectangleJsonConverter))]
 		public Rectangle TextureBox { get; set; }
 
 		[JsonPropertyName("displayArea")]

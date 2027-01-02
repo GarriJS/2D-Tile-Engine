@@ -48,7 +48,7 @@ namespace Engine.Controls.Typing.Models
 
 		/// <inheritdoc />
 		/// <remarks>
-		/// The blink follows the game clock, as <see cref="Graphics.Models.Animation"/> does, so a cursor drawn more than once
+		/// The blink follows the game clock, as <see cref="Graphics.Models.Abstract.AnimationBase"/> does, so a cursor drawn more than once
 		/// in a frame does not blink faster.
 		/// </remarks>
 		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)

@@ -1,6 +1,8 @@
 ﻿using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
+using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Models;
+using Engine.Graphics.Models.Abstract;
 using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
 using Engine.RunTime.Services.Contracts;
@@ -24,8 +26,16 @@ namespace Engine.Graphics.Services
 		private readonly ILoggingService _loggingService = loggingService;
 
 		/// <inheritdoc />
+		public AnimationBase GetAnimationFromModel(AnimationBaseModel animationModel)
+		{
+			var result = this.GetAnimationFromModel<AnimationBase>(animationModel);
+
+			return result;
+		}
+
+		/// <inheritdoc />
 		/// <remarks>The model is checked before any frame is built, so a bad model checks no texture out.</remarks>
-		public Animation GetAnimationFromModel(AnimationModel animationModel)
+		public T GetAnimationFromModel<T>(AnimationBaseModel animationModel) where T : AnimationBase
 		{
 			ArgumentNullException.ThrowIfNull(animationModel);
 			this.ValidateAnimationModel(animationModel);
@@ -39,7 +49,7 @@ namespace Engine.Graphics.Services
 
 			var frameDuration = this.GetFirstFrameDuration(animationModel);
 			var randomState = this._randomService.GetRandomState();
-			Animation result = animationModel switch
+			AnimationBase animation = animationModel switch
 			{
 				TriggeredAnimationModel triggeredAnimationModel => new TriggeredAnimation
 				{
@@ -52,17 +62,21 @@ namespace Engine.Graphics.Services
 					Frames = frames,
 					RestingFrameIndex = triggeredAnimationModel.RestingFrameIndex,
 				},
-				_ => new Animation
+				SimpleAnimationModel simpleAnimationModel => new SimpleAnimation
 				{
-					CurrentFrameIndex = animationModel.CurrentFrameIndex,
+					CurrentFrameIndex = simpleAnimationModel.CurrentFrameIndex,
 					CurrentFrameDuration = frameDuration,
-					FrameMinDuration = animationModel.FrameMinDuration,
-					FrameMaxDuration = animationModel.FrameMaxDuration,
+					FrameMinDuration = simpleAnimationModel.FrameMinDuration,
+					FrameMaxDuration = simpleAnimationModel.FrameMaxDuration,
 					ElapsedFrameDuration = 0,
 					RandomState = randomState,
-					Frames = frames
-				}
+					Frames = frames,
+				},
+				_ => throw this.GetUnbuildableModelException(animationModel),
 			};
+
+			if (animation is not T result)
+				throw this._loggingService.LogAsError(nameof(AnimationService), new InvalidCastException($"A {animationModel.GetType().Name} builds a {animation.GetType().Name}, which is not the {typeof(T).Name} asked for."));
 
 			return result;
 		}
@@ -72,7 +86,7 @@ namespace Engine.Graphics.Services
 		/// </summary>
 		/// <param name="animationModel">The animation model, already checked.</param>
 		/// <returns>The duration in milliseconds.</returns>
-		private int GetFirstFrameDuration(AnimationModel animationModel)
+		private int GetFirstFrameDuration(AnimationBaseModel animationModel)
 		{
 			if (true == animationModel.FrameDuration.HasValue)
 				return animationModel.FrameDuration.Value;
@@ -83,13 +97,29 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <summary>
-		/// Checks that the animation has frames, that its frame indexes are in range, and that it has a usable frame duration
-		/// or duration range.
+		/// Gets the logged exception for a model that is not a kind of animation model the service builds.
 		/// </summary>
 		/// <param name="animationModel">The animation model.</param>
-		/// <exception cref="ArgumentException">Thrown when the model cannot be played.</exception>
-		private void ValidateAnimationModel(AnimationModel animationModel)
+		/// <returns>The exception, already logged.</returns>
+		private ArgumentException GetUnbuildableModelException(AnimationBaseModel animationModel)
 		{
+			var exception = new ArgumentException($"No animation can be built from a {animationModel.GetType().Name}. The animation service builds animations from a {nameof(SimpleAnimationModel)} or a {nameof(TriggeredAnimationModel)}.", nameof(animationModel));
+			var result = this._loggingService.LogAsError(nameof(AnimationService), exception);
+
+			return result;
+		}
+
+		/// <summary>
+		/// Checks that the model is a kind the service builds, that the animation has frames, that its frame indexes are in
+		/// range, and that it has a usable frame duration or duration range.
+		/// </summary>
+		/// <param name="animationModel">The animation model.</param>
+		/// <exception cref="ArgumentException">Thrown when the model cannot be built or played.</exception>
+		private void ValidateAnimationModel(AnimationBaseModel animationModel)
+		{
+			if (animationModel is not (SimpleAnimationModel or TriggeredAnimationModel))
+				throw this.GetUnbuildableModelException(animationModel);
+
 			if ((animationModel.Frames is null) ||
 				(0 == animationModel.Frames.Length))
 				throw this._loggingService.LogAsError(nameof(AnimationService), new ArgumentException("Animation does not have valid frames. It needs at least one frame.", nameof(animationModel)));

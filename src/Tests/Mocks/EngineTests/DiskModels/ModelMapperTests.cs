@@ -76,7 +76,7 @@ namespace EngineTests.DiskModels
 		[InlineData(typeof(TextLineModel))]
 		[InlineData(typeof(SimpleTextModel))]
 		[InlineData(typeof(WritableTextModel))]
-		[InlineData(typeof(AnimationModel))]
+		[InlineData(typeof(SimpleAnimationModel))]
 		[InlineData(typeof(TriggeredAnimationModel))]
 		[InlineData(typeof(SimpleSoundModel))]
 		[InlineData(typeof(SoundVariantsModel))]

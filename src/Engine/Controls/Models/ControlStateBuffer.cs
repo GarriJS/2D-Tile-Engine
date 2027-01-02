@@ -22,12 +22,12 @@ namespace Engine.Controls.Models
 		/// <summary>
 		/// Gets the action controls first triggered in the frame.
 		/// </summary>
-		public List<ActionControlConfiguration> FreshActionControls { get; } = [];
+		public List<ActionControl> FreshActionControls { get; } = [];
 
 		/// <summary>
 		/// Gets the action controls triggered in the frame, with how long each has been triggered.
 		/// </summary>
-		public List<ElapsedTimeExtender<ActionControlConfiguration>> ActiveActionControls { get; } = [];
+		public List<ElapsedTimeExtender<ActionControl>> ActiveActionControls { get; } = [];
 
 		/// <summary>
 		/// Gets the control state, which reads the lists above.

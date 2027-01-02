@@ -85,12 +85,12 @@ namespace Engine.DiskModels
 			var textLineProcessor = ModelProcessor.For<TextLineModel, TextLine>(model => graphicTextService.GetTextLineFromModel(model));
 			var simpleTextProcessor = ModelProcessor.For<SimpleTextModel, SimpleText>(model => graphicTextService.GetGraphicTextFromModel<SimpleText>(model));
 			var writableTextProcessor = ModelProcessor.For<WritableTextModel, WritableText>(model => graphicTextService.GetGraphicTextFromModel<WritableText>(model));
-			var animationProcessor = ModelProcessor.For<AnimationModel, Animation>(model => animationService.GetAnimationFromModel(model));
-			var triggeredAnimationProcessor = ModelProcessor.For<TriggeredAnimationModel, TriggeredAnimation>(model => (TriggeredAnimation)animationService.GetAnimationFromModel(model));
+			var simpleAnimationProcessor = ModelProcessor.For<SimpleAnimationModel, SimpleAnimation>(model => animationService.GetAnimationFromModel<SimpleAnimation>(model));
+			var triggeredAnimationProcessor = ModelProcessor.For<TriggeredAnimationModel, TriggeredAnimation>(model => animationService.GetAnimationFromModel<TriggeredAnimation>(model));
 			var simpleSoundProcessor = ModelProcessor.For<SimpleSoundModel, SimpleSound>(model => soundService.GetSoundFromModel<SimpleSound>(model));
 			var soundVariantsProcessor = ModelProcessor.For<SoundVariantsModel, SoundVariants>(model => soundService.GetSoundFromModel<SoundVariants>(model));
 			var cuedSoundProcessor = ModelProcessor.For<CuedSoundModel, CuedSound>(model => soundService.GetSoundFromModel<CuedSound>(model));
-			var actionControlProcessor = ModelProcessor.For<ActionControlModel, ActionControlConfiguration>(model => actionControlService.GetActionControlFromModel(model));
+			var actionControlProcessor = ModelProcessor.For<ActionControlModel, ActionControl>(model => actionControlService.GetActionControlFromModel(model));
 			ModelProcessor[] result =
 			[
 				positionProcessor,
@@ -109,7 +109,7 @@ namespace Engine.DiskModels
 				textLineProcessor,
 				simpleTextProcessor,
 				writableTextProcessor,
-				animationProcessor,
+				simpleAnimationProcessor,
 				triggeredAnimationProcessor,
 				simpleSoundProcessor,
 				soundVariantsProcessor,

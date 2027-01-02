@@ -103,6 +103,7 @@ namespace LevelEditor.Core.Initialization
 				DiskModelAssemblies = [],
 				ModelProcessors = [],
 				AssetRegistrations = [],
+				ContentKinds = [],
 				Functions =
 				[
 					new FunctionGroup<Action<Cursor, GameTime>>

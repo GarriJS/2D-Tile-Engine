@@ -50,7 +50,7 @@ namespace Engine.Controls.Managers
 		/// <summary>
 		/// The action controls read from the controls files when the manager is initialized.
 		/// </summary>
-		private List<ActionControlConfiguration> _actionControlConfigurations = [];
+		private List<ActionControl> _actionControls = [];
 
 		/// <inheritdoc />
 		public ControlContext? ControlContext { get; private set; }
@@ -67,7 +67,7 @@ namespace Engine.Controls.Managers
 		public override void Initialize()
 		{
 			this.UpdateOrder = ManagerOrderConstants.CONTROL_MANAGER_UPDATE_ORDER;
-			this._actionControlConfigurations = this._actionControlService.GetActionControls();
+			this._actionControls = this._actionControlService.GetActionControls();
 			this.Game.Window.TextInput += this.OnTextInput;
 			base.Initialize();
 		}
@@ -142,7 +142,7 @@ namespace Engine.Controls.Managers
 			var typedText = this._typedTextBuffer.ToString();
 			_ = this._typedTextBuffer.Clear();
 
-			var result = FillControlState(this.PriorControlState, target, activeKeys, mouseState, this._actionControlConfigurations, gameTime.ElapsedGameTime.TotalMilliseconds, typedText);
+			var result = FillControlState(this.PriorControlState, target, activeKeys, mouseState, this._actionControls, gameTime.ElapsedGameTime.TotalMilliseconds, typedText);
 
 			return result;
 		}
@@ -154,14 +154,14 @@ namespace Engine.Controls.Managers
 		/// <param name="priorControlState">The control state of the frame before.</param>
 		/// <param name="activeKeys">The keys held now.</param>
 		/// <param name="mouseState">The mouse state now.</param>
-		/// <param name="actionControlConfigurations">The action controls that can be triggered.</param>
+		/// <param name="actionControls">The action controls that can be triggered.</param>
 		/// <param name="elapsedMilliseconds">The time since the frame before, in milliseconds.</param>
 		/// <param name="typedText">The text typed since the frame before.</param>
 		/// <returns>The control state.</returns>
-		internal static ControlState CreateControlState(ControlState priorControlState, ReadOnlySpan<Keys> activeKeys, MouseState mouseState, List<ActionControlConfiguration> actionControlConfigurations, double elapsedMilliseconds, string typedText = "")
+		internal static ControlState CreateControlState(ControlState priorControlState, ReadOnlySpan<Keys> activeKeys, MouseState mouseState, List<ActionControl> actionControls, double elapsedMilliseconds, string typedText = "")
 		{
 			var target = new ControlStateBuffer();
-			var result = FillControlState(priorControlState, target, activeKeys, mouseState, actionControlConfigurations, elapsedMilliseconds, typedText);
+			var result = FillControlState(priorControlState, target, activeKeys, mouseState, actionControls, elapsedMilliseconds, typedText);
 
 			return result;
 		}
@@ -178,11 +178,11 @@ namespace Engine.Controls.Managers
 		/// <param name="target">The buffer to fill.</param>
 		/// <param name="activeKeys">The keys held now.</param>
 		/// <param name="mouseState">The mouse state now.</param>
-		/// <param name="actionControlConfigurations">The action controls that can be triggered.</param>
+		/// <param name="actionControls">The action controls that can be triggered.</param>
 		/// <param name="elapsedMilliseconds">The time since the frame before, in milliseconds.</param>
 		/// <param name="typedText">The text typed since the frame before.</param>
 		/// <returns>The control state.</returns>
-		internal static ControlState FillControlState(ControlState priorControlState, ControlStateBuffer target, ReadOnlySpan<Keys> activeKeys, MouseState mouseState, List<ActionControlConfiguration> actionControlConfigurations, double elapsedMilliseconds, string typedText)
+		internal static ControlState FillControlState(ControlState priorControlState, ControlStateBuffer target, ReadOnlySpan<Keys> activeKeys, MouseState mouseState, List<ActionControl> actionControls, double elapsedMilliseconds, string typedText)
 		{
 			var mouseVerticalScrollDelta = GetMouseVerticalScrollDelta(mouseState, priorControlState.MouseState);
 			target.Clear();
@@ -200,7 +200,7 @@ namespace Engine.Controls.Managers
 				if (false == IsTriggered(priorActiveActionControl.Subject, activeKeys, mouseState))
 					continue;
 
-				var activeActionControl = new ElapsedTimeExtender<ActionControlConfiguration>
+				var activeActionControl = new ElapsedTimeExtender<ActionControl>
 				{
 					ElapsedTime = priorActiveActionControl.ElapsedTime + elapsedMilliseconds,
 					PriorElapsedTime = priorActiveActionControl.ElapsedTime,
@@ -209,18 +209,18 @@ namespace Engine.Controls.Managers
 				activeActionControls.Add(activeActionControl);
 			}
 
-			foreach (var actionControlConfiguration in actionControlConfigurations)
+			foreach (var actionControl in actionControls)
 			{
-				if ((true == IsActive(activeActionControls, actionControlConfiguration)) ||
-					(false == IsTriggered(actionControlConfiguration, activeKeys, mouseState)))
+				if ((true == IsActive(activeActionControls, actionControl)) ||
+					(false == IsTriggered(actionControl, activeKeys, mouseState)))
 					continue;
 
-				freshActionControls.Add(actionControlConfiguration);
+				freshActionControls.Add(actionControl);
 			}
 
 			foreach (var freshActionControl in freshActionControls)
 			{
-				var activeActionControl = new ElapsedTimeExtender<ActionControlConfiguration>
+				var activeActionControl = new ElapsedTimeExtender<ActionControl>
 				{
 					ElapsedTime = 0,
 					PriorElapsedTime = 0,
@@ -276,19 +276,19 @@ namespace Engine.Controls.Managers
 		/// <summary>
 		/// Determines if any of the action control's keys or mouse buttons is held.
 		/// </summary>
-		/// <param name="actionControlConfiguration">The action control.</param>
+		/// <param name="actionControl">The action control.</param>
 		/// <param name="activeKeys">The keys held now.</param>
 		/// <param name="mouseState">The mouse state now.</param>
 		/// <returns>A value indicating whether the action control is triggered.</returns>
-		private static bool IsTriggered(ActionControlConfiguration actionControlConfiguration, ReadOnlySpan<Keys> activeKeys, MouseState mouseState)
+		private static bool IsTriggered(ActionControl actionControl, ReadOnlySpan<Keys> activeKeys, MouseState mouseState)
 		{
-			if (actionControlConfiguration.ControlKeys is not null)
-				foreach (var controlKey in actionControlConfiguration.ControlKeys)
+			if (actionControl.ControlKeys is not null)
+				foreach (var controlKey in actionControl.ControlKeys)
 					if (true == Contains(activeKeys, controlKey))
 						return true;
 
-			if (actionControlConfiguration.ControlMouseButtons is not null)
-				foreach (var controlMouseButton in actionControlConfiguration.ControlMouseButtons)
+			if (actionControl.ControlMouseButtons is not null)
+				foreach (var controlMouseButton in actionControl.ControlMouseButtons)
 					if (true == IsPressed(mouseState, controlMouseButton))
 						return true;
 
@@ -299,12 +299,12 @@ namespace Engine.Controls.Managers
 		/// Determines if the action control is already in the list.
 		/// </summary>
 		/// <param name="activeActionControls">The active action controls.</param>
-		/// <param name="actionControlConfiguration">The action control.</param>
+		/// <param name="actionControl">The action control.</param>
 		/// <returns>A value indicating whether the action control is in the list.</returns>
-		private static bool IsActive(List<ElapsedTimeExtender<ActionControlConfiguration>> activeActionControls, ActionControlConfiguration actionControlConfiguration)
+		private static bool IsActive(List<ElapsedTimeExtender<ActionControl>> activeActionControls, ActionControl actionControl)
 		{
 			foreach (var activeActionControl in activeActionControls)
-				if (activeActionControl.Subject == actionControlConfiguration)
+				if (activeActionControl.Subject == actionControl)
 					return true;
 
 			return false;

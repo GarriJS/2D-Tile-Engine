@@ -1,5 +1,4 @@
-﻿using Engine.DiskModels.Drawing;
-using Engine.DiskModels.Drawing.Abstract;
+﻿using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Models.Contracts;
 using Engine.Physics.Areas.Models.SubAreas;
 using Engine.RunTime;
@@ -8,17 +7,17 @@ using Microsoft.Xna.Framework;
 using System;
 using System.Linq;
 
-namespace Engine.Graphics.Models
+namespace Engine.Graphics.Models.Abstract
 {
 	/// <summary>
-	/// Represents a graphic that loops through image frames. Each frame shows for a set time, or for a new random time between
-	/// a minimum and maximum each time a frame starts.
+	/// Represents a graphic that moves through image frames. Each frame shows for a set time, or for a new random time between
+	/// a minimum and maximum each time a frame starts. Whether it is moving at all is up to the kind of animation.
 	/// </summary>
 	/// <remarks>
 	/// The animation follows the game clock rather than counting its draws. Drawing it more than once in a frame does not
 	/// play it faster, and an animation that was not drawn for a while catches up, by at most one loop, when it is drawn again.
 	/// </remarks>
-	public class Animation : IAmAGraphic
+	public abstract class AnimationBase : IAmAGraphic
 	{
 		/// <summary>
 		/// The game time the animation was last advanced to, or null before it is first drawn.
@@ -76,7 +75,7 @@ namespace Engine.Graphics.Models
 		/// <summary>
 		/// Gets a value indicating whether the animation is moving through its frames.
 		/// </summary>
-		protected virtual bool IsPlaying { get => true; }
+		protected abstract bool IsPlaying { get; }
 
 		/// <inheritdoc />
 		public void SetDrawDimensions(SubArea dimensions)
@@ -175,20 +174,7 @@ namespace Engine.Graphics.Models
 		}
 
 		/// <inheritdoc />
-		public virtual GraphicBaseModel ToModel()
-		{
-			var frameModels = this.GetFrameModels();
-			var result = new AnimationModel
-			{
-				CurrentFrameIndex = this.CurrentFrameIndex,
-				FrameDuration = this.CurrentFrameDuration,
-				FrameMinDuration = this.FrameMinDuration,
-				FrameMaxDuration = this.FrameMaxDuration,
-				Frames = frameModels
-			};
-
-			return result;
-		}
+		public abstract GraphicBaseModel ToModel();
 
 		/// <summary>
 		/// Gets the serialization models of the frames.

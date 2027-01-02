@@ -25,9 +25,9 @@ namespace Engine.Controls.Services
 		private readonly ILoggingService _loggingService = loggingService;
 
 		/// <inheritdoc />
-		public List<ActionControlConfiguration> GetActionControls()
+		public List<ActionControl> GetActionControls()
 		{
-			var actionControls = new List<ActionControlConfiguration>();
+			var actionControls = new List<ActionControl>();
 			var contentManagerNames = this._loadingInstructionsService.GetContentManagerNames();
 
 			foreach (var contentManagerName in contentManagerNames)
@@ -53,7 +53,7 @@ namespace Engine.Controls.Services
 		}
 
 		/// <inheritdoc />
-		public ActionControlConfiguration GetActionControlFromModel(ActionControlModel actionControlModel)
+		public ActionControl GetActionControlFromModel(ActionControlModel actionControlModel)
 		{
 			ArgumentNullException.ThrowIfNull(actionControlModel);
 
@@ -66,7 +66,7 @@ namespace Engine.Controls.Services
 			{
 				Name = actionControlModel.ActionName,
 			};
-			var result = new ActionControlConfiguration
+			var result = new ActionControl
 			{
 				ActionType = actionType,
 				ControlKeys = controlKeys,

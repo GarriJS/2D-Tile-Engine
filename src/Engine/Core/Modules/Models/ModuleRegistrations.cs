@@ -30,5 +30,11 @@ namespace Engine.Core.Modules.Models
 		/// refers to them by.
 		/// </summary>
 		public required IFunctionGroup[] Functions { get; set; }
+
+		/// <summary>
+		/// Gets or sets the content kinds the module reads, beyond the engine's own (controls, fonts, images and sound effects).
+		/// A linkage in the loading instructions whose folder no registered kind reads is logged as a warning at start-up.
+		/// </summary>
+		public required ContentKindRegistration[] ContentKinds { get; set; }
 	}
 }

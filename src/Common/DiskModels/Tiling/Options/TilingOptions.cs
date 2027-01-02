@@ -1,5 +1,4 @@
 ﻿using Engine.DiskModels;
-using Engine.DiskModels.Monogame.Converters;
 using System.Text.Json;
 
 namespace Common.DiskModels.Tiling.Options
@@ -16,10 +15,8 @@ namespace Common.DiskModels.Tiling.Options
 		/// <returns>The serialization options.</returns>
 		public static JsonSerializerOptions CreateTileMapOptions(DiskModelTypeResolver diskModelTypeResolver)
 		{
-			var result = new JsonSerializerOptions
+			var result = new JsonSerializerOptions(diskModelTypeResolver.SerializerOptions)
 			{
-				Converters = { new RectangleJsonConverter() },
-				TypeInfoResolver = diskModelTypeResolver,
 				WriteIndented = true
 			};
 

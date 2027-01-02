@@ -16,7 +16,7 @@ namespace EngineTests.Physics.Collisions
 		{
 			var resolver = new DiskModelTypeResolver();
 			resolver.RegisterAssembly(typeof(CollisionAreaBaseModel).Assembly);
-			var result = new JsonSerializerOptions { TypeInfoResolver = resolver };
+			var result = resolver.SerializerOptions;
 
 			return result;
 		}
@@ -339,6 +339,27 @@ namespace EngineTests.Physics.Collisions
 			var exception = Assert.Throws<ArgumentException>(() => CreateService().GetCollisionAreaFromModel(model));
 
 			Assert.Contains("collision type", exception.Message);
+		}
+
+		[Fact]
+		public void GetCollisionAreaFromModel_ThrowsAnArgumentException_WhenTheModelIsNotAKindTheServiceBuilds()
+		{
+			var model = new Mock<CollisionAreaBaseModel>().Object;
+
+			var exception = Assert.Throws<ArgumentException>(() => CreateService().GetCollisionAreaFromModel(model));
+
+			Assert.Contains("No collision area can be built", exception.Message);
+		}
+
+		[Fact]
+		public void GetCollisionAreaFromModel_ThrowsAnArgumentException_WhenASimpleCollisionAreaIsNeitherSimpleNorOffset()
+		{
+			var model = new Mock<SimpleCollisionAreaBaseModel>().Object;
+			model.CollisionType = "a";
+
+			var exception = Assert.Throws<ArgumentException>(() => CreateService().GetCollisionAreaFromModel(model));
+
+			Assert.Contains("No simple collision area can be built", exception.Message);
 		}
 
 		[Fact]

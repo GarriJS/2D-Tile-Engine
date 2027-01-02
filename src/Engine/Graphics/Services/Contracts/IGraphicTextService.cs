@@ -1,5 +1,6 @@
 ﻿using Engine.Controls.Typing.Models;
 using Engine.DiskModels.Drawing;
+using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
 using Microsoft.Xna.Framework;
@@ -64,7 +65,7 @@ namespace Engine.Graphics.Services.Contracts
 		/// <exception cref="ArgumentNullException">Thrown when the model is null.</exception>
 		/// <exception cref="ArgumentException">Thrown, and logged, when no text can be made from the model's type.</exception>
 		/// <exception cref="InvalidOperationException">Thrown, and logged, when the model's font is not loaded.</exception>
-		public IAmAGraphicText GetGraphicTextFromModel(GraphicalTextModel model);
+		public IAmAGraphicText GetGraphicTextFromModel(GraphicalTextBaseModel model);
 
 		/// <summary>
 		/// Gets the graphic text from the model.
@@ -73,9 +74,10 @@ namespace Engine.Graphics.Services.Contracts
 		/// <param name="model">The model.</param>
 		/// <returns>The graphic text.</returns>
 		/// <exception cref="ArgumentNullException">Thrown when the model is null.</exception>
-		/// <exception cref="ArgumentException">Thrown, and logged, when no text can be made from the model's type, or the text it makes is not a <typeparamref name="T"/>.</exception>
+		/// <exception cref="ArgumentException">Thrown, and logged, when no text can be made from the model's type.</exception>
+		/// <exception cref="InvalidCastException">Thrown, and logged, when the text the model makes is not a <typeparamref name="T"/>.</exception>
 		/// <exception cref="InvalidOperationException">Thrown, and logged, when the model's font is not loaded.</exception>
-		public T GetGraphicTextFromModel<T>(GraphicalTextModel model) where T : IAmAGraphicText;
+		public T GetGraphicTextFromModel<T>(GraphicalTextBaseModel model) where T : IAmAGraphicText;
 
 		/// <summary>
 		/// Gets the simple text from the model.

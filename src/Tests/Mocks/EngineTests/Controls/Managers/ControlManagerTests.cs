@@ -9,7 +9,7 @@ namespace EngineTests.Controls.Managers
 	{
 		private const double FrameMilliseconds = 16;
 
-		private static readonly ActionControlConfiguration Jump = new()
+		private static readonly ActionControl Jump = new()
 		{
 			ActionType = new()
 			{
@@ -19,7 +19,7 @@ namespace EngineTests.Controls.Managers
 			ControlMouseButtons = [],
 		};
 
-		private static readonly ActionControlConfiguration Select = new()
+		private static readonly ActionControl Select = new()
 		{
 			ActionType = new()
 			{
@@ -29,7 +29,7 @@ namespace EngineTests.Controls.Managers
 			ControlMouseButtons = [MouseButton.LeftButton],
 		};
 
-		private static readonly ActionControlConfiguration Pan = new()
+		private static readonly ActionControl Pan = new()
 		{
 			ActionType = new()
 			{
@@ -39,7 +39,7 @@ namespace EngineTests.Controls.Managers
 			ControlMouseButtons = [MouseButton.MiddleButton],
 		};
 
-		private static readonly List<ActionControlConfiguration> Actions = [Jump, Select, Pan];
+		private static readonly List<ActionControl> Actions = [Jump, Select, Pan];
 
 		private static ControlState CreateEmptyState()
 		{

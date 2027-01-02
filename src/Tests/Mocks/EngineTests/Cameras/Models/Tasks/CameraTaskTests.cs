@@ -190,6 +190,27 @@ namespace EngineTests.Cameras.Models.Tasks
 		}
 
 		[Fact]
+		public void PanAndReturnCameraTasks_AllocateNothing_WhileRunning()
+		{
+			var camera = CreateCamera(0, 0);
+			var panTask = new PanCameraTask { Destination = View(100, 0), DurationMilliseconds = 1000 };
+			var followTask = new FollowCameraTask { Target = new TestTarget(100, 0) };
+			var returnTask = new ReturnCameraTask { Destination = followTask, DurationMilliseconds = 1000 };
+			var frame = Frame(16);
+			panTask.Start(camera);
+			returnTask.Start(camera);
+			_ = panTask.Update(frame, camera);
+			_ = returnTask.Update(frame, camera);
+
+			var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
+			_ = panTask.Update(frame, camera);
+			_ = returnTask.Update(frame, camera);
+			var allocated = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
+
+			Assert.Equal(0, allocated);
+		}
+
+		[Fact]
 		public void PanHoldAndReturnCameraTasks_AllowNoControls()
 		{
 			var followTask = new FollowCameraTask { Target = new TestTarget(0, 0) };

@@ -54,7 +54,7 @@ namespace Engine.Physics.Areas.Services
 					Height = simpleAreaModel.Height,
 					Position = position,
 				},
-				_ => throw this._loggingService.LogAsError(nameof(AreaService), new InvalidCastException($"No area can be built from a {areaModel.GetType().Name}. The area service builds areas from a {nameof(AreaCollectionModel)}, an {nameof(OffsetAreaModel)} or a {nameof(SimpleAreaModel)}.")),
+				_ => throw this._loggingService.LogAsError(nameof(AreaService), new ArgumentException($"No area can be built from a {areaModel.GetType().Name}. The area service builds areas from a {nameof(AreaCollectionModel)}, an {nameof(OffsetAreaModel)} or a {nameof(SimpleAreaModel)}.", nameof(areaModel))),
 			};
 
 			if (area is not T result)
@@ -102,7 +102,7 @@ namespace Engine.Physics.Areas.Services
 			{
 				OffsetSubAreaModel offsetSubAreaModel => this.GetOffsetSubAreaFromModel(offsetSubAreaModel),
 				SubAreaModel plainSubAreaModel => this.GetSubAreaFromModel(plainSubAreaModel),
-				_ => throw this._loggingService.LogAsError(nameof(AreaService), new InvalidCastException($"No sub area can be built from a {subAreaModel.GetType().Name}. The area service builds sub areas from an {nameof(OffsetSubAreaModel)} or a {nameof(SubAreaModel)}.")),
+				_ => throw this._loggingService.LogAsError(nameof(AreaService), new ArgumentException($"No sub area can be built from a {subAreaModel.GetType().Name}. The area service builds sub areas from an {nameof(OffsetSubAreaModel)} or a {nameof(SubAreaModel)}.", nameof(subAreaModel))),
 			};
 
 			if (subArea is not T result)

@@ -3,7 +3,9 @@ using Engine.Controls.Typing;
 using Engine.Controls.Typing.Models;
 using Engine.Controls.Typing.Models.Contracts;
 using Engine.DiskModels.Drawing;
+using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Enums;
+using Engine.Graphics.Models.Abstract;
 using Engine.Monogame;
 using Engine.RunTime.Models;
 using Microsoft.Xna.Framework;
@@ -16,7 +18,7 @@ namespace Engine.Graphics.Models
 	/// Represents text the player can edit: typing, deleting, moving a cursor and highlighting, within the line and length
 	/// limits it is given.
 	/// </summary>
-	public sealed class WritableText : SimpleText, IHaveATextHighlightingState
+	public sealed class WritableText : GraphicalTextBase, IHaveATextHighlightingState
 	{
 		/// <summary>
 		/// The editor for the text lines, kept so editing doesn't build one every frame, or null before the first edit.
@@ -124,7 +126,7 @@ namespace Engine.Graphics.Models
 		/// The highlight and cursor colors are saved, but the cursor position and highlighting are editing state, so they
 		/// are not.
 		/// </remarks>
-		public override GraphicalTextModel ToModel()
+		public override GraphicalTextBaseModel ToModel()
 		{
 			var textLineModels = this.GetTextLineModels();
 			var result = new WritableTextModel

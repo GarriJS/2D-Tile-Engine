@@ -55,13 +55,13 @@ namespace Engine.Cameras.Models.Tasks
 		/// <inheritdoc />
 		public bool Update(GameTime gameTime, Camera camera)
 		{
-			this._startView ??= camera.GetView();
+			var startView = this._startView ??= camera.GetView();
 			this._elapsedMilliseconds += gameTime.ElapsedGameTime.TotalMilliseconds;
 
 			var progress = (0 >= this.DurationMilliseconds) ? 1 : (float)Math.Min(1, this._elapsedMilliseconds / this.DurationMilliseconds);
 			var easedProgress = this.Easing?.Invoke(progress) ?? progress;
 			var destination = this.Destination.GetDestination(camera);
-			var view = CameraView.Blend(this._startView, destination, easedProgress);
+			var view = CameraView.Blend(startView, destination, easedProgress);
 			camera.SetView(view);
 			var result = 1 <= progress;
 

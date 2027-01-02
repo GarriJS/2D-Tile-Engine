@@ -1,7 +1,6 @@
 ﻿using Engine.DiskModels;
 using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
-using Engine.DiskModels.Monogame.Converters;
 using Engine.DiskModels.Physics;
 using Engine.DiskModels.Physics.Abstract;
 using Microsoft.Xna.Framework;
@@ -13,11 +12,7 @@ namespace EngineTests.DiskModels
 	{
 		private static JsonSerializerOptions CreateOptions(DiskModelTypeResolver resolver)
 		{
-			var result = new JsonSerializerOptions
-			{
-				TypeInfoResolver = resolver,
-				Converters = { new RectangleJsonConverter() },
-			};
+			var result = resolver.SerializerOptions;
 
 			return result;
 		}
@@ -35,6 +30,28 @@ namespace EngineTests.DiskModels
 			};
 
 			return result;
+		}
+
+		[Fact]
+		public void SerializerOptions_UseTheResolverAndSaveRectanglesWithTheirPositionAndSize()
+		{
+			var resolver = new DiskModelTypeResolver();
+
+			var json = JsonSerializer.Serialize(new Rectangle(1, 2, 3, 4), resolver.SerializerOptions);
+
+			Assert.Same(resolver, resolver.SerializerOptions.TypeInfoResolver);
+			Assert.Equal("{\"x\":1,\"y\":2,\"width\":3,\"height\":4}", json);
+		}
+
+		[Fact]
+		public void TextureRegionModel_KeepsItsTextureBox_WithOptionsThatHaveNoRectangleConverter()
+		{
+			var model = new TextureRegionModel { TextureBox = new Rectangle(1, 2, 3, 4) };
+
+			var json = JsonSerializer.Serialize(model);
+			var result = JsonSerializer.Deserialize<TextureRegionModel>(json);
+
+			Assert.Equal(new Rectangle(1, 2, 3, 4), result!.TextureBox);
 		}
 
 		[Fact]

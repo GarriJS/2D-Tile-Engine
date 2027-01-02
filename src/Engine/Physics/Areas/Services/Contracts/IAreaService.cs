@@ -20,8 +20,9 @@ namespace Engine.Physics.Areas.Services.Contracts
 		/// </summary>
 		/// <param name="areaModel">The area model.</param>
 		/// <returns>The area.</returns>
-		/// <exception cref="InvalidCastException">Thrown when the model is not a kind of area model the service builds.</exception>
-		/// <exception cref="ArgumentException">Thrown when an area collection model has a missing sub area.</exception>
+		/// <exception cref="ArgumentException">
+		/// Thrown when the model is not a kind of area model the service builds, or an area collection model has a missing sub area.
+		/// </exception>
 		public IAmAArea GetAreaFromModel(IAmAAreaModel areaModel);
 
 		/// <summary>
@@ -34,10 +35,10 @@ namespace Engine.Physics.Areas.Services.Contracts
 		/// is ignored; when null, a new position is built from the model.
 		/// </param>
 		/// <returns>The area.</returns>
-		/// <exception cref="InvalidCastException">
-		/// Thrown when the model does not make an area of the type, or is not a kind of area model the service builds.
+		/// <exception cref="ArgumentException">
+		/// Thrown when the model is not a kind of area model the service builds, or an area collection model has a missing sub area.
 		/// </exception>
-		/// <exception cref="ArgumentException">Thrown when an area collection model has a missing sub area.</exception>
+		/// <exception cref="InvalidCastException">Thrown when the model does not make an area of the type.</exception>
 		public T GetAreaFromModel<T>(IAmAAreaModel areaModel, Position? position = null) where T : IAmAArea;
 
 		/// <summary>
@@ -60,6 +61,7 @@ namespace Engine.Physics.Areas.Services.Contracts
 		/// <typeparam name="T">The type of sub area.</typeparam>
 		/// <param name="subAreaModel">The sub area model.</param>
 		/// <returns>The sub area.</returns>
+		/// <exception cref="ArgumentException">Thrown when the model is not a kind of sub area model the service builds.</exception>
 		/// <exception cref="InvalidCastException">Thrown when the model does not make a sub area of the type.</exception>
 		public T GetSubAreaFromModel<T>(SubAreaBaseModel subAreaModel) where T : SubAreaBase;
 	}

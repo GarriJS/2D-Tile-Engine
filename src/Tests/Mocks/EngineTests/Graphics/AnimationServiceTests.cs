@@ -33,9 +33,9 @@ namespace EngineTests.Graphics
 			return result;
 		}
 
-		private static AnimationModel CreateModel(int frameCount = 3, int currentFrameIndex = 0, int? duration = 100, int? minDuration = null, int? maxDuration = null)
+		private static SimpleAnimationModel CreateModel(int frameCount = 3, int currentFrameIndex = 0, int? duration = 100, int? minDuration = null, int? maxDuration = null)
 		{
-			var result = new AnimationModel
+			var result = new SimpleAnimationModel
 			{
 				CurrentFrameIndex = currentFrameIndex,
 				FrameDuration = duration,
@@ -48,6 +48,40 @@ namespace EngineTests.Graphics
 		}
 
 		[Fact]
+		public void GetAnimationFromModelOfT_ReturnsTheRequestedType()
+		{
+			var animationService = this.CreateAnimationService();
+
+			var result = animationService.GetAnimationFromModel<SimpleAnimation>(CreateModel());
+
+			Assert.NotNull(result);
+		}
+
+		[Fact]
+		public void GetAnimationFromModelOfT_ThrowsAnInvalidCastException_WhenTheModelBuildsAnotherType()
+		{
+			var animationService = this.CreateAnimationService();
+
+			var exception = Assert.Throws<InvalidCastException>(() => animationService.GetAnimationFromModel<TriggeredAnimation>(CreateModel()));
+
+			Assert.Contains(nameof(TriggeredAnimation), exception.Message);
+		}
+
+		[Fact]
+		public void GetAnimationFromModel_ThrowsAnArgumentException_BeforeBuildingFrames_WhenTheModelIsNotAKindTheServiceBuilds()
+		{
+			var animationService = this.CreateAnimationService();
+			var model = new Mock<AnimationBaseModel>().Object;
+			model.FrameDuration = 100;
+			model.Frames = CreateFrameModels(2);
+
+			var exception = Assert.Throws<ArgumentException>(() => animationService.GetAnimationFromModel(model));
+
+			Assert.Contains("No animation can be built", exception.Message);
+			this._imageService.Verify(e => e.GetImageFromModel(It.IsAny<ImageBaseModel>()), Times.Never);
+		}
+
+		[Fact]
 		public void GetAnimationFromModel_BuildsEveryFrame_AndCopiesTheTiming()
 		{
 			var animationService = this.CreateAnimationService();
@@ -55,7 +89,7 @@ namespace EngineTests.Graphics
 
 			var result = animationService.GetAnimationFromModel(model);
 
-			Assert.IsType<Animation>(result);
+			Assert.IsType<SimpleAnimation>(result);
 			Assert.Equal(3, result.Frames.Length);
 			Assert.Equal(2, result.CurrentFrameIndex);
 			Assert.Equal(120, result.CurrentFrameDuration);
@@ -149,13 +183,13 @@ namespace EngineTests.Graphics
 			return result;
 		}
 
-		private static AnimationModel CreateInvalidModel(string invalidCase)
+		private static AnimationBaseModel CreateInvalidModel(string invalidCase)
 		{
-			var result = invalidCase switch
+			AnimationBaseModel result = invalidCase switch
 			{
-				"null frames" => new AnimationModel { FrameDuration = 100, Frames = null! },
-				"no frames" => new AnimationModel { FrameDuration = 100, Frames = [] },
-				"null frame" => new AnimationModel { FrameDuration = 100, Frames = [CreateFrameModels(1)[0], null!] },
+				"null frames" => new SimpleAnimationModel { FrameDuration = 100, Frames = null! },
+				"no frames" => new SimpleAnimationModel { FrameDuration = 100, Frames = [] },
+				"null frame" => new SimpleAnimationModel { FrameDuration = 100, Frames = [CreateFrameModels(1)[0], null!] },
 				"current index below range" => CreateModel(currentFrameIndex: -1),
 				"current index above range" => CreateModel(currentFrameIndex: 3),
 				"resting index above range" => new TriggeredAnimationModel { FrameDuration = 100, RestingFrameIndex = 3, Frames = CreateFrameModels(3) },

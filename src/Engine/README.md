@@ -157,6 +157,8 @@ public sealed class SongContentKind : IAmAContentKind
 
 `ILoadingInstructionsService.GetContentNamesForContentManager<SongContentKind>(contentManagerName)` then lists that kind's content, and a `ContentAssetProvider` can load it as an asset (see [Assets](#assets)).
 
+The module that reads the kind registers it with `ContentKindRegistration.For<SongContentKind>()` in `ModuleRegistrations.ContentKinds`. At start-up, once every module has registered, the engine logs a warning for each linkage whose folder no registered kind reads, as such content would otherwise be silently never loaded.
+
 ## Modules
 
 A module implements `IEngineModule`. The engine calls each of its three methods once, at a set point in start-up, and passes the `GameServiceContainer` holding every service registered so far.
@@ -194,6 +196,7 @@ public sealed class MyGameModule : IEngineModule
 					["GameCollisionRule"] = playerService.IsCollision,
 				},
 			],
+			ContentKinds = [],
 		};
 
 		return result;
@@ -219,6 +222,7 @@ public sealed class MyGameModule : IEngineModule
   - `ModelProcessors`: one `ModelProcessor` per model type, turning a model into a live object.
   - `AssetRegistrations`: asset types and their providers (see [Assets](#assets)).
   - `Functions`: named functions in `FunctionGroup<T>` blocks (see [Named functions](#named-functions)).
+  - `ContentKinds`: the content kinds the module reads beyond the engine's own (see [Content and loading instructions](#content-and-loading-instructions)).
 - **`GetStartup`** returns a `ModuleStartup`:
   - `InitialModels`: models processed in order when the game starts, through the model processors. A model with no processor is skipped and logged.
   - `InitialControlContext`: the control context that receives input first, or `null`. When several modules give one, the last module's wins, and a warning naming both is logged.
@@ -399,14 +403,10 @@ Everything that can be saved has a **disk model**: a plain class, deriving from 
 
 `ModelSerializer<T>` reads and writes models with `System.Text.Json`. Saving writes to a temporary file next to the target and then moves it over the old one, so a failed save never corrupts an existing file.
 
-Abstract disk model types are saved with a `"Type"` property naming the concrete type, so a property typed as an abstract model (such as `GraphicBaseModel`) can hold any of its derived models. `DiskModelTypeResolver` makes this work: pass it as the serializer's `TypeInfoResolver`, together with `RectangleJsonConverter` for MonoGame rectangles.
+Abstract disk model types are saved with a `"Type"` property naming the concrete type, so a property typed as an abstract model (such as `GraphicBaseModel`) can hold any of its derived models. `DiskModelTypeResolver` makes this work, and its `SerializerOptions` are the ready-made options for every disk model save and load: the resolver, and `RectangleJsonConverter` for MonoGame rectangles. To change a setting, such as indenting, copy them with `new JsonSerializerOptions(resolver.SerializerOptions)` and change the copy.
 
 ```csharp
-var options = new JsonSerializerOptions
-{
-	Converters = { new RectangleJsonConverter() },
-	TypeInfoResolver = engine.DiskModelTypeResolver,
-};
+var options = engine.DiskModelTypeResolver.SerializerOptions;
 var serializer = new ModelSerializer<PlayerModel>();
 
 serializer.Serialize(filePath, playerModel, options);
@@ -418,7 +418,7 @@ The engine registers its own disk models. A module lists the assemblies holding 
 
 ### Model processors
 
-A `ModelProcessor` turns models of one exact type into something else, usually the live object. It is created with a typed function, and called directly with no reflection:
+A `ModelProcessor` turns models of one type into something else, usually the live object. It is created with a typed function, and called directly with no reflection:
 
 ```csharp
 var processor = ModelProcessor.For<PlayerModel, Player>(model => playerService.GetPlayerFromModel(model));
@@ -429,7 +429,7 @@ var processor = ModelProcessor.For<PlayerModel, Player>(model => playerService.G
 - process the initial models of each module at start-up,
 - build a live object when only the model's base type is known: `InvokeModel<TResult>(model)` throws, naming the model and the expected type, when there is no processor or its result has the wrong type, and `TryInvokeModel` returns `false` instead.
 
-Processors match the model's exact type, so a subclass of a model needs its own processor.
+A model whose type has no processor of its own uses the processor of its nearest base type that has one, so a subclass of a model needs its own processor only when it builds something else.
 
 The engine adds processors for all of its own models: positions, areas, sub areas, collision areas, texture regions, images, independent graphics, text lines, simple and writable text, animations, triggered animations, simple sounds, sound variants, cued sounds and action controls.
 
@@ -513,13 +513,13 @@ Images are graphics drawn from a texture, and implement `IAmAImage`, which adds 
 
 ### Animations
 
-An `Animation` steps through a list of graphics (its frames). Each frame is shown for `FrameDuration` milliseconds, or, when a minimum and maximum duration are given instead, for a random time between them, picked afresh for each frame.
+Every animation derives from `AnimationBase` and steps through a list of images (its frames). Each frame is shown for `FrameDuration` milliseconds, or, when a minimum and maximum duration are given instead, for a random time between them, picked afresh for each frame. A `SimpleAnimation` loops for as long as it is drawn.
 
 Animations follow the game clock rather than counting draws, so drawing one twice in a frame doesn't play it faster, and an animation that wasn't drawn for a while catches up when it is.
 
-A `TriggeredAnimation` rests on its resting frame until `Trigger()` is called, then plays through its frames once and returns to rest. `Stop()` returns it to rest at once.
+A `TriggeredAnimation` rests on its resting frame until `TriggerAnimation()` is called, then plays through its frames once and returns to rest. `ResetTriggeredAnimation()` returns it to rest at once.
 
-`IAnimationService` builds both from their models, and rejects models with no frames, a frame index outside the frames, or no usable duration.
+Each animation has a model of the same name: `SimpleAnimationModel` and `TriggeredAnimationModel`, both deriving from the abstract `AnimationBaseModel`. `IAnimationService` builds both from their models, with `GetAnimationFromModel<T>` when the caller needs one kind, and rejects models with no frames, a frame index outside the frames, or no usable duration.
 
 ### Independent graphics
 
@@ -529,8 +529,10 @@ An `IndependentGraphic` is a graphic with its own position and draw layer. It is
 
 Text is drawn with a sprite font, named by its content name.
 
+Both kinds derive from `GraphicalTextBase`, and their models, `SimpleTextModel` and `WritableTextModel`, from the abstract `GraphicalTextBaseModel`.
+
 - `SimpleText` draws lines of text in a color, with an optional limit on characters per line and on the number of lines. Every line is at least one font height high, so blank lines keep their space.
-- `WritableText` is simple text that can be typed into. While `IsBeingEdited` is set and `UpdateText` is called each frame with the control state's keys and typed text, it supports typing, backspace and delete, new lines, moving the cursor with the arrow keys, selecting with shift, and a blinking cursor. Held keys repeat on a timer, at the same rate at any frame rate. The highlight and cursor colors come from the model, with defaults in `TextConstants`.
+- `WritableText` is text that can be typed into. While `TextIsBeingEdited` is set and `UpdateText` is called each frame with the control state's keys and typed text, it supports typing, backspace and delete, new lines, moving the cursor with the arrow keys, selecting with shift, and a blinking cursor. Held keys repeat on a timer, at the same rate at any frame rate. The highlight and cursor colors come from the model, with defaults in `TextConstants`.
 
 Typing follows the operating system's text input, so keyboard layouts, Caps Lock and key repeat work. Characters the font can't draw are dropped. When a line is full the text wraps onto the next line, or is refused when there is no room left.
 

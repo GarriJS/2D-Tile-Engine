@@ -146,12 +146,15 @@ namespace Engine
 		}
 
 		/// <summary>
-		/// Loads the registrations of the engine, then of each module in layer order.
+		/// Loads the registrations of the engine, then of each module in layer order, and then warns about any linkage whose
+		/// folder no registered content kind reads.
 		/// </summary>
 		private void LoadRegistrations()
 		{
 			ModelMapper.LoadEngineModelProcessingMappings(this.Services);
 			AssetRegistrationMapper.LoadEngineAssetRegistrations(this.Services);
+			var engineContentKinds = ContentLinkageChecker.GetEngineContentKinds();
+			var contentKinds = new List<ContentKindRegistration>(engineContentKinds);
 
 			foreach (var module in this.Modules)
 			{
@@ -165,7 +168,12 @@ namespace Engine
 
 				foreach (var functions in registrations.Functions)
 					this._functionService.AddFunctions(functions);
+
+				contentKinds.AddRange(registrations.ContentKinds);
 			}
+
+			if (this.LoadingInstructions is not null)
+				ContentLinkageChecker.WarnAboutUnreadLinkages(this.LoadingInstructions.Linkages, contentKinds, this._loggingService);
 		}
 
 		/// <summary>

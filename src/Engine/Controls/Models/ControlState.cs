@@ -51,12 +51,12 @@ namespace Engine.Controls.Models
 		/// <summary>
 		/// Gets the action controls first triggered this frame.
 		/// </summary>
-		public required IReadOnlyList<ActionControlConfiguration> FreshActionControls { get; init; }
+		public required IReadOnlyList<ActionControl> FreshActionControls { get; init; }
 
 		/// <summary>
 		/// Gets the action controls triggered this frame, with how long each has been triggered.
 		/// </summary>
-		public required IReadOnlyList<ElapsedTimeExtender<ActionControlConfiguration>> ActiveActionControls { get; init; }
+		public required IReadOnlyList<ElapsedTimeExtender<ActionControl>> ActiveActionControls { get; init; }
 
 		/// <summary>
 		/// Determines if the key is fresh.

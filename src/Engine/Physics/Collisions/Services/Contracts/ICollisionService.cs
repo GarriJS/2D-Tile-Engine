@@ -39,8 +39,10 @@ namespace Engine.Physics.Collisions.Services.Contracts
 		/// </summary>
 		/// <param name="collisionAreaModel">The collision area model.</param>
 		/// <returns>The collision area.</returns>
-		/// <exception cref="InvalidCastException">Thrown when the model does not make a collision area.</exception>
-		/// <exception cref="ArgumentException">Thrown when a simple collision area in the model has no collision type name, or a collection has a missing collision area.</exception>
+		/// <exception cref="ArgumentException">
+		/// Thrown when the model is not a kind of collision area model the service builds, a simple collision area in it has no
+		/// collision type name, or a collection has a missing collision area.
+		/// </exception>
 		public IAmACollisionArea GetCollisionAreaFromModel(CollisionAreaBaseModel collisionAreaModel);
 
 		/// <summary>
@@ -49,8 +51,11 @@ namespace Engine.Physics.Collisions.Services.Contracts
 		/// <typeparam name="T">The type of collision area.</typeparam>
 		/// <param name="collisionAreaModel">The collision area model.</param>
 		/// <returns>The collision area.</returns>
+		/// <exception cref="ArgumentException">
+		/// Thrown when the model is not a kind of collision area model the service builds, a simple collision area in it has no
+		/// collision type name, or a collection has a missing collision area.
+		/// </exception>
 		/// <exception cref="InvalidCastException">Thrown when the model does not make a collision area of the type.</exception>
-		/// <exception cref="ArgumentException">Thrown when a simple collision area in the model has no collision type name, or a collection has a missing collision area.</exception>
 		public T GetCollisionAreaFromModel<T>(CollisionAreaBaseModel collisionAreaModel) where T : IAmACollisionArea;
 	}
 }

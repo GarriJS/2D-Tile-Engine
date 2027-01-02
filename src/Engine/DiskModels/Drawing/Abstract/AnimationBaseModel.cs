@@ -1,9 +1,8 @@
-﻿using Engine.DiskModels.Drawing.Abstract;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 
-namespace Engine.DiskModels.Drawing
+namespace Engine.DiskModels.Drawing.Abstract
 {
-	public class AnimationModel : GraphicBaseModel
+	public abstract class AnimationBaseModel : GraphicBaseModel
 	{
 		[JsonPropertyName("currentFrameIndex")]
 		public int CurrentFrameIndex { get; set; }

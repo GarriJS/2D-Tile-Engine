@@ -138,7 +138,7 @@ namespace Engine.Physics.Collisions.Services
 			{
 				SimpleCollisionAreaBaseModel simpleCollisionAreaModel => this.GetSimpleCollisionAreaFromModel(simpleCollisionAreaModel),
 				CollisionAreaCollectionModel collisionAreaCollectionModel => this.GetCollisionAreaCollectionFromModel(collisionAreaCollectionModel),
-				_ => throw this._loggingService.LogAsError(nameof(CollisionService), new InvalidCastException($"No collision area can be built from a {collisionAreaModel.GetType().Name}. The collision service builds collision areas from a {nameof(SimpleCollisionAreaBaseModel)} or a {nameof(CollisionAreaCollectionModel)}.")),
+				_ => throw this._loggingService.LogAsError(nameof(CollisionService), new ArgumentException($"No collision area can be built from a {collisionAreaModel.GetType().Name}. The collision service builds collision areas from a {nameof(SimpleCollisionAreaBaseModel)} or a {nameof(CollisionAreaCollectionModel)}.", nameof(collisionAreaModel))),
 			};
 
 			if (collisionArea is not T result)
@@ -180,8 +180,7 @@ namespace Engine.Physics.Collisions.Services
 		/// </summary>
 		/// <param name="simpleCollisionAreaModel">The simple collision area model.</param>
 		/// <returns>The simple collision area.</returns>
-		/// <exception cref="ArgumentException">Thrown when the model has no collision type name.</exception>
-		/// <exception cref="NotSupportedException">Thrown when the model is neither simple nor offset.</exception>
+		/// <exception cref="ArgumentException">Thrown when the model has no collision type name, or is neither simple nor offset.</exception>
 		private SimpleCollisionAreaBase GetSimpleCollisionAreaFromModel(SimpleCollisionAreaBaseModel simpleCollisionAreaModel)
 		{
 			// A blank name would build a collision type that no project rule can match, so the area would quietly never count.
@@ -208,7 +207,7 @@ namespace Engine.Physics.Collisions.Services
 					Height = simpleCollisionAreaModel.Height,
 					CollisionType = collisionType,
 				},
-				_ => throw this._loggingService.LogAsError(nameof(CollisionService), new NotSupportedException($"The simple collision area model type {simpleCollisionAreaModel.GetType()} is not supported.")),
+				_ => throw this._loggingService.LogAsError(nameof(CollisionService), new ArgumentException($"No simple collision area can be built from a {simpleCollisionAreaModel.GetType().Name}. The collision service builds simple collision areas from a {nameof(SimpleCollisionAreaModel)} or an {nameof(OffsetCollisionAreaModel)}.", nameof(simpleCollisionAreaModel))),
 			};
 
 			return result;

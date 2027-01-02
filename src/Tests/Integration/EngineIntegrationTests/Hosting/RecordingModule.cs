@@ -68,6 +68,7 @@ namespace EngineIntegrationTests.Hosting
 				ModelProcessors = [startupModelProcessor],
 				AssetRegistrations = [fontRegistration],
 				Functions = [],
+				ContentKinds = [],
 			};
 
 			return result;

@@ -1,6 +1,7 @@
 ﻿using Engine.Core.Fonts.Services.Contracts;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
+using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Constants;
 using Engine.Graphics.Models;
 using Engine.Graphics.Services;
@@ -25,7 +26,7 @@ namespace EngineTests.Graphics
 			this._graphicTextService = new GraphicTextService(this._fontService.Object, this._loggingService.Object);
 		}
 
-		private static T CreateModel<T>(string fontName = "mono") where T : GraphicalTextModel, new()
+		private static T CreateModel<T>(string fontName = "mono") where T : GraphicalTextBaseModel, new()
 		{
 			var result = new T
 			{
@@ -43,7 +44,7 @@ namespace EngineTests.Graphics
 			return result;
 		}
 
-		private static void AssertMatches(GraphicalTextModel expected, GraphicalTextModel actual)
+		private static void AssertMatches(GraphicalTextBaseModel expected, GraphicalTextBaseModel actual)
 		{
 			Assert.Equal(expected.TextColor, actual.TextColor);
 			Assert.Equal(expected.FontName, actual.FontName);
@@ -200,7 +201,7 @@ namespace EngineTests.Graphics
 		{
 			var model = CreateModel<SimpleTextModel>();
 
-			var exception = Assert.Throws<ArgumentException>(() => this._graphicTextService.GetGraphicTextFromModel<WritableText>(model));
+			var exception = Assert.Throws<InvalidCastException>(() => this._graphicTextService.GetGraphicTextFromModel<WritableText>(model));
 
 			this._loggingService.Verify(e => e.LogAsError(nameof(GraphicTextService), exception), Times.Once);
 		}

@@ -1,6 +1,7 @@
 ﻿using Engine.DiskModels.Drawing;
 using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Models;
+using Engine.Graphics.Models.Abstract;
 using Engine.Graphics.Models.Contracts;
 using Engine.Physics.Areas.Models.SubAreas;
 using Engine.RunTime.Models;
@@ -24,9 +25,9 @@ namespace EngineTests.Graphics
 			return result;
 		}
 
-		private Animation CreateAnimation(Mock<IAmAImage>[] frames, int? duration = 100, int? minDuration = null, int? maxDuration = null)
+		private SimpleAnimation CreateAnimation(Mock<IAmAImage>[] frames, int? duration = 100, int? minDuration = null, int? maxDuration = null)
 		{
-			var result = new Animation
+			var result = new SimpleAnimation
 			{
 				RandomState = 12345,
 				CurrentFrameIndex = 0,
@@ -50,7 +51,7 @@ namespace EngineTests.Graphics
 			return result;
 		}
 
-		private void Draw(Animation animation, double elapsedMilliseconds)
+		private void Draw(SimpleAnimation animation, double elapsedMilliseconds)
 		{
 			var gameTime = this.Tick(elapsedMilliseconds);
 			animation.Draw(gameTime, this._drawContext, Vector2.Zero, Color.White);
@@ -290,7 +291,7 @@ namespace EngineTests.Graphics
 			var compositeImageModel = new CompositeImageModel { TextureName = "composite" };
 			frames[0].Setup(e => e.ToModel()).Returns(simpleImageModel);
 			frames[1].Setup(e => e.ToModel()).Returns(compositeImageModel);
-			var animation = this.CreateAnimation(frames);
+			AnimationBase animation = this.CreateAnimation(frames);
 
 			if (true == triggered)
 				animation = new TriggeredAnimation
@@ -305,7 +306,7 @@ namespace EngineTests.Graphics
 					RestingFrameIndex = 0,
 				};
 
-			var result = Assert.IsAssignableFrom<AnimationModel>(animation.ToModel());
+			var result = Assert.IsAssignableFrom<AnimationBaseModel>(animation.ToModel());
 
 			Assert.Equal<ImageBaseModel>([simpleImageModel, compositeImageModel], result.Frames, ReferenceEqualityComparer.Instance);
 		}

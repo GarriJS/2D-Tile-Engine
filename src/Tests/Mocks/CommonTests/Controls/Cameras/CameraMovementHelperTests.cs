@@ -10,11 +10,11 @@ namespace CommonTests.Controls.Cameras
 	{
 		private static ControlState CreateControlState(params ActionType[] activeActions)
 		{
-			var activeActionControls = activeActions.Select(e => new ElapsedTimeExtender<ActionControlConfiguration>
+			var activeActionControls = activeActions.Select(e => new ElapsedTimeExtender<ActionControl>
 			{
 				ElapsedTime = 0,
 				PriorElapsedTime = 0,
-				Subject = new ActionControlConfiguration
+				Subject = new ActionControl
 				{
 					ActionType = e,
 					ControlKeys = null,

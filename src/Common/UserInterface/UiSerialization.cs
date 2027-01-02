@@ -1,5 +1,4 @@
 ﻿using Engine.DiskModels;
-using Engine.DiskModels.Monogame.Converters;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -15,10 +14,8 @@ namespace Common.UserInterface
 		/// </summary>
 		public static JsonSerializerOptions CreateOptions(DiskModelTypeResolver diskModelTypeResolver)
 		{
-			var result = new JsonSerializerOptions
+			var result = new JsonSerializerOptions(diskModelTypeResolver.SerializerOptions)
 			{
-				Converters = { new RectangleJsonConverter() },
-				TypeInfoResolver = diskModelTypeResolver,
 				DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
 				WriteIndented = true
 			};

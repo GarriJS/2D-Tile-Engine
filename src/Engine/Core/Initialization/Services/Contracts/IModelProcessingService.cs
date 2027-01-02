@@ -25,8 +25,8 @@ namespace Engine.Core.Initialization.Services.Contracts
 		public void ProcessInitialModels(IList<object>? initialModels);
 
 		/// <summary>
-		/// Tries to build the live object from the model with the processor added for the model's exact type. An exception the
-		/// processor throws is not caught.
+		/// Tries to build the live object from the model with the processor for the model's type (see
+		/// <see cref="GetModelProcessorForType"/>). An exception the processor throws is not caught.
 		/// </summary>
 		/// <param name="model">The model.</param>
 		/// <param name="result">The object the processor built, or null when it was not run.</param>
@@ -52,14 +52,16 @@ namespace Engine.Core.Initialization.Services.Contracts
 		/// <typeparam name="TResult">The desired result type.</typeparam>
 		/// <param name="model">The model.</param>
 		/// <returns>The result of invoking the model.</returns>
-		/// <exception cref="InvalidOperationException">Thrown when no processor is added for the model's type, or its result is not a <typeparamref name="TResult"/>.</exception>
+		/// <exception cref="ArgumentException">Thrown, and logged, when no processor is added for the model's type.</exception>
+		/// <exception cref="InvalidCastException">Thrown, and logged, when the processor's result is not a <typeparamref name="TResult"/>.</exception>
 		public TResult InvokeModel<TResult>(object model);
 
 		/// <summary>
-		/// Gets the model processor for models of the type.
+		/// Gets the model processor for models of the type: the one added for the type itself, or else the one added for its
+		/// nearest base type. A subclass of a model therefore needs no processor of its own, unless it builds something else.
 		/// </summary>
 		/// <param name="type">The model type.</param>
-		/// <returns>The processor, or null when there is none for the type.</returns>
+		/// <returns>The processor, or null when neither the type nor any of its base types has one.</returns>
 		public ModelProcessor? GetModelProcessorForType(Type type);
 	}
 }

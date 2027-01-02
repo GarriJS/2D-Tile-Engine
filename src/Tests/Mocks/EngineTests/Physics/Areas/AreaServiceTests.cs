@@ -144,7 +144,7 @@ namespace EngineTests.Physics.Areas
 			var model = new Mock<IAmAAreaModel>().Object;
 			var position = new Position { Coordinates = Vector2.Zero };
 
-			var exception = Assert.Throws<InvalidCastException>(() => CreateService().GetAreaFromModel<IAmAArea>(model, position));
+			var exception = Assert.Throws<ArgumentException>(() => CreateService().GetAreaFromModel<IAmAArea>(model, position));
 
 			Assert.Contains(model.GetType().Name, exception.Message);
 			Assert.Contains("No area can be built", exception.Message);

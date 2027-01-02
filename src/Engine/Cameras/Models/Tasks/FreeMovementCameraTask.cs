@@ -26,10 +26,10 @@ namespace Engine.Cameras.Models.Tasks
 		/// <inheritdoc />
 		public void Start(Camera camera)
 		{
-			if (this._stoppedView is null)
+			if (this._stoppedView is not CameraView stoppedView)
 				return;
 
-			camera.SetView(this._stoppedView);
+			camera.SetView(stoppedView);
 		}
 
 		/// <inheritdoc />

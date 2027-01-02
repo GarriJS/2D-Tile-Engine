@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Engine.DiskModels.Monogame.Converters;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -8,7 +9,8 @@ using System.Text.Json.Serialization.Metadata;
 namespace Engine.DiskModels
 {
 	/// <summary>
-	/// Represents a disk model type resolver.
+	/// Represents a disk model type resolver, which saves an abstract disk model with the name of its concrete type, and
+	/// offers the serializer options every disk model save and load uses.
 	/// </summary>
 	public sealed class DiskModelTypeResolver : DefaultJsonTypeInfoResolver
 	{
@@ -21,6 +23,30 @@ namespace Engine.DiskModels
 		/// The type map.
 		/// </summary>
 		private readonly Dictionary<string, Type> _typeMap = [];
+
+		/// <summary>
+		/// Initializes the resolver and the serializer options that use it.
+		/// </summary>
+		public DiskModelTypeResolver()
+		{
+			var rectangleConverter = new RectangleJsonConverter();
+			this.SerializerOptions = new JsonSerializerOptions
+			{
+				Converters = { rectangleConverter },
+				TypeInfoResolver = this,
+			};
+		}
+
+		/// <summary>
+		/// Gets the serializer options for saving and loading disk models: this resolver, so abstract models keep their concrete
+		/// type, and the converter for MonoGame rectangles.
+		/// </summary>
+		/// <remarks>
+		/// The options cache what they learn about each type on first use, so every assembly must be registered before the
+		/// first save or load, as the engine does at start-up. To change a setting, such as indenting, copy them with
+		/// <c>new JsonSerializerOptions(SerializerOptions)</c> and change the copy.
+		/// </remarks>
+		public JsonSerializerOptions SerializerOptions { get; }
 
 		/// <summary>
 		/// Registers the disk models of the assembly.

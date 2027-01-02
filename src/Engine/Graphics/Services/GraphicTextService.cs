@@ -2,6 +2,7 @@
 using Engine.Core.Fonts.Services.Contracts;
 using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels.Drawing;
+using Engine.DiskModels.Drawing.Abstract;
 using Engine.Graphics.Constants;
 using Engine.Graphics.Models;
 using Engine.Graphics.Models.Contracts;
@@ -80,7 +81,7 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <inheritdoc />
-		public IAmAGraphicText GetGraphicTextFromModel(GraphicalTextModel model)
+		public IAmAGraphicText GetGraphicTextFromModel(GraphicalTextBaseModel model)
 		{
 			var result = this.GetGraphicTextFromModel<IAmAGraphicText>(model);
 
@@ -88,7 +89,7 @@ namespace Engine.Graphics.Services
 		}
 
 		/// <inheritdoc />
-		public T GetGraphicTextFromModel<T>(GraphicalTextModel model) where T : IAmAGraphicText
+		public T GetGraphicTextFromModel<T>(GraphicalTextBaseModel model) where T : IAmAGraphicText
 		{
 			ArgumentNullException.ThrowIfNull(model);
 
@@ -100,7 +101,7 @@ namespace Engine.Graphics.Services
 			};
 
 			if (text is not T result)
-				throw this._loggingService.LogAsError(nameof(GraphicTextService), new ArgumentException($"A {model.GetType().Name} makes a {text.GetType().Name}, which is not the {typeof(T).Name} asked for.", nameof(model)));
+				throw this._loggingService.LogAsError(nameof(GraphicTextService), new InvalidCastException($"A {model.GetType().Name} builds a {text.GetType().Name}, which is not the {typeof(T).Name} asked for."));
 
 			return result;
 		}

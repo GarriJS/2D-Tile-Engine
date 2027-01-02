@@ -105,6 +105,7 @@ namespace Common.Core.Initialization
 			var tileProcessor = ModelProcessor.For<TileModel, Tile>(model => tileService.GetTileFromModel(model));
 			var panelProcessor = ModelProcessor.For<PanelNodeModel, UiNode>(model => uiService.AddPanel(model));
 			var cursorProcessor = ModelProcessor.For<CursorModel, Cursor>(model => cursorService.GetCursorFromModel(model));
+			var tileSetContentKind = ContentKindRegistration.For<TileSetContentKind>();
 
 			var result = new ModuleRegistrations
 			{
@@ -119,6 +120,10 @@ namespace Common.Core.Initialization
 				AssetRegistrations =
 				[
 					AssetRegistration.For(tilesetProvider),
+				],
+				ContentKinds =
+				[
+					tileSetContentKind,
 				],
 				Functions =
 				[
