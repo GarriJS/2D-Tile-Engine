@@ -4,7 +4,7 @@ using static EngineTests.Cameras.CameraTestHelpers;
 
 namespace EngineTests.Cameras.Models
 {
-	public class CameraViewTests
+	public sealed class CameraViewTests
 	{
 		[Fact]
 		public void Blend_IsHalfWayBetween_AtHalf()

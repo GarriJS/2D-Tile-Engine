@@ -6,7 +6,7 @@ using Moq;
 namespace EngineTests.RunTime
 {
 	[Collection(GameCollection.Name)]
-	public class RuntimeUpdateManagerTests(GameFixture gameFixture) : GameTestBase(gameFixture)
+	public sealed class RuntimeUpdateManagerTests(GameFixture gameFixture) : GameTestBase(gameFixture)
 	{
 		private RuntimeUpdateManager CreateManager()
 		{

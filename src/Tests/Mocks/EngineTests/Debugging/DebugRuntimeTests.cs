@@ -6,7 +6,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Debugging
 {
-	public class DebugRuntimeTests
+	public sealed class DebugRuntimeTests
 	{
 		[Fact]
 		public void DebugDrawRuntime_DrawsItsDrawables_ByDrawLayer()

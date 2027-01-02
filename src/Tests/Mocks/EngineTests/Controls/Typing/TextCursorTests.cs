@@ -8,7 +8,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Controls.Typing
 {
-	public class TextCursorTests
+	public sealed class TextCursorTests
 	{
 		private readonly Mock<IDrawingService> _drawingService = new();
 
@@ -27,9 +27,9 @@ namespace EngineTests.Controls.Typing
 			return result;
 		}
 
-		private void Draw(TextCursor cursor, double elapsedMilliseconds)
+		private void Draw(TextCursor cursor, double elapsedMilliseconds, double totalMilliseconds = 0)
 		{
-			cursor.Draw(CreateGameTime(elapsedMilliseconds), CreateDrawContext(this._drawingService), new Vector2(10, 20), Color.Red, new Vector2(1, 1));
+			cursor.Draw(CreateGameTime(elapsedMilliseconds, totalMilliseconds), CreateDrawContext(this._drawingService), new Vector2(10, 20), Color.Red, new Vector2(1, 1));
 		}
 
 		private void VerifyDrawn(Times times)
@@ -97,8 +97,31 @@ namespace EngineTests.Controls.Typing
 		{
 			var cursor = CreateCursor(blink: true, isVisible: true);
 
-			this.Draw(cursor, 300);
-			this.Draw(cursor, 300);
+			this.Draw(cursor, 300, 300);
+			this.Draw(cursor, 300, 600);
+
+			Assert.False(cursor.IsVisible);
+		}
+
+		[Fact]
+		public void Draw_CountsAFrameOnce_WhenTheCursorIsDrawnTwiceInIt()
+		{
+			var cursor = CreateCursor(blink: true, isVisible: true);
+
+			this.Draw(cursor, 300, 300);
+			this.Draw(cursor, 300, 300);
+
+			Assert.True(cursor.IsVisible);
+			Assert.Equal(300, cursor.ElapsedFrameDuration);
+		}
+
+		[Fact]
+		public void Draw_CatchesUpTheTimeItWasNotDrawn()
+		{
+			var cursor = CreateCursor(blink: true, isVisible: true);
+
+			this.Draw(cursor, 16, 100);
+			this.Draw(cursor, 16, 700);
 
 			Assert.False(cursor.IsVisible);
 		}

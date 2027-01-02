@@ -5,7 +5,7 @@ using static EngineTests.Controls.Typing.TypingTestHelpers;
 
 namespace EngineTests.Controls.Typing
 {
-	public class KeyboardHelperTests
+	public sealed class KeyboardHelperTests
 	{
 		[Fact]
 		public void FormatForDrawString_ReplacesTabsWithFourSpaces()

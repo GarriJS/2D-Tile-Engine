@@ -6,7 +6,7 @@ using Microsoft.Xna.Framework;
 
 namespace EngineTests.DiskModels
 {
-	public class ImageModelComparerTests
+	public sealed class ImageModelComparerTests
 	{
 		private readonly ImageModelComparer _comparer = new();
 

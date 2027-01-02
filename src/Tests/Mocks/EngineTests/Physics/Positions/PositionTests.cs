@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework;
 
 namespace EngineTests.Physics.Positions
 {
-	public class PositionTests
+	public sealed class PositionTests
 	{
 		[Fact]
 		public void X_UpdatesTheCoordinates_KeepingY()

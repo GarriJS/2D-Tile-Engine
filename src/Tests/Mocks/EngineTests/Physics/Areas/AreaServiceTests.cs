@@ -13,7 +13,7 @@ using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Physics.Areas
 {
-	public class AreaServiceTests
+	public sealed class AreaServiceTests
 	{
 		private static AreaService CreateService()
 		{
@@ -101,6 +101,20 @@ namespace EngineTests.Physics.Areas
 
 			var collection = Assert.IsType<AreaCollection>(result);
 			Assert.Equal((9f, 20f), (collection.Width, collection.Height));
+		}
+
+		[Fact]
+		public void GetAreaFromModel_Throws_WhenAnAreaCollectionHasAMissingSubArea()
+		{
+			var model = new AreaCollectionModel
+			{
+				Position = CreatePositionModel(),
+				SubAreas = [new OffsetSubAreaModel { Width = 1, Height = 1 }, null!],
+			};
+
+			var exception = Assert.Throws<ArgumentException>(() => CreateService().GetAreaFromModel(model));
+
+			Assert.Contains("missing sub area", exception.Message);
 		}
 
 		[Fact]

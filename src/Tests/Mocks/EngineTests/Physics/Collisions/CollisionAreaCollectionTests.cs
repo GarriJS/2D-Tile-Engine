@@ -8,7 +8,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Physics.Collisions
 {
-	public class CollisionAreaCollectionTests
+	public sealed class CollisionAreaCollectionTests
 	{
 		private static CollisionAreaCollection CreateTestCollection()
 		{

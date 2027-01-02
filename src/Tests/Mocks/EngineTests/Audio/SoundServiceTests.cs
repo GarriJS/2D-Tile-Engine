@@ -11,7 +11,7 @@ using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Audio
 {
-	public class SoundServiceTests
+	public sealed class SoundServiceTests
 	{
 		private static SoundService CreateService(List<object> holders, Mock<IRandomService>? randomService = null)
 		{

@@ -8,7 +8,7 @@ using System.Runtime.CompilerServices;
 
 namespace EngineTests.Core.Assets
 {
-	public class AssetServiceTests
+	public sealed class AssetServiceTests
 	{
 		private static (AssetService service, Counter counter) CreateService(string assetName = "grass")
 		{

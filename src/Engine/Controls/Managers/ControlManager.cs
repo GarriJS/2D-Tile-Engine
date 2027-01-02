@@ -47,7 +47,10 @@ namespace Engine.Controls.Managers
 		/// </summary>
 		private bool _isFirstBufferCurrent = true;
 
-		private List<ActionControlConfiguration> ActionControlConfigurations { get; set; } = [];
+		/// <summary>
+		/// The action controls read from the controls files when the manager is initialized.
+		/// </summary>
+		private List<ActionControlConfiguration> _actionControlConfigurations = [];
 
 		/// <inheritdoc />
 		public ControlContext? ControlContext { get; private set; }
@@ -64,7 +67,7 @@ namespace Engine.Controls.Managers
 		public override void Initialize()
 		{
 			this.UpdateOrder = ManagerOrderConstants.CONTROL_MANAGER_UPDATE_ORDER;
-			this.ActionControlConfigurations = this._actionControlService.GetActionControls();
+			this._actionControlConfigurations = this._actionControlService.GetActionControls();
 			this.Game.Window.TextInput += this.OnTextInput;
 			base.Initialize();
 		}
@@ -139,7 +142,7 @@ namespace Engine.Controls.Managers
 			var typedText = this._typedTextBuffer.ToString();
 			_ = this._typedTextBuffer.Clear();
 
-			var result = FillControlState(this.PriorControlState, target, activeKeys, mouseState, this.ActionControlConfigurations, gameTime.ElapsedGameTime.TotalMilliseconds, typedText);
+			var result = FillControlState(this.PriorControlState, target, activeKeys, mouseState, this._actionControlConfigurations, gameTime.ElapsedGameTime.TotalMilliseconds, typedText);
 
 			return result;
 		}

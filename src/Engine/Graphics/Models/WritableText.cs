@@ -19,6 +19,11 @@ namespace Engine.Graphics.Models
 	public sealed class WritableText : SimpleText, IHaveATextHighlightingState
 	{
 		/// <summary>
+		/// The editor for the text lines, kept so editing doesn't build one every frame, or null before the first edit.
+		/// </summary>
+		private TextEditor? _textEditor;
+
+		/// <summary>
 		/// Gets or sets a value indicating whether the text is being edited.
 		/// </summary>
 		public required bool TextIsBeingEdited { get; set; }
@@ -55,16 +60,29 @@ namespace Engine.Graphics.Models
 				MaxLinesCount = this.MaxLinesCount,
 				TextHighlightingState = this.TextHighlightingState
 			};
-			var textEditor = new TextEditor
-			{
-				TextLines = this.TextLines
-			};
+			var textEditor = this.GetTextEditor();
 			var supportedText = KeyboardHelper.GetSupportedText(typedText, this.Font);
 			var typingResult = textEditor.ModifyTextLines(textConstraints, this.TextCursor.Position, freshKeys, pressedKeys, supportedText);
 			this.TextHighlightingState = typingResult.TextHighlightingState;
 			this.StartAnchor = typingResult.StartAnchor;
 			this.EndAnchor = typingResult.EndAnchor;
 			this.TextCursor.Position = typingResult.TextCursorPosition;
+		}
+
+		/// <summary>
+		/// Gets the editor for the text lines, building a new one only when there is none or the text lines were replaced.
+		/// </summary>
+		/// <returns>The text editor.</returns>
+		private TextEditor GetTextEditor()
+		{
+			if ((this._textEditor is null) ||
+				(false == ReferenceEquals(this._textEditor.TextLines, this.TextLines)))
+				this._textEditor = new TextEditor
+				{
+					TextLines = this.TextLines,
+				};
+
+			return this._textEditor;
 		}
 
 		/// <inheritdoc />
@@ -83,7 +101,7 @@ namespace Engine.Graphics.Models
 				// The highlight is drawn first so it sits under the text instead of covering it.
 				if (true == this.TextHighlightingState.IsHighlighting)
 				{
-					var highlightResult = TextLineHasHighlighting(this.StartAnchor, this.EndAnchor, i);
+					var highlightResult = GetTextLineHighlight(this.StartAnchor, this.EndAnchor, i);
 
 					if (TextLineHighlight.None != highlightResult)
 					{
@@ -190,13 +208,13 @@ namespace Engine.Graphics.Models
 		}
 
 		/// <summary>
-		/// Determines if the text line has highlighting.
+		/// Gets how much of a text line the highlight covers.
 		/// </summary>
-		/// <param name="startAnchor">The start anchor.</param>
-		/// <param name="endAnchor">The end anchor.</param>
-		/// <param name="line">The line.</param>
-		/// <returns>A value indicating whether the text line has highlighting.</returns>
-		private static TextLineHighlight TextLineHasHighlighting(TextPosition startAnchor, TextPosition endAnchor, int line)
+		/// <param name="startAnchor">The start of the highlight.</param>
+		/// <param name="endAnchor">The end of the highlight.</param>
+		/// <param name="line">The line number.</param>
+		/// <returns>Whether the line holds the start of the highlight, its end, all of it in between, or none of it.</returns>
+		private static TextLineHighlight GetTextLineHighlight(TextPosition startAnchor, TextPosition endAnchor, int line)
 		{
 			if ((startAnchor.Line <= line) &&
 				(endAnchor.Line >= line))

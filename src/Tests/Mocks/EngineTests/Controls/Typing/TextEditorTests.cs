@@ -5,7 +5,7 @@ using static EngineTests.Controls.Typing.TypingTestHelpers;
 
 namespace EngineTests.Controls.Typing
 {
-	public class TextEditorTests
+	public sealed class TextEditorTests
 	{
 		[Fact]
 		public void ModifyTextLines_TypesIntoAFirstLine_WhenThereAreNoLines()

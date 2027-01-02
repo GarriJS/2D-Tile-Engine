@@ -10,7 +10,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Graphics
 {
-	public class SimpleImageTests
+	public sealed class SimpleImageTests
 	{
 		private static SimpleImage CreateImage(TextureRegionMode textureRegionMode = TextureRegionMode.Simple)
 		{

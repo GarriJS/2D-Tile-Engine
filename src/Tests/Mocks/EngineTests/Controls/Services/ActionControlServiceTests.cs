@@ -11,6 +11,7 @@ using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Input;
 using Moq;
 using static EngineTests.Core.Initialization.LoadingInstructionsTestHelpers;
+using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Controls.Services
 {
@@ -31,7 +32,7 @@ namespace EngineTests.Controls.Services
 				ContentManagers = [],
 				Linkages = [],
 			};
-			var result = new ActionControlService(jsonService ?? new Mock<IJsonService>().Object, new LoadingInstructionsService(resolvedLoadingInstructions));
+			var result = new ActionControlService(jsonService ?? new Mock<IJsonService>().Object, new LoadingInstructionsService(resolvedLoadingInstructions), CreateLoggingService().Object);
 
 			return result;
 		}

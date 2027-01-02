@@ -10,7 +10,7 @@ using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Graphics
 {
-	public class AnimationServiceTests
+	public sealed class AnimationServiceTests
 	{
 		private readonly Mock<IImageService> _imageService = new();
 		private readonly Mock<IRandomService> _randomService = new();

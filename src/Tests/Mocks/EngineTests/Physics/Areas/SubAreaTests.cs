@@ -6,7 +6,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Physics.Areas
 {
-	public class SubAreaTests
+	public sealed class SubAreaTests
 	{
 		[Fact]
 		public void ToRectangle_PlacesTheSizeAtTheLocation()

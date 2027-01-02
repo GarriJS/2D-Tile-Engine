@@ -9,7 +9,7 @@ using System.Text.Json;
 
 namespace EngineTests.DiskModels
 {
-	public class DiskModelTypeResolverTests
+	public sealed class DiskModelTypeResolverTests
 	{
 		private static JsonSerializerOptions CreateOptions(DiskModelTypeResolver resolver)
 		{

@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework.Input;
 
 namespace EngineTests.Controls.Models
 {
-	public class ControlStateTests
+	public sealed class ControlStateTests
 	{
 		private static ActionType Action(string actionName)
 		{

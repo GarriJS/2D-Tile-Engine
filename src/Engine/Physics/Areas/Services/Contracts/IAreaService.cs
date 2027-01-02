@@ -21,6 +21,7 @@ namespace Engine.Physics.Areas.Services.Contracts
 		/// <param name="areaModel">The area model.</param>
 		/// <returns>The area.</returns>
 		/// <exception cref="InvalidCastException">Thrown when the model is not a kind of area model the service builds.</exception>
+		/// <exception cref="ArgumentException">Thrown when an area collection model has a missing sub area.</exception>
 		public IAmAArea GetAreaFromModel(IAmAAreaModel areaModel);
 
 		/// <summary>
@@ -36,6 +37,7 @@ namespace Engine.Physics.Areas.Services.Contracts
 		/// <exception cref="InvalidCastException">
 		/// Thrown when the model does not make an area of the type, or is not a kind of area model the service builds.
 		/// </exception>
+		/// <exception cref="ArgumentException">Thrown when an area collection model has a missing sub area.</exception>
 		public T GetAreaFromModel<T>(IAmAAreaModel areaModel, Position? position = null) where T : IAmAArea;
 
 		/// <summary>

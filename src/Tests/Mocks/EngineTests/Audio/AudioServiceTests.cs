@@ -10,7 +10,7 @@ namespace EngineTests.Audio
 {
 	// These tests stop before a sound effect instance is made, as that needs the audio system. Playing, the voice limit and
 	// the track volume on playing sounds are covered by the integration tests.
-	public class AudioServiceTests
+	public sealed class AudioServiceTests
 	{
 		private static AudioService CreateService(Mock<ILoggingService> loggingService)
 		{

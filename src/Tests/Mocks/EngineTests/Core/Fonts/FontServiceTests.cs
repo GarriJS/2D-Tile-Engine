@@ -9,7 +9,7 @@ using static EngineTests.Graphics.TextTestHelpers;
 
 namespace EngineTests.Core.Fonts
 {
-	public class FontServiceTests
+	public sealed class FontServiceTests
 	{
 		private readonly Mock<ILoggingService> _loggingService = new();
 		private readonly Dictionary<string, SpriteFont> _fonts = new()

@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework;
 
 namespace EngineTests.Monogame
 {
-	public class RectangleExtensionsTests
+	public sealed class RectangleExtensionsTests
 	{
 		[Fact]
 		public void GetEdgeRectangles_ReturnsTopBottomLeftAndRightEdges()

@@ -7,7 +7,7 @@ using Moq;
 namespace EngineTests.RunTime
 {
 	[Collection(GameCollection.Name)]
-	public class RuntimeDrawManagerTests(GameFixture gameFixture) : GameTestBase(gameFixture)
+	public sealed class RuntimeDrawManagerTests(GameFixture gameFixture) : GameTestBase(gameFixture)
 	{
 		private TestRuntimeDrawManager CreateManager(Mock<IDrawingService>? drawingService = null)
 		{

@@ -178,9 +178,13 @@ namespace Engine.Graphics.Services
 		/// <param name="textureName">The texture name.</param>
 		/// <param name="holder">The image using the texture.</param>
 		/// <returns>The texture.</returns>
-		/// <exception cref="ArgumentException">Thrown when no texture by the name is registered.</exception>
+		/// <exception cref="ArgumentException">Thrown when the texture name is blank or no texture by the name is registered.</exception>
 		private Texture2D GetTexture(string textureName, object holder)
 		{
+			// A missing name would otherwise reach the asset lookup and fail there without saying which image it came from.
+			if (true == string.IsNullOrWhiteSpace(textureName))
+				throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException("Image does not have a texture name.", nameof(textureName)));
+
 			if (false == this._textureService.TryCheckoutTexture(textureName, holder, out var texture))
 				throw this._loggingService.LogAsError(nameof(ImageService), new ArgumentException($"No texture named '{textureName}' is registered.", nameof(textureName)));
 

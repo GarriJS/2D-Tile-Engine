@@ -7,7 +7,7 @@ using static EngineTests.Core.Initialization.LoadingInstructionsTestHelpers;
 
 namespace EngineTests.Core.Initialization
 {
-	public class LoadingInstructionsServiceTests
+	public sealed class LoadingInstructionsServiceTests
 	{
 		private static LoadingInstructions CreateInstructions(Dictionary<string, ContentManager>? contentManagers = null)
 		{
@@ -66,14 +66,6 @@ namespace EngineTests.Core.Initialization
 		}
 
 		[Fact]
-		public void GetContentManagerNames_ReturnsNothing_WhenThereAreNoInstructions()
-		{
-			var service = new LoadingInstructionsService(null!);
-
-			Assert.Empty(service.GetContentManagerNames());
-		}
-
-		[Fact]
 		public void GetContentNamesForContentManager_ReturnsOnlyThatKindAndManagersContent()
 		{
 			var service = new LoadingInstructionsService(CreateInstructions());
@@ -128,14 +120,6 @@ namespace EngineTests.Core.Initialization
 			var service = new LoadingInstructionsService(instructions);
 
 			Assert.Empty(service.GetContentNamesForContentManager<GameDefinedContentKind>("Game"));
-		}
-
-		[Fact]
-		public void GetContentNamesForContentManager_ReturnsNothing_WhenThereAreNoInstructions()
-		{
-			var service = new LoadingInstructionsService(null!);
-
-			Assert.Empty(service.GetContentNamesForContentManager<FontContentKind>("Game"));
 		}
 	}
 }

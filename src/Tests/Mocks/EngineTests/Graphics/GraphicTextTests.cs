@@ -12,7 +12,7 @@ using static EngineTests.Graphics.TextTestHelpers;
 
 namespace EngineTests.Graphics
 {
-	public class GraphicTextTests
+	public sealed class GraphicTextTests
 	{
 		private readonly Mock<IFontService> _fontService = new();
 		private readonly Mock<ILoggingService> _loggingService = CreateLoggingService();
@@ -74,6 +74,37 @@ namespace EngineTests.Graphics
 
 			Assert.IsType<WritableTextModel>(result);
 			AssertMatches(model, result);
+		}
+
+		[Fact]
+		public void GetSimpleTextFromModel_BuildsTextWithNoLines_WhenTheModelHasNoTextLines()
+		{
+			var model = CreateModel<SimpleTextModel>();
+			model.TextLines = null!;
+
+			var result = this._graphicTextService.GetSimpleTextFromModel(model);
+
+			Assert.Empty(result.TextLines);
+		}
+
+		[Fact]
+		public void GetWritableTextFromModel_BuildsOneEmptyLine_WhenTheModelHasNoTextLines()
+		{
+			var model = CreateModel<WritableTextModel>();
+			model.TextLines = null!;
+
+			var result = this._graphicTextService.GetWritableTextFromModel(model);
+
+			var line = Assert.Single(result.TextLines);
+			Assert.Equal(string.Empty, line.Text);
+		}
+
+		[Fact]
+		public void MeasureString_ThrowsAndLogs_WhenTheFontIsNotLoaded()
+		{
+			var exception = Assert.Throws<InvalidOperationException>(() => this._graphicTextService.MeasureString("missing", "text"));
+
+			this._loggingService.Verify(e => e.LogAsError(nameof(GraphicTextService), exception), Times.Once);
 		}
 
 		[Fact]

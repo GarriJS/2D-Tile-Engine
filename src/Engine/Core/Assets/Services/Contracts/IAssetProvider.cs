@@ -21,7 +21,9 @@ namespace Engine.Core.Assets.Services.Contracts
 		/// <returns>The conflicting asset names, or none when nothing conflicts.</returns>
 		public IList<string> GetConflictingAssetNames()
 		{
-			return [];
+			IList<string> noConflictingAssetNames = [];
+
+			return noConflictingAssetNames;
 		}
 
 		/// <summary>

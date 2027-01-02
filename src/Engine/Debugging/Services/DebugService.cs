@@ -26,23 +26,23 @@ namespace Engine.Debugging.Services
 		private readonly IPositionService _positionService = positionService;
 		private readonly bool _startInDebugMode = startInDebugMode;
 
+		/// <summary>
+		/// A value indicating whether the performance counters are active.
+		/// </summary>
+		private bool _performanceCountersActive;
+
+		/// <summary>
+		/// The FPS counter, or null when there is no debug font.
+		/// </summary>
+		private FpsCounter? _fpsCounter;
+
+		/// <summary>
+		/// The TPS counter, or null when there is no debug font.
+		/// </summary>
+		private TpsCounter? _tpsCounter;
+
 		/// <inheritdoc />
-		public bool IsDebugMode { get; private set; } = false;
-
-		/// <summary>
-		/// Gets or sets a value indicating whether the performance counters are active.
-		/// </summary>
-		private bool PerformanceCountersActive { get; set; } = false;
-
-		/// <summary>
-		/// Gets or sets the FPS counter, or null when there is no debug font.
-		/// </summary>
-		private FpsCounter? FpsCounter { get; set; }
-
-		/// <summary>
-		/// Gets or sets the TPS counter, or null when there is no debug font.
-		/// </summary>
-		private TpsCounter? TpsCounter { get; set; }
+		public bool IsDebugMode { get; private set; }
 
 		/// <inheritdoc />
 		public DebugDrawRuntime DebugDrawRuntime { get; private set; } = null!;
@@ -89,7 +89,7 @@ namespace Engine.Debugging.Services
 				Y = 0,
 			};
 			var fpsPosition = this._positionService.GetPositionFromModel(fpsPositionModel);
-			this.FpsCounter = new FpsCounter
+			this._fpsCounter = new FpsCounter
 			{
 				DrawLayer = DebugConstants.DEBUG_DRAW_LAYER,
 				RateMeter = new RateMeter
@@ -106,7 +106,7 @@ namespace Engine.Debugging.Services
 				Y = fpsPositionModel.Y + spriteFont.LineSpacing,
 			};
 			var tpsPosition = this._positionService.GetPositionFromModel(tpsPositionModel);
-			this.TpsCounter = new TpsCounter
+			this._tpsCounter = new TpsCounter
 			{
 				DrawLayer = DebugConstants.DEBUG_DRAW_LAYER,
 				UpdateOrder = DebugConstants.DEBUG_UPDATE_ORDER,
@@ -147,28 +147,28 @@ namespace Engine.Debugging.Services
 		/// <inheritdoc />
 		public void SetPerformanceRateCounterEnabled(bool enable)
 		{
-			if (enable == this.PerformanceCountersActive)
+			if (enable == this._performanceCountersActive)
 				return;
 
 			// Without a debug font there are no counters to show.
-			if ((this.FpsCounter is null) ||
-				(this.TpsCounter is null))
+			if ((this._fpsCounter is null) ||
+				(this._tpsCounter is null))
 				return;
 
-			if (false == this.PerformanceCountersActive)
+			if (false == this._performanceCountersActive)
 			{
-				this.DebugOverlaidDrawRuntime.AddDrawable(this.FpsCounter);
-				this.DebugOverlaidDrawRuntime.AddDrawable(this.TpsCounter);
-				this.DebugUpdateRuntime.AddUpdateable(this.TpsCounter);
+				this.DebugOverlaidDrawRuntime.AddDrawable(this._fpsCounter);
+				this.DebugOverlaidDrawRuntime.AddDrawable(this._tpsCounter);
+				this.DebugUpdateRuntime.AddUpdateable(this._tpsCounter);
 			}
 			else
 			{
-				this.DebugOverlaidDrawRuntime.RemoveDrawable(this.FpsCounter);
-				this.DebugOverlaidDrawRuntime.RemoveDrawable(this.TpsCounter);
-				this.DebugUpdateRuntime.RemoveUpdateable(this.TpsCounter);
+				this.DebugOverlaidDrawRuntime.RemoveDrawable(this._fpsCounter);
+				this.DebugOverlaidDrawRuntime.RemoveDrawable(this._tpsCounter);
+				this.DebugUpdateRuntime.RemoveUpdateable(this._tpsCounter);
 			}
 
-			this.PerformanceCountersActive = enable;
+			this._performanceCountersActive = enable;
 		}
 	}
 }

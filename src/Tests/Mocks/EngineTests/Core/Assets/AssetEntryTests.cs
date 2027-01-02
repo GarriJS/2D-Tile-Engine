@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace EngineTests.Core.Assets
 {
-	public class AssetEntryTests
+	public sealed class AssetEntryTests
 	{
 		private static AssetEntry CreateEntry()
 		{

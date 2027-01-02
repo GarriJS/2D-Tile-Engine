@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework.Input;
 
 namespace EngineTests.Controls.Managers
 {
-	public class ControlManagerTests
+	public sealed class ControlManagerTests
 	{
 		private const double FrameMilliseconds = 16;
 

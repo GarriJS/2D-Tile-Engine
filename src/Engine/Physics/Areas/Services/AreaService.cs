@@ -123,7 +123,14 @@ namespace Engine.Physics.Areas.Services
 			var subAreas = new OffsetSubArea[subAreaModels.Length];
 
 			for (var i = 0; i < subAreas.Length; i++)
-				subAreas[i] = this.GetOffsetSubAreaFromModel(subAreaModels[i]);
+			{
+				var subAreaModel = subAreaModels[i];
+
+				if (subAreaModel is null)
+					throw this._loggingService.LogAsError(nameof(AreaService), new ArgumentException("Area collection has a missing sub area.", nameof(areaCollectionModel)));
+
+				subAreas[i] = this.GetOffsetSubAreaFromModel(subAreaModel);
+			}
 
 			var result = new AreaCollection
 			{

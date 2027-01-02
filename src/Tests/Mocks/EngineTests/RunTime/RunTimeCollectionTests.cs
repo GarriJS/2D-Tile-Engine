@@ -2,7 +2,7 @@
 
 namespace EngineTests.RunTime
 {
-	public class RunTimeCollectionTests
+	public sealed class RunTimeCollectionTests
 	{
 		private static RunTimeCollection<Item> CreateCollection(params Item[] items)
 		{

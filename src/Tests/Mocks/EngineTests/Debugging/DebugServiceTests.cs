@@ -7,7 +7,7 @@ using Moq;
 
 namespace EngineTests.Debugging
 {
-	public class DebugServiceTests
+	public sealed class DebugServiceTests
 	{
 		private static DebugService CreateService(bool startInDebugMode)
 		{

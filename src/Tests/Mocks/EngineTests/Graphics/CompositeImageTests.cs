@@ -15,7 +15,7 @@ using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Graphics
 {
-	public class CompositeImageTests
+	public sealed class CompositeImageTests
 	{
 		private static CompositeImageModel CreateModel(int rows, int columns)
 		{

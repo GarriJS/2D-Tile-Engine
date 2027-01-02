@@ -8,7 +8,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Graphics
 {
-	public class TriggeredAnimationTests
+	public sealed class TriggeredAnimationTests
 	{
 		private readonly DrawContext _drawContext = CreateDrawContext(new Mock<IDrawingService>());
 

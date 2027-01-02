@@ -34,20 +34,20 @@ namespace Engine.Core.Initialization.Services
 		/// <inheritdoc />
 		public IList<string> GetContentManagerNames()
 		{
-			var controlNames = this._loadingInstructions?.ContentManagers?.Keys?.ToList();
+			var result = this._loadingInstructions.ContentManagers.Keys.ToList();
 
-			return controlNames ?? [];
+			return result;
 		}
 
 		/// <inheritdoc />
 		public IList<string> GetContentNamesForContentManager<TContentKind>(string contentManagerName) where TContentKind : IAmAContentKind
 		{
-			var contentNames = this._loadingInstructions?.Linkages?.Where(e => (e.ContentManagerName == contentManagerName) &&
-																			   (e.ContentFolder == TContentKind.ContentFolder))
-																  .Select(e => e.ContentName)
-																  .ToList();
+			var result = this._loadingInstructions.Linkages.Where(e => (e.ContentManagerName == contentManagerName) &&
+																	   (e.ContentFolder == TContentKind.ContentFolder))
+														  .Select(e => e.ContentName)
+														  .ToList();
 
-			return contentNames ?? [];
+			return result;
 		}
 	}
 }

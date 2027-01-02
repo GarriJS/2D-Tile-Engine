@@ -18,9 +18,9 @@ namespace Engine.RunTime.Services
 		{
 			ArgumentOutOfRangeException.ThrowIfGreaterThan(lowerBound, upperBound);
 
-			var randomValue = (int)this._random.NextInt64(lowerBound, (long)upperBound + 1);
+			var result = (int)this._random.NextInt64(lowerBound, (long)upperBound + 1);
 
-			return randomValue;
+			return result;
 		}
 
 		/// <inheritdoc />

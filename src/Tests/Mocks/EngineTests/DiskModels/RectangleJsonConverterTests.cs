@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace EngineTests.DiskModels
 {
-	public class RectangleJsonConverterTests
+	public sealed class RectangleJsonConverterTests
 	{
 		private static JsonSerializerOptions CreateOptions()
 		{

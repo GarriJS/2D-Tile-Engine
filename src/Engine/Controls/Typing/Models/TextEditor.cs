@@ -25,13 +25,13 @@ namespace Engine.Controls.Typing.Models
 		/// <remarks>
 		/// Text with no lines is given one empty line first, with the cursor at its start, so empty text can be typed into.
 		/// </remarks>
-		/// <param name="textState">The text constraints and highlighting.</param>
+		/// <param name="textConstraints">The text constraints and highlighting.</param>
 		/// <param name="textCursorPosition">The text cursor position.</param>
 		/// <param name="freshKeys">The fresh keys.</param>
 		/// <param name="pressedKeys">The pressed keys.</param>
 		/// <param name="typedText">The text typed since the frame before, which is inserted at the cursor.</param>
 		/// <returns>The text edit state.</returns>
-		public TextEditState ModifyTextLines(TextConstraints textState, TextPosition textCursorPosition, IReadOnlyList<Keys> freshKeys, IReadOnlyList<ElapsedTimeExtender<Keys>> pressedKeys, string typedText = "")
+		public TextEditState ModifyTextLines(TextConstraints textConstraints, TextPosition textCursorPosition, IReadOnlyList<Keys> freshKeys, IReadOnlyList<ElapsedTimeExtender<Keys>> pressedKeys, string typedText = "")
 		{
 			if (0 == this.TextLines.Count)
 			{
@@ -46,12 +46,12 @@ namespace Engine.Controls.Typing.Models
 
 			var textEditState = new TextEditState
 			{
-				MaxLineCharacterCount = textState.MaxLineCharacterCount,
-				MaxLinesCount = textState.MaxLinesCount,
+				MaxLineCharacterCount = textConstraints.MaxLineCharacterCount,
+				MaxLinesCount = textConstraints.MaxLinesCount,
 				TextCursorPosition = textCursorPosition,
 				StartAnchor = default,
 				EndAnchor = default,
-				TextHighlightingState = textState.TextHighlightingState
+				TextHighlightingState = textConstraints.TextHighlightingState
 			};
 			var movementResult = TextCursorMovement.Apply(this.TextLines, textEditState, freshKeys, pressedKeys);
 			var deleteResult = TextDeletion.Apply(this.TextLines, movementResult, freshKeys, pressedKeys);

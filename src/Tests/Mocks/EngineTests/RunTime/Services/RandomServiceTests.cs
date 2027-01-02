@@ -2,7 +2,7 @@
 
 namespace EngineTests.RunTime.Services
 {
-	public class RandomServiceTests
+	public sealed class RandomServiceTests
 	{
 		[Theory]
 		[InlineData(5)]

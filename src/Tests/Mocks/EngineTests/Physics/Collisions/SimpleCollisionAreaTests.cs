@@ -7,7 +7,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Physics.Collisions
 {
-	public class SimpleCollisionAreaTests
+	public sealed class SimpleCollisionAreaTests
 	{
 		[Fact]
 		public void SimpleCollisionAreaGetTopLeft_IsTheLocation()

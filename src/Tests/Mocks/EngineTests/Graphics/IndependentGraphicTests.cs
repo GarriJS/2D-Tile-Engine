@@ -16,7 +16,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Graphics
 {
-	public class IndependentGraphicTests
+	public sealed class IndependentGraphicTests
 	{
 		private static IndependentGraphicService CreateService()
 		{

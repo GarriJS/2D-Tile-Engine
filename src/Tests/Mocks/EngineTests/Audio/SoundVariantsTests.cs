@@ -3,7 +3,7 @@ using static EngineTests.Audio.AudioTestHelpers;
 
 namespace EngineTests.Audio
 {
-	public class SoundVariantsTests
+	public sealed class SoundVariantsTests
 	{
 		private static SoundVariants CreateSoundVariants(uint randomState)
 		{

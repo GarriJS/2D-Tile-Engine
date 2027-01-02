@@ -3,7 +3,7 @@ using Engine.Physics.Collisions.Models;
 
 namespace EngineTests.Core.Types
 {
-	public class NamedTypeTests
+	public sealed class NamedTypeTests
 	{
 		[Fact]
 		public void Equals_IsTrue_ForTheSameKindAndName()

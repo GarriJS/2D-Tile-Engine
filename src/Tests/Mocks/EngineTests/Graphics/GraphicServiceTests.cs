@@ -12,7 +12,7 @@ using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Graphics
 {
-	public class GraphicServiceTests
+	public sealed class GraphicServiceTests
 	{
 		private static GraphicService CreateGraphicService()
 		{

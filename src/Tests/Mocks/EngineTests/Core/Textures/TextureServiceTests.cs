@@ -9,7 +9,7 @@ using System.Runtime.CompilerServices;
 
 namespace EngineTests.Core.Textures
 {
-	public class TextureServiceTests
+	public sealed class TextureServiceTests
 	{
 		private static Texture2D CreateTexture()
 		{

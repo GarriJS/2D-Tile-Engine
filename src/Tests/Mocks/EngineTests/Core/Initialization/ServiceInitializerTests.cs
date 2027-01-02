@@ -5,7 +5,7 @@ using static EngineTests.Core.Settings.EngineSettingsTestHelpers;
 
 namespace EngineTests.Core.Initialization
 {
-	public class ServiceInitializerTests
+	public sealed class ServiceInitializerTests
 	{
 		[Fact]
 		public void EngineStartServices_ThrowsNamingSetLoadingInstructions_WhenTheyWereNeverSet()

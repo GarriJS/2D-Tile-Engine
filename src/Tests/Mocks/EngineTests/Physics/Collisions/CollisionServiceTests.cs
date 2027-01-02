@@ -10,7 +10,7 @@ using static EngineTests.Physics.Collisions.CollisionTestHelpers;
 
 namespace EngineTests.Physics.Collisions
 {
-	public class CollisionServiceTests
+	public sealed class CollisionServiceTests
 	{
 		private static JsonSerializerOptions CreateJsonOptions()
 		{
@@ -339,6 +339,19 @@ namespace EngineTests.Physics.Collisions
 			var exception = Assert.Throws<ArgumentException>(() => CreateService().GetCollisionAreaFromModel(model));
 
 			Assert.Contains("collision type", exception.Message);
+		}
+
+		[Fact]
+		public void GetCollisionAreaFromModel_Throws_WhenACollectionHasAMissingCollisionArea()
+		{
+			var model = new CollisionAreaCollectionModel
+			{
+				CollisionAreas = [new SimpleCollisionAreaModel { Width = 1, Height = 1, CollisionType = "a" }, null!],
+			};
+
+			var exception = Assert.Throws<ArgumentException>(() => CreateService().GetCollisionAreaFromModel(model));
+
+			Assert.Contains("missing collision area", exception.Message);
 		}
 
 		[Fact]

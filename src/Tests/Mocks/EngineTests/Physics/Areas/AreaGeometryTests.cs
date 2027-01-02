@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework;
 
 namespace EngineTests.Physics.Areas
 {
-	public class AreaGeometryTests
+	public sealed class AreaGeometryTests
 	{
 		[Theory]
 		[InlineData(0, 0, true)]

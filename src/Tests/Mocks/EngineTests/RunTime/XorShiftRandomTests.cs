@@ -2,7 +2,7 @@
 
 namespace EngineTests.RunTime
 {
-	public class XorShiftRandomTests
+	public sealed class XorShiftRandomTests
 	{
 		[Fact]
 		public void GetRandomInt_StaysWithinTheBounds_IncludingBoth()

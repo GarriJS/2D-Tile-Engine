@@ -14,7 +14,7 @@ using static EngineTests.Cameras.CameraTestHelpers;
 namespace EngineTests.Cameras.Managers
 {
 	[Collection(GameCollection.Name)]
-	public class CameraManagerTests(GameFixture gameFixture) : GameTestBase(gameFixture)
+	public sealed class CameraManagerTests(GameFixture gameFixture) : GameTestBase(gameFixture)
 	{
 		private CameraManager CreateManager(Camera? camera = null, ControlContext? controlContext = null, ILoggingService? loggingService = null)
 		{

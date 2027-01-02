@@ -76,7 +76,11 @@ namespace Engine.Core.Files.Services
 			var folderPath = Path.Combine(this._rootDirectory, contentManagerName, folderName);
 
 			if (false == Directory.Exists(folderPath))
-				return [];
+			{
+				string[] noFileNames = [];
+
+				return noFileNames;
+			}
 
 			var files = Directory.GetFiles(folderPath, "*.json");
 			var fileNames = new string[files.Length];

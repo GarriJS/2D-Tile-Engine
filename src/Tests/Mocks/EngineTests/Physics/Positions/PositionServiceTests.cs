@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework;
 
 namespace EngineTests.Physics.Positions
 {
-	public class PositionServiceTests
+	public sealed class PositionServiceTests
 	{
 		[Fact]
 		public void GetPositionFromModel_CopiesTheCoordinates()

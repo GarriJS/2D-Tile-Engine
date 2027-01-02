@@ -128,12 +128,12 @@ namespace Engine.Core.Initialization
 			var assetService = new AssetService(loggingService);
 			var fontService = new FontService(assetService, loggingService, engine.Settings.DebugSpriteFontName);
 			var drawingService = new DrawingService(graphicsDeviceService);
-			var writingService = new WritingService(drawingService, fontService);
+			var writingService = new WritingService(drawingService, fontService, loggingService);
 			var drawContext = new DrawContext(drawingService, writingService, graphicsDeviceService);
 			var runtimeUpdateService = new RuntimeUpdateManager(engine);
 			var loadingInstructionsService = new LoadingInstructionsService(loadingInstructions);
 			var jsonService = new JsonService();
-			var actionControlService = new ActionControlService(jsonService, loadingInstructionsService);
+			var actionControlService = new ActionControlService(jsonService, loadingInstructionsService, loggingService);
 			var controlService = new ControlManager(engine, actionControlService);
 			var camera = CreateCamera(engine);
 			var cameraService = new CameraManager(engine, graphicsDeviceService, controlService, loggingService, camera);

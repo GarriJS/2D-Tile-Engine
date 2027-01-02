@@ -7,7 +7,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Physics.Areas
 {
-	public class OffsetAreaTests
+	public sealed class OffsetAreaTests
 	{
 		private static OffsetArea CreateArea()
 		{

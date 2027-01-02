@@ -49,14 +49,19 @@ jobs:
       # The runner has no graphics card, and its own OpenGL is too old for MonoGame, so the integration tests would skip.
       # Mesa's llvmpipe is a desktop OpenGL driver that runs on the CPU. Its loader (opengl32.dll) and driver
       # (libgallium_wgl.dll) are copied next to the test binaries, where the test host loads them before the system's.
+      # The archive comes from a third-party release page, so its hash is checked before anything in it is used. Update
+      # MESA_SHA256 along with MESA_VERSION.
       - name: Install software OpenGL for the integration tests
         shell: pwsh
         env:
           MESA_VERSION: 26.3.3
+          MESA_SHA256: 13e1eac06eae95235d9fc539479e76249aae620073db2a9f3724c25a4d92f48c
         run: |
           $archive = Join-Path $env:RUNNER_TEMP "mesa.7z"
           $extracted = Join-Path $env:RUNNER_TEMP "mesa"
           Invoke-WebRequest -Uri "https://github.com/pal1000/mesa-dist-win/releases/download/$env:MESA_VERSION/mesa3d-$env:MESA_VERSION-release-msvc.7z" -OutFile $archive
+          $hash = (Get-FileHash $archive -Algorithm SHA256).Hash
+          if ($hash -ne $env:MESA_SHA256) { throw "The Mesa archive's SHA-256 is $hash, not the expected $env:MESA_SHA256." }
           7z x $archive "-o$extracted" -y | Out-Null
           $binaries = "src/Tests/Integration/EngineIntegrationTests/bin/Debug/net8.0"
           Copy-Item (Join-Path $extracted "x64/opengl32.dll") $binaries

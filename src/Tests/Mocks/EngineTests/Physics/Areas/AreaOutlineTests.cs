@@ -7,7 +7,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Physics.Areas
 {
-	public class AreaOutlineTests
+	public sealed class AreaOutlineTests
 	{
 		private static SimpleArea CreateArea()
 		{

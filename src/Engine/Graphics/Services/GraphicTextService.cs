@@ -27,7 +27,7 @@ namespace Engine.Graphics.Services
 		/// <inheritdoc />
 		public Vector2 MeasureString(string fontName, string text)
 		{
-			var font = this._fontService.GetSpriteFont(fontName) ?? throw new InvalidOperationException($"No font named '{fontName}' is loaded.");
+			var font = this.GetFont(fontName);
 			var result = font.MeasureString(text);
 
 			return result;
@@ -44,7 +44,7 @@ namespace Engine.Graphics.Services
 		/// <inheritdoc />
 		public Vector2 MeasureTextLines(string fontName, IList<string> textLines)
 		{
-			var font = this._fontService.GetSpriteFont(fontName) ?? throw new InvalidOperationException($"No font named '{fontName}' is loaded.");
+			var font = this.GetFont(fontName);
 			var result = this.MeasureTextLines(font, textLines);
 
 			return result;
@@ -189,13 +189,14 @@ namespace Engine.Graphics.Services
 		/// <summary>
 		/// Gets the text lines from their models, skipping missing ones.
 		/// </summary>
-		/// <param name="models">The text line models.</param>
-		/// <returns>The text lines.</returns>
-		private List<TextLine> GetTextLinesFromModels(TextLineModel[] models)
+		/// <param name="models">The text line models, or null when a saved text has none.</param>
+		/// <returns>The text lines, or none when there are no models.</returns>
+		private List<TextLine> GetTextLinesFromModels(TextLineModel[]? models)
 		{
-			var result = new List<TextLine>(models.Length);
+			var lineModels = models ?? [];
+			var result = new List<TextLine>(lineModels.Length);
 
-			foreach (var model in models)
+			foreach (var model in lineModels)
 			{
 				if (model is null)
 					continue;

@@ -88,8 +88,8 @@ namespace Engine.Graphics.Models
 
 			for (var i = 0; i < lineNumber; i++)
 			{
-				var textLines = this.TextLines[i];
-				var lineDimensions = this.GetTextDimensions(textLines.Text, includeFontHeightWhenEmpty: true);
+				var textLine = this.TextLines[i];
+				var lineDimensions = this.GetTextDimensions(textLine.Text, includeFontHeightWhenEmpty: true);
 				result += lineDimensions.Y;
 			}
 

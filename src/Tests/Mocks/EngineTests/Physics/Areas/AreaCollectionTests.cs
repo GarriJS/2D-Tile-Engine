@@ -9,7 +9,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Physics.Areas
 {
-	public class AreaCollectionTests
+	public sealed class AreaCollectionTests
 	{
 		private static AreaCollection CreateCollection(params OffsetSubArea[] subAreas)
 		{

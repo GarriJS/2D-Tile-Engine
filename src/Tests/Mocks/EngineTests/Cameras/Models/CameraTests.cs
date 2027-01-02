@@ -3,7 +3,7 @@ using static EngineTests.Cameras.CameraTestHelpers;
 
 namespace EngineTests.Cameras.Models
 {
-	public class CameraTests
+	public sealed class CameraTests
 	{
 		private const float Tolerance = 0.001f;
 
@@ -214,6 +214,34 @@ namespace EngineTests.Cameras.Models
 			camera.ZoomBy(float.NaN);
 
 			Assert.Equal(2, camera.Zoom);
+		}
+
+		[Theory]
+		[InlineData(float.NaN)]
+		[InlineData(float.PositiveInfinity)]
+		[InlineData(float.NegativeInfinity)]
+		public void Rotation_ChangesNothing_WhenSetToNotANumberOrInfinity(float rotation)
+		{
+			var camera = CreateCamera();
+			camera.Rotation = 1;
+
+			camera.Rotation = rotation;
+
+			Assert.Equal(1, camera.Rotation);
+		}
+
+		[Theory]
+		[InlineData(float.NaN)]
+		[InlineData(float.PositiveInfinity)]
+		public void RotateBy_ChangesNothing_ForAnAngleThatIsNotANumberOrInfinity(float angle)
+		{
+			var camera = CreateCamera();
+			camera.Rotation = 1;
+
+			camera.RotateBy(angle);
+
+			Assert.Equal(1, camera.Rotation);
+			Assert.False(float.IsNaN(camera.VisibleArea.Width));
 		}
 
 		[Fact]

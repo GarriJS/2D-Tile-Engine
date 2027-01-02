@@ -6,7 +6,7 @@ using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Core.Initialization
 {
-	public class ModelProcessingServiceTests
+	public sealed class ModelProcessingServiceTests
 	{
 		private static ModelProcessingService CreateService()
 		{

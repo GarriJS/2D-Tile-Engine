@@ -10,7 +10,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Graphics
 {
-	public class WritableTextTests
+	public sealed class WritableTextTests
 	{
 		private readonly Mock<IDrawingService> _drawingService = new();
 		private readonly Mock<IWritingService> _writingService = new();
@@ -71,6 +71,19 @@ namespace EngineTests.Graphics
 			this._writingService.Verify(e => e.Write(text.Font, string.Empty, new Vector2(5, 7 + LineHeight), Color.Red), Times.Once);
 			this._writingService.Verify(e => e.Write(text.Font, "cd", new Vector2(5, 7 + (2 * LineHeight)), Color.Red), Times.Once);
 			this._drawingService.VerifyNoOtherCalls();
+		}
+
+		[Fact]
+		public void UpdateText_EditsTheNewLines_WhenTheTextLinesAreReplaced()
+		{
+			var text = CreateText(At(0, 0), null, "ab");
+			text.UpdateText([], [], "x");
+			text.TextLines = CreateTextLines("cd");
+			text.TextCursor.Position = At(0, 2);
+
+			text.UpdateText([], [], "y");
+
+			Assert.Equal("cdy", Assert.Single(text.TextLines).Text);
 		}
 
 		[Fact]

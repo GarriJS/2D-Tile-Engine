@@ -7,7 +7,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Graphics
 {
-	public class SimpleTextTests
+	public sealed class SimpleTextTests
 	{
 		private static SimpleText CreateText(params string[] lines)
 		{

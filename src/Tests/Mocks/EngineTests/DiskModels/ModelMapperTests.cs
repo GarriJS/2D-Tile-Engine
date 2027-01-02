@@ -21,7 +21,7 @@ using Moq;
 
 namespace EngineTests.DiskModels
 {
-	public class ModelMapperTests
+	public sealed class ModelMapperTests
 	{
 		private static GameServiceContainer CreateGameServices(out ModelProcessingService modelProcessingService, IAreaService? areaService = null)
 		{

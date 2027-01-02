@@ -10,7 +10,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Graphics
 {
-	public class TextureRegionTests
+	public sealed class TextureRegionTests
 	{
 		private static TextureRegion CreateRegion(TextureRegionMode type, float displayWidth, float displayHeight)
 		{

@@ -6,7 +6,7 @@ using System.Text.Json;
 
 namespace EngineTests.DiskModels
 {
-	public class DrawingModelTests
+	public sealed class DrawingModelTests
 	{
 		private static TextureRegionModel CreateRegion(int width = 16, float? displayWidth = null)
 		{

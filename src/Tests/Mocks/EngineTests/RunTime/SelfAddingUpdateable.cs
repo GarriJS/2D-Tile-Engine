@@ -7,7 +7,7 @@ namespace EngineTests.RunTime
 	/// <summary>
 	/// Represents an updateable that adds another updateable to the manager each time it is updated.
 	/// </summary>
-	public class SelfAddingUpdateable(RuntimeUpdateManager manager, IAmUpdateable toAdd) : IAmUpdateable
+	public sealed class SelfAddingUpdateable(RuntimeUpdateManager manager, IAmUpdateable toAdd) : IAmUpdateable
 	{
 		private RuntimeUpdateManager Manager { get; init; } = manager;
 

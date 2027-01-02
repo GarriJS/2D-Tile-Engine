@@ -12,7 +12,7 @@ namespace EngineTests.RunTime
 {
 	/// <remarks>The drawing code shared with the overlaid draw manager is tested in <see cref="RuntimeDrawManagerTests"/>.</remarks>
 	[Collection(GameCollection.Name)]
-	public class RuntimeWorldDrawManagerTests(GameFixture gameFixture) : GameTestBase(gameFixture)
+	public sealed class RuntimeWorldDrawManagerTests(GameFixture gameFixture) : GameTestBase(gameFixture)
 	{
 		private RuntimeWorldDrawManager CreateManager(DrawContext? drawContext = null, Camera? camera = null)
 		{

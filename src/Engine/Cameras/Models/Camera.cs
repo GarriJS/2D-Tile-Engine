@@ -119,11 +119,20 @@ namespace Engine.Cameras.Models
 
 		/// <summary>
 		/// Gets or sets the rotation of the camera, in radians, kept between -π and π. The world appears turned the opposite way.
+		/// Setting it to a value that is not a number or is infinite changes nothing.
 		/// </summary>
 		public float Rotation
 		{
 			get => this._rotation;
-			set => this._rotation = MathHelper.WrapAngle(value);
+			set
+			{
+				// Wrapping keeps a value that is not a number, and turns an infinite one into one, which would break the transform
+				// and the visible area for good.
+				if (false == float.IsFinite(value))
+					return;
+
+				this._rotation = MathHelper.WrapAngle(value);
+			}
 		}
 
 		/// <summary>
@@ -195,7 +204,7 @@ namespace Engine.Cameras.Models
 		}
 
 		/// <summary>
-		/// Turns the camera by the angle.
+		/// Turns the camera by the angle. An angle that is not a number or is infinite changes nothing.
 		/// </summary>
 		/// <param name="angle">The angle, in radians.</param>
 		public void RotateBy(float angle)

@@ -16,7 +16,7 @@ using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Graphics
 {
-	public class ImageServiceTests
+	public sealed class ImageServiceTests
 	{
 		private delegate bool TryCheckoutTextureCallback(string textureName, object holder, out Texture2D? texture);
 
@@ -68,6 +68,22 @@ namespace EngineTests.Graphics
 			};
 
 			return result;
+		}
+
+		[Theory]
+		[InlineData(null)]
+		[InlineData(" ")]
+		public void GetImageFromModel_ThrowsAndLogs_WhenTheModelHasNoTextureName(string? textureName)
+		{
+			var loggingService = CreateLoggingService();
+			var textureService = CreateTextureService(CreateTexture(), []);
+			var imageService = CreateImageService(textureService, loggingService);
+			var model = CreateSimpleImageModel(textureName!);
+
+			var exception = Assert.Throws<ArgumentException>(() => imageService.GetImageFromModel(model));
+
+			Assert.Contains("texture name", exception.Message);
+			loggingService.Verify(e => e.LogAsError(nameof(ImageService), exception), Times.Once);
 		}
 
 		[Fact]

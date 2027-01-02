@@ -15,7 +15,7 @@ using static EngineTests.Core.Initialization.LoadingInstructionsTestHelpers;
 
 namespace EngineTests.Core.Assets
 {
-	public class AssetRegistrationMapperTests
+	public sealed class AssetRegistrationMapperTests
 	{
 		private static GameServiceContainer CreateGameServices(out AssetService assetService)
 		{

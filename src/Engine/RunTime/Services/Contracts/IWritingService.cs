@@ -17,7 +17,7 @@ namespace Engine.RunTime.Services.Contracts
 		/// <param name="text">The text, which may hold new lines.</param>
 		/// <param name="position">The top left corner of the text.</param>
 		/// <param name="color">The color.</param>
-		/// <exception cref="System.InvalidOperationException">Thrown when no font with the name is loaded.</exception>
+		/// <exception cref="System.InvalidOperationException">Thrown, and logged, when no font with the name is loaded.</exception>
 		public void Write(string fontName, string text, Vector2 position, Color color);
 
 		/// <summary>

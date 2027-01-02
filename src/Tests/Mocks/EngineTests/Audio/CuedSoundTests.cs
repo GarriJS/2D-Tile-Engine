@@ -3,7 +3,7 @@ using static EngineTests.Audio.AudioTestHelpers;
 
 namespace EngineTests.Audio
 {
-	public class CuedSoundTests
+	public sealed class CuedSoundTests
 	{
 		[Fact]
 		public void TryGetSoundToPlay_GivesTheSoundForTheCue()

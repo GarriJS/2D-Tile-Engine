@@ -6,7 +6,7 @@ using Moq;
 namespace EngineTests.Controls.Managers
 {
 	[Collection(GameCollection.Name)]
-	public class ControlManagerControlContextTests(GameFixture gameFixture) : GameTestBase(gameFixture)
+	public sealed class ControlManagerControlContextTests(GameFixture gameFixture) : GameTestBase(gameFixture)
 	{
 		private ControlManager CreateManager()
 		{

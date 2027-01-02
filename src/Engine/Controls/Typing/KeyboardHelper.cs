@@ -47,25 +47,25 @@ namespace Engine.Controls.Typing
 		}
 
 		/// <summary>
-		/// Gets the text anchors.
+		/// Gets the start and end of the highlighted text, in reading order.
 		/// </summary>
-		/// <param name="a">The text position.</param>
-		/// <param name="b">The nullable text position.</param>
-		/// <returns>The text anchors.</returns>
-		public static (TextPosition start, TextPosition end) GetAnchors(TextPosition a, TextPosition? b)
+		/// <param name="cursorPosition">The text cursor's position.</param>
+		/// <param name="textAnchor">Where the highlight was started, or null when nothing is highlighted.</param>
+		/// <returns>The earlier and the later of the two positions, or the cursor position twice when there is no anchor.</returns>
+		public static (TextPosition start, TextPosition end) GetAnchors(TextPosition cursorPosition, TextPosition? textAnchor)
 		{
-			if (b is null)
+			if (textAnchor is null)
 			{
-				var unanchoredResult = (a, a);
+				var unanchoredResult = (cursorPosition, cursorPosition);
 
 				return unanchoredResult;
 			}
 
-			var anchor = b.Value;
-			var anchorIsFirst = (anchor.Line < a.Line) ||
-								((anchor.Line == a.Line) &&
-								 (anchor.Index <= a.Index));
-			var result = (true == anchorIsFirst) ? (anchor, a) : (a, anchor);
+			var anchor = textAnchor.Value;
+			var anchorIsFirst = (anchor.Line < cursorPosition.Line) ||
+								((anchor.Line == cursorPosition.Line) &&
+								 (anchor.Index <= cursorPosition.Index));
+			var result = (true == anchorIsFirst) ? (anchor, cursorPosition) : (cursorPosition, anchor);
 
 			return result;
 		}

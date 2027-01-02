@@ -6,7 +6,7 @@ using Microsoft.Xna.Framework.Input;
 
 namespace EngineTests.Core.Settings
 {
-	public class EngineSettingsTests
+	public sealed class EngineSettingsTests
 	{
 		private static EngineSettings CreateSettings(Keys? quitKey = Keys.OemTilde, Buttons? quitButton = Buttons.Back, Keys? debugToggleKey = Keys.F1)
 		{

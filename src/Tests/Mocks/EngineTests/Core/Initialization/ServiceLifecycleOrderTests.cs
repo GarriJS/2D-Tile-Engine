@@ -2,7 +2,7 @@
 
 namespace EngineTests.Core.Initialization
 {
-	public class ServiceLifecycleOrderTests
+	public sealed class ServiceLifecycleOrderTests
 	{
 		[Fact]
 		public void GetDependentsFirst_PutsAServiceBeforeItsDependency()

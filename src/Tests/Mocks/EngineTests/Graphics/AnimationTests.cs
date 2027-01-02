@@ -11,7 +11,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Graphics
 {
-	public class AnimationTests
+	public sealed class AnimationTests
 	{
 		private readonly DrawContext _drawContext = CreateDrawContext(new Mock<IDrawingService>());
 

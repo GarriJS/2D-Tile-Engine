@@ -3,7 +3,7 @@ using Engine.Core.Initialization.Services;
 
 namespace EngineTests.Core.Initialization
 {
-	public class FunctionServiceTests
+	public sealed class FunctionServiceTests
 	{
 		[Fact]
 		public void AddFunction_Throws_ForADuplicateNameOfTheSameType()

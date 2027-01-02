@@ -8,7 +8,7 @@ using static EngineTests.Debugging.LoggingTestHelpers;
 
 namespace EngineTests.Core.Initialization
 {
-	public class StartupControlContextChooserTests
+	public sealed class StartupControlContextChooserTests
 	{
 		[Fact]
 		public void Choose_ReturnsNull_WhenNoModuleGivesAControlContext()

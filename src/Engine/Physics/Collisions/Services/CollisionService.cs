@@ -158,7 +158,14 @@ namespace Engine.Physics.Collisions.Services
 			var parts = new SimpleCollisionAreaBase[partModels.Length];
 
 			for (var i = 0; i < parts.Length; i++)
-				parts[i] = this.GetSimpleCollisionAreaFromModel(partModels[i]);
+			{
+				var partModel = partModels[i];
+
+				if (partModel is null)
+					throw this._loggingService.LogAsError(nameof(CollisionService), new ArgumentException("Collision area collection has a missing collision area.", nameof(collisionAreaCollectionModel)));
+
+				parts[i] = this.GetSimpleCollisionAreaFromModel(partModel);
+			}
 
 			var result = new CollisionAreaCollection
 			{

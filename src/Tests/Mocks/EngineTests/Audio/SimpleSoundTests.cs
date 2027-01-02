@@ -2,7 +2,7 @@
 
 namespace EngineTests.Audio
 {
-	public class SimpleSoundTests
+	public sealed class SimpleSoundTests
 	{
 		[Fact]
 		public void TryGetSoundToPlay_GivesItself()

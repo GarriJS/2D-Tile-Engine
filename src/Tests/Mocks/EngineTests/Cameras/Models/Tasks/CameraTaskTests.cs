@@ -5,7 +5,7 @@ using static EngineTests.Cameras.CameraTestHelpers;
 
 namespace EngineTests.Cameras.Models.Tasks
 {
-	public class CameraTaskTests
+	public sealed class CameraTaskTests
 	{
 		[Fact]
 		public void PanCameraTask_BlendsFromWhereTheCameraWasWhenItStarted()

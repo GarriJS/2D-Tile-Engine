@@ -3,6 +3,7 @@ using Engine.Controls.Services.Contracts;
 using Engine.Core.Files.Services.Contracts;
 using Engine.Core.Initialization.Models.BuiltIn;
 using Engine.Core.Initialization.Services.Contracts;
+using Engine.Debugging.Services.Contracts;
 using Engine.DiskModels;
 using Engine.DiskModels.Controls;
 using System;
@@ -16,10 +17,12 @@ namespace Engine.Controls.Services
 	/// </summary>
 	/// <param name="jsonService">The JSON service.</param>
 	/// <param name="loadingInstructionsService">The loading instructions service.</param>
-	public sealed class ActionControlService(IJsonService jsonService, ILoadingInstructionsService loadingInstructionsService) : IActionControlService
+	/// <param name="loggingService">The logging service.</param>
+	public sealed class ActionControlService(IJsonService jsonService, ILoadingInstructionsService loadingInstructionsService, ILoggingService loggingService) : IActionControlService
 	{
 		private readonly IJsonService _jsonService = jsonService;
 		private readonly ILoadingInstructionsService _loadingInstructionsService = loadingInstructionsService;
+		private readonly ILoggingService _loggingService = loggingService;
 
 		/// <inheritdoc />
 		public List<ActionControlConfiguration> GetActionControls()
@@ -55,10 +58,10 @@ namespace Engine.Controls.Services
 			ArgumentNullException.ThrowIfNull(actionControlModel);
 
 			if (true == string.IsNullOrWhiteSpace(actionControlModel.ActionName))
-				throw new InvalidOperationException("An action control has no action name.");
+				throw this._loggingService.LogAsError(nameof(ActionControlService), new InvalidOperationException("An action control has no action name."));
 
-			var controlKeys = GetDefinedValues(actionControlModel.ControlKeys, actionControlModel.ActionName);
-			var controlMouseButtons = GetDefinedValues(actionControlModel.ControlMouseButtons, actionControlModel.ActionName);
+			var controlKeys = this.GetDefinedValues(actionControlModel.ControlKeys, actionControlModel.ActionName);
+			var controlMouseButtons = this.GetDefinedValues(actionControlModel.ControlMouseButtons, actionControlModel.ActionName);
 			var actionType = new ActionType
 			{
 				Name = actionControlModel.ActionName,
@@ -85,7 +88,11 @@ namespace Engine.Controls.Services
 			using var stream = this._jsonService.GetJsonFileStream(contentManagerName, ControlContentKind.ContentFolder, controlName);
 
 			if (stream is null)
-				return [];
+			{
+				ActionControlModel[] noModels = [];
+
+				return noModels;
+			}
 
 			var serializer = new ModelSerializer<ActionControlModel[]>();
 
@@ -98,7 +105,7 @@ namespace Engine.Controls.Services
 			catch (JsonException ex)
 			{
 				// The JSON error alone says where in the file it failed, but not which file.
-				throw new InvalidOperationException($"The controls file '{controlName}' of the content manager '{contentManagerName}' could not be read: {ex.Message}", ex);
+				throw this._loggingService.LogAsError(nameof(ActionControlService), new InvalidOperationException($"The controls file '{controlName}' of the content manager '{contentManagerName}' could not be read: {ex.Message}", ex));
 			}
 		}
 
@@ -110,7 +117,7 @@ namespace Engine.Controls.Services
 		/// <param name="actionName">The action they belong to, to name it when a value is not valid.</param>
 		/// <returns>The keys or mouse buttons, or null when the model has none.</returns>
 		/// <exception cref="InvalidOperationException">Thrown when a value is not a key or mouse button.</exception>
-		private static TEnum[]? GetDefinedValues<TEnum>(TEnum[]? values, string actionName) where TEnum : struct, Enum
+		private TEnum[]? GetDefinedValues<TEnum>(TEnum[]? values, string actionName) where TEnum : struct, Enum
 		{
 			if ((values is null) ||
 				(0 == values.Length))
@@ -119,7 +126,7 @@ namespace Engine.Controls.Services
 			// Mouse buttons are read by name, but the enum converter also lets a number through.
 			foreach (var value in values)
 				if (false == Enum.IsDefined(value))
-					throw new InvalidOperationException($"The action '{actionName}' has {value}, which is not a {typeof(TEnum).Name} value.");
+					throw this._loggingService.LogAsError(nameof(ActionControlService), new InvalidOperationException($"The action '{actionName}' has {value}, which is not a {typeof(TEnum).Name} value."));
 
 			var result = (TEnum[])values.Clone();
 

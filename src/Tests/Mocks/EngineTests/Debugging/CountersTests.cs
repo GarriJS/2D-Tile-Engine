@@ -8,7 +8,7 @@ using static EngineTests.RunTime.DrawingTestHelpers;
 
 namespace EngineTests.Debugging
 {
-	public class CountersTests
+	public sealed class CountersTests
 	{
 		private static Position CreatePosition()
 		{

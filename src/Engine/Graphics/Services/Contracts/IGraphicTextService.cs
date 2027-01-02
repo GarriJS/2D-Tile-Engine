@@ -20,7 +20,7 @@ namespace Engine.Graphics.Services.Contracts
 		/// <param name="fontName">The font name.</param>
 		/// <param name="text">The text.</param>
 		/// <returns>The width and height, in pixels.</returns>
-		/// <exception cref="InvalidOperationException">Thrown when no font with the name is loaded.</exception>
+		/// <exception cref="InvalidOperationException">Thrown, and logged, when no font with the name is loaded.</exception>
 		public Vector2 MeasureString(string fontName, string text);
 
 		/// <summary>
@@ -37,7 +37,7 @@ namespace Engine.Graphics.Services.Contracts
 		/// <param name="fontName">The font name.</param>
 		/// <param name="textLines">The text lines.</param>
 		/// <returns>The width of the widest line and the heights of all the lines added up, in pixels.</returns>
-		/// <exception cref="InvalidOperationException">Thrown when no font with the name is loaded.</exception>
+		/// <exception cref="InvalidOperationException">Thrown, and logged, when no font with the name is loaded.</exception>
 		public Vector2 MeasureTextLines(string fontName, IList<string> textLines);
 
 		/// <summary>

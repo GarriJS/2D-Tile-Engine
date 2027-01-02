@@ -5,7 +5,7 @@ using Moq;
 
 namespace EngineTests.Core.Assets
 {
-	public class AssetRegistrationTests
+	public sealed class AssetRegistrationTests
 	{
 		[Fact]
 		public void Apply_AddsTheAssetType_AndRegistersEveryAssetOfTheProvider()
