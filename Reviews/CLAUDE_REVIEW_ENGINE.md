@@ -133,7 +133,7 @@
 - Each sound played creates a new `SoundEffectInstance` and `SoundPlayback`, and walks every track to clear finished sounds.
 
 **Improve**
-- Leave the uncached reads, the spatial index and sound pooling until a scenario shows them.
+- Nothing until a scenario shows one of these costs; the changes that would fix them are under Speculative.
 
 ## 7. Build, tooling and repository: 10 / 10
 
@@ -162,7 +162,7 @@
 - Time-based drawing follows the game clock: `AnimationBase` and `TextCursor` both advance from `TotalGameTime`, so drawing twice in a frame doesn't speed them up.
 - Every service logs a failure through `LogAsError` before throwing it, and model builders check for missing array entries and log them. Missing text lines are skipped rather than rejected, as a text with a blank line is still valid.
 - Saved enums are saved by name: `MouseButton` and `TextureRegionMode` carry `JsonStringEnumConverter`, and `Keys` goes through `KeysArrayJsonConverter`. MonoGame types are converted the same way, with the converter attached to the property: `KeysArrayJsonConverter` on `ActionControlModel.ControlKeys` and `RectangleJsonConverter` on `TextureRegionModel.TextureBox`.
-- The debug runtimes have no group methods, unlike the managers, and that is deliberate: nothing adds groups of debug drawables or updateables, and groups would need debug versions of `IHaveDrawables` and `IHaveUpdateables`. Add them when something does.
+- The debug runtimes have no group methods, unlike the managers, and that is deliberate: nothing adds groups of debug drawables or updateables, and groups would need debug versions of `IHaveDrawables` and `IHaveUpdateables` (see Speculative).
 - `SoundPlayback` is the one model built without `required` members, because only the engine may create one, and C# doesn't allow `required` members less visible than their type.
 - Asset names, function names and content kinds look like named types but aren't, for good reasons: they are open-ended keys or generic tags.
 
@@ -209,7 +209,7 @@ Textures, fonts, sounds and songs are registered by name and loaded on first use
 **Positives**
 - Weak holders mean nothing has to remember to release an asset, and scopes keep assets alive across a level.
 - A game can add its own asset types and providers, and conflicting names are reported.
-- `FontService` holds every font for the whole run on purpose: fonts are small, and text is drawn and measured by font name every frame, so checking fonts out where they are used would cost every caller for little memory.
+- `FontService` holds every font for the whole run on purpose: fonts are small, and text is drawn and measured by font name every frame, so checking fonts out where they are used would cost every caller for little memory (see Speculative).
 
 **Negatives**
 - Song assets have no content provider and nothing that uses them.
@@ -383,8 +383,17 @@ Sounds play on tracks the game defines, each with a volume, a mute and an option
 
 Every category but Testing, Performance and Features is at 10, and the rest of Testing and Performance waits on coverage of a few classes and on a scenario that shows a cost. Transformed drawing and positional audio would add the most to Features.
 
+## Speculative
+
+- Cache `AreaCollection`'s bounds and the camera's transform and visible area (Performance). When a scenario shows the repeated reads costing frame time.
+- Add a spatial index for culling (Performance). When scenes grow well past the 10,000 tiles measured.
+- Pool sound instances and playbacks (Performance). When a sound-heavy scene shows the allocations.
+- Add group methods to the debug runtimes, with debug versions of `IHaveDrawables` and `IHaveUpdateables` (Consistency). When something needs to add a group of debug drawables or updateables.
+- Let fonts unload by checking each font out where it is used (Features). When fonts grow large or many enough for holding them all to matter.
+
 ## History
 
+- 2027-01-01: Moved the changes that wait on a need into a new Speculative section. 9.74 / 10.
 - 2027-01-01: Finished the work list that needed the user: one set of JSON options on `DiskModelTypeResolver` and the rectangle converter on the property, one exception type for each model-builder failure, models and live classes one to one (`AnimationBase`, `SimpleAnimation`, `GraphicalTextBase`, `ActionControl`) with `GetAnimationFromModel<T>`, `CameraView` as a value type, registered content kinds with a start-up warning, and the nearest base type's processor as a fallback. Debug runtime groups and font unloading were dropped as not needed. 9.74 / 10.
 - 2027-01-01: Finished the small work list: locals for returned collections, clearer names, state in fields, sealed test classes, logged checks for missing text lines, collection entries and texture names, NaN-safe camera rotation, a game-clock cursor blink, logged failures in the last four services, one text editor per writable text, and a Mesa hash check in CI. 9.59 / 10.
 - 2027-01-01: Fresh review. 9.3 / 10.

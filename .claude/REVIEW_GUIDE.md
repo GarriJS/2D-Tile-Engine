@@ -14,6 +14,7 @@ Each project has a review in the `Reviews/` folder at the repository root, `Revi
 - **Don't reference other projects.** Write each review so it stands on its own. `Engine` depends on nothing, so its review never mentions `Common`, `LevelEditor` or `BaseContent`. A project may mention a project it depends on only when a finding can't be explained without it, and never a project that depends on it.
 - **Describe the project as it is now.** Everything above the History section describes the current code. It does not mention commits, dates, earlier scores, what was fixed or changed, or how long something has been open ("was 8", "now fixed", "carried over", "since the last review"). When something is fixed, delete it from the review instead of saying it was fixed.
 - **Completed work is removed, not ticked.** When an item on the work list is done, delete it from the list and from the section that raised it, and add a line to History.
+- **Speculative changes get their own section.** A change that is only worth making once a need shows (a scenario that shows a cost, something that needs an API, a feature that depends on it) goes in the Speculative section, not the work list, and says what would make it worth doing. A section's Improve list points there rather than repeating it, and a speculative change doesn't lower a score on its own. When its need shows, move it to the work list.
 - **Plain, specific language.** Name the type or member (`RunTimeCollection.AddModel`), say what goes wrong and when, and say why it matters. Use short sentences and full words.
 - **Only claim what was checked.** Findings come from reading the code, the build and the tests. If something wasn't checked (for example, the app wasn't run), the Basis line says so.
 
@@ -47,4 +48,5 @@ Use these parts, in this order.
    - **Features**: new features.
 
    Each item says which category it helps, in brackets (`(Correctness)`). End with one sentence on what the list would do to the score.
-8. **History**: `## History`, the only place for the past. Brief dated notes, newest first, one line each: what was reviewed or done and the overall score after it (`- 2026-12-30: Fresh review. 8.3 / 10.`). Don't use commit hashes. Keep it short; merge or drop old lines when it grows long.
+8. **Speculative**: `## Speculative`, the changes that wait on a need, as plain bullets. Each says the change, the category it would help in brackets, and what would make it worth doing (`- Add a spatial index for culling (Performance). When scenes grow well past the 10,000 tiles measured.`). Leave the section out when there are none.
+9. **History**: `## History`, the only place for the past. Brief dated notes, newest first, one line each: what was reviewed or done and the overall score after it (`- 2026-12-30: Fresh review. 8.3 / 10.`). Don't use commit hashes. Keep it short; merge or drop old lines when it grows long.
