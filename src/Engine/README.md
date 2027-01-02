@@ -379,6 +379,32 @@ Assets load the first time they are used and unload once nothing uses them:
 
 `ITextureService.TryCheckoutTexture` and `IFontService.GetSpriteFont` are the usual way to get textures and fonts, and `ISoundService` checks sound effects out for the sounds it builds. Every font is loaded at start-up and kept for the life of the game.
 
+### Loading in the background
+
+A large load, such as a level's, can run in the background so it doesn't stall a frame, with a loading screen showing its progress:
+
+```csharp
+var scope = assetService.CreateScope("Forest");
+_ = assetService.AddToScope<TextureAsset>("forest_tiles", scope);
+_ = assetService.AddToScope<SoundEffectAsset>("forest_wind", scope);
+var load = assetLoadingService.LoadScope(scope);
+
+// Each frame, in the loading screen:
+progressBar.Fill = load.Progress;
+
+if (true == load.IsDone)
+	StartLevel(load.FailedAssetNames);
+```
+
+`AddToScope` adds an asset to the scope without loading it, and `IAssetLoadingService.LoadScope` loads every asset in the scope that isn't loaded yet. The returned `AssetScopeLoad` counts loaded and failed assets, and the reason for each failure is logged. Loaded assets become usable at the start of a frame, and nothing on the main thread waits for the loads.
+
+`EngineSettings.AssetLoadingMode` sets where the loads run:
+
+- **`MainThread`** loads on the main thread for up to `AssetLoadingConstants.MAIN_THREAD_FRAME_BUDGET_MILLISECONDS` each frame, always at least one asset. It works on every platform, but one large asset still takes the whole frame it loads in.
+- **`WorkerThread`** loads on one worker thread, so frames stay smooth. MonoGame hands graphics content to the main thread between frames, so each texture is usable a frame or so after it loads.
+
+While a worker thread is loading (`IAssetLoadingService.IsLoadingOnWorkerThread`), an asset that isn't loaded yet can't be checked out or persisted, and `Sweep` does nothing; each is logged as a warning. Loading such an asset on the main thread could corrupt the content manager the worker is using, or deadlock, as the worker would be waiting for the main thread to take its texture. Load everything the loading screen itself needs before starting the load, and build the level's objects once it is done.
+
 ### Adding asset types and providers
 
 A module adds an asset type in its registrations with `AssetRegistration.For<TAsset>(provider)`. The provider implements `IAssetProvider<TAsset>`: it lists the names it can load, loads an asset by name, unloads it, and can report names it found more than once. The registration keeps the asset type, so a provider can only be registered with its own type.

@@ -75,18 +75,40 @@ namespace Engine.Core.Assets.Models
 		/// <returns>The asset.</returns>
 		public IAmAAsset CheckOut(object holder)
 		{
-			if (true == this._trackedHolders.TryAdd(holder, null))
-			{
-				if (this._pruneThreshold <= this._holders.Count)
-					this.ForgetGoneHolders();
-
-				var holderReference = new WeakReference<object>(holder);
-				this._holders.Add(holderReference);
-			}
-
+			this.Hold(holder);
 			var result = this.EnsureLoaded();
 
 			return result;
+		}
+
+		/// <summary>
+		/// Tracks the holder without loading the asset, so a background load can load it later. A holder that already has the
+		/// asset is only tracked once.
+		/// </summary>
+		/// <param name="holder">The object or scope using the asset.</param>
+		public void Hold(object holder)
+		{
+			if (false == this._trackedHolders.TryAdd(holder, null))
+				return;
+
+			if (this._pruneThreshold <= this._holders.Count)
+				this.ForgetGoneHolders();
+
+			var holderReference = new WeakReference<object>(holder);
+			this._holders.Add(holderReference);
+		}
+
+		/// <summary>
+		/// Keeps the asset a background load produced, unless it was loaded some other way first.
+		/// </summary>
+		/// <remarks>Call it on the main thread, as nothing else in the entry is safe to change from another thread.</remarks>
+		/// <param name="asset">The asset.</param>
+		public void SetLoadedAsset(IAmAAsset asset)
+		{
+			if (true == this.IsLoaded)
+				return;
+
+			this.Asset = asset;
 		}
 
 		/// <summary>
@@ -133,7 +155,7 @@ namespace Engine.Core.Assets.Models
 		/// </summary>
 		/// <returns>The loaded asset.</returns>
 		/// <exception cref="InvalidOperationException">Thrown when loading produces no asset.</exception>
-		private IAmAAsset EnsureLoaded()
+		public IAmAAsset EnsureLoaded()
 		{
 			var result = this.Asset;
 

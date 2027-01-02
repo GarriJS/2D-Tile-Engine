@@ -1,4 +1,5 @@
-﻿using Engine.Core.Settings.Models;
+﻿using Engine.Core.Assets.Enums;
+using Engine.Core.Settings.Models;
 using Engine.Debugging.Enums;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -23,6 +24,7 @@ namespace EngineTests.Core.Settings
 				DebugSpriteFontName = "Monolight",
 				LogDirectory = null,
 				MinimumLogLevel = LogLevel.Trace,
+				AssetLoadingMode = AssetLoadingMode.MainThread,
 				CollisionRuleName = null,
 			};
 

@@ -7,9 +7,9 @@
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 974 unit tests passed; 30 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
-| Coverage | 89.6% of lines and 89.7% of branches from the unit tests; the integration tests alone cover 42.5% of lines and 30.3% of branches |
-| Size | 14,975 lines of C# in 243 files, plus 13,733 lines of unit tests in 136 files and 2,328 lines of integration tests in 25 files |
+| Tests | 988 unit tests passed; 30 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
+| Coverage | 89.7% of lines and 89.8% of branches from the unit tests; the integration tests alone cover 42.0% of lines and 30.1% of branches |
+| Size | 15,491 lines of C# in 248 files, plus 14,015 lines of unit tests in 137 files and 2,332 lines of integration tests in 25 files |
 
 ## Scorecard
 
@@ -23,8 +23,8 @@
 | Performance | 9.75 / 10 |
 | Build, tooling and repository | 10 / 10 |
 | Convention consistency | 10 / 10 |
-| Features | 8.2 / 10 |
-| **Overall (average)** | **9.74 / 10** |
+| Features | 8.25 / 10 |
+| **Overall (average)** | **9.75 / 10** |
 
 ---
 
@@ -96,10 +96,12 @@
 - `RunTimeCollection` (including a check that a visit allocates nothing), the control state buffers, collisions, the camera and every camera task, text editing, animation timing, assets, functions, start-up order and logging have focused tests, including failure paths.
 
 **Negatives**
+- Worker-thread loading of real content hasn't run in the engine. The unit tests load fake assets on the worker, and a separate `Game.Run` program showed MonoGame finishing a worker's texture within a few frames, but the integration host runs frames with `RunOneFrame`, which never hands a worker's texture to the main thread.
 - The least covered classes from the unit tests, apart from those the integration tests cover, are `AudioService` (61%), `KeysArrayJsonConverter` (72%), `CompositeImage` (74%), `RateMeter` (77%) and `ControlManager` (78%).
 
 **Improve**
 - Cover `KeysArrayJsonConverter`'s rejected inputs and `CompositeImage.SetDrawDimensions` with one or two rows or columns.
+- Let the integration host hand worker content to the main thread, for example by running frames through `Game.Run`, and load a real texture on the worker.
 
 ## 5. Documentation: 10 / 10
 
@@ -154,7 +156,7 @@
 
 **Positives**
 - `CollisionType`, `AudioTrackType`, `SoundCueType` and `ActionType` all follow the `NamedType` pattern the same way.
-- Every engine service with per-frame work is a game component named `...Manager`, in a `Managers/` folder, behind an `I...Service` contract, with its order in `ManagerOrderConstants`.
+- Every engine service with per-frame work is a game component named `...Manager`, in a `Managers/` folder, behind an `I...Service` contract, with its order in `ManagerOrderConstants`. Background loading follows it: `AssetLoadingManager` does the per-frame work, and `AssetService` stays an immediate service that asks it whether a worker is loading.
 - The update manager, both draw managers and both debug runtimes keep their members in a `RunTimeCollection` and share the same add, remove and change-order methods.
 - Audio has no `Update`, and that is right: a sound played is a one-off event, so `AudioService` is an immediate service like `DrawingService`, and it clears finished sounds whenever any sound plays. It should become a manager when positional audio needs per-frame panning.
 - Every `GetXFromModel` over a closed set of model types picks its builder in a `switch` expression whose last arm throws a logged exception, and checks the built type, with a generic `GetXFromModel<T>` beside it. They all fail the same way: `ArgumentException` when no builder handles the model, and `InvalidCastException` when the built object isn't the type asked for. `IModelProcessingService.InvokeModel` follows the same rule. Only `GraphicService` goes through `IModelProcessingService`, because modules add their own graphic models.
@@ -172,7 +174,7 @@
 **Improve**
 - Nothing at this score.
 
-## 9. Features: 8.2 / 10
+## 9. Features: 8.25 / 10
 
 **Positives**
 - Broad for its size: modules, assets, saving, layered drawing, images, animations, text editing, input actions, a camera with tasks, collision detection, audio, and debugging and logging all work together.
@@ -202,18 +204,20 @@ A game adds one module per layer. Each supplies its services, its registrations 
 **Improve**
 - Nothing at this score.
 
-### Assets: 9 / 10
+### Assets: 9.5 / 10
 
-Textures, fonts, sounds and songs are registered by name and loaded on first use. They unload on a sweep once no holder or scope keeps them.
+Textures, fonts, sounds and songs are registered by name and loaded on first use, or ahead of time in the background for a whole scope. They unload on a sweep once no holder or scope keeps them.
 
 **Positives**
 - Weak holders mean nothing has to remember to release an asset, and scopes keep assets alive across a level.
 - A game can add its own asset types and providers, and conflicting names are reported.
+- A scope's assets load in the background through `IAssetLoadingService.LoadScope`, on the main thread within a per-frame budget or on one worker thread, as `EngineSettings.AssetLoadingMode` says. The returned `AssetScopeLoad` reports progress and failures for a loading screen. The worker only runs load functions, everything else happens on the main thread, and the main thread never waits for the worker, which MonoGame's hand-off of graphics content to the main thread would turn into a deadlock.
 - `FontService` holds every font for the whole run on purpose: fonts are small, and text is drawn and measured by font name every frame, so checking fonts out where they are used would cost every caller for little memory (see Speculative).
 
 **Negatives**
 - Song assets have no content provider and nothing that uses them.
-- Loading is synchronous, so a large first use stalls the frame. Sweeping is manual (`Sweep`, `CollectAndSweep`), so nothing unloads unless the game asks.
+- Sweeping is manual (`Sweep`, `CollectAndSweep`), so nothing unloads unless the game asks.
+- While a worker thread is loading, an asset that isn't loaded yet can't be checked out or persisted, and sweeping is skipped. Both are logged, but code that builds objects during a load has to wait for it.
 - A holder can't release an asset early; it is held until the holder is collected.
 
 **Improve**
@@ -364,9 +368,6 @@ Sounds play on tracks the game defines, each with a volume, a mute and an option
 
 ## Work list
 
-**Longer work**
-- Load assets off the main thread, so a large first use doesn't stall a frame. (Features)
-
 **Features**
 - Rotation, scale, origin and flip when drawing
 - Positional audio, panned and faded from the camera
@@ -393,6 +394,7 @@ Every category but Testing, Performance and Features is at 10, and the rest of T
 
 ## History
 
+- 2027-01-01: Background asset loading: `IAssetService.AddToScope`, `IAssetLoadingService.LoadScope` with `AssetScopeLoad` progress, and `EngineSettings.AssetLoadingMode` for a main-thread budget or one worker thread. 9.75 / 10.
 - 2027-01-01: Moved the changes that wait on a need into a new Speculative section. 9.74 / 10.
 - 2027-01-01: Finished the work list that needed the user: one set of JSON options on `DiskModelTypeResolver` and the rectangle converter on the property, one exception type for each model-builder failure, models and live classes one to one (`AnimationBase`, `SimpleAnimation`, `GraphicalTextBase`, `ActionControl`) with `GetAnimationFromModel<T>`, `CameraView` as a value type, registered content kinds with a start-up warning, and the nearest base type's processor as a fallback. Debug runtime groups and font unloading were dropped as not needed. 9.74 / 10.
 - 2027-01-01: Finished the small work list: locals for returned collections, clearer names, state in fields, sealed test classes, logged checks for missing text lines, collection entries and texture names, NaN-safe camera rotation, a game-clock cursor blink, logged failures in the last four services, one text editor per writable text, and a Mesa hash check in CI. 9.59 / 10.

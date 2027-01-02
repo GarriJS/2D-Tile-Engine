@@ -1,4 +1,5 @@
-﻿using Engine.Core.Initialization.Models;
+﻿using Engine.Core.Assets.Enums;
+using Engine.Core.Initialization.Models;
 using Engine.Core.Settings.Models;
 using Engine.Debugging.Enums;
 using Microsoft.Xna.Framework;
@@ -269,6 +270,9 @@ namespace EngineIntegrationTests.Hosting
 				DebugSpriteFontName = IntegrationFont.Name,
 				LogDirectory = null,
 				MinimumLogLevel = LogLevel.Warn,
+				// The host runs frames with RunOneFrame, which never hands a worker's graphics content to the main thread, as
+				// Game.Run does, so a worker would wait forever on a texture.
+				AssetLoadingMode = AssetLoadingMode.MainThread,
 				CollisionRuleName = null,
 			};
 

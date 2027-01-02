@@ -1,4 +1,5 @@
 ﻿using Engine.Controls.Models;
+using Engine.Core.Assets.Enums;
 using Engine.Debugging.Enums;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -71,6 +72,12 @@ namespace Engine.Core.Settings.Models
 		/// Gets or sets the lowest level that is logged, such as <see cref="LogLevel.Info"/> to skip trace and debug messages.
 		/// </summary>
 		public required LogLevel MinimumLogLevel { get; set; }
+
+		/// <summary>
+		/// Gets or sets where background asset loads run: on the main thread, a slice of each frame at a time, which works on
+		/// every platform, or on one worker thread, which keeps frames smooth while a large load runs.
+		/// </summary>
+		public required AssetLoadingMode AssetLoadingMode { get; set; }
 
 		/// <summary>
 		/// Gets or sets the name of the collision rule, a <c>Func&lt;CollisionContext, bool&gt;</c> a module registers among its

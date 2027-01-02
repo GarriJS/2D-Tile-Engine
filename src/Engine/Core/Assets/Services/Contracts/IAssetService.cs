@@ -16,6 +16,11 @@ namespace Engine.Core.Assets.Services.Contracts
 	/// An asset stays loaded while any holder is alive, where a holder is an object that checked it out or a scope that
 	/// persists it. Holders are tracked weakly, so nothing has to give an asset back, and the service keeps its scopes
 	/// alive until they are destroyed. Unloading only happens in <see cref="Sweep"/>.
+	/// A scope's assets can also be loaded in the background, through <see cref="AddToScope{TAsset}"/> and
+	/// <see cref="IAssetLoadingService.LoadScope"/>. While a worker thread is loading
+	/// (<see cref="IAssetLoadingService.IsLoadingOnWorkerThread"/>), an asset that isn't loaded yet can't
+	/// be checked out, persisted or swept, because loading it on the main thread at the same time could corrupt the content
+	/// manager or deadlock: MonoGame hands graphics content to the main thread, which would be waiting for the worker.
 	/// </remarks>
 	public interface IAssetService
 	{
@@ -56,7 +61,10 @@ namespace Engine.Core.Assets.Services.Contracts
 		/// <param name="assetName">The asset name.</param>
 		/// <param name="holder">The object using the asset. The asset stays loaded while it is alive.</param>
 		/// <param name="asset">The asset.</param>
-		/// <returns>A value indicating whether the asset is registered.</returns>
+		/// <returns>
+		/// A value indicating whether the asset was checked out, which it is not when it isn't registered, or when it isn't
+		/// loaded while a worker thread is loading (which is logged as a warning).
+		/// </returns>
 		public bool TryCheckout<TAsset>(string assetName, object holder, [MaybeNullWhen(false)] out TAsset asset) where TAsset : class, IAmAAsset;
 
 		/// <summary>
@@ -78,9 +86,23 @@ namespace Engine.Core.Assets.Services.Contracts
 		/// <typeparam name="TAsset">The asset type.</typeparam>
 		/// <param name="assetName">The asset name.</param>
 		/// <param name="scope">The scope.</param>
-		/// <returns>A value indicating whether the asset is registered.</returns>
+		/// <returns>
+		/// A value indicating whether the asset is persisted, which it is not when it isn't registered, or when it isn't loaded
+		/// while a worker thread is loading (which is logged as a warning).
+		/// </returns>
 		/// <exception cref="ArgumentException">Thrown when the scope was not created by this service or has been destroyed.</exception>
 		public bool Persist<TAsset>(string assetName, AssetScope scope) where TAsset : class, IAmAAsset;
+
+		/// <summary>
+		/// Adds the asset to the scope without loading it, so <see cref="IAssetLoadingService.LoadScope"/> can load it in the
+		/// background. From then on the scope keeps it loaded, as <see cref="Persist{TAsset}"/> does.
+		/// </summary>
+		/// <typeparam name="TAsset">The asset type.</typeparam>
+		/// <param name="assetName">The asset name.</param>
+		/// <param name="scope">The scope.</param>
+		/// <returns>A value indicating whether the asset is registered.</returns>
+		/// <exception cref="ArgumentException">Thrown when the scope was not created by this service or has been destroyed.</exception>
+		public bool AddToScope<TAsset>(string assetName, AssetScope scope) where TAsset : class, IAmAAsset;
 
 		/// <summary>
 		/// Gets the names of the assets registered under the asset type.
@@ -98,7 +120,8 @@ namespace Engine.Core.Assets.Services.Contracts
 		public bool IsLoaded<TAsset>(string assetName) where TAsset : class, IAmAAsset;
 
 		/// <summary>
-		/// Forgets holders that have been collected or destroyed and unloads every asset left with no holders.
+		/// Forgets holders that have been collected or destroyed and unloads every asset left with no holders. Does nothing,
+		/// and logs a warning, while a worker thread is loading, as unloading then could corrupt the content manager it uses.
 		/// </summary>
 		public void Sweep();
 

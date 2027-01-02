@@ -1,6 +1,7 @@
 ﻿using BaseContent;
 using BaseContent.BaseContentConstants.Fonts;
 using Common.Core.Initialization;
+using Engine.Core.Assets.Enums;
 using Engine.Core.Settings.Models;
 using Engine.Debugging.Enums;
 using LevelEditor.Core.Initialization;
@@ -25,6 +26,7 @@ var settings = new EngineSettings
 	DebugSpriteFontName = FontNames.MonoLight,
 	LogDirectory = Path.Combine(AppContext.BaseDirectory, "logs"),
 	MinimumLogLevel = LogLevel.Info,
+	AssetLoadingMode = AssetLoadingMode.MainThread,
 	CollisionRuleName = null,
 };
 

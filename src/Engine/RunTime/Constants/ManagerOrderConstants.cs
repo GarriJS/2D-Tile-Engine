@@ -12,6 +12,12 @@
 		public static int UNUSED_ORDER { get; } = 9999;
 
 		/// <summary>
+		/// Gets the asset loading manager update order. It is first, so assets loaded in the background are usable by everything
+		/// that updates in the same frame.
+		/// </summary>
+		public static int ASSET_LOADING_MANAGER_UPDATE_ORDER { get; } = 0;
+
+		/// <summary>
 		/// Gets the control manager update order.
 		/// </summary>
 		public static int CONTROL_MANAGER_UPDATE_ORDER { get; } = 1;

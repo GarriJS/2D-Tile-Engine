@@ -19,7 +19,7 @@ namespace EngineTests.Core.Assets
 	{
 		private static GameServiceContainer CreateGameServices(out AssetService assetService)
 		{
-			assetService = new AssetService(new Mock<ILoggingService>().Object);
+			assetService = new AssetService(new Mock<ILoggingService>().Object, new Mock<IAssetLoadingService>().Object);
 			var instructions = new LoadingInstructions
 			{
 				ContentManagers = new Dictionary<string, ContentManager> { ["Game"] = new ContentManager(new GameServiceContainer()) },

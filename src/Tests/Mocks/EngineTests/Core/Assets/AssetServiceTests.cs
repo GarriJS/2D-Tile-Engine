@@ -1,6 +1,7 @@
 ﻿using Engine.Core.Assets.Models.BuiltIn;
 using Engine.Core.Assets.Models.Contracts;
 using Engine.Core.Assets.Services;
+using Engine.Core.Assets.Services.Contracts;
 using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
 using Moq;
@@ -12,7 +13,7 @@ namespace EngineTests.Core.Assets
 	{
 		private static (AssetService service, Counter counter) CreateService(string assetName = "grass")
 		{
-			var service = new AssetService(new Mock<ILoggingService>().Object);
+			var service = new AssetService(new Mock<ILoggingService>().Object, new Mock<IAssetLoadingService>().Object);
 			var counter = new Counter();
 			_ = service.AddAssetType<FakeAsset>();
 			_ = service.Register(assetName, () => { counter.Loads++; return new FakeAsset(); }, _ => counter.Unloads++);
@@ -34,10 +35,85 @@ namespace EngineTests.Core.Assets
 			_ = service.Persist<FakeAsset>("grass", scope);
 		}
 
+		private static (AssetService service, Counter counter, Mock<ILoggingService> loggingService) CreateServiceWhileWorkerLoads()
+		{
+			var loggingService = new Mock<ILoggingService>();
+			var assetLoadingService = new Mock<IAssetLoadingService>();
+			assetLoadingService.Setup(e => e.IsLoadingOnWorkerThread).Returns(true);
+			var service = new AssetService(loggingService.Object, assetLoadingService.Object);
+			var counter = new Counter();
+			_ = service.AddAssetType<FakeAsset>();
+			_ = service.Register("grass", () => { counter.Loads++; return new FakeAsset(); }, _ => counter.Unloads++);
+
+			return (service, counter, loggingService);
+		}
+
+		[Fact]
+		public void AddToScope_HoldsTheAsset_WithoutLoadingIt()
+		{
+			var (service, counter) = CreateService();
+			var scope = service.CreateScope("Level");
+
+			var added = service.AddToScope<FakeAsset>("grass", scope);
+
+			Assert.True(added);
+			Assert.Equal(0, counter.Loads);
+			Assert.False(service.IsLoaded<FakeAsset>("grass"));
+		}
+
+		[Fact]
+		public void Persist_LoadsAnAssetAlreadyAddedToTheScope()
+		{
+			var (service, counter) = CreateService();
+			var scope = service.CreateScope("Level");
+			_ = service.AddToScope<FakeAsset>("grass", scope);
+
+			_ = service.Persist<FakeAsset>("grass", scope);
+
+			Assert.Equal(1, counter.Loads);
+			Assert.True(service.IsLoaded<FakeAsset>("grass"));
+		}
+
+		[Fact]
+		public void AddToScope_ReturnsFalse_ForAnUnregisteredAsset()
+		{
+			var (service, _) = CreateService();
+			var scope = service.CreateScope("Level");
+
+			Assert.False(service.AddToScope<FakeAsset>("missing", scope));
+		}
+
+		[Fact]
+		public void TryCheckoutAndPersist_RefuseAnUnloadedAsset_AndWarn_WhileAWorkerThreadIsLoading()
+		{
+			var (service, counter, loggingService) = CreateServiceWhileWorkerLoads();
+			var scope = service.CreateScope("Level");
+
+			var checkedOut = service.TryCheckout<FakeAsset>("grass", new object(), out var asset);
+			var persisted = service.Persist<FakeAsset>("grass", scope);
+
+			Assert.False(checkedOut);
+			Assert.Null(asset);
+			Assert.False(persisted);
+			Assert.Equal(0, counter.Loads);
+			loggingService.Verify(e => e.Log(LogLevel.Warn, nameof(AssetService), It.Is<string>(m => m.Contains("'grass'"))), Times.Exactly(2));
+		}
+
+		[Fact]
+		public void Sweep_DoesNothing_AndWarns_WhileAWorkerThreadIsLoading()
+		{
+			var (service, counter, loggingService) = CreateServiceWhileWorkerLoads();
+
+			service.Sweep();
+
+			Assert.Equal(0, counter.Unloads);
+			loggingService.Verify(e => e.Log(LogLevel.Warn, nameof(AssetService), It.Is<string>(m => m.Contains("not swept"))), Times.Once);
+		}
+
 		[Fact]
 		public void AddAssetType_ReturnsTrue_ForANewType()
 		{
-			var service = new AssetService(new Mock<ILoggingService>().Object);
+			var service = new AssetService(new Mock<ILoggingService>().Object, new Mock<IAssetLoadingService>().Object);
 
 			var added = service.AddAssetType<FakeAsset>();
 
@@ -60,7 +136,7 @@ namespace EngineTests.Core.Assets
 		[Fact]
 		public void GetAssetNames_IncludesTheAssetsOfAProvider_WithoutLoadingThem()
 		{
-			var service = new AssetService(new Mock<ILoggingService>().Object);
+			var service = new AssetService(new Mock<ILoggingService>().Object, new Mock<IAssetLoadingService>().Object);
 			_ = service.AddAssetType<FakeAsset>();
 			var provider = new FakeProvider("grass", "stone");
 			_ = service.AddProvider(provider);
@@ -74,7 +150,7 @@ namespace EngineTests.Core.Assets
 		[Fact]
 		public void GetAssetNames_ReturnsNothing_ForATypeThatWasNotAdded()
 		{
-			var service = new AssetService(new Mock<ILoggingService>().Object);
+			var service = new AssetService(new Mock<ILoggingService>().Object, new Mock<IAssetLoadingService>().Object);
 
 			var result = service.GetAssetNames<FakeAsset>();
 
@@ -94,7 +170,7 @@ namespace EngineTests.Core.Assets
 		[Fact]
 		public void Register_ReturnsTrue_ForABuiltInType()
 		{
-			var service = new AssetService(new Mock<ILoggingService>().Object);
+			var service = new AssetService(new Mock<ILoggingService>().Object, new Mock<IAssetLoadingService>().Object);
 			_ = service.AddAssetType<SoundEffectAsset>();
 
 			var registered = service.Register<SoundEffectAsset>("boom", () => null!, _ => { });
@@ -105,7 +181,7 @@ namespace EngineTests.Core.Assets
 		[Fact]
 		public void Register_ReturnsFalse_WhenTheTypeWasNotAdded()
 		{
-			var service = new AssetService(new Mock<ILoggingService>().Object);
+			var service = new AssetService(new Mock<ILoggingService>().Object, new Mock<IAssetLoadingService>().Object);
 
 			var registered = service.Register("grass", () => new FakeAsset(), _ => { });
 
@@ -208,7 +284,7 @@ namespace EngineTests.Core.Assets
 		[Fact]
 		public void TryCheckout_Throws_WhenLoadingProducesNothing()
 		{
-			var service = new AssetService(new Mock<ILoggingService>().Object);
+			var service = new AssetService(new Mock<ILoggingService>().Object, new Mock<IAssetLoadingService>().Object);
 			_ = service.AddAssetType<SoundEffectAsset>();
 			_ = service.Register<SoundEffectAsset>("boom", () => null!, _ => { });
 
@@ -242,7 +318,7 @@ namespace EngineTests.Core.Assets
 		[Fact]
 		public void TryCheckout_ReturnsFalse_ForATypeThatWasNotAdded()
 		{
-			var service = new AssetService(new Mock<ILoggingService>().Object);
+			var service = new AssetService(new Mock<ILoggingService>().Object, new Mock<IAssetLoadingService>().Object);
 
 			var found = service.TryCheckout<FakeAsset>("grass", new object(), out var asset);
 
@@ -472,7 +548,7 @@ namespace EngineTests.Core.Assets
 		[Fact]
 		public void AddProvider_RegistersEveryAssetWithoutLoadingAny()
 		{
-			var service = new AssetService(new Mock<ILoggingService>().Object);
+			var service = new AssetService(new Mock<ILoggingService>().Object, new Mock<IAssetLoadingService>().Object);
 			_ = service.AddAssetType<FakeAsset>();
 			var provider = new FakeProvider("grass", "stone");
 
@@ -488,7 +564,7 @@ namespace EngineTests.Core.Assets
 		public void AddProvider_LogsAWarningNamingTheAsset_WhenTheNameIsAlreadyRegistered()
 		{
 			var loggingService = new Mock<ILoggingService>();
-			var service = new AssetService(loggingService.Object);
+			var service = new AssetService(loggingService.Object, new Mock<IAssetLoadingService>().Object);
 			_ = service.AddAssetType<FakeAsset>();
 			_ = service.AddProvider(new FakeProvider("grass"));
 
@@ -501,7 +577,7 @@ namespace EngineTests.Core.Assets
 		public void AddProvider_LogsAWarningNamingTheAsset_WhenTheProviderReportsAConflict()
 		{
 			var loggingService = new Mock<ILoggingService>();
-			var service = new AssetService(loggingService.Object);
+			var service = new AssetService(loggingService.Object, new Mock<IAssetLoadingService>().Object);
 			_ = service.AddAssetType<FakeAsset>();
 			var provider = new FakeProvider("hero")
 			{
@@ -516,7 +592,7 @@ namespace EngineTests.Core.Assets
 		[Fact]
 		public void AddProvider_ReturnsFalse_WhenTheTypeWasNotAdded()
 		{
-			var service = new AssetService(new Mock<ILoggingService>().Object);
+			var service = new AssetService(new Mock<ILoggingService>().Object, new Mock<IAssetLoadingService>().Object);
 
 			var added = service.AddProvider(new FakeProvider("grass"));
 
@@ -526,7 +602,7 @@ namespace EngineTests.Core.Assets
 		[Fact]
 		public void AddProvider_LoadsAndUnloadsThroughTheProvider_ByAssetName()
 		{
-			var service = new AssetService(new Mock<ILoggingService>().Object);
+			var service = new AssetService(new Mock<ILoggingService>().Object, new Mock<IAssetLoadingService>().Object);
 			_ = service.AddAssetType<FakeAsset>();
 			var provider = new FakeProvider("grass", "stone");
 			_ = service.AddProvider(provider);
@@ -556,7 +632,7 @@ namespace EngineTests.Core.Assets
 		[Fact]
 		public void AddProvider_RegistersTheAssetsOfASecondProvider_UnderTheSameType()
 		{
-			var service = new AssetService(new Mock<ILoggingService>().Object);
+			var service = new AssetService(new Mock<ILoggingService>().Object, new Mock<IAssetLoadingService>().Object);
 			_ = service.AddAssetType<FakeAsset>();
 			var images = new FakeProvider("hero", "grass");
 			var tilesets = new FakeProvider("grass", "stone");
@@ -574,7 +650,7 @@ namespace EngineTests.Core.Assets
 		[Fact]
 		public void CustomAssetType_CanBeAdded_AndItsAssetsCheckedOut()
 		{
-			var service = new AssetService(new Mock<ILoggingService>().Object);
+			var service = new AssetService(new Mock<ILoggingService>().Object, new Mock<IAssetLoadingService>().Object);
 			var customAsset = new OtherAsset();
 			_ = service.AddAssetType<OtherAsset>();
 			_ = service.Register("one", () => customAsset, _ => { });

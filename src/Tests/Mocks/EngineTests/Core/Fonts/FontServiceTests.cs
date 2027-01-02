@@ -1,5 +1,6 @@
 ﻿using Engine.Core.Assets.Models.BuiltIn;
 using Engine.Core.Assets.Services;
+using Engine.Core.Assets.Services.Contracts;
 using Engine.Core.Fonts.Services;
 using Engine.Debugging.Enums;
 using Engine.Debugging.Services.Contracts;
@@ -20,7 +21,7 @@ namespace EngineTests.Core.Fonts
 
 		private FontService CreateLoadedService(string? debugSpriteFontName = null)
 		{
-			var assetService = new AssetService(this._loggingService.Object);
+			var assetService = new AssetService(this._loggingService.Object, new Mock<IAssetLoadingService>().Object);
 			_ = assetService.AddAssetType<SpriteFontAsset>();
 
 			foreach (var (name, font) in this._fonts)

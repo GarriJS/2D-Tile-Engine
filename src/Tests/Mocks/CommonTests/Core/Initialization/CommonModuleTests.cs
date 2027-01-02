@@ -5,6 +5,7 @@ using Common.Tiling.Services.Contracts;
 using Common.UserInterface.Services.Contracts;
 using Engine.Core.Assets.Models.BuiltIn;
 using Engine.Core.Assets.Services;
+using Engine.Core.Assets.Services.Contracts;
 using Engine.Core.Initialization.Models;
 using Engine.Core.Initialization.Services;
 using Engine.Core.Initialization.Services.Contracts;
@@ -37,7 +38,7 @@ namespace CommonTests.Core.Initialization
 		[Fact]
 		public void GetRegistrations_RegistersTheTilesetsOfTheContentAsTextures_WithoutLoadingThem()
 		{
-			var assetService = new AssetService(new Mock<ILoggingService>().Object);
+			var assetService = new AssetService(new Mock<ILoggingService>().Object, new Mock<IAssetLoadingService>().Object);
 			var module = new CommonModule();
 
 			foreach (var registration in module.GetRegistrations(CreateGameServices()).AssetRegistrations)

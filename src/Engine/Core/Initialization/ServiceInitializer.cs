@@ -6,6 +6,7 @@ using Engine.Cameras.Services.Contracts;
 using Engine.Controls.Managers;
 using Engine.Controls.Services;
 using Engine.Controls.Services.Contracts;
+using Engine.Core.Assets.Managers;
 using Engine.Core.Assets.Services;
 using Engine.Core.Assets.Services.Contracts;
 using Engine.Core.Contracts;
@@ -125,7 +126,8 @@ namespace Engine.Core.Initialization
 
 			// Built in dependency order
 			var loggingService = new LoggingService(engine.Settings.LogDirectory, engine.Settings.MinimumLogLevel);
-			var assetService = new AssetService(loggingService);
+			var assetLoadingService = new AssetLoadingManager(engine, loggingService, engine.Settings.AssetLoadingMode);
+			var assetService = new AssetService(loggingService, assetLoadingService);
 			var fontService = new FontService(assetService, loggingService, engine.Settings.DebugSpriteFontName);
 			var drawingService = new DrawingService(graphicsDeviceService);
 			var writingService = new WritingService(drawingService, fontService, loggingService);
@@ -168,6 +170,7 @@ namespace Engine.Core.Initialization
 				(typeof(IFunctionService), functionService),
 				(typeof(IJsonService), jsonService),
 				(typeof(IAssetService), assetService),
+				(typeof(IAssetLoadingService), assetLoadingService),
 				(typeof(IDebugService), debugService),
 				(typeof(ITextureService), textureService),
 				(typeof(IActionControlService), actionControlService),

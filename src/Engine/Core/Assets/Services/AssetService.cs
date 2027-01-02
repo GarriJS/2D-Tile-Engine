@@ -13,9 +13,11 @@ namespace Engine.Core.Assets.Services
 	/// Keeps one collection of assets per asset type, and loads and unloads them as their holders come and go.
 	/// </summary>
 	/// <param name="loggingService">The logging service.</param>
-	public sealed class AssetService(ILoggingService loggingService) : IAssetService
+	/// <param name="assetLoadingService">The asset loading service, which says when a worker thread is loading.</param>
+	public sealed class AssetService(ILoggingService loggingService, IAssetLoadingService assetLoadingService) : IAssetService
 	{
 		private readonly ILoggingService _loggingService = loggingService;
+		private readonly IAssetLoadingService _assetLoadingService = assetLoadingService;
 
 		/// <summary>
 		/// The assets of each asset type, kept separately so names never collide across types.
@@ -26,7 +28,6 @@ namespace Engine.Core.Assets.Services
 		/// The scopes that have been created and not destroyed. Holding them here is what keeps them alive.
 		/// </summary>
 		private readonly HashSet<AssetScope> _scopes = [];
-
 		/// <inheritdoc />
 		public IReadOnlyCollection<AssetScope> Scopes { get => this._scopes; }
 
@@ -83,7 +84,8 @@ namespace Engine.Core.Assets.Services
 
 			asset = default!;
 
-			if (false == this.TryGetEntry<TAsset>(assetName, out var entry))
+			if ((false == this.TryGetEntry<TAsset>(assetName, out var entry)) ||
+				(false == this.CanLoadNow<TAsset>(entry)))
 				return false;
 
 			asset = (TAsset)entry.CheckOut(holder);
@@ -120,17 +122,29 @@ namespace Engine.Core.Assets.Services
 		/// <inheritdoc />
 		public bool Persist<TAsset>(string assetName, AssetScope scope) where TAsset : class, IAmAAsset
 		{
-			ArgumentNullException.ThrowIfNull(scope);
+			this.ValidateScope(scope);
 
-			if (false == this._scopes.Contains(scope))
-				throw new ArgumentException("The scope was not created by this asset service or has been destroyed.", nameof(scope));
+			if ((false == this.TryGetEntry<TAsset>(assetName, out var entry)) ||
+				(false == this.CanLoadNow<TAsset>(entry)))
+				return false;
+
+			// Holding is tracked once per holder, so a scope that already holds the asset only makes sure it is loaded.
+			_ = scope.PersistedEntries.Add(entry);
+			_ = entry.CheckOut(scope);
+
+			return true;
+		}
+
+		/// <inheritdoc />
+		public bool AddToScope<TAsset>(string assetName, AssetScope scope) where TAsset : class, IAmAAsset
+		{
+			this.ValidateScope(scope);
 
 			if (false == this.TryGetEntry<TAsset>(assetName, out var entry))
 				return false;
 
-			// A scope already holding the asset keeps it loaded, so it only needs to hold it once.
-			if (true == scope.PersistedEntries.Add(entry))
-				_ = entry.CheckOut(scope);
+			_ = scope.PersistedEntries.Add(entry);
+			entry.Hold(scope);
 
 			return true;
 		}
@@ -158,6 +172,13 @@ namespace Engine.Core.Assets.Services
 		/// <inheritdoc />
 		public void Sweep()
 		{
+			if (true == this._assetLoadingService.IsLoadingOnWorkerThread)
+			{
+				this._loggingService.Log(LogLevel.Warn, nameof(AssetService), "Assets were not swept, because a worker thread is loading. Sweep once the load is done.");
+
+				return;
+			}
+
 			foreach (var collection in this._collections.Values)
 				foreach (var entry in collection.Entries)
 					entry.UnloadIfUnused();
@@ -169,6 +190,37 @@ namespace Engine.Core.Assets.Services
 		{
 			GC.Collect();
 			this.Sweep();
+		}
+
+		/// <summary>
+		/// Determines if the asset can be loaded on the main thread now, which it can't when it isn't loaded while a worker thread
+		/// is loading. That case is logged as a warning.
+		/// </summary>
+		/// <typeparam name="TAsset">The asset type.</typeparam>
+		/// <param name="entry">The asset's entry.</param>
+		/// <returns>A value indicating whether the asset can be loaded now.</returns>
+		private bool CanLoadNow<TAsset>(AssetEntry entry) where TAsset : class, IAmAAsset
+		{
+			if ((false == this._assetLoadingService.IsLoadingOnWorkerThread) ||
+				(true == entry.IsLoaded))
+				return true;
+
+			this._loggingService.Log(LogLevel.Warn, nameof(AssetService), $"The {typeof(TAsset).Name} '{entry.Name}' is not loaded and a worker thread is loading, so it was not loaded now. Add it to the scope being loaded, or wait until the load is done.");
+
+			return false;
+		}
+
+		/// <summary>
+		/// Checks that the scope was created by this service and not destroyed.
+		/// </summary>
+		/// <param name="scope">The scope.</param>
+		/// <exception cref="ArgumentException">Thrown when the scope was not created by this service or has been destroyed.</exception>
+		private void ValidateScope(AssetScope scope)
+		{
+			ArgumentNullException.ThrowIfNull(scope);
+
+			if (false == this._scopes.Contains(scope))
+				throw new ArgumentException("The scope was not created by this asset service or has been destroyed.", nameof(scope));
 		}
 
 		/// <summary>
