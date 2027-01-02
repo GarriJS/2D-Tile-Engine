@@ -48,7 +48,27 @@ namespace Engine.Graphics.Models
 		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			var drawCoordinates = coordinates + offset;
-			this.TextureRegion.Draw(drawContext, this.Texture, drawCoordinates, color);
+			var transform = DrawTransform.IDENTITY with
+			{
+				Tint = color,
+			};
+			this.Draw(gameTime, drawContext, drawCoordinates, transform);
+		}
+
+		/// <inheritdoc />
+		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, DrawTransform transform)
+		{
+			var size = this.Dimensions.Size;
+
+			if (true == transform.IsMoveOnly)
+			{
+				var topLeft = transform.GetTopLeft(coordinates, size);
+				this.TextureRegion.Draw(drawContext, this.Texture, topLeft, transform.Tint);
+
+				return;
+			}
+
+			this.TextureRegion.Draw(drawContext, this.Texture, Vector2.Zero, size, coordinates, transform);
 		}
 
 		/// <inheritdoc />

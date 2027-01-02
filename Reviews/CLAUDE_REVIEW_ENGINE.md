@@ -7,9 +7,9 @@
 | Measure | Result |
 |---|---|
 | Build | 0 errors, 0 warnings, with warnings as errors and nullable reference types on |
-| Tests | 1,017 unit tests passed; 31 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
-| Coverage | 89.8% of lines and 89.9% of branches from the unit tests; the integration tests alone cover 43.7% of lines and 31.5% of branches |
-| Size | 15,541 lines of C# in 249 files, plus 14,171 lines of unit tests in 139 files and 2,416 lines of integration tests in 26 files |
+| Tests | 1,049 unit tests passed; 34 integration tests passed and 1 skipped (the opt-in frame scenario); 0 failed |
+| Coverage | 90.0% of lines and 89.9% of branches from the unit tests; the integration tests alone cover 43.2% of lines and 31.6% of branches |
+| Size | 16,092 lines of C# in 252 files, plus 14,585 lines of unit tests in 141 files and 2,526 lines of integration tests in 27 files |
 
 ## Scorecard
 
@@ -23,8 +23,8 @@
 | Performance | 9.75 / 10 |
 | Build, tooling and repository | 10 / 10 |
 | Convention consistency | 10 / 10 |
-| Features | 8.25 / 10 |
-| **Overall (average)** | **9.78 / 10** |
+| Features | 8.43 / 10 |
+| **Overall (average)** | **9.8 / 10** |
 
 ---
 
@@ -88,7 +88,7 @@
 ## 4. Testing: 10 / 10
 
 **Positives**
-- 1,017 unit tests, all passing, covering 89.8% of lines and 89.9% of branches.
+- 1,049 unit tests, all passing, covering 90.0% of lines and 89.9% of branches.
 - `EngineIntegrationTests` runs the real engine once, with a real window and graphics device. It checks the whole start-up sequence against a recording module, and checks drawing by rendering offscreen and reading the pixels back: rectangles, stretched images, the camera transform, composite images, debug mode, the FPS and TPS counters, and text with its editing cursor. A font built in code, with every glyph a solid block, makes text checkable pixel by pixel.
 - Together the two suites close the unit tests' gaps. `DrawingService` and `WritingService` (0% from unit tests) are covered by the integration tests, as are most of `ServiceInitializer` (24%), `Engine` (29%) and `DebugService` (47%).
 - The integration host hands graphics work other threads queued to the main thread after every frame, as `Game.Run` does, so a worker thread loads a real texture through the engine's own loading service and the test draws it. Without that step the test fails.
@@ -174,7 +174,7 @@
 **Improve**
 - Nothing at this score.
 
-## 9. Features: 8.25 / 10
+## 9. Features: 8.43 / 10
 
 **Positives**
 - Broad for its size: modules, assets, saving, layered drawing, images, animations, text editing, input actions, a camera with tasks, collision detection, audio, and debugging and logging all work together.
@@ -182,11 +182,12 @@
 - What a game needs first (start-up, assets, the loop, the camera) is the strongest part.
 
 **Negatives**
-- Drawing can't rotate, scale or flip, which a top-down game needs for characters that face different ways.
+- There is no resolution scaling: a game can't render at a fixed resolution, such as for pixel art, and scale it to the window.
+- The game clock can't be paused, so a pause menu can't stop the world while it runs.
 - Input is keyboard and mouse only, and collisions are found but nothing helps resolve them.
 
 **Improve**
-- Add transformed drawing first, as it is the gap a game would hit soonest. Gamepad actions and collision overlap depth come next.
+- Work through the engine roadmap: resolution scaling, collision overlap depth, pausing, Z sorting and positional audio.
 
 ### Start-up and modules: 10 / 10
 
@@ -254,21 +255,22 @@ Updateables run by update order and drawables by draw layer, in a world pass thr
 **Improve**
 - Nothing needed now; add the check to new drawables that can be off screen.
 
-### Images and animations: 7 / 10
+### Images and animations: 9 / 10
 
-Images draw a texture region simply, tiled, stretched, or as a 9-slice composite that stretches only its middle. Animations step through images by the game clock, with fixed or random frame durations, and triggered animations play on demand.
+Images draw a texture region simply, tiled, stretched, or as a 9-slice composite that stretches only its middle. Any graphic can be drawn rotated, scaled and flipped around an origin, and tinted. Animations step through images by the game clock, with fixed or random frame durations, and triggered animations play on demand.
 
 **Positives**
 - Animations follow the game clock, so drawing twice doesn't play them faster and a hidden animation catches up.
 - Composite images resize cleanly, and bad image and animation models fail at load.
+- `DrawTransform` rotates, scales and flips any graphic around an origin given as a share of its size, so it stays right when the graphic resizes, and tints it. Composite and tiled images transform as a whole around their shared origin. Graphics that aren't rotated still draw in whole pixels, so only rotation softens edges, and drawing with a color is the identity transform, so existing callers draw exactly as before.
+- `IndependentGraphic` keeps a transform, saves it in its model, and culls by the transformed bounds.
 
 **Negatives**
-- Nothing can be drawn rotated, scaled or flipped: `IDrawingService.Draw` takes only a position, source rectangle, optional stretch and color.
 - Animations have no events (such as "finished") for game code to react to.
-- `IndependentGraphic` always draws in white, so it can't be tinted or faded.
+- A transformed tiled image draws every repeat, as culling by repeat assumes an untransformed image.
 
 **Improve**
-- Add rotation, scale, origin and flip to drawing, then to images.
+- Add a "finished" signal to animations when a game needs one.
 
 ### Text: 7.5 / 10
 
@@ -369,7 +371,6 @@ Sounds play on tracks the game defines, each with a volume, a mute and an option
 ## Work list
 
 **Features**
-- Rotation, scale, origin and flip when drawing
 - Positional audio, panned and faded from the camera
 - Pausing and resuming sounds, one at a time and when the game pauses
 - Streamed songs for music
@@ -382,7 +383,7 @@ Sounds play on tracks the game defines, each with a volume, a mute and an option
 - Camera shake
 - Recent warnings and errors shown on screen in debug mode
 
-Every category but Performance and Features is at 10, and Performance waits on a scenario that shows a cost. Transformed drawing and positional audio would add the most to Features.
+Every category but Performance and Features is at 10, and Performance waits on a scenario that shows a cost. Resolution scaling, pausing and positional audio would add the most to Features.
 
 ## Speculative
 
@@ -394,6 +395,7 @@ Every category but Performance and Features is at 10, and Performance waits on a
 
 ## History
 
+- 2027-01-02: Transformed drawing: `DrawTransform` rotates, scales, flips and tints any graphic around an origin, composite and tiled images transform as a whole, and `IndependentGraphic` saves its transform. Resolution scaling and pausing noted as gaps. 9.8 / 10.
 - 2027-01-01: Finished the testing work: full tests for the key and mouse button converters, which found comma-joined names quietly becoming other values (now rejected, with a strict `NamedEnumJsonConverter` for mouse buttons), composite images with one or two rows or columns, and a real texture loaded on the worker in the integration host. 9.78 / 10.
 - 2027-01-01: Background asset loading: `IAssetService.AddToScope`, `IAssetLoadingService.LoadScope` with `AssetScopeLoad` progress, and `EngineSettings.AssetLoadingMode` for a main-thread budget or one worker thread. 9.75 / 10.
 - 2027-01-01: Moved the changes that wait on a need into a new Speculative section. 9.74 / 10.

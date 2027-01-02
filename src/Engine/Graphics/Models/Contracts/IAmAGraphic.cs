@@ -1,7 +1,9 @@
 ﻿using Engine.Core.Files.Models.Contracts;
 using Engine.DiskModels.Drawing.Abstract;
 using Engine.Physics.Areas.Models.SubAreas;
+using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
+using Microsoft.Xna.Framework;
 
 namespace Engine.Graphics.Models.Contracts
 {
@@ -23,5 +25,15 @@ namespace Engine.Graphics.Models.Contracts
 		/// </summary>
 		/// <param name="dimensions">The size to draw at.</param>
 		public void SetDrawDimensions(SubArea dimensions);
+
+		/// <summary>
+		/// Draws the graphic rotated, scaled and flipped around an origin, and tinted. Drawing with
+		/// <see cref="DrawTransform.IDENTITY"/> and a tint draws the same as <see cref="IAmSubDrawable.Draw"/> with that color.
+		/// </summary>
+		/// <param name="gameTime">The game time.</param>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="coordinates">The coordinates the transform's origin is drawn at.</param>
+		/// <param name="transform">The transform.</param>
+		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, DrawTransform transform);
 	}
 }

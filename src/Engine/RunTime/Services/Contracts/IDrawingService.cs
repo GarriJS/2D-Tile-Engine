@@ -61,6 +61,30 @@ namespace Engine.RunTime.Services.Contracts
 		public void Draw(Texture2D texture, Vector2 drawCoordinates, Rectangle sourceRectangle, Vector2 stretchBox, Color color);
 
 		/// <summary>
+		/// Draws part of the texture stretched into a rectangle, optionally flipped.
+		/// </summary>
+		/// <param name="texture">The texture.</param>
+		/// <param name="destinationRectangle">The rectangle to draw into, in whole pixels.</param>
+		/// <param name="sourceRectangle">The part of the texture to draw, in pixels.</param>
+		/// <param name="color">The color to tint with. White draws the texture unchanged.</param>
+		/// <param name="effects">Whether to flip the texture within the rectangle, horizontally, vertically or both.</param>
+		public void Draw(Texture2D texture, Rectangle destinationRectangle, Rectangle sourceRectangle, Color color, SpriteEffects effects);
+
+		/// <summary>
+		/// Draws part of the texture rotated and scaled around an origin, optionally flipped. The position is not cut to whole
+		/// pixels, as a rotated texture can't line up with them.
+		/// </summary>
+		/// <param name="texture">The texture.</param>
+		/// <param name="position">Where the origin is drawn.</param>
+		/// <param name="sourceRectangle">The part of the texture to draw, in pixels.</param>
+		/// <param name="color">The color to tint with. White draws the texture unchanged.</param>
+		/// <param name="rotation">The rotation around the origin, in radians, clockwise on screen.</param>
+		/// <param name="origin">The point the texture turns and scales around, in pixels from the source rectangle's top left.</param>
+		/// <param name="scale">The horizontal and vertical scale.</param>
+		/// <param name="effects">Whether to flip the texture in place, horizontally, vertically or both.</param>
+		public void Draw(Texture2D texture, Vector2 position, Rectangle sourceRectangle, Color color, float rotation, Vector2 origin, Vector2 scale, SpriteEffects effects);
+
+		/// <summary>
 		/// Draws a filled rectangle.
 		/// </summary>
 		/// <param name="rectangle">The rectangle.</param>

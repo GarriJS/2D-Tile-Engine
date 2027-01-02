@@ -14,5 +14,8 @@ namespace Engine.DiskModels.Drawing
 
 		[JsonPropertyName("graphic")]
 		public GraphicBaseModel Graphic { get; set; } = null!;
+
+		[JsonPropertyName("transform")]
+		public DrawTransformModel? Transform { get; set; }
 	}
 }

@@ -547,9 +547,30 @@ A `TriggeredAnimation` rests on its resting frame until `TriggerAnimation()` is 
 
 Each animation has a model of the same name: `SimpleAnimationModel` and `TriggeredAnimationModel`, both deriving from the abstract `AnimationBaseModel`. `IAnimationService` builds both from their models, with `GetAnimationFromModel<T>` when the caller needs one kind, and rejects models with no frames, a frame index outside the frames, or no usable duration.
 
+### Transformed drawing
+
+Any graphic can be drawn rotated, scaled and flipped around an origin, and tinted, by passing a `DrawTransform`:
+
+```csharp
+var transform = DrawTransform.IDENTITY with
+{
+	Origin = new Vector2(0.5f, 1),
+	FlipHorizontally = facingLeft,
+	Tint = Color.White * opacity,
+};
+graphic.Draw(gameTime, drawContext, position, transform);
+```
+
+- **Origin** is the point the graphic turns and scales around, and it is drawn at the coordinates. It is a share of the graphic's size: (0, 0) is the top left, (0.5, 0.5) the center and (0.5, 1) the feet. It stays right when the graphic resizes.
+- **Rotation** is in radians, clockwise on screen. **Scale** must be above 0 on both axes; the flips mirror.
+- **Flips** mirror the graphic within its own bounds, before it is scaled and rotated.
+- **Tint** colors the graphic; `Color.White * 0.5f` draws it half see-through.
+
+A composite or tiled image transforms as a whole: each region or repeat is mirrored, scaled and rotated around the image's shared origin. A graphic that is not rotated is still drawn in whole pixels, so only rotation blurs edges, and a tiled image that is transformed draws all its repeats rather than only the visible ones. `Draw` with a color is the same as drawing with `DrawTransform.IDENTITY` and that tint. `DrawTransform.GetBounds` gives the transformed graphic's bounds, for culling.
+
 ### Independent graphics
 
-An `IndependentGraphic` is a graphic with its own position and draw layer. It is a drawable, so it can be added straight to a draw service without an owner. `IIndependentGraphicService` builds it from its model.
+An `IndependentGraphic` is a graphic with its own position and draw layer. It is a drawable, so it can be added straight to a draw service without an owner. Its `Transform` says how it is drawn, with the origin at its position, and it is culled by the transformed bounds. `IIndependentGraphicService` builds it from its model; a model saved without a transform draws with the identity.
 
 ## Text
 

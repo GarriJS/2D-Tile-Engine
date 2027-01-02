@@ -79,6 +79,7 @@ namespace Engine.DiskModels
 			var offsetCollisionAreaProcessor = ModelProcessor.For<OffsetCollisionAreaModel, OffsetCollisionArea>(model => collisionService.GetCollisionAreaFromModel<OffsetCollisionArea>(model));
 			var collisionAreaCollectionProcessor = ModelProcessor.For<CollisionAreaCollectionModel, CollisionAreaCollection>(model => collisionService.GetCollisionAreaFromModel<CollisionAreaCollection>(model));
 			var textureRegionProcessor = ModelProcessor.For<TextureRegionModel, TextureRegion>(model => graphicService.GetTextureRegionFromModel(model));
+			var drawTransformProcessor = ModelProcessor.For<DrawTransformModel, DrawTransform>(model => graphicService.GetDrawTransformFromModel(model));
 			var simpleImageProcessor = ModelProcessor.For<SimpleImageModel, SimpleImage>(model => imageService.GetImageFromModel<SimpleImage>(model));
 			var compositeImageProcessor = ModelProcessor.For<CompositeImageModel, CompositeImage>(model => imageService.GetImageFromModel<CompositeImage>(model));
 			var independentGraphicProcessor = ModelProcessor.For<IndependentGraphicModel, IndependentGraphic>(model => independentGraphicService.GetIndependentGraphicFromModel(model));
@@ -103,6 +104,7 @@ namespace Engine.DiskModels
 				offsetCollisionAreaProcessor,
 				collisionAreaCollectionProcessor,
 				textureRegionProcessor,
+				drawTransformProcessor,
 				simpleImageProcessor,
 				compositeImageProcessor,
 				independentGraphicProcessor,

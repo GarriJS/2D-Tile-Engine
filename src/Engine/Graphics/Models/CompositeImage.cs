@@ -116,6 +116,55 @@ namespace Engine.Graphics.Models
 		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, Color color, Vector2 offset = default)
 		{
 			var drawCoordinates = coordinates + offset;
+			var transform = DrawTransform.IDENTITY with
+			{
+				Tint = color,
+			};
+			this.Draw(gameTime, drawContext, drawCoordinates, transform);
+		}
+
+		/// <inheritdoc />
+		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, DrawTransform transform)
+		{
+			var size = this.Dimensions.Size;
+
+			if (true == transform.IsMoveOnly)
+			{
+				var topLeft = transform.GetTopLeft(coordinates, size);
+				this.DrawRegions(drawContext, topLeft, transform.Tint);
+
+				return;
+			}
+
+			var verticalRowOffset = 0f;
+
+			foreach (var textureRegionRow in this.TextureRegions)
+			{
+				var horizontalRowOffset = 0f;
+
+				foreach (var textureRegion in textureRegionRow)
+				{
+					var regionTopLeft = new Vector2
+					{
+						X = horizontalRowOffset,
+						Y = verticalRowOffset,
+					};
+					textureRegion.Draw(drawContext, this.Texture, regionTopLeft, size, coordinates, transform);
+					horizontalRowOffset += textureRegion.DisplayArea.Width;
+				}
+
+				verticalRowOffset += textureRegionRow[0].DisplayArea.Height;
+			}
+		}
+
+		/// <summary>
+		/// Draws every region at its own size and orientation, from the top left.
+		/// </summary>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="drawCoordinates">The image's top left.</param>
+		/// <param name="color">The color to tint with.</param>
+		private void DrawRegions(DrawContext drawContext, Vector2 drawCoordinates, Color color)
+		{
 			var verticalRowOffset = 0f;
 
 			foreach (var textureRegionRow in this.TextureRegions)

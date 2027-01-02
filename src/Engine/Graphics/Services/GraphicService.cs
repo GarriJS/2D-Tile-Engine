@@ -9,6 +9,7 @@ using Engine.Graphics.Models.Contracts;
 using Engine.Graphics.Services.Contracts;
 using Engine.Physics.Areas.Models.SubAreas;
 using Engine.Physics.Areas.Services.Contracts;
+using Microsoft.Xna.Framework;
 using System;
 
 namespace Engine.Graphics.Services
@@ -69,6 +70,47 @@ namespace Engine.Graphics.Services
 				TextureRegionMode = textureRegionModel.TextureRegionMode,
 				TextureBox = textureRegionModel.TextureBox,
 				DisplayArea = displayArea
+			};
+
+			return result;
+		}
+
+		/// <inheritdoc />
+		public DrawTransform GetDrawTransformFromModel(DrawTransformModel drawTransformModel)
+		{
+			ArgumentNullException.ThrowIfNull(drawTransformModel);
+
+			// A scale of 0 or less would hide or mirror the graphic, which the flips are for, and a value that is not a number
+			// would break the drawing and the bounds culling uses.
+			if ((false == float.IsFinite(drawTransformModel.Rotation)) ||
+				(false == float.IsFinite(drawTransformModel.OriginX)) ||
+				(false == float.IsFinite(drawTransformModel.OriginY)))
+				throw this._loggingService.LogAsError(nameof(GraphicService), new ArgumentException($"Draw transform has a rotation of {drawTransformModel.Rotation} and an origin of ({drawTransformModel.OriginX}, {drawTransformModel.OriginY}). They must be numbers.", nameof(drawTransformModel)));
+
+			if ((false == float.IsFinite(drawTransformModel.ScaleX)) ||
+				(false == float.IsFinite(drawTransformModel.ScaleY)) ||
+				(0 >= drawTransformModel.ScaleX) ||
+				(0 >= drawTransformModel.ScaleY))
+				throw this._loggingService.LogAsError(nameof(GraphicService), new ArgumentException($"Draw transform has a scale of ({drawTransformModel.ScaleX}, {drawTransformModel.ScaleY}). Both must be above 0; use the flips to mirror.", nameof(drawTransformModel)));
+
+			var scale = new Vector2
+			{
+				X = drawTransformModel.ScaleX,
+				Y = drawTransformModel.ScaleY,
+			};
+			var origin = new Vector2
+			{
+				X = drawTransformModel.OriginX,
+				Y = drawTransformModel.OriginY,
+			};
+			var result = new DrawTransform
+			{
+				Rotation = drawTransformModel.Rotation,
+				Scale = scale,
+				Origin = origin,
+				FlipHorizontally = drawTransformModel.FlipHorizontally,
+				FlipVertically = drawTransformModel.FlipVertically,
+				Tint = drawTransformModel.Tint,
 			};
 
 			return result;

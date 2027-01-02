@@ -92,6 +92,14 @@ namespace Engine.Graphics.Models.Abstract
 			this.CurrentFrame.Draw(gameTime, drawContext, coordinates, color, offset);
 		}
 
+		/// <inheritdoc />
+		/// <remarks>Advances the animation to the game time first. The origin is a share of the current frame's size.</remarks>
+		public void Draw(GameTime gameTime, DrawContext drawContext, Vector2 coordinates, DrawTransform transform)
+		{
+			this.AdvanceTo(gameTime);
+			this.CurrentFrame.Draw(gameTime, drawContext, coordinates, transform);
+		}
+
 		/// <summary>
 		/// Starts the current frame over, so the next draw only counts the time of its own frame.
 		/// </summary>

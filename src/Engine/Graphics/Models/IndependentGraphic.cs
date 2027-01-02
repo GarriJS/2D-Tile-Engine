@@ -1,7 +1,6 @@
 ﻿using Engine.Core.Files.Models.Contracts;
 using Engine.DiskModels.Drawing;
 using Engine.Graphics.Models.Contracts;
-using Engine.Monogame;
 using Engine.Physics.Positions.Models;
 using Engine.RunTime.Models;
 using Engine.RunTime.Models.Contracts;
@@ -25,17 +24,23 @@ namespace Engine.Graphics.Models
 		/// <inheritdoc />
 		public required IAmAGraphic Graphic { get; set; }
 
+		/// <summary>
+		/// Gets or sets how the graphic is drawn: rotated, scaled and flipped around an origin that sits at the position, and
+		/// tinted. <see cref="DrawTransform.IDENTITY"/> draws it as it is, with its top left at the position.
+		/// </summary>
+		public required DrawTransform Transform { get; set; }
+
 		/// <inheritdoc />
-		/// <remarks>Draws nothing when the graphic is outside the draw context's visible area.</remarks>
+		/// <remarks>Draws nothing when the transformed graphic's bounds are outside the draw context's visible area.</remarks>
 		public void Draw(GameTime gameTime, DrawContext drawContext)
 		{
 			var size = this.Graphic.Dimensions.Size;
-			var bounds = this.Position.Coordinates.ToPixelRectangle(size);
+			var bounds = this.Transform.GetBounds(this.Position.Coordinates, size);
 
 			if (false == drawContext.IsVisible(bounds))
 				return;
 
-			this.Graphic.Draw(gameTime, drawContext, this.Position.Coordinates, Color.White);
+			this.Graphic.Draw(gameTime, drawContext, this.Position.Coordinates, this.Transform);
 		}
 
 		/// <inheritdoc />
@@ -43,11 +48,13 @@ namespace Engine.Graphics.Models
 		{
 			var positionModel = this.Position.ToModel();
 			var graphicModel = this.Graphic.ToModel();
+			var transformModel = this.Transform.ToModel();
 			var result = new IndependentGraphicModel
 			{
 				DrawLayer = this.DrawLayer,
 				Position = positionModel,
-				Graphic = graphicModel
+				Graphic = graphicModel,
+				Transform = transformModel,
 			};
 
 			return result;

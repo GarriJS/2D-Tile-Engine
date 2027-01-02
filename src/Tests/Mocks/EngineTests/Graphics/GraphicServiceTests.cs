@@ -133,5 +133,50 @@ namespace EngineTests.Graphics
 
 			Assert.Equal((30f, 40f), (result.DisplayArea.Width, result.DisplayArea.Height));
 		}
+
+		[Fact]
+		public void GetDrawTransformFromModel_CopiesEveryValue()
+		{
+			var model = new DrawTransformModel
+			{
+				Rotation = 1,
+				ScaleX = 2,
+				ScaleY = 3,
+				OriginX = 0.5f,
+				OriginY = 1,
+				FlipHorizontally = true,
+				FlipVertically = true,
+				Tint = Color.Red,
+			};
+
+			var result = CreateGraphicService().GetDrawTransformFromModel(model);
+
+			Assert.Equal((1f, new Vector2(2, 3), new Vector2(0.5f, 1)), (result.Rotation, result.Scale, result.Origin));
+			Assert.Equal((true, true, Color.Red), (result.FlipHorizontally, result.FlipVertically, result.Tint));
+		}
+
+		[Theory]
+		[InlineData(0f, 1f)]
+		[InlineData(1f, -1f)]
+		[InlineData(float.NaN, 1f)]
+		[InlineData(1f, float.PositiveInfinity)]
+		public void GetDrawTransformFromModel_Throws_WhenAScaleIsNotAboveZero(float scaleX, float scaleY)
+		{
+			var model = new DrawTransformModel { ScaleX = scaleX, ScaleY = scaleY };
+
+			var exception = Assert.Throws<ArgumentException>(() => CreateGraphicService().GetDrawTransformFromModel(model));
+
+			Assert.Contains("scale", exception.Message);
+		}
+
+		[Fact]
+		public void GetDrawTransformFromModel_Throws_WhenTheRotationIsNotANumber()
+		{
+			var model = new DrawTransformModel { Rotation = float.NaN };
+
+			var exception = Assert.Throws<ArgumentException>(() => CreateGraphicService().GetDrawTransformFromModel(model));
+
+			Assert.Contains("rotation", exception.Message);
+		}
 	}
 }

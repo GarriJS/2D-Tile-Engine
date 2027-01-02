@@ -30,5 +30,16 @@ namespace Engine.Graphics.Services.Contracts
 		/// </returns>
 		/// <exception cref="System.ArgumentException">Thrown, and logged, when the region is tiled and its texture box has no width or height.</exception>
 		public TextureRegion GetTextureRegionFromModel(TextureRegionModel textureRegionModel);
+
+		/// <summary>
+		/// Gets the draw transform from the model.
+		/// </summary>
+		/// <param name="drawTransformModel">The draw transform model.</param>
+		/// <returns>The draw transform.</returns>
+		/// <exception cref="System.ArgumentNullException">Thrown when the model is null.</exception>
+		/// <exception cref="System.ArgumentException">
+		/// Thrown, and logged, when the rotation or origin is not a number or is infinite, or a scale is not above 0.
+		/// </exception>
+		public DrawTransform GetDrawTransformFromModel(DrawTransformModel drawTransformModel);
 	}
 }

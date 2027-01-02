@@ -71,6 +71,7 @@ namespace EngineTests.Graphics
 				DrawLayer = 7,
 				Position = new Position { Coordinates = new Vector2(1, 2) },
 				Graphic = graphic.Object,
+				Transform = DrawTransform.IDENTITY,
 			};
 
 			var model = independentGraphic.ToModel();
@@ -113,6 +114,7 @@ namespace EngineTests.Graphics
 				DrawLayer = 0,
 				Position = new Position { Coordinates = new Vector2(x, y) },
 				Graphic = graphic.Object,
+				Transform = DrawTransform.IDENTITY,
 			};
 			var drawContext = CreateDrawContext(new Mock<IDrawingService>());
 			drawContext.VisibleArea = new Rectangle(0, 0, 100, 100);
@@ -120,7 +122,76 @@ namespace EngineTests.Graphics
 			independentGraphic.Draw(CreateGameTime(16), drawContext);
 
 			var expectedTimes = expectedDrawn ? Times.Once() : Times.Never();
-			graphic.Verify(e => e.Draw(It.IsAny<GameTime>(), drawContext, new Vector2(x, y), Color.White, default), expectedTimes);
+			graphic.Verify(e => e.Draw(It.IsAny<GameTime>(), drawContext, new Vector2(x, y), DrawTransform.IDENTITY), expectedTimes);
+		}
+
+		[Fact]
+		public void Draw_DrawsWithItsTransform_AndCullsByTheTransformedBounds()
+		{
+			var graphic = new Mock<IAmAGraphic>();
+			graphic.SetupGet(e => e.Dimensions).Returns(new SubArea { Width = 10, Height = 10 });
+			// The origin is the right edge, so the graphic reaches back to x 95, inside the visible area, from a position outside it.
+			var transform = DrawTransform.IDENTITY with { Origin = new Vector2(1, 0), Tint = Color.Red };
+			var independentGraphic = new IndependentGraphic
+			{
+				DrawLayer = 0,
+				Position = new Position { Coordinates = new Vector2(105, 50) },
+				Graphic = graphic.Object,
+				Transform = transform,
+			};
+			var drawContext = CreateDrawContext(new Mock<IDrawingService>());
+			drawContext.VisibleArea = new Rectangle(0, 0, 100, 100);
+
+			independentGraphic.Draw(CreateGameTime(16), drawContext);
+
+			graphic.Verify(e => e.Draw(It.IsAny<GameTime>(), drawContext, new Vector2(105, 50), transform), Times.Once);
+		}
+
+		[Fact]
+		public void ToModel_KeepsTheTransform()
+		{
+			var graphic = new Mock<IAmAGraphic>();
+			graphic.Setup(e => e.ToModel()).Returns(new SimpleImageModel { TextureName = "Texture" });
+			var independentGraphic = new IndependentGraphic
+			{
+				DrawLayer = 0,
+				Position = new Position { Coordinates = Vector2.Zero },
+				Graphic = graphic.Object,
+				Transform = DrawTransform.IDENTITY with { Rotation = 2, FlipVertically = true },
+			};
+
+			var model = independentGraphic.ToModel();
+
+			Assert.Equal(2f, model.Transform!.Rotation);
+			Assert.True(model.Transform.FlipVertically);
+		}
+
+		[Fact]
+		public void GetIndependentGraphicFromModel_BuildsTheTransformWithTheGraphicService()
+		{
+			var graphicService = new Mock<IGraphicService>();
+			graphicService.Setup(e => e.GetGraphicFromModel(It.IsAny<GraphicBaseModel>())).Returns(new Mock<IAmAImage>().Object);
+			var transform = DrawTransform.IDENTITY with { Rotation = 3 };
+			graphicService.Setup(e => e.GetDrawTransformFromModel(It.IsAny<DrawTransformModel>())).Returns(transform);
+			var positionService = new Mock<IPositionService>();
+			positionService.Setup(e => e.GetPositionFromModel(It.IsAny<PositionModel>())).Returns(new Position { Coordinates = Vector2.Zero });
+			var service = new IndependentGraphicService(positionService.Object, graphicService.Object, CreateLoggingService().Object);
+			var model = CreateModel(0);
+			model.Transform = new DrawTransformModel { Rotation = 3 };
+
+			var result = service.GetIndependentGraphicFromModel(model);
+
+			Assert.Equal(transform, result.Transform);
+		}
+
+		[Fact]
+		public void GetIndependentGraphicFromModel_UsesTheIdentity_WhenTheModelHasNoTransform()
+		{
+			var service = CreateService();
+
+			var result = service.GetIndependentGraphicFromModel(CreateModel(0));
+
+			Assert.Equal(DrawTransform.IDENTITY, result.Transform);
 		}
 	}
 }

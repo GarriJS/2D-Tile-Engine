@@ -17,8 +17,9 @@ namespace Engine.Graphics.Services.Contracts
 		/// <returns>The independent graphic.</returns>
 		/// <exception cref="ArgumentNullException">Thrown when the model is null.</exception>
 		/// <exception cref="ArgumentException">
-		/// Thrown, and logged, when the model has no graphic. Building the graphic can also throw what
-		/// <see cref="IGraphicService.GetGraphicFromModel"/> throws.
+		/// Thrown, and logged, when the model has no graphic. Building the graphic and the transform can also throw what
+		/// <see cref="IGraphicService.GetGraphicFromModel"/> and <see cref="IGraphicService.GetDrawTransformFromModel"/> throw.
+		/// A model with no transform is drawn with <see cref="DrawTransform.IDENTITY"/>.
 		/// </exception>
 		public IndependentGraphic GetIndependentGraphicFromModel(IndependentGraphicModel independentGraphicModel, int? drawLayer = null);
 	}

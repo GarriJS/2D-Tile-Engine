@@ -28,13 +28,15 @@ namespace Engine.Graphics.Services
 				throw this._loggingService.LogAsError(nameof(IndependentGraphicService), new ArgumentException("Independent graphic does not have a graphic.", nameof(independentGraphicModel)));
 
 			var graphic = this._graphicService.GetGraphicFromModel(independentGraphicModel.Graphic);
-
 			var position = this._positionService.GetPositionFromModel(independentGraphicModel.Position);
+			// A model saved before transforms existed has none, and draws as it always did.
+			var transform = (independentGraphicModel.Transform is null) ? DrawTransform.IDENTITY : this._graphicService.GetDrawTransformFromModel(independentGraphicModel.Transform);
 			var result = new IndependentGraphic
 			{
 				DrawLayer = drawLayer ?? independentGraphicModel.DrawLayer,
 				Position = position,
-				Graphic = graphic
+				Graphic = graphic,
+				Transform = transform,
 			};
 
 			return result;

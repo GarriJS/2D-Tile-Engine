@@ -48,6 +48,18 @@ namespace Engine.RunTime.Services
 		}
 
 		/// <inheritdoc />
+		public void Draw(Texture2D texture, Rectangle destinationRectangle, Rectangle sourceRectangle, Color color, SpriteEffects effects)
+		{
+			this.SpriteBatch.Draw(texture, destinationRectangle, sourceRectangle, color, 0, Vector2.Zero, effects, 0);
+		}
+
+		/// <inheritdoc />
+		public void Draw(Texture2D texture, Vector2 position, Rectangle sourceRectangle, Color color, float rotation, Vector2 origin, Vector2 scale, SpriteEffects effects)
+		{
+			this.SpriteBatch.Draw(texture, position, sourceRectangle, color, rotation, origin, scale, effects, 0);
+		}
+
+		/// <inheritdoc />
 		public void DrawRectangle(Rectangle rectangle, Color color)
 		{
 			this.SpriteBatch.Draw(this.Pixel, rectangle, color);

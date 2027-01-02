@@ -61,6 +61,85 @@ namespace Engine.Graphics.Models
 		}
 
 		/// <summary>
+		/// Draws the region as a piece of a transformed image, flipped, scaled and rotated with the rest of the image around
+		/// the image's origin.
+		/// </summary>
+		/// <remarks>A tiled region draws every repeat, as its culling by repeat assumes the image is not transformed.</remarks>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="texture">The texture.</param>
+		/// <param name="regionTopLeft">The region's top left, relative to the image's top left.</param>
+		/// <param name="imageSize">The size of the whole image.</param>
+		/// <param name="coordinates">The coordinates the image's origin is drawn at.</param>
+		/// <param name="transform">The image's transform.</param>
+		public void Draw(DrawContext drawContext, Texture2D texture, Vector2 regionTopLeft, Vector2 imageSize, Vector2 coordinates, DrawTransform transform)
+		{
+			switch (this.TextureRegionMode)
+			{
+				case TextureRegionMode.Tile:
+					this.DrawTransformedTiledTextureRegion(drawContext, texture, regionTopLeft, imageSize, coordinates, transform);
+
+					break;
+				case TextureRegionMode.Fill:
+					TransformedDrawing.DrawPiece(drawContext, texture, this.TextureBox, regionTopLeft, this.DisplayArea.Size, imageSize, coordinates, transform);
+
+					break;
+				default:
+					var textureBoxSize = new Vector2
+					{
+						X = this.TextureBox.Width,
+						Y = this.TextureBox.Height,
+					};
+					TransformedDrawing.DrawPiece(drawContext, texture, this.TextureBox, regionTopLeft, textureBoxSize, imageSize, coordinates, transform);
+
+					break;
+			}
+		}
+
+		/// <summary>
+		/// Draws every repeat of the texture box as a piece of a transformed image, with the last column and row cut to fit.
+		/// </summary>
+		/// <param name="drawContext">The draw context.</param>
+		/// <param name="texture">The texture.</param>
+		/// <param name="regionTopLeft">The region's top left, relative to the image's top left.</param>
+		/// <param name="imageSize">The size of the whole image.</param>
+		/// <param name="coordinates">The coordinates the image's origin is drawn at.</param>
+		/// <param name="transform">The image's transform.</param>
+		private void DrawTransformedTiledTextureRegion(DrawContext drawContext, Texture2D texture, Vector2 regionTopLeft, Vector2 imageSize, Vector2 coordinates, DrawTransform transform)
+		{
+			var tileWidth = this.TextureBox.Width;
+			var tileHeight = this.TextureBox.Height;
+			var fullColumnCount = (int)(this.DisplayArea.Width / tileWidth);
+			var fullRowCount = (int)(this.DisplayArea.Height / tileHeight);
+			var lastColumnWidth = (int)(this.DisplayArea.Width % tileWidth);
+			var lastRowHeight = (int)(this.DisplayArea.Height % tileHeight);
+			var columnCount = (0 < lastColumnWidth) ? fullColumnCount + 1 : fullColumnCount;
+			var rowCount = (0 < lastRowHeight) ? fullRowCount + 1 : fullRowCount;
+
+			for (var column = 0; column < columnCount; column++)
+				for (var row = 0; row < rowCount; row++)
+				{
+					var sourceBox = new Rectangle
+					{
+						X = this.TextureBox.X,
+						Y = this.TextureBox.Y,
+						Width = (column < fullColumnCount) ? tileWidth : lastColumnWidth,
+						Height = (row < fullRowCount) ? tileHeight : lastRowHeight,
+					};
+					var repeatTopLeft = new Vector2
+					{
+						X = regionTopLeft.X + (column * tileWidth),
+						Y = regionTopLeft.Y + (row * tileHeight),
+					};
+					var repeatSize = new Vector2
+					{
+						X = sourceBox.Width,
+						Y = sourceBox.Height,
+					};
+					TransformedDrawing.DrawPiece(drawContext, texture, sourceBox, repeatTopLeft, repeatSize, imageSize, coordinates, transform);
+				}
+		}
+
+		/// <summary>
 		/// Draws the texture box repeated over the display area, with the last column and row cut to fit, skipping the repeats
 		/// outside the visible area.
 		/// </summary>
